@@ -5,6 +5,7 @@ import { renderSheet, prepareTracks } from './render.js';
 import { currentStyle, placeholderValues, PANEL_MM } from './model.js';
 import { normalizeLabel } from './label-model.js';
 import { fillTemplate } from './text.js';
+import transgresivo from './templates/transgresivo.js';
 
 export { defaultLabel, newLabelText, normalizeLabel, LABEL_PRESETS, applyLabelPreset } from './label-model.js';
 
@@ -50,6 +51,9 @@ export function defaultSheetConfig(id = 'a4-3') {
     offsetX: 0,     // calibración de la impresora (mm)
     offsetY: 0,
     bleed: 1.5,     // el diseño sobresale para que no queden bordes blancos
+    rotated: false, // hoja metida girada 180° respecto a la primera vez
+    marks: true,    // imprimir la flecha de «arriba» y el número de cada pegatina
+    used: [],       // pegatinas ya gastadas de la hoja que tienes empezada
   };
 }
 
@@ -58,7 +62,8 @@ export function normalizeSheetConfig(cfg) {
   const c = { ...base, ...(cfg || {}) };
   c.page = { ...base.page, ...(cfg?.page || {}) };
   c.slots = (Array.isArray(cfg?.slots) && cfg.slots.length ? cfg.slots : base.slots).map((s) => ({ x: Number(s.x) || 0, y: Number(s.y) || 0 }));
-  c.selected = (Array.isArray(c.selected) ? c.selected : [0]).filter((i) => i >= 0 && i < c.slots.length);
+  c.used = (Array.isArray(c.used) ? c.used : []).filter((i) => i >= 0 && i < c.slots.length);
+  c.selected = (Array.isArray(c.selected) ? c.selected : [0]).filter((i) => i >= 0 && i < c.slots.length && !c.used.includes(i));
   return c;
 }
 
@@ -158,6 +163,16 @@ function backgroundLayer(L, state, assets, S, afterMount) {
       bg.style.background = 'radial-gradient(circle, rgba(255,255,255,.55) 30%, transparent 60%), '
         + 'conic-gradient(from 40deg, #C9B8FF, #A8F0FF, #C8FFD9, #FFF3B0, #FFC2E8, #C9B8FF, #A8F0FF, #FFC2E8, #C9B8FF)';
       break;
+    case 'scene': {
+      // Escenas pintadas de las plantillas «Rock transgresivo», con sus colores
+      // (los del proyecto si se han cambiado en esa plantilla).
+      const tpl = transgresivo.find((t) => t.id === L.scene) || transgresivo[0];
+      if (tpl.id === 'ley-latina') { bg.style.background = (state.styles[tpl.id] || tpl.defaults).paper || tpl.defaults.paper; break; }
+      const st = { ...tpl.defaults, ...(state.styles[tpl.id] || {}) };
+      const painted = tpl.renderCover({ style: { ...st, artistText: '', titleText: '', decoGrain: false }, values: {} });
+      bg.appendChild(painted);
+      break;
+    }
     case 'template': {
       const blank = { artista: '', titulo: '', disco: '', fecha: '', pistas: '', total: '' };
       const sheet = renderSheet(blankState(state), assets, { editor: false, values: blank });

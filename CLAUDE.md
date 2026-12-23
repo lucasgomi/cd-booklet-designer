@@ -49,6 +49,9 @@ de la misma app**, y las dos son igual de importantes:
    inventados («Artista de Ejemplo», «Grandes Éxitos»), nunca artistas
    reales.
 5. **Interfaz, comentarios y commits en español.**
+6. **Inspirarse, no copiar.** Las plantillas pueden inspirarse en el estilo
+   de portadas reales (como la serie «Rock transgresivo»), pero sin
+   reproducir portadas, logos ni nombres de grupos.
 
 ## Comprobar antes de subir
 
@@ -70,6 +73,21 @@ de la misma app**, y las dos son igual de importantes:
   - Títulos con `fitTitle` y listas con `fitList`/`rowSizing`, para el
     ajuste automático.
   - Adornos con `deco()` y declarados en `decorations`.
+  - Portada: una plantilla puede tener `renderCover(ctx)` (la usa el modo
+    librito). Las que no la tienen usan `genericCover` de `kit.js`, que
+    deduce los colores con `palette()`.
+  - Las plantillas de «Carátula + lista» usan las piezas de
+    `templates/kit.js`: `trackColumns`, `text`, `grain`, `standardControls`
+    y `COMMON_DEFAULTS`. Una plantilla nueva de ese tipo sale corta.
+  - Las portadas no usan `fitTitle`/`fitList`: los avisos de «no cabe»
+    son sólo para la lista.
+- **Rock transgresivo**: `templates/transgresivo.js` crea las 7 plantillas
+  con `make()`. Las escenas (carretera, luna, hongo, naíf, alambrada y
+  árbol) están en `templates/transgresivo-kit.js` como SVG. La pegatina las
+  reutiliza con el fondo `scene`.
+- **Trasera de caja normal**: `src/shared/tray.js` (151 × 118 mm, lomos de
+  6,5 mm). Pinta la plantilla a ese tamaño; se exporta con el modo `tray`
+  de `src/print/print.js`.
 - **Pegatina del CD**:
   - Modelo: `src/shared/label-model.js`.
   - Dibujo y hojas de etiquetas: `src/shared/disc-label.js`.
@@ -85,6 +103,10 @@ de la misma app**, y las dos son igual de importantes:
   - Fuentes de color: Chrome sólo pinta las COLR, no las que traen el
     color en SVG. Algunas de Fontsource vienen así (Nabla, Bungee Spice), y
     esas no se incluyen: se descargan de Google, que las da en COLRv1.
+- **Hoja de pegatinas**: la configuración (`used`, `rotated`, `marks`…)
+  vive en `localStorage` del equipo, no en el proyecto. En `print.js`,
+  `toPage()` pasa de coordenadas de la hoja a la página cuando está girada
+  180°.
 - **Guardado automático**: `src/renderer/autosave.js` guarda en IndexedDB
   cada sesión con cambios y ofrece recuperarla al arrancar. Está desactivado
   en la prueba automática.

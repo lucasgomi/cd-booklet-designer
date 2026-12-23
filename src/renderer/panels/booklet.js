@@ -2,8 +2,10 @@
 import { store, commit, addAsset } from '../store.js';
 import { h, section, row, button, toggle, select, pickImages, imageSize, toast } from '../ui.js';
 import { newId } from '../../shared/tracklist.js';
+import { renderTray, TRAY } from '../../shared/tray.js';
+import { mountSheet } from '../../shared/render.js';
 
-export function renderBookletPanel(root, { exportPdf, exportPng }) {
+export function renderBookletPanel(root, { exportPdf, exportPng, exportTray }) {
   const { state, assets } = store;
   const b = state.booklet;
   root.replaceChildren();
@@ -15,6 +17,11 @@ export function renderBookletPanel(root, { exportPdf, exportPng }) {
     b.enabled ? row('Lado de la portada', select(b.coverSide, [
       { value: 'right', label: 'Derecha (portada delante al doblar)' },
       { value: 'left', label: 'Izquierda' }], (v) => commit((s) => { s.booklet.coverSide = v; }, { rebuild: 'booklet' }))) : null,
+    b.enabled ? row('Portada', select(b.coverMode || 'auto', [
+      { value: 'auto', label: 'Automática: tu imagen si la subes; si no, la del diseño' },
+      { value: 'design', label: 'La que diseña la plantilla' },
+      { value: 'image', label: 'Tu imagen' },
+    ], (v) => commit((s) => { s.booklet.coverMode = v; }, { rebuild: 'booklet' })), { help: 'Cada plantilla trae su portada con sus colores y su letra; las de «Carátula + lista» la tienen diseñada a juego.' }) : null,
     b.enabled ? h('div', { class: 'image-pick' },
       h('div', { class: 'thumb square' }, assets[state.images.cover] ? h('img', { src: assets[state.images.cover] }) : h('span', { class: 'muted', text: 'Portada' })),
       h('div', { class: 'toolbar col' },
@@ -44,4 +51,16 @@ export function renderBookletPanel(root, { exportPdf, exportPng }) {
       h('li', { text: 'PDF: hoja A4 apaisada a tamaño real con marcas de corte en las esquinas' + (b.enabled ? ' y marca de doblez en el centro.' : '.') }),
       h('li', { text: `PNG: sólo la hoja, ${b.enabled ? '2835 × 1417' : '1417 × 1417'} píxeles (300 ppp).` }),
       h('li', { text: 'El margen de seguridad y las guías del editor no se imprimen.' }))));
+
+  // Trasera para la caja de CD normal (la de plástico grueso, con lomos).
+  const preview = h('div', { class: 'tray-preview' });
+  root.appendChild(section('Trasera para caja normal',
+    h('p', { class: 'help', text: `Si usas cajas de CD normales (no slim), la trasera va detrás de la bandeja: ${TRAY.w} × ${TRAY.h} mm con los dos lomos. Usa el diseño y la lista de la plantilla; los lomos llevan el artista y el título.` }),
+    preview,
+    h('div', { class: 'toolbar' }, button('Exportar trasera (PDF)…', exportTray, { class: 'primary' }))));
+  requestAnimationFrame(() => {
+    const inner = h('div', { style: { zoom: String(Math.min(1, (preview.clientWidth || 400) / (TRAY.w * 96 / 25.4))) } });
+    preview.replaceChildren(inner);
+    mountSheet(inner, renderTray(state, assets, { editor: true }));
+  });
 }

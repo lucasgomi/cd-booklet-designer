@@ -5,6 +5,7 @@ import { currentStyle, placeholderValues, groupColor, PANEL_MM, sheetWidth } fro
 import { formatDuration } from './time.js';
 import { abbreviationCandidates } from './text.js';
 import { h, rgba } from './dom.js';
+import { genericCover } from './templates/kit.js';
 
 export { h, rgba, fontStack } from './dom.js';
 
@@ -58,18 +59,24 @@ export function renderSheet(state, assets, opts = {}) {
   sheet.appendChild(listPanel);
 
   if (state.booklet.enabled) {
+    // Portada: tu imagen, o la que diseña la plantilla (todas tienen una:
+    // las que no la diseñan usan una portada tipográfica con sus colores).
     const coverUrl = asset(state.images.cover);
+    const mode = state.booklet.coverMode || 'auto';
+    const useImage = mode === 'image' || (mode === 'auto' && coverUrl);
     const cover = h('div', {
       class: 'cdb-panel cdb-panel-cover',
       style: {
         position: 'absolute', left: `${coverLeft ? 0 : PANEL_MM}mm`, top: 0, width: `${PANEL_MM}mm`, height: `${PANEL_MM}mm`,
-        overflow: 'hidden', background: coverUrl ? '#000' : (opts.editor ? '#e9e6df' : '#fff'),
+        overflow: 'hidden', background: useImage && coverUrl ? '#000' : (opts.editor ? '#e9e6df' : '#fff'),
       },
     });
-    if (coverUrl) {
+    if (useImage && coverUrl) {
       cover.appendChild(h('img', { src: coverUrl, style: { width: '100%', height: '100%', objectFit: 'cover', display: 'block' } }));
-    } else if (opts.editor) {
-      cover.appendChild(h('div', { class: 'cdb-cover-placeholder', text: 'Portada 120 × 120 mm — súbela en «Librito»' }));
+    } else if (useImage) {
+      if (opts.editor) cover.appendChild(h('div', { class: 'cdb-cover-placeholder', text: 'Portada 120 × 120 mm — súbela en «Librito»' }));
+    } else {
+      cover.appendChild(tpl.renderCover ? tpl.renderCover(ctx) : genericCover(ctx));
     }
     sheet.appendChild(cover);
   }

@@ -276,6 +276,7 @@ const api = {
   exportPng,
   exportLabels: (payload, { test = false } = {}) => printJob(payload, test ? 'labels-test' : 'labels'),
   exportLabelPng,
+  exportTray: (payload) => printJob(payload, 'tray'),
   showInFolder: async () => {},
   openPath: async () => {},
   listTemplates: async () => readTemplates().sort((a, b) => a.name.localeCompare(b.name)),

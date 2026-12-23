@@ -28,7 +28,7 @@ const panels = {
   gallery: () => renderGalleryPanel($('tab-gallery')),
   design: () => renderDesignPanel($('tab-design')),
   images: () => renderImagesPanel($('tab-images')),
-  booklet: () => renderBookletPanel($('tab-booklet'), { exportPdf, exportPng }),
+  booklet: () => renderBookletPanel($('tab-booklet'), { exportPdf, exportPng, exportTray }),
   label: () => renderLabelPanel($('tab-label')),
 };
 // Qué paneles dependen de cada tipo de cambio.
@@ -163,6 +163,20 @@ async function exportPdf() {
   }
 }
 
+async function exportTray() {
+  toast('Generando la trasera…', 'info', 20000);
+  try {
+    const res = await window.api.exportTray(exportPayload());
+    if (!res) { toast('Exportación cancelada.'); return null; }
+    toast(res.path ? 'Trasera guardada. Imprime al 100 % / tamaño real.' : WEB_PRINT_HINT, 'ok', 8000);
+    if (!(await window.api.smokeDir())) window.api.showInFolder(res.path);
+    return res;
+  } catch (err) {
+    toast(`No se pudo exportar la trasera: ${err.message}`, 'bad', 8000);
+    return null;
+  }
+}
+
 async function exportPng() {
   toast('Generando PNG a 300 ppp…', 'info', 20000);
   try {
@@ -190,6 +204,7 @@ const commands = {
   example: () => { if (confirmDiscard()) { const ex = exampleProject(); setSelectedSticker(null); loadProject(ex.state, ex.assets); } },
   'export-pdf': exportPdf,
   'export-png': exportPng,
+  'export-tray': exportTray,
   'export-labels': () => { showTab('label'); return exportLabelsPdf(false); },
   undo: () => undo(),
   redo: () => redo(),
@@ -407,7 +422,7 @@ async function start() {
   }
   if (smoke) {
     const { runSmoke } = await import('./smoke.js');
-    runSmoke({ commands, showTab, exportPdf, exportPng, commit, openPaste, exportLabelsPdf, exportLabelPng });
+    runSmoke({ commands, showTab, exportPdf, exportPng, commit, openPaste, exportLabelsPdf, exportLabelPng, exportTray });
   }
 }
 

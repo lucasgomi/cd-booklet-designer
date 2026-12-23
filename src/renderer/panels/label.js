@@ -268,23 +268,36 @@ function drawMap() {
     return e;
   };
   add('rect', { x: 0, y: 0, width: w, height: hh, class: 'page' });
+  // Flecha de la parte de arriba de la hoja (la misma que se imprime).
+  const arrow = add('text', { x: w / 2, y: 9, 'text-anchor': 'middle', class: 'arrow' });
+  arrow.textContent = '▲ ARRIBA';
+  const used = sheet.used || [];
   sheet.slots.forEach((s, i) => {
     const on = sheet.selected.includes(i);
-    const g = add('g', { class: `slot${on ? ' on' : ''}`, 'data-slot': i });
+    const gone = used.includes(i);
+    const g = add('g', { class: `slot${on ? ' on' : ''}${gone ? ' used' : ''}`, 'data-slot': i });
     add('circle', { cx: s.x, cy: s.y, r: sheet.diameter / 2 }, g);
     add('circle', { cx: s.x, cy: s.y, r: sheet.hole / 2, class: 'hole' }, g);
     const t = add('text', { x: s.x, y: s.y + sheet.hole / 2 + 14, 'text-anchor': 'middle' }, g);
-    t.textContent = on ? `${i + 1} ✓` : String(i + 1);
+    t.textContent = gone ? `${i + 1} usada` : on ? `${i + 1} ✓` : String(i + 1);
     g.addEventListener('click', () => {
-      sheet.selected = on ? sheet.selected.filter((x) => x !== i) : [...sheet.selected, i].sort();
+      if (gone) {
+        if (!confirm(`La pegatina ${i + 1} está marcada como usada. ¿Volver a dejarla libre?`)) return;
+        sheet.used = used.filter((x) => x !== i);
+      } else {
+        sheet.selected = on ? sheet.selected.filter((x) => x !== i) : [...sheet.selected, i].sort();
+      }
       saveSheet();
       drawMap();
     });
   });
   const n = sheet.selected.length;
-  mapHost.replaceChildren(svg, h('p', { class: 'help', text: n
-    ? `Se imprimirá en: ${sheet.selected.map((i) => i + 1).join(', ')}. Pincha los círculos para elegir dónde (por ejemplo, las que te queden libres en una hoja ya empezada).`
-    : 'Pincha un círculo para elegir en qué pegatina de la hoja imprimir.' }));
+  const free = sheet.slots.length - used.length;
+  mapHost.replaceChildren(svg, h('p', { class: 'help', text: [
+    n ? `Se imprimirá en: ${sheet.selected.map((i) => i + 1).join(', ')}.` : 'Pincha un círculo para elegir en qué pegatina imprimir.',
+    used.length ? `Usadas: ${used.map((i) => i + 1).join(', ')} (quedan ${free} libres; no se imprime en ellas).` : '',
+    sheet.rotated ? 'Hoja girada 180°: cada pegatina se coloca en su sitio aunque la metas al revés.' : '',
+  ].filter(Boolean).join(' ') }));
 }
 
 function payload(extra = {}) {
@@ -299,7 +312,8 @@ export async function exportLabelsPdf(test = false) {
   try {
     const res = await window.api.exportLabels(payload(), { test });
     if (!res) { toast('Exportación cancelada.'); return null; }
-    toast(res.path ? 'PDF guardado. Imprime al 100 % / tamaño real, sin «ajustar a la página».' : 'En el diálogo de imprimir elige «Guardar como PDF» (o tu impresora), escala 100 % / tamaño real y sin márgenes.', 'ok', 9000);
+    const tip = test ? '' : ' Cuando las imprimas, pulsa «Marcar elegidas como usadas» para no repetir hueco.';
+    toast((res.path ? 'PDF guardado. Imprime al 100 % / tamaño real, sin «ajustar a la página».' : 'En el diálogo de imprimir elige «Guardar como PDF» (o tu impresora), escala 100 % / tamaño real y sin márgenes.') + tip, 'ok', 10000);
     if (!(await window.api.smokeDir())) window.api.showInFolder(res.path);
     return res;
   } catch (err) {
@@ -366,7 +380,12 @@ function backgroundSection(L) {
       { value: 'rings', label: 'Anillos de dos colores' },
       { value: 'rainbow', label: 'Arcoíris' },
       { value: 'holo', label: 'Holográfico' },
+      { value: 'scene', label: 'Escena pintada (rock transgresivo)' },
     ], (v) => setL((l) => { l.background = v; }, { rebuild: true }))),
+    kind === 'scene' ? row('Escena', select(L.scene || 'carretera', [
+      { value: 'carretera', label: 'Carretera del desierto' }, { value: 'luna-llena', label: 'Luna llena' }, { value: 'hongo', label: 'Hongo atómico' },
+      { value: 'naif', label: 'Pintura naíf' }, { value: 'alambrada', label: 'Alambrada' }, { value: 'arbol-rojo', label: 'Árbol rojo' }, { value: 'ley-latina', label: 'Papel de «Ley latina»' },
+    ], (v) => setL((l) => { l.scene = v; }, { rebuild: true })), { help: 'Usa los colores de esa plantilla (cámbialos en Diseño con la plantilla elegida).' }) : null,
     kind === 'image' ? h('div', { class: 'toolbar' },
       button(L.image ? 'Cambiar imagen…' : 'Subir imagen…', async () => {
         const [f] = await pickImages();
@@ -524,8 +543,22 @@ export function renderLabelPanel(root) {
     })),
     mapHost,
     h('div', { class: 'toolbar' },
-      button('Todas', () => { sheet.selected = sheet.slots.map((_, i) => i); saveSheet(); drawMap(); }),
-      button('Ninguna', () => { sheet.selected = []; saveSheet(); drawMap(); })),
+      button('Todas las libres', () => { sheet.selected = sheet.slots.map((_, i) => i).filter((i) => !(sheet.used || []).includes(i)); saveSheet(); drawMap(); }),
+      button('Ninguna', () => { sheet.selected = []; saveSheet(); drawMap(); }),
+      button('Marcar elegidas como usadas', () => {
+        if (!sheet.selected.length) { toast('Elige primero las pegatinas que ya has impreso.', 'warn'); return; }
+        sheet.used = [...new Set([...(sheet.used || []), ...sheet.selected])].sort();
+        sheet.selected = [];
+        saveSheet();
+        drawMap();
+        toast('Marcadas como usadas: la próxima vez no se imprimirá en ellas.', 'ok');
+      }, { title: 'Después de imprimir, para recordar qué pegatinas de la hoja ya has gastado' }),
+      button('Hoja nueva', () => { sheet.used = []; saveSheet(); drawMap(); }, { title: 'Vuelve a dejar todas las pegatinas libres' })),
+    row('Cómo meterás la hoja en la impresora', select(sheet.rotated ? 'rotated' : 'normal', [
+      { value: 'normal', label: 'Normal: con la flecha «▲ ARRIBA» como la primera vez' },
+      { value: 'rotated', label: 'Girada 180°: con la flecha al revés' },
+    ], (v) => { sheet.rotated = v === 'rotated'; saveSheet(); drawMap(); }), { help: 'Al imprimir se marca la parte de arriba de la hoja con una flecha y cada pegatina con su número (en el agujero, que se tira). Si al volver a usar la hoja la metes al revés, elige «Girada 180°»: cada pegatina caerá en su sitio y saldrá derecha.' }),
+    h('div', { class: 'field' }, toggle(sheet.marks !== false, (v) => { sheet.marks = v; saveSheet(); }, 'Imprimir la flecha y los números de las pegatinas')),
     h('details', { class: 'label-measures' },
       h('summary', { text: 'Medidas de la hoja (por si tu marca es distinta)' }),
       h('p', { class: 'help', text: 'Mide con una regla tu hoja: el diámetro de la pegatina, el del agujero y dónde está el centro de cada disco (desde el borde izquierdo y desde arriba).' }),

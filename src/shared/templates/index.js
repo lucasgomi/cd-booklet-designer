@@ -35,6 +35,22 @@ import collageLs from './collage-ls.js';
 import pop3d from './pop3d.js';
 import comic from './comic.js';
 import goldRecord from './gold-record.js';
+import rockDuroTpl from './rock-duro.js';
+import heavyTpl from './heavy.js';
+import movidaTpl from './movida.js';
+import popModernoTpl from './pop-moderno.js';
+import flamencoTpl from './flamenco.js';
+import urbanoTpl from './urbano.js';
+import jazzTpl from './jazz.js';
+import raveTpl from './rave.js';
+import lofiTpl from './lofi.js';
+import westernTpl from './western.js';
+import clasicaTpl from './clasica.js';
+import hiphop90Tpl from './hiphop90.js';
+import indieTpl from './indie.js';
+import boleroTpl from './bolero.js';
+import verbenaTpl from './verbena.js';
+import transgresivo from './transgresivo.js';
 import boarding from './boarding.js';
 import gameboy from './gameboy.js';
 import postcard from './postcard.js';
@@ -42,7 +58,9 @@ import menu from './menu.js';
 
 // `category` (opcional) agrupa las plantillas en la interfaz.
 export const TEMPLATES = [headerList, ticket, twoColumns, setlist, lineup, terminal, notes, coquette, acid, bookIndex, playlist, y2k, vinyl, cassette, polaroid,
-  fanzine, brutalist, artdeco, synthwave, bauhaus, newspaper, boarding, gameboy, postcard, menu, trapGotico, flyerBarrio, radioPop, collageLs, pop3d, comic, goldRecord];
+  fanzine, brutalist, artdeco, synthwave, bauhaus, newspaper, boarding, gameboy, postcard, menu, trapGotico, flyerBarrio, radioPop, collageLs, pop3d, comic, goldRecord,
+  rockDuroTpl, heavyTpl, movidaTpl, popModernoTpl, flamencoTpl, urbanoTpl, jazzTpl, raveTpl, lofiTpl, westernTpl, clasicaTpl, hiphop90Tpl, indieTpl, boleroTpl, verbenaTpl,
+  ...transgresivo];
 
 export function templateCategories() {
   const groups = new Map();

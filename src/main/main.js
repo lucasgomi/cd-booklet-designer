@@ -77,6 +77,7 @@ function buildMenu() {
       { label: 'Exportar PDF (A4, tamaño real)…', accelerator: 'CmdOrCtrl+P', click: () => send('export-pdf') },
       { label: 'Exportar PNG (300 ppp)…', accelerator: 'CmdOrCtrl+Shift+P', click: () => send('export-png') },
       { label: 'Exportar pegatinas del CD (PDF)…', click: () => send('export-labels') },
+      { label: 'Exportar trasera de caja normal (PDF)…', click: () => send('export-tray') },
       { type: 'separator' },
       { role: 'quit', label: 'Salir' },
     ] },
@@ -169,7 +170,7 @@ async function renderJob(payload, { offscreen = false, width = 1200, height = 90
 }
 
 async function exportPdf(payload, filePath) {
-  const win = await renderJob({ ...payload, mode: 'pdf' });
+  const win = await renderJob({ ...payload, mode: payload.mode === 'tray' ? 'tray' : 'pdf' });
   try {
     const pdf = await win.webContents.printToPDF({
       landscape: true,
@@ -331,10 +332,17 @@ ipcMain.handle('export:png', async (_e, payload) => {
 });
 
 ipcMain.handle('export:labels', async (_e, payload, { test = false } = {}) => {
-  const name = test ? 'hoja-de-prueba-pegatinas' : `${safeName(payload.suggestedName) || 'disco'} - pegatina`;
+  const name = test ? `hoja-de-prueba-pegatinas${payload.sheet?.rotated ? '-girada' : ''}` : `${safeName(payload.suggestedName) || 'disco'} - pegatina`;
   const file = await askSavePath(test ? 'Hoja de prueba' : 'Exportar pegatinas', `${name}.pdf`, [{ name: 'PDF', extensions: ['pdf'] }]);
   if (!file) return null;
   await exportLabels(payload, file, test);
+  return { path: file };
+});
+
+ipcMain.handle('export:tray', async (_e, payload) => {
+  const file = await askSavePath('Exportar trasera', `${safeName(payload.suggestedName) || 'disco'} - trasera.pdf`, [{ name: 'PDF', extensions: ['pdf'] }]);
+  if (!file) return null;
+  await exportPdf({ ...payload, mode: 'tray' }, file);
   return { path: file };
 });
 

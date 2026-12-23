@@ -165,6 +165,45 @@ Pop y objetos:
 32. **Disco de oro**: certificado enmarcado con el disco dorado y la lista
     grabada en una placa. Estilos Oro, Platino, Diamante y Terciopelo rojo.
 
+Carátula + lista (cada una diseña también la portada del librito, a juego):
+
+33. **Rock duro**: negro sucio, letras de estarcido, cinta y rayones.
+34. **Heavy metal**: logo cromado con resplandor de fuego, rayos y llamas.
+35. **Movida 80**: pop español de los 80, con formas tipo Memphis y pastel.
+36. **Pop**: manchas de color difuminadas, título enorme y panel de cristal.
+37. **Flamenco**: lunares, rojo y negro, cartel antiguo y rúbrica; abanico
+    en la portada.
+38. **Urbano**: reguetón y trap latino, con cromado Y2K, neón y destellos.
+39. **Jazz**: bloques de color plano y letra condensada enorme.
+40. **Rave**: electrónica, con rejilla en perspectiva y verde ácido.
+41. **Lo-fi**: atardecer y ventana con luna y estrellas.
+42. **Country**: papel de estraza y cartel del oeste con doble marco.
+43. **Clásica**: marfil, marco dorado y números romanos.
+44. **Hip hop 90**: bloques de color con borde grueso y firma a rotulador.
+45. **Indie**: foto con borde blanco y grano (la imagen de fondo del
+    proyecto), título a mano.
+46. **Bolero**: cartel latino antiguo con rayos y trama de imprenta.
+47. **Verbena**: fiesta de pueblo con guirnaldas de banderines.
+
+Todas traen 4 estilos de color incluidos.
+
+Rock transgresivo (inspiradas en las portadas del rock urbano de los 90,
+con logo escrito a brocha, carátula y contracarátula):
+
+48. **Carretera del desierto**: atardecer dorado, carretera recta hasta el
+    horizonte y postes de teléfono.
+49. **Luna llena**: noche violeta con una luna enorme, estrellas y colinas.
+50. **Ley latina**: papel gris con un bloque de texto en latín (Cicerón) y
+    letra clásica; el texto se puede cambiar.
+51. **Hongo atómico**: una explosión en forma de hongo sobre un horizonte en
+    llamas.
+52. **Pintura naíf**: atardecer psicodélico pintado a mano, sol con rayos y
+    marco de ladrillo.
+53. **Alambrada**: foto sepia detrás de una alambrada y rotulación roja.
+54. **Árbol rojo**: un árbol desnudo sobre un cielo encendido.
+
+Cada una trae 4 estilos de color.
+
 Cada plantilla trae **estilos incluidos**: combinaciones de colores y
 letras que se aplican con un clic y se deshacen con Ctrl+Z.
 
@@ -189,6 +228,20 @@ de sus campos está vacío u oculto. Por ejemplo, con
 *Mis plantillas* guarda tus ajustes visuales para reutilizarlos en otros
 discos. También se pueden exportar e importar como archivo
 `.cdtemplate`.
+
+**Portada del librito**
+- En «Librito» se elige la portada: *Automática* (tu imagen si la subes; si
+  no, la del diseño), *La que diseña la plantilla* o *Tu imagen*.
+- Las plantillas de «Carátula + lista» traen su portada diseñada a juego.
+  Las demás generan una portada tipográfica con sus colores y su letra.
+
+**Trasera para caja normal**
+- Para las cajas de CD normales (no slim): la trasera de la bandeja, de
+  151 × 118 mm con los dos lomos.
+- Usa la plantilla y la lista del librito; los lomos llevan el artista y
+  el título con sus colores.
+- Se exporta en PDF A4 a tamaño real, con marcas de corte y de pliegue de
+  los lomos.
 
 **Imágenes**
 - Imagen de fondo de la cabecera, o del fondo del ticket, con encuadre y
@@ -251,13 +304,15 @@ discos. También se pueden exportar e importar como archivo
 - **Estilos rápidos** para empezar: Portada, CD-R a rotulador, Vinilo,
   Degradado, Minimal, Lista en anillo, Neón, Retro 70s, Arcoíris,
   Holográfico, Gótico, Brutalista, Pop 3D, Cómic, Retro 3D, Isométrico,
+  Carretera, Luna llena, Hongo atómico, Pintura naíf, Árbol rojo, Ley latina,
   Disco con foto y Estilo de la plantilla.
 - **Fondo**:
   - Fuentes: la portada, una imagen tuya (con zoom y posición), el estilo
     de la plantilla, un color liso o un degradado (lineal, del centro o
     cónico).
   - Acabados: CD-R plateado, vinilo con surcos, rayos de sol de los 70,
-    anillos de dos colores, arcoíris u holográfico.
+    anillos de dos colores, arcoíris, holográfico o una escena pintada de
+    las plantillas «Rock transgresivo».
   - Se puede oscurecer para que los textos se lean bien.
 - **Textos**: tantos como quieras, rectos o en curva (arriba o abajo).
   - Cada uno con su tipografía, grosor, tamaño, color, opacidad, mayúsculas,
@@ -272,6 +327,12 @@ discos. También se pueden exportar e importar como archivo
   - Formatos: A4 con 3 (en zigzag), 2 o 1 disco por hoja, y Carta con 2.
   - Pinchando en el dibujo de la hoja eliges en qué pegatinas imprimir, por
     ejemplo las que te queden libres en una hoja empezada.
+  - **Hojas empezadas**: tras imprimir, *Marcar elegidas como usadas*. La
+    app las recuerda y no vuelve a imprimir en ellas hasta *Hoja nueva*.
+  - **Orientación**: se imprime una flecha «▲ ARRIBA DE LA HOJA» en el
+    margen y el número de cada pegatina en su agujero (zona que se tira).
+    Si al volver a meter la hoja la flecha queda al revés, elige *Girada
+    180°*: cada pegatina se imprime en su sitio y del derecho.
   - Si tu marca coloca los discos en otro sitio, puedes cambiar las medidas.
   - Calibración de la impresora y sangrado.
   - Hoja de prueba con sólo los contornos, para comprobarlo a contraluz.

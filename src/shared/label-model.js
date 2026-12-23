@@ -39,7 +39,8 @@ export function newLabelText(over = {}) {
 export function defaultLabel() {
   return {
     v: 2,
-    background: 'cover', // cover (si no hay, template) | template | image | color | gradient | cdr | vinyl | rays | rings | rainbow | holo
+    background: 'cover', // cover (si no hay, template) | template | image | color | gradient | cdr | vinyl | rays | rings | rainbow | holo | scene
+    scene: 'carretera',  // con background 'scene': una de las escenas de «Rock transgresivo»
     color: '#111111',
     color2: '#FF3EA5',
     gradient: 'linear',  // linear | radial | conic
@@ -201,6 +202,27 @@ export const LABEL_PRESETS = [
     make: () => ({ background: 'color', color: '#14122B', dim: 0, texts: [
       newLabelText({ text: '{titulo}', font: 'Nabla', weight: 400, size: 24, color: '#FFFFFF', outline: false, x: 0, y: -32 }),
       newLabelText({ text: '{artista}', path: 'bottom', font: 'Tilt Neon', weight: 400, size: 10, color: '#FFFFFF', outline: false, glow: 0.6, glowColor: '#7FD3FF', offset: 6 }),
+    ] }),
+  },
+  ...[
+    ['carretera', 'Carretera', '#FFFFFF', '#3A2A1E'],
+    ['luna-llena', 'Luna llena', '#FFFFFF', '#1A1033'],
+    ['hongo', 'Hongo atómico', '#FFE9B0', '#2A0A04'],
+    ['naif', 'Pintura naíf', '#FFFFFF', '#7A1E3A'],
+    ['arbol-rojo', 'Árbol rojo', '#FFE9C8', '#2A0608'],
+  ].map(([scene, name, color, edge]) => ({
+    id: `escena-${scene}`, name,
+    make: () => ({ background: 'scene', scene, dim: 0, texts: [
+      newLabelText({ text: '{artista}', path: 'top', font: 'Kaushan Script', weight: 400, size: 17, color, outline: true, outlineColor: edge, outlineWidth: 0.12, effect: 'shadow', effectColor: edge, effectDepth: 0.6, offset: 5 }),
+      newLabelText({ text: '{titulo}', path: 'bottom', font: 'Special Elite', weight: 400, size: 8, color, outline: true, outlineColor: edge, outlineWidth: 0.18, spacing: 0.2, uppercase: true, offset: 6 }),
+    ] }),
+  })),
+  {
+    id: 'ley-latina', name: 'Ley latina',
+    make: () => ({ background: 'color', color: '#D8D4CC', dim: 0, edge: { show: true, color: '#2A2724', width: 0.3, inset: 3 }, texts: [
+      newLabelText({ text: 'Est enim, iudices, haec non scripta, sed nata lex; quam non didicimus, accepimus, legimus', path: 'top', font: 'Cormorant Garamond', weight: 500, size: 7, color: '#2A2724', outline: false, offset: 6, spacing: 0.05 }),
+      newLabelText({ text: '{titulo}', font: 'Cormorant Garamond', weight: 700, size: 14, color: '#2A2724', outline: false, uppercase: true, spacing: 0.15, x: 0, y: -30 }),
+      newLabelText({ text: '{artista}', font: 'Cormorant Garamond', weight: 500, size: 10, color: '#7A1E1E', outline: false, italic: true, x: 0, y: 30 }),
     ] }),
   },
   {

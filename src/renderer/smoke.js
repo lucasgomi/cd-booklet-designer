@@ -45,7 +45,7 @@ async function runLong(n, showTab) {
   await window.api.smokeDone(report);
 }
 
-export async function runSmoke({ commands, showTab, exportLabelsPdf, exportLabelPng }) {
+export async function runSmoke({ commands, showTab, exportLabelsPdf, exportLabelPng, exportTray }) {
   const longN = await window.api.smokeLong();
   if (longN) { window.confirm = () => true; await wait(1200); await runLong(longN, showTab); return; }
   const report = { steps: [], errors: [] };
@@ -101,21 +101,46 @@ export async function runSmoke({ commands, showTab, exportLabelsPdf, exportLabel
   });
   await exp('pdf', 'librito');
   await exp('png', 'librito');
+  report.steps.push({ name: 'export-trasera', ok: !!(await exportTray()) });
+  await step('07a-trasera', () => document.querySelector('.tray-preview')?.scrollIntoView({ block: 'center' }));
   // Pegatina del CD: pestaña, hoja de 3 (eligiendo la 2 y la 3), prueba y PNG.
   await step('07b-pegatina', async () => {
-    localStorage.removeItem('cdb.labelSheet');
     showTab('label');
     await wait(300);
-    document.querySelectorAll('.label-map .slot')[0].dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    // Empezar siempre igual: hoja A4 de 3, nueva, sin elegir nada y sin girar.
+    const fmt = [...document.querySelectorAll('#tab-label select')].find((x) => [...x.options].some((o) => o.value === 'a4-3'));
+    fmt.value = 'a4-3';
+    fmt.dispatchEvent(new Event('change'));
+    await wait(300);
+    const slots = () => document.querySelectorAll('.label-map .slot');
+    slots()[0].dispatchEvent(new MouseEvent('click', { bubbles: true })); // la 1 viene elegida: se quita
     await wait(100);
-    document.querySelectorAll('.label-map .slot')[1].dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    slots()[1].dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await wait(100);
-    document.querySelectorAll('.label-map .slot')[2].dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    slots()[2].dispatchEvent(new MouseEvent('click', { bubbles: true }));
   });
   report.labelSlots = JSON.parse(localStorage.getItem('cdb.labelSheet') || '{}').selected;
   report.steps.push({ name: 'export-pegatinas-pdf', ok: !!(await exportLabelsPdf(false)) });
   report.steps.push({ name: 'export-pegatinas-prueba', ok: !!(await exportLabelsPdf(true)) });
   report.steps.push({ name: 'export-pegatina-png', ok: !!(await exportLabelPng()) });
+  // Hoja empezada: 2 y 3 usadas, imprimir en la 1 con la hoja girada 180°.
+  {
+    const btn = (re) => [...document.querySelectorAll('#tab-label button')].find((b) => re.test(b.textContent));
+    btn(/Marcar elegidas como usadas/).click();
+    await wait(200);
+    document.querySelectorAll('.label-map .slot')[0].dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await wait(200);
+    const sel = [...document.querySelectorAll('#tab-label select')].find((x) => [...x.options].some((o) => o.value === 'rotated'));
+    sel.value = 'rotated';
+    sel.dispatchEvent(new Event('change'));
+    await wait(300);
+    const { sheetConfig } = await import('./panels/label.js');
+    report.sheetRotated = { ...sheetConfig(), slots: undefined, page: undefined };
+    const base = { state: store.state, assets: usedAssets(), sheet: sheetConfig() };
+    report.steps.push({ name: 'export-pegatinas-girada', ok: !!(await window.api.exportLabels({ ...base, suggestedName: 'girada' })) });
+    report.steps.push({ name: 'export-pegatinas-girada-prueba', ok: !!(await window.api.exportLabels({ ...base, suggestedName: 'girada' }, { test: true })) });
+    await step('07b2-hoja-usada', () => document.querySelector('.label-map')?.scrollIntoView({ block: 'center' }));
+  }
   // Estilos rápidos de la pegatina: un PNG de cada uno.
   const { LABEL_PRESETS, applyLabelPreset, normalizeLabel } = await import('../shared/disc-label.js');
   const sheetCfg = () => JSON.parse(localStorage.getItem('cdb.labelSheet'));
@@ -202,7 +227,9 @@ export async function runSmoke({ commands, showTab, exportLabelsPdf, exportLabel
   commit((s) => { s.booklet.enabled = false; s.images.stickers = []; s.colorByGroup = false; }, { rebuild: true });
   const only = (await window.api.smokeOnly?.()) || null;
   const ids = ['two-columns', 'setlist', 'lineup', 'terminal', 'notes', 'coquette', 'acid', 'book-index', 'playlist', 'y2k', 'vinyl', 'cassette', 'polaroid',
-    'fanzine', 'brutalist', 'artdeco', 'synthwave', 'bauhaus', 'newspaper', 'boarding', 'gameboy', 'postcard', 'menu', 'trap-gotico', 'flyer-barrio', 'radio-pop', 'collage-ls', 'pop3d', 'comic', 'gold-record'];
+    'fanzine', 'brutalist', 'artdeco', 'synthwave', 'bauhaus', 'newspaper', 'boarding', 'gameboy', 'postcard', 'menu', 'trap-gotico', 'flyer-barrio', 'radio-pop', 'collage-ls', 'pop3d', 'comic', 'gold-record',
+    'rock-duro', 'heavy', 'movida', 'pop-moderno', 'flamenco', 'urbano', 'jazz', 'rave', 'lofi', 'western', 'clasica', 'hiphop90', 'indie', 'bolero', 'verbena',
+    'carretera', 'luna-llena', 'ley-latina', 'hongo', 'naif', 'alambrada', 'arbol-rojo'];
   for (const id of only || ids) {
     await step(`09-${id}`, () => { switchTemplate(id); showTab('design'); });
     report[`overflow-${id}`] = lastAnalysis;
@@ -213,6 +240,13 @@ export async function runSmoke({ commands, showTab, exportLabelsPdf, exportLabel
     await wait(500);
     report[`overflow-${id}-preset`] = lastAnalysis;
     await exp('png', `plantilla-${id}-${preset.name}`);
+    // Librito completo: la portada que diseña la plantilla (o la genérica).
+    if (tpl.renderCover || ['header-list', 'synthwave'].includes(id)) { // eslint-disable-line
+      commit((s) => { s.booklet = { ...s.booklet, enabled: true, coverMode: 'design' }; }, { rebuild: true });
+      await wait(400);
+      await exp('png', `librito-${id}`);
+      commit((s) => { s.booklet = { ...s.booklet, enabled: false }; }, { rebuild: true });
+    }
   }
   // Audios: dos WAV de silencio (2 s y 3,5 s) → canciones con su duración.
   {

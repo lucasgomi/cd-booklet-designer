@@ -28,6 +28,7 @@ contextBridge.exposeInMainWorld('api', {
   exportPng: invoke('export:png'),
   exportLabels: invoke('export:labels'),
   exportLabelPng: invoke('export:label-png'),
+  exportTray: invoke('export:tray'),
   showInFolder: invoke('shell:show'),
   openPath: invoke('shell:open'),
   listTemplates: invoke('templates:list'),

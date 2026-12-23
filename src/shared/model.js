@@ -39,7 +39,7 @@ export function defaultState() {
       cover: null,
       stickers: [],           // { id, asset, x, y, w, rot, shadow, flip }
     },
-    booklet: { enabled: false, coverSide: 'right' },
+    booklet: { enabled: false, coverSide: 'right', coverMode: 'auto' }, // coverMode: auto | design | image
     label: defaultLabel(),    // pegatina del disco
     autoFit: true,          // reducir la letra de la lista si no cabe
     customFonts: [],          // familias de Google Fonts cargadas en línea
