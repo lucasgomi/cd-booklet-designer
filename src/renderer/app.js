@@ -12,6 +12,7 @@ import { renderBookletPanel } from './panels/booklet.js';
 import { renderGalleryPanel } from './panels/gallery.js';
 import { renderLabelPanel, refreshLabelPreview, exportLabelsPdf, exportLabelPng } from './panels/label.js';
 import { initPreview, schedule, fit, zoomIn, zoomOut, toggleSafe, markTrackRows, fitScale, fitCols } from './preview.js';
+import { renderBurnPanel, addBurnDrop } from './panels/burn.js';
 import { exampleProject } from './example.js';
 import { toast } from './ui.js';
 import { openAbout } from './about.js';
@@ -30,6 +31,7 @@ const panels = {
   images: () => renderImagesPanel($('tab-images')),
   booklet: () => renderBookletPanel($('tab-booklet'), { exportPdf, exportPng, exportTray }),
   label: () => renderLabelPanel($('tab-label')),
+  burn: () => renderBurnPanel($('tab-burn'), $('burn-stage'), { showTab: (n) => showTab(n) }),
 };
 // Qué paneles dependen de cada tipo de cambio.
 const REBUILD = {
@@ -89,6 +91,10 @@ export function showTab(name) {
   const labelMode = name === 'label';
   document.body.classList.toggle('label-mode', labelMode);
   $('label-stage').hidden = !labelMode;
+  // En «Grabar» la vista previa grande es la lista de canciones.
+  const burnMode = name === 'burn';
+  document.body.classList.toggle('burn-mode', burnMode);
+  $('burn-stage').hidden = !burnMode;
   if (labelMode) requestAnimationFrame(refreshLabelPreview); else schedule();
   if (name === 'gallery' && galleryStale) {
     galleryStale = false;
@@ -264,6 +270,7 @@ function setupDrop() {
     e.preventDefault();
     depth = 0;
     overlay.hidden = true;
+    if (document.body.classList.contains('burn-mode')) { addBurnDrop(e.dataTransfer); return; }
     const files = [...e.dataTransfer.files];
     const ext = (f) => f.name.toLowerCase().split('.').pop();
     const project = files.find((f) => ext(f) === 'cdbook');

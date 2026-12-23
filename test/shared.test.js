@@ -248,3 +248,106 @@ test('herramientas para los títulos', async () => {
 test('abreviatura sin «the» tras «Live at»', () => {
   assert.equal(abbreviationCandidates('Luces (Live at the Royal Albert Hall)')[0], 'Luces (Royal Albert Hall)');
 });
+
+test('duración leyendo sólo las cabeceras (8 formatos)', async () => {
+  const fs = await import('node:fs');
+  const { audioDuration } = await import('../src/shared/audio-duration.js');
+  const dir = new URL('./fixtures/', import.meta.url);
+  for (const f of ['tono.wav', 'tono.aiff', 'tono.flac', 'tono-cbr.mp3', 'tono-vbr.mp3', 'tono.m4a', 'tono.ogg', 'tono.opus']) {
+    const buf = fs.readFileSync(new URL(f, dir));
+    const d = await audioDuration(async (o, l) => new Uint8Array(buf.subarray(o, o + l)), buf.length);
+    assert.ok(d != null && Math.abs(d - 1.5) < 0.15, `${f}: ${d}`);
+  }
+});
+
+test('CD de audio: WAV con etiquetas, nombres y reparto en discos', async () => {
+  const { encodeWav, layoutDiscs, wavNames, m3u, cue } = await import('../src/shared/audio-cd.js');
+  const { readAudioTags } = await import('../src/shared/audio-tags.js');
+  const { audioDuration } = await import('../src/shared/audio-duration.js');
+  const ch = [new Float32Array(44100), new Float32Array(44100)];
+  const wav = encodeWav(ch, 44100, { title: 'Canción Ñ', artist: 'Artista X', album: 'Disco', year: '2026', track: 3 });
+  const read = async (o, l) => wav.subarray(o, o + l);
+  const tags = await readAudioTags(read, wav.length);
+  assert.equal(tags.title, 'Canción Ñ');
+  assert.equal(tags.artist, 'Artista X');
+  assert.equal(tags.album, 'Disco');
+  assert.equal(tags.track, 3);
+  assert.ok(Math.abs((await audioDuration(read, wav.length)) - 1) < 0.01);
+  // 3 canciones de 30 min con CDs de 80 min: 2 en el primero, 1 en el segundo.
+  const items = [1, 2, 3].map((n) => ({ title: `T${n}`, duration: 1800 }));
+  const discs = layoutDiscs(items, { limitSec: 4800, gapSec: 2 });
+  assert.deepEqual(discs.map((d) => d.items.length), [2, 1]);
+  assert.equal(discs[0].total, 3602);
+  const one = layoutDiscs(items, { limitSec: 4800, gapSec: 2, split: false });
+  assert.deepEqual(one[0].items.map((i) => i.over), [false, false, true]);
+  assert.deepEqual(wavNames([{ title: 'Uno' }, { title: 'uno' }, { title: 'A/B' }]), ['Uno.wav', 'uno (2).wav', 'A B.wav']);
+  assert.deepEqual(wavNames([{ title: 'Uno' }], true), ['01 - Uno.wav']);
+  assert.ok(m3u([{ title: 'Uno', artist: 'X', duration: 61 }]).includes('#EXTINF:61,X - Uno'));
+  assert.ok(cue([{ title: 'Uno' }, { title: 'Dos' }]).includes('FILE "Dos.wav" WAVE'));
+});
+
+test('herramientas para canciones descargadas', async () => {
+  const { SONG_TOOLS } = await import('../src/shared/audio-cd.js');
+  assert.equal(SONG_TOOLS.clean({ title: 'Canción Bonita (Official Music Video) [HD]' }).title, 'Canción Bonita');
+  assert.equal(SONG_TOOLS.clean({ title: 'Otra (Videoclip Oficial) | Canal Música' }).title, 'Otra');
+  assert.equal(SONG_TOOLS.clean({ title: 'Tema (Remix) (Letra)' }).title, 'Tema (Remix)');
+  assert.deepEqual(SONG_TOOLS.split({ title: 'Grupo Inventado - Mi Canción (Audio)' }), { artist: 'Grupo Inventado', title: 'Mi Canción' });
+  assert.deepEqual(SONG_TOOLS.split({ title: 'Solo', artist: '', file: '03 - Grupo - Tema_Uno.mp3' }), { artist: 'Grupo', title: 'Tema Uno' });
+  assert.equal(SONG_TOOLS.cleanArtist({ artist: 'Artista de Ejemplo - Topic' }).artist, 'Artista de Ejemplo');
+  assert.equal(SONG_TOOLS.cleanArtist({ artist: 'ArtistaVEVO' }).artist, 'Artista');
+});
+
+test('etiquetas de M4A, OGG, Opus y género', async () => {
+  const fs = await import('node:fs');
+  const { readAudioTags } = await import('../src/shared/audio-tags.js');
+  for (const f of ['tono.flac', 'tono-cbr.mp3', 'tono.m4a', 'tono.ogg', 'tono.opus']) {
+    const buf = fs.readFileSync(new URL(`./fixtures/${f}`, import.meta.url));
+    const t = await readAudioTags(async (o, l) => new Uint8Array(buf.subarray(o, o + l)), buf.length);
+    assert.equal(t.title, `Título ${f}`, f);
+    assert.equal(t.artist, 'Artista Ñ', f);
+    assert.equal(t.albumArtist, 'Varios', f);
+    assert.equal(t.genre, 'Rock', f);
+    assert.equal(t.track, 4, f);
+  }
+});
+
+test('nombres y listas en Windows-1252', async () => {
+  const { toCp1252, cp1252Safe, wavNames } = await import('../src/shared/audio-cd.js');
+  assert.deepEqual([...toCp1252('Ñá€—')], [0xd1, 0xe1, 0x80, 0x97]);
+  assert.equal(cp1252Safe('Ćaćak 🎵 Ł'), 'Cacak _ _');
+  assert.deepEqual(wavNames([{ title: 'Uno', artist: 'Grupo' }], false, true), ['Grupo - Uno.wav']);
+});
+
+test('ZIP sin compresión que se puede abrir', async () => {
+  const { zipParts, crc32 } = await import('../src/shared/zip.js');
+  assert.equal(crc32(new TextEncoder().encode('123456789')), 0xcbf43926);
+  const data = new Uint8Array([1, 2, 3]);
+  const zip = Buffer.concat(zipParts([{ name: 'CD 1/Canción.wav', data }, { name: 'b.m3u', data: new Uint8Array(0) }]));
+  // Fin del ZIP: número de entradas y directorio central.
+  const end = zip.length - 22;
+  assert.equal(zip.readUInt32LE(end), 0x06054b50);
+  assert.equal(zip.readUInt16LE(end + 10), 2);
+  let p = zip.readUInt32LE(end + 16);
+  const names = [];
+  for (let i = 0; i < 2; i += 1) {
+    assert.equal(zip.readUInt32LE(p), 0x02014b50);
+    const len = zip.readUInt16LE(p + 28);
+    names.push(zip.subarray(p + 46, p + 46 + len).toString('utf8'));
+    const local = zip.readUInt32LE(p + 42);
+    assert.equal(zip.readUInt32LE(local), 0x04034b50);
+    assert.equal(zip.readUInt32LE(p + 16), zip.readUInt32LE(local + 14)); // mismo CRC
+    p += 46 + len;
+  }
+  assert.deepEqual(names, ['CD 1/Canción.wav', 'b.m3u']);
+  assert.equal(zip.readUInt32LE(14), crc32(data)); // CRC de la primera entrada
+});
+
+test('AIFF sin comprimir', async () => {
+  const fs = await import('node:fs');
+  const { decodeAiff } = await import('../src/shared/audio-cd.js');
+  const r = decodeAiff(new Uint8Array(fs.readFileSync(new URL('./fixtures/tono.aiff', import.meta.url))));
+  assert.equal(r.rate, 22050);
+  assert.equal(r.channels.length, 1);
+  assert.equal(r.channels[0].length, 33075);
+  assert.ok(Math.max(...r.channels[0].slice(0, 2000)) > 0.05);
+});

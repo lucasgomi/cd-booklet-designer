@@ -339,6 +339,32 @@ discos. También se pueden exportar e importar como archivo
   - Hoja de prueba con sólo los contornos, para comprobarlo a contraluz.
 - También se exporta la pegatina sola en PNG a 300 ppp.
 
+**Grabar CD de audio** (pestaña «Grabar»)
+- Eliges la carpeta de las descargas y busca los audios también en todas sus
+  subcarpetas: MP3, M4A, FLAC, OGG, Opus, WebM, WAV y AIFF. También se
+  pueden arrastrar carpetas o archivos.
+- Lee sus datos (título, artista, álbum, año, género y carátula). Si un
+  archivo no los tiene, los saca del nombre («Artista - Título (Official
+  Video).mp3»).
+- Dos ventanas: a un lado la lista y al otro los datos de lo elegido.
+  - Ctrl + clic o Mayús + clic (o las casillas) para elegir varias.
+  - Lo que escribas se pone en todas las elegidas.
+  - Herramientas para arreglar descargas: separar «Artista - Título»,
+    quitar «(Official Video)» y «[HD]», quitar « - Topic» del artista…
+  - Avisa de las canciones repetidas y deja escucharlas.
+- Se ordena arrastrando. La lista se reparte en CDs de 80 o 74 minutos
+  (contando la pausa entre canciones), automáticamente o a mano, y marca en
+  rojo lo que no entra.
+- «Convertir y guardar» las pasa a WAV de CD (44,1 kHz, 16 bits, estéreo)
+  con sus datos dentro.
+  - Una carpeta por CD, con una lista `.m3u` en orden: ábrela o arrástrala
+    en el programa de grabación (por ejemplo, CDBurnerXP) y entran tal cual.
+  - Los archivos se llaman «Título.wav» (opcional: «Artista - Título» y el
+    número delante).
+  - En la web, Chrome y Edge en el ordenador guardan en una carpeta; los
+    demás navegadores descargan un ZIP.
+- Un botón pasa la lista de cada CD a «Canciones» para el librito.
+
 **Tipografías**
 - Explorador con más de 1.750 familias libres de tres orígenes, con vista
   previa con tu propio texto. Se abre pinchando en el nombre de cualquier

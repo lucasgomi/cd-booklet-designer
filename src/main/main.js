@@ -354,6 +354,40 @@ ipcMain.handle('export:label-png', async (_e, payload) => {
   return { path: file, ...size };
 });
 
+// ------------------------------------------------- grabar CD: carpeta de WAV
+
+let burnDir = null;
+ipcMain.handle('burn:pick-folder', async () => {
+  if (SMOKE_DIR) {
+    burnDir = path.join(SMOKE_DIR, 'grabar');
+    fs.rmSync(burnDir, { recursive: true, force: true });
+    fs.mkdirSync(burnDir, { recursive: true });
+    return { name: burnDir };
+  }
+  const r = await dialog.showOpenDialog(mainWindow, { title: 'Carpeta donde guardar los WAV', properties: ['openDirectory', 'createDirectory', 'promptToCreate'] });
+  if (r.canceled || !r.filePaths[0]) return null;
+  burnDir = r.filePaths[0];
+  return { name: burnDir };
+});
+ipcMain.handle('burn:write', (_e, rel, bytes) => {
+  if (!burnDir) throw new Error('No hay carpeta elegida');
+  const root = path.resolve(burnDir);
+  const file = path.resolve(root, String(rel));
+  if (!file.startsWith(root + path.sep)) throw new Error('Ruta no válida');
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength));
+});
+ipcMain.handle('burn:finish', () => {
+  if (burnDir && !SMOKE_DIR) shell.openPath(burnDir);
+  return { path: burnDir };
+});
+// Audios de prueba para la prueba automática.
+ipcMain.handle('app:smoke-fixtures', () => {
+  if (!SMOKE_DIR) return [];
+  const dir = path.join(here, '..', '..', 'test', 'fixtures');
+  return fs.readdirSync(dir).map((name) => ({ name, data: new Uint8Array(fs.readFileSync(path.join(dir, name))) }));
+});
+
 ipcMain.handle('shell:show', (_e, file) => shell.showItemInFolder(file));
 ipcMain.handle('shell:open', (_e, file) => shell.openPath(file));
 

@@ -29,6 +29,11 @@ contextBridge.exposeInMainWorld('api', {
   exportLabels: invoke('export:labels'),
   exportLabelPng: invoke('export:label-png'),
   exportTray: invoke('export:tray'),
+  // Grabar CD: carpeta donde se guardan los WAV.
+  pickOutputFolder: invoke('burn:pick-folder'),
+  writeOutput: invoke('burn:write'),
+  finishOutput: invoke('burn:finish'),
+  smokeFixtures: invoke('app:smoke-fixtures'),
   showInFolder: invoke('shell:show'),
   openPath: invoke('shell:open'),
   listTemplates: invoke('templates:list'),

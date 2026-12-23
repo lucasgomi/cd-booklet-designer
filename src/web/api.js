@@ -4,6 +4,7 @@ import { renderSheet, mountSheet, whenReady, scaledState } from '../shared/rende
 import { renderLabel, normalizeSheetConfig } from '../shared/disc-label.js';
 import { normalizeState, sheetWidth, PANEL_MM } from '../shared/model.js';
 import { fetchFontCss, loadCustomFonts } from '../shared/fonts.js';
+import { zipParts } from '../shared/zip.js';
 
 const RELEASES = 'https://github.com/lucasgomi/cd-booklet-designer/releases/latest';
 const DPI = 300;
@@ -34,6 +35,41 @@ function pickFile(accept) {
 // Sin tildes: algunos navegadores descartan el nombre si lleva caracteres no ASCII.
 const safeName = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\x20-\x7E]/g, '')
   .replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
+
+// Grabar CD: con la API de archivos (Chrome, Edge en el ordenador) se
+// escribe en una carpeta; en los demás navegadores se descarga un ZIP.
+let outDir = null;
+let zipFiles = null;
+async function pickOutputFolder() {
+  if (window.showDirectoryPicker) {
+    try {
+      outDir = await window.showDirectoryPicker({ id: 'cdb-wav', mode: 'readwrite' });
+      zipFiles = null;
+      return { name: outDir.name };
+    } catch (e) {
+      if (e.name === 'AbortError') return null;
+    }
+  }
+  outDir = null;
+  zipFiles = [];
+  return { name: 'un archivo ZIP', zip: true };
+}
+async function writeOutput(rel, bytes) {
+  if (zipFiles) { zipFiles.push({ name: rel, data: bytes }); return; }
+  const parts = String(rel).split('/');
+  let dir = outDir;
+  for (const p of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(p, { create: true });
+  const w = await (await dir.getFileHandle(parts.at(-1), { create: true })).createWritable();
+  await w.write(bytes);
+  await w.close();
+}
+async function finishOutput(name) {
+  if (zipFiles) {
+    download(new Blob(zipParts(zipFiles), { type: 'application/zip' }), `${safeName(name) || 'CD'}.zip`);
+    zipFiles = null;
+  }
+  return {};
+}
 
 // Con la API de archivos del navegador (Chrome, Edge) «Guardar» sobrescribe
 // el mismo archivo; en los demás, descarga una copia.
@@ -277,6 +313,10 @@ const api = {
   exportLabels: (payload, { test = false } = {}) => printJob(payload, test ? 'labels-test' : 'labels'),
   exportLabelPng,
   exportTray: (payload) => printJob(payload, 'tray'),
+  pickOutputFolder,
+  writeOutput,
+  finishOutput,
+  smokeFixtures: async () => [],
   showInFolder: async () => {},
   openPath: async () => {},
   listTemplates: async () => readTemplates().sort((a, b) => a.name.localeCompare(b.name)),

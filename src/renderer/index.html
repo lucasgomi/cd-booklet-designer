@@ -69,6 +69,7 @@
         <button data-tab="images"><span class="tab-ico" aria-hidden="true">🖼</span>Imágenes</button>
         <button data-tab="booklet"><span class="tab-ico" aria-hidden="true">📖</span>Librito</button>
         <button data-tab="label"><span class="tab-ico" aria-hidden="true">🏷</span>Pegatina</button>
+        <button data-tab="burn"><span class="tab-ico" aria-hidden="true">📀</span>Grabar</button>
       </nav>
       <div class="tab-body" id="tab-disc"></div>
       <div class="tab-body" id="tab-tracks" hidden></div>
@@ -77,6 +78,7 @@
       <div class="tab-body" id="tab-images" hidden></div>
       <div class="tab-body" id="tab-booklet" hidden></div>
       <div class="tab-body" id="tab-label" hidden></div>
+      <div class="tab-body" id="tab-burn" hidden></div>
     </aside>
 
     <section class="stage">
@@ -90,11 +92,13 @@
         <div class="spacer"></div>
         <span id="size-label" class="muted"></span>
         <span class="label-only muted">Pegatina del CD · pincha un texto para moverlo, girarlo o cambiar su tamaño</span>
+        <span class="burn-only muted">Grabar CD · Ctrl + clic o Mayús + clic para elegir varias · arrastra ⋮⋮ para ordenar</span>
       </div>
       <div class="canvas" id="canvas">
         <div class="sheet-frame" id="sheet-frame"><div id="sheet-host"></div></div>
       </div>
       <div class="label-stage" id="label-stage" hidden><div id="label-host"></div></div>
+      <div class="burn-stage" id="burn-stage" hidden></div>
       <div class="warnings" id="warnings"></div>
     </section>
   </main>

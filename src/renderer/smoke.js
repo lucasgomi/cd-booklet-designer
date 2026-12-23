@@ -312,6 +312,61 @@ export async function runSmoke({ commands, showTab, exportLabelsPdf, exportLabel
     tape: !!document.querySelector('#sheet-host [data-deco="decoTapeTop"]'),
   };
   await exp('png', 'fanzine-sin-adornos');
+  // Grabar CD: audios de prueba en subcarpetas, cambio de varias a la vez,
+  // reparto en CDs y conversión a WAV (smoke-out/grabar).
+  const { addBurnFiles, burnDebug } = await import('./panels/burn.js');
+  const burn = burnDebug.state;
+  await step('14-grabar-lista', async () => {
+    showTab('burn');
+    const fx = await window.api.smokeFixtures();
+    const files = fx.map((f, i) => ({ file: new File([f.data], f.name), rel: `Descargas/${i % 2 ? 'Grupo A' : 'Varios'}/${f.name}` }));
+    files.push({ file: new File([fx.find((f) => f.name === 'tono.wav').data], 'Grupo Inventado - Canción Nueva (Official Video).wav'), rel: 'Descargas/Grupo Inventado - Canción Nueva (Official Video).wav' });
+    files.push({ file: new File(['no soy audio'], 'portada.jpg'), rel: 'Descargas/portada.jpg' });
+    await addBurnFiles(files);
+  });
+  report.burn = { songs: burn.songs.map((x) => ({ name: x.name, title: x.tags.title, artist: x.tags.artist, duration: x.duration })) };
+  await step('14b-grabar-varias', async () => {
+    // La lista se redibuja con cada clic: se buscan las filas cada vez.
+    const click = (i, mods = {}) => document.querySelectorAll('.burn-row')[i].dispatchEvent(new MouseEvent('click', { bubbles: true, ...mods }));
+    click(0);
+    click(2, { ctrlKey: true });
+    click(4, { ctrlKey: true, shiftKey: true });
+    await wait(200);
+    const input = document.querySelector('.burn-detail input[data-field="artist"]');
+    input.value = 'Artista de Ejemplo';
+    input.dispatchEvent(new Event('input'));
+    await wait(400);
+  });
+  report.burn.selected = burn.sel.size;
+  report.burn.bulk = burn.songs.filter((x) => x.tags.artist === 'Artista de Ejemplo').length;
+  await step('14c-grabar-cds', async () => {
+    // Duraciones de mentira para ver el reparto en dos CDs.
+    burn.songs.forEach((x, i) => { x.duration = 600 + i * 60; });
+    burn.sel.clear();
+    burnDebug.refresh();
+    burnDebug.renderOptions();
+  });
+  report.burn.discs = burnDebug.computeDiscs().map((d) => d.items.length);
+  await step('14d-grabar-a-mano', async () => {
+    burnDebug.prefs.auto = false;
+    burn.breaks = new Set([burn.songs[2].id]);
+    burnDebug.refresh();
+    burnDebug.renderOptions();
+  });
+  report.burn.manual = { discs: burnDebug.computeDiscs().map((d) => d.items.length), over: document.querySelectorAll('.burn-row.over').length };
+  burnDebug.prefs.auto = true;
+  burnDebug.refresh();
+  burnDebug.renderOptions();
+  await step('14e-grabar-wav', async () => {
+    [...document.querySelectorAll('#tab-burn button')].find((b) => /Convertir y guardar/.test(b.textContent)).click();
+    await wait(300);
+    for (let i = 0; i < 200 && burn.busy; i += 1) await wait(200);
+  });
+  await step('14f-grabar-librito', async () => {
+    [...document.querySelectorAll('#tab-burn button')].find((b) => /CD 1 → Canciones/.test(b.textContent)).click();
+    await wait(400);
+  });
+  report.burn.booklet = store.state.tracks.map((t) => t.title);
   // Plantillas propias: guardar, listar y borrar.
   const name = `Prueba ${Date.now()}`;
   const file = await window.api.saveTemplate({ name, templateId: store.state.templateId, style: currentStyle(store.state), customFonts: [] });

@@ -99,6 +99,19 @@ de la misma app**, y las dos son igual de importantes:
   - Modelo: `src/shared/label-model.js`.
   - Dibujo y hojas de etiquetas: `src/shared/disc-label.js`.
   - Pestaña: `src/renderer/panels/label.js`.
+- **Grabar CD** (pestaña «Grabar»): `src/renderer/panels/burn.js`.
+  - La lista vive sólo en memoria (son archivos del equipo, no del proyecto).
+    Ocupa la vista previa grande (`#burn-stage`); en el móvil los datos de
+    lo elegido van con las opciones.
+  - Duración por cabeceras en `src/shared/audio-duration.js` y etiquetas en
+    `audio-tags.js`. Reparto en CDs, WAV con etiquetas (LIST/INFO e ID3),
+    `.m3u`/`.cue` en Windows-1252, AIFF y limpieza de títulos en
+    `audio-cd.js`.
+  - Decodifica con `decodeAudioData` a 44,1 kHz (igual en escritorio y web).
+  - Guarda con `window.api.pickOutputFolder` / `writeOutput` / `finishOutput`.
+    En la web usa la API de carpetas o, si no la hay, un ZIP (`src/shared/zip.js`).
+  - Los audios de prueba están en `test/fixtures` (los usan los tests y la
+    prueba automática).
 - **Tipografías**:
   - Las incluidas sin conexión se copian a `src/vendor` con
     `scripts/prepare-vendor.js`, que se ejecuta en `postinstall`.
