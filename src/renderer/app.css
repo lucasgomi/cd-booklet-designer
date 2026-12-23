@@ -563,3 +563,6 @@ body.burn-mode .stage-bar > :not(.burn-only):not(.spacer) { display: none; }
   .burn-detail:empty { display: none; }
   .burn-fields .field.half { width: calc(50% - 5px); }
 }
+.feed-manual h4 { margin: 10px 0 2px; font-size: 12px; color: var(--text); font-weight: 600; }
+.feed-manual ol { margin: 2px 0 4px; padding-left: 20px; color: var(--muted); font-size: 12px; }
+.feed-manual li { margin: 2px 0; }

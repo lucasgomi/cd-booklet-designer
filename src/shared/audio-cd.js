@@ -1,5 +1,5 @@
 // CD de audio: reparto de canciones entre discos, WAV de CD (44,1 kHz,
-// 16 bits, estéreo) y las listas para el programa de grabación.
+// 16 bits, estéreo) y la lista .m3u8 para el programa de grabación.
 
 export const CD_RATE = 44100;
 export const CD_LIMITS = [{ min: 80, label: 'CD de 80 min (700 MB)' }, { min: 74, label: 'CD de 74 min (650 MB)' }];
@@ -85,30 +85,9 @@ export function encodeWav(channels, rate = CD_RATE, tags = {}) {
   return join([ascii('RIFF'), u32le(body.length), body]);
 }
 
-// Windows-1252: la codificación que esperan los programas de grabación
-// antiguos en las listas .m3u y .cue (las tildes y la ñ caben).
-const CP1252 = '€\u0081‚ƒ„…†‡ˆ‰Š‹Œ\u008dŽ\u008f\u0090‘’“”•–—˜™š›œ\u009džŸ';
-/** Cambia lo que no cabe en Windows-1252 (letras con otros acentos, emojis…). */
-export function cp1252Safe(str) {
-  return [...String(str || '')].map((c) => {
-    const code = c.codePointAt(0);
-    if (code < 0x80 || (code >= 0xa0 && code <= 0xff) || CP1252.includes(c)) return c;
-    const plain = c.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    return plain.length && [...plain].every((x) => x.codePointAt(0) < 0x80) ? plain : '_';
-  }).join('');
-}
-/** Texto en bytes de Windows-1252 (para .m3u y .cue). */
-export function toCp1252(str) {
-  return Uint8Array.from([...cp1252Safe(str)], (c) => {
-    const code = c.codePointAt(0);
-    const i = CP1252.indexOf(c);
-    return i >= 0 && code > 0xff ? 0x80 + i : code;
-  });
-}
-
 /** Nombre de archivo seguro en Windows: «Título.wav» (o «01 - Título.wav» con número). */
 export function wavName(n, title, numbered = false) {
-  const clean = cp1252Safe(title || 'Pista').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').replace(/[. ]+$/, '').trim().slice(0, 100) || 'Pista';
+  const clean = String(title || 'Pista').normalize('NFC').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').replace(/[. ]+$/, '').trim().slice(0, 100) || 'Pista';
   return numbered ? `${String(n).padStart(2, '0')} - ${clean}.wav` : `${clean}.wav`;
 }
 
@@ -125,29 +104,12 @@ export function wavNames(items, numbered = false, withArtist = false) {
   });
 }
 
-const mmssff = (sec) => {
-  const f = Math.round(sec * 75);
-  return `${String(Math.floor(f / 4500)).padStart(2, '0')}:${String(Math.floor(f / 75) % 60).padStart(2, '0')}:${String(f % 75).padStart(2, '0')}`;
-};
-
-/** Lista .m3u con los archivos en orden (rutas relativas a la carpeta del CD). */
+/**
+ * Lista .m3u8 (UTF-8) con los archivos en orden, con rutas relativas a la
+ * carpeta del CD. CDBurnerXP la acepta arrastrándola al disco de audio.
+ */
 export function m3u(items, names = wavNames(items)) {
   return `#EXTM3U\r\n${items.map((it, i) => `#EXTINF:${Math.round(it.duration || 0)},${it.artist ? `${it.artist} - ` : ''}${it.title}\r\n${names[i]}`).join('\r\n')}\r\n`;
-}
-
-/** Hoja .cue de un CD: una pista por archivo WAV. */
-export function cue(items, { artist = '', title = '' } = {}, names = wavNames(items)) {
-  const q = (s) => String(s || '').replace(/"/g, "'");
-  const lines = [];
-  if (artist) lines.push(`PERFORMER "${q(artist)}"`);
-  if (title) lines.push(`TITLE "${q(title)}"`);
-  items.forEach((it, i) => {
-    lines.push(`FILE "${names[i]}" WAVE`, `  TRACK ${String(i + 1).padStart(2, '0')} AUDIO`, `    TITLE "${q(it.title)}"`);
-    if (it.artist) lines.push(`    PERFORMER "${q(it.artist)}"`);
-    if (i > 0) lines.push(`    PREGAP ${mmssff(2)}`);
-    lines.push('    INDEX 01 00:00:00');
-  });
-  return `${lines.join('\r\n')}\r\n`;
 }
 
 /** Formato m:ss / h:mm:ss para la interfaz. */

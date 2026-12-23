@@ -17,8 +17,11 @@ export { defaultLabel, newLabelText, normalizeLabel, LABEL_PRESETS, applyLabelPr
  */
 export const LABEL_SHEETS = [
   {
-    id: 'a4-3', name: 'A4 · 3 CD por hoja (en zigzag)', page: { w: 210, h: 297 }, diameter: 117, hole: 41,
-    slots: [{ x: 60.5, y: 70.5 }, { x: 149.5, y: 148.5 }, { x: 60.5, y: 226.5 }],
+    // Medida sobre una hoja real: zigzag arriba a la derecha, en medio a la
+    // izquierda y abajo a la derecha, con 5,5 mm de margen. Las pegatinas
+    // cubren todo el aro (agujero de 15 mm).
+    id: 'a4-3', name: 'A4 · 3 CD por hoja (en zigzag)', page: { w: 210, h: 297 }, diameter: 117, hole: 15,
+    slots: [{ x: 146, y: 64 }, { x: 64, y: 148.5 }, { x: 146, y: 233 }],
   },
   {
     id: 'a4-2', name: 'A4 · 2 CD por hoja', page: { w: 210, h: 297 }, diameter: 117, hole: 41,
@@ -57,7 +60,17 @@ export function defaultSheetConfig(id = 'a4-3') {
   };
 }
 
+// Hoja de 3 CD de las versiones anteriores (al revés y con agujero de 41 mm).
+const OLD_A43 = [{ x: 60.5, y: 70.5 }, { x: 149.5, y: 148.5 }, { x: 60.5, y: 226.5 }];
+
 export function normalizeSheetConfig(cfg) {
+  if (cfg?.sheetId === 'a4-3' && Array.isArray(cfg.slots) && cfg.slots.length === 3
+    && cfg.slots.every((s, i) => Number(s.x) === OLD_A43[i].x && Number(s.y) === OLD_A43[i].y)) {
+    // Se corrige sola: posiciones y agujero nuevos, y la hoja empieza de cero
+    // (los números de pegatina antiguos ya no corresponden al mismo sitio).
+    const fresh = defaultSheetConfig('a4-3');
+    cfg = { ...cfg, slots: fresh.slots, hole: Number(cfg.hole) === 41 ? fresh.hole : cfg.hole, used: [], selected: [0], rotated: false };
+  }
   const base = defaultSheetConfig(cfg?.sheetId);
   const c = { ...base, ...(cfg || {}) };
   c.page = { ...base.page, ...(cfg?.page || {}) };

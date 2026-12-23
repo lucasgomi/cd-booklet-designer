@@ -96,7 +96,18 @@ function labelsPage(state, assets, cfg, test) {
   if (test) {
     const note = document.createElement('div');
     note.className = 'note';
-    note.style.cssText += `;left:8mm;right:8mm;top:${cfg.marks !== false ? 9 : 3}mm;text-align:center`;
+    // Va en un hueco donde no haya ningún disco (si no, encima, a lo ancho).
+    const top0 = cfg.marks !== false ? 9 : 3;
+    const R = cfg.diameter / 2;
+    const free = (x, y, bw, bh) => cfg.slots.every((sl) => {
+      const p = toPage(sl.x, sl.y);
+      const dx = Math.max(x - p.x, 0, p.x - (x + bw));
+      const dy = Math.max(y - p.y, 0, p.y - (y + bh));
+      return Math.hypot(dx, dy) > R + 1;
+    });
+    const spots = [[8, top0, w - 16], [8, top0, 72], [w - 80, top0, 72], [8, hgt - 40, 72], [w - 80, hgt - 40, 72]];
+    const [nx, ny, nw] = spots.find(([x, y, bw]) => free(x, y, bw, bw > 100 ? 8 : 16)) || spots[0];
+    note.style.cssText += `;left:${nx}mm;width:${nw}mm;top:${ny}mm;text-align:${nw > 100 ? 'center' : 'left'}`;
     note.textContent = 'HOJA DE PRUEBA: imprímela al 100 % en papel normal, ponla encima de la hoja de pegatinas y mírala a contraluz. '
       + 'Si los círculos no coinciden, corrige la «calibración» en la app y repite.';
     document.body.appendChild(note);

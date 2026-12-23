@@ -261,7 +261,7 @@ test('duración leyendo sólo las cabeceras (8 formatos)', async () => {
 });
 
 test('CD de audio: WAV con etiquetas, nombres y reparto en discos', async () => {
-  const { encodeWav, layoutDiscs, wavNames, m3u, cue } = await import('../src/shared/audio-cd.js');
+  const { encodeWav, layoutDiscs, wavNames, m3u } = await import('../src/shared/audio-cd.js');
   const { readAudioTags } = await import('../src/shared/audio-tags.js');
   const { audioDuration } = await import('../src/shared/audio-duration.js');
   const ch = [new Float32Array(44100), new Float32Array(44100)];
@@ -283,7 +283,6 @@ test('CD de audio: WAV con etiquetas, nombres y reparto en discos', async () => 
   assert.deepEqual(wavNames([{ title: 'Uno' }, { title: 'uno' }, { title: 'A/B' }]), ['Uno.wav', 'uno (2).wav', 'A B.wav']);
   assert.deepEqual(wavNames([{ title: 'Uno' }], true), ['01 - Uno.wav']);
   assert.ok(m3u([{ title: 'Uno', artist: 'X', duration: 61 }]).includes('#EXTINF:61,X - Uno'));
-  assert.ok(cue([{ title: 'Uno' }, { title: 'Dos' }]).includes('FILE "Dos.wav" WAVE'));
 });
 
 test('herramientas para canciones descargadas', async () => {
@@ -311,10 +310,9 @@ test('etiquetas de M4A, OGG, Opus y género', async () => {
   }
 });
 
-test('nombres y listas en Windows-1252', async () => {
-  const { toCp1252, cp1252Safe, wavNames } = await import('../src/shared/audio-cd.js');
-  assert.deepEqual([...toCp1252('Ñá€—')], [0xd1, 0xe1, 0x80, 0x97]);
-  assert.equal(cp1252Safe('Ćaćak 🎵 Ł'), 'Cacak _ _');
+test('nombres de archivo con cualquier carácter', async () => {
+  const { wavNames } = await import('../src/shared/audio-cd.js');
+  assert.deepEqual(wavNames([{ title: 'Ćaćak: Ñu?' }]), ['Ćaćak Ñu.wav']);
   assert.deepEqual(wavNames([{ title: 'Uno', artist: 'Grupo' }], false, true), ['Grupo - Uno.wav']);
 });
 
@@ -322,7 +320,7 @@ test('ZIP sin compresión que se puede abrir', async () => {
   const { zipParts, crc32 } = await import('../src/shared/zip.js');
   assert.equal(crc32(new TextEncoder().encode('123456789')), 0xcbf43926);
   const data = new Uint8Array([1, 2, 3]);
-  const zip = Buffer.concat(zipParts([{ name: 'CD 1/Canción.wav', data }, { name: 'b.m3u', data: new Uint8Array(0) }]));
+  const zip = Buffer.concat(zipParts([{ name: 'CD 1/Canción.wav', data }, { name: 'b.m3u8', data: new Uint8Array(0) }]));
   // Fin del ZIP: número de entradas y directorio central.
   const end = zip.length - 22;
   assert.equal(zip.readUInt32LE(end), 0x06054b50);
@@ -338,7 +336,7 @@ test('ZIP sin compresión que se puede abrir', async () => {
     assert.equal(zip.readUInt32LE(p + 16), zip.readUInt32LE(local + 14)); // mismo CRC
     p += 46 + len;
   }
-  assert.deepEqual(names, ['CD 1/Canción.wav', 'b.m3u']);
+  assert.deepEqual(names, ['CD 1/Canción.wav', 'b.m3u8']);
   assert.equal(zip.readUInt32LE(14), crc32(data)); // CRC de la primera entrada
 });
 
@@ -350,4 +348,21 @@ test('AIFF sin comprimir', async () => {
   assert.equal(r.channels.length, 1);
   assert.equal(r.channels[0].length, 33075);
   assert.ok(Math.max(...r.channels[0].slice(0, 2000)) > 0.05);
+});
+
+test('hoja de 3 CD: medidas nuevas y corrección de la guardada', async () => {
+  const { defaultSheetConfig, normalizeSheetConfig } = await import('../src/shared/disc-label.js');
+  const d = defaultSheetConfig('a4-3');
+  assert.deepEqual(d.slots, [{ x: 146, y: 64 }, { x: 64, y: 148.5 }, { x: 146, y: 233 }]);
+  assert.equal(d.hole, 15);
+  const old = { ...d, slots: [{ x: 60.5, y: 70.5 }, { x: 149.5, y: 148.5 }, { x: 60.5, y: 226.5 }], hole: 41, used: [0], selected: [1], rotated: true };
+  const fixed = normalizeSheetConfig(old);
+  assert.deepEqual(fixed.slots, d.slots);
+  assert.equal(fixed.hole, 15);
+  assert.deepEqual(fixed.used, []);
+  assert.equal(fixed.rotated, false);
+  // Unas medidas cambiadas a mano no se tocan.
+  const mine = normalizeSheetConfig({ ...d, slots: [{ x: 60, y: 70 }, { x: 150, y: 150 }, { x: 60, y: 230 }], hole: 20 });
+  assert.equal(mine.slots[0].x, 60);
+  assert.equal(mine.hole, 20);
 });

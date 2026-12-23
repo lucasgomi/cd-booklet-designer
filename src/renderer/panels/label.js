@@ -510,6 +510,30 @@ function listSection(L) {
     Ls.show && Ls.outline ? row('Color del contorno', colorInput(Ls.outlineColor, (v) => set({ outlineColor: v }))) : null);
 }
 
+/** Instrucciones paso a paso para meter la hoja de pegatinas en la impresora. */
+function feedManual() {
+  const step = (title, ...items) => [h('h4', { text: title }), h('ol', {}, ...items.map((t) => h('li', { text: t })))];
+  return h('details', { class: 'label-howto feed-manual' },
+    h('summary', { text: '📖 Cómo meter la hoja en la impresora (léelo la primera vez)' }),
+    ...step('1. Averigua por qué cara imprime tu impresora (sólo una vez)',
+      'Coge un folio normal y haz una cruz a lápiz cerca de un borde.',
+      'Mételo en la impresora con la cruz hacia arriba y el borde de la cruz entrando primero.',
+      'Imprime la «Hoja de prueba» (abajo).',
+      'Si lo impreso sale en la cara de la cruz, tu impresora imprime la cara de arriba: las pegatinas irán hacia arriba. Si sale en la otra cara, imprime la de abajo: las pegatinas irán hacia abajo.',
+      'La flecha «▲ ARRIBA» sale en el borde que entró primero.'),
+    ...step('2. Comprueba que cae en su sitio',
+      'Pon la hoja de prueba encima de la de pegatinas, a contraluz (contra una ventana), con los bordes bien juntos.',
+      'Los círculos tienen que caer justo encima de las pegatinas. Si se van unos milímetros, corrígelo en «Calibración de la impresora».'),
+    ...step('3. Imprime',
+      'Pon la hoja de pegatinas como en el dibujo: la pegatina 1 arriba a la derecha. Escribe «ARRIBA» a lápiz en ese margen.',
+      'Métela con las pegatinas hacia la cara que imprime y el borde de ARRIBA entrando primero. Deja «Normal».',
+      'Ajusta las guías de la bandeja a la hoja para que no entre torcida. Si tu impresora tiene tipo de papel, elige «etiquetas» o «papel grueso».',
+      'Al terminar, pulsa «Marcar elegidas como usadas».'),
+    ...step('4. Vuelve a usar una hoja empezada',
+      'Métela igual que la primera vez y deja «Normal»: la app ya sabe qué pegatinas quedan y no imprime donde ya no hay.',
+      'Sólo si la metes al revés (el borde de ARRIBA entra el último), elige «Girada 180°».'));
+}
+
 export function renderLabelPanel(root) {
   const L = label();
   if (selected && !L.texts.some((t) => t.id === selected)) selected = null;
@@ -554,10 +578,11 @@ export function renderLabelPanel(root) {
         toast('Marcadas como usadas: la próxima vez no se imprimirá en ellas.', 'ok');
       }, { title: 'Después de imprimir, para recordar qué pegatinas de la hoja ya has gastado' }),
       button('Hoja nueva', () => { sheet.used = []; saveSheet(); drawMap(); }, { title: 'Vuelve a dejar todas las pegatinas libres' })),
+    feedManual(),
     row('Cómo meterás la hoja en la impresora', select(sheet.rotated ? 'rotated' : 'normal', [
-      { value: 'normal', label: 'Normal: con la flecha «▲ ARRIBA» como la primera vez' },
-      { value: 'rotated', label: 'Girada 180°: con la flecha al revés' },
-    ], (v) => { sheet.rotated = v === 'rotated'; saveSheet(); drawMap(); }), { help: 'Al imprimir se marca la parte de arriba de la hoja con una flecha y cada pegatina con su número (en el agujero, que se tira). Si al volver a usar la hoja la metes al revés, elige «Girada 180°»: cada pegatina caerá en su sitio y saldrá derecha.' }),
+      { value: 'normal', label: 'Normal: el borde de ARRIBA de la hoja entra primero' },
+      { value: 'rotated', label: 'Girada 180°: el borde de ARRIBA entra el último' },
+    ], (v) => { sheet.rotated = v === 'rotated'; saveSheet(); drawMap(); }), { help: 'Lo de arriba es el borde de la pegatina 1 (como en el dibujo). «Girada» es sólo si le das la vuelta a la hoja: si la metes igual que la primera vez, deja «Normal» aunque esté empezada.' }),
     h('div', { class: 'field' }, toggle(sheet.marks !== false, (v) => { sheet.marks = v; saveSheet(); }, 'Imprimir la flecha y los números de las pegatinas')),
     h('details', { class: 'label-measures' },
       h('summary', { text: 'Medidas de la hoja (por si tu marca es distinta)' }),

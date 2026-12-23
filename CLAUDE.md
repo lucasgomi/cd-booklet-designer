@@ -105,8 +105,8 @@ de la misma app**, y las dos son igual de importantes:
     lo elegido van con las opciones.
   - Duración por cabeceras en `src/shared/audio-duration.js` y etiquetas en
     `audio-tags.js`. Reparto en CDs, WAV con etiquetas (LIST/INFO e ID3),
-    `.m3u`/`.cue` en Windows-1252, AIFF y limpieza de títulos en
-    `audio-cd.js`.
+    la lista `.m3u8` (UTF-8, la que importa CDBurnerXP), AIFF y limpieza de
+    títulos en `audio-cd.js`.
   - Decodifica con `decodeAudioData` a 44,1 kHz (igual en escritorio y web).
   - Guarda con `window.api.pickOutputFolder` / `writeOutput` / `finishOutput`.
     En la web usa la API de carpetas o, si no la hay, un ZIP (`src/shared/zip.js`).
@@ -123,7 +123,9 @@ de la misma app**, y las dos son igual de importantes:
   - Fuentes de color: Chrome sólo pinta las COLR, no las que traen el
     color en SVG. Algunas de Fontsource vienen así (Nabla, Bungee Spice), y
     esas no se incluyen: se descargan de Google, que las da en COLRv1.
-- **Hoja de pegatinas**: la configuración (`used`, `rotated`, `marks`…)
+- **Hoja de pegatinas**: la de 3 CD (`a4-3` en `disc-label.js`) está medida
+  sobre una hoja real escaneada; `normalizeSheetConfig` corrige la que
+  quedó guardada con las medidas antiguas. La configuración (`used`, `rotated`, `marks`…)
   vive en `localStorage` del equipo, no en el proyecto. En `print.js`,
   `toPage()` pasa de coordenadas de la hoja a la página cuando está girada
   180°.

@@ -1,14 +1,14 @@
 // Pestaña «Grabar»: reúne las canciones descargadas (aunque estén repartidas
 // en subcarpetas), deja corregir sus datos de una en una o varias a la vez,
 // las reparte en CDs y las guarda en WAV de CD (44,1 kHz, 16 bits, estéreo)
-// con una lista .m3u en orden para el programa de grabación.
+// con una lista .m3u8 en orden para el programa de grabación.
 // La vista previa grande muestra la lista y, al lado, los datos de lo elegido
 // (en el móvil los datos van debajo, con las opciones).
 import { store, commit } from '../store.js';
 import { h, section, row, button, toggle, select, toast } from '../ui.js';
 import { readAudioTags } from '../../shared/audio-tags.js';
 import { audioDuration } from '../../shared/audio-duration.js';
-import { layoutDiscs, encodeWav, wavNames, m3u, cue, clock, toCp1252, decodeAiff, SONG_TOOLS, CD_RATE } from '../../shared/audio-cd.js';
+import { layoutDiscs, encodeWav, wavNames, m3u, clock, decodeAiff, SONG_TOOLS, CD_RATE } from '../../shared/audio-cd.js';
 import { TITLE_TOOLS, makeTrack, newId } from '../../shared/tracklist.js';
 
 const AUDIO_RE = /\.(wav|mp3|flac|m4a|aac|ogg|oga|opus|aiff?|webm|weba|mp4)$/i;
@@ -488,7 +488,7 @@ function renderOptions() {
     section('Guardar en WAV',
       row('Nombre de los archivos', select(prefs.withArtist ? 'artist' : 'title', [{ value: 'title', label: 'Título.wav' }, { value: 'artist', label: 'Artista - Título.wav' }], (v) => setPref('withArtist', v === 'artist'))),
       toggle(prefs.numbered, (v) => setPref('numbered', v), 'Número delante (01 - …)'),
-      h('p', { class: 'help', text: `WAV de CD (44,1 kHz, 16 bits, estéreo) con título, artista, álbum y número de pista dentro.${discs.length > 1 ? ' Una carpeta por CD.' : ''} Cada CD lleva su lista «.m3u» con el orden: ábrela o arrástrala en el programa de grabación y entran tal cual.` }),
+      h('p', { class: 'help', text: `WAV de CD (44,1 kHz, 16 bits, estéreo) con título, artista, álbum y número de pista dentro.${discs.length > 1 ? ' Una carpeta por CD.' : ''} Cada CD lleva su lista «Lista en orden.m3u8»: en CDBurnerXP elige «Disco de audio» y arrastra esa lista abajo, a las pistas. Entran en este orden.` }),
       button('💾 Convertir y guardar…', convert, { class: 'primary', disabled: !S.songs.length || S.busy }),
       progressEl),
     section('Librito',
@@ -590,11 +590,9 @@ async function convert() {
         }
         done += 1;
       }
-      const meta = { artist: common(songs, 'albumArtist') || common(songs, 'artist'), title: common(songs, 'album') };
       const base = multi ? `Lista en orden - CD ${di + 1}` : 'Lista en orden';
       const fileNames = ok.map((x) => x.name);
-      await window.api.writeOutput(`${dir}${base}.m3u`, toCp1252(m3u(ok, fileNames)));
-      await window.api.writeOutput(`${dir}${multi ? `Disco ${di + 1}` : 'Disco'}.cue`, toCp1252(cue(ok, meta, fileNames)));
+      await window.api.writeOutput(`${dir}${base}.m3u8`, new TextEncoder().encode(m3u(ok, fileNames)));
     }
     setProgress(total, total, 'Terminando…');
     const all = S.songs;

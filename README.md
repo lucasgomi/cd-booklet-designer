@@ -326,14 +326,21 @@ discos. También se pueden exportar e importar como archivo
   decorativo.
 - **Hojas de pegatinas para CD**:
   - Formatos: A4 con 3 (en zigzag), 2 o 1 disco por hoja, y Carta con 2.
+    - La de 3 está medida sobre una hoja real: pegatina 1 arriba a la
+      derecha, 2 en medio a la izquierda y 3 abajo a la derecha, con 5,5 mm
+      de margen. La pegatina cubre todo el aro (agujero de 15 mm).
   - Pinchando en el dibujo de la hoja eliges en qué pegatinas imprimir, por
     ejemplo las que te queden libres en una hoja empezada.
   - **Hojas empezadas**: tras imprimir, *Marcar elegidas como usadas*. La
     app las recuerda y no vuelve a imprimir en ellas hasta *Hoja nueva*.
   - **Orientación**: se imprime una flecha «▲ ARRIBA DE LA HOJA» en el
     margen y el número de cada pegatina en su agujero (zona que se tira).
-    Si al volver a meter la hoja la flecha queda al revés, elige *Girada
-    180°*: cada pegatina se imprime en su sitio y del derecho.
+    Si al volver a meter la hoja el borde de arriba entra el último, elige
+    *Girada 180°*: cada pegatina se imprime en su sitio y del derecho.
+  - **Manual paso a paso** en la pestaña («Cómo meter la hoja en la
+    impresora»): averiguar por qué cara imprime la impresora con un folio
+    marcado a lápiz, comprobar a contraluz con la hoja de prueba, imprimir y
+    volver a usar una hoja empezada.
   - Si tu marca coloca los discos en otro sitio, puedes cambiar las medidas.
   - Calibración de la impresora y sangrado.
   - Hoja de prueba con sólo los contornos, para comprobarlo a contraluz.
@@ -357,8 +364,9 @@ discos. También se pueden exportar e importar como archivo
   rojo lo que no entra.
 - «Convertir y guardar» las pasa a WAV de CD (44,1 kHz, 16 bits, estéreo)
   con sus datos dentro.
-  - Una carpeta por CD, con una lista `.m3u` en orden: ábrela o arrástrala
-    en el programa de grabación (por ejemplo, CDBurnerXP) y entran tal cual.
+  - Una carpeta por CD, con una lista «Lista en orden.m3u8» (UTF-8). En
+    CDBurnerXP: «Disco de audio» y arrastra esa lista a las pistas; entran
+    en ese orden.
   - Los archivos se llaman «Título.wav» (opcional: «Artista - Título» y el
     número delante).
   - En la web, Chrome y Edge en el ordenador guardan en una carpeta; los
