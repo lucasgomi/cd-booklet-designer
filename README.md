@@ -38,6 +38,7 @@ Es la misma app, con estas diferencias:
 - Las tipografías que no vienen incluidas necesitan conexión.
 
 Se publica junto a cada release de escritorio, con el mismo número de versión.
+La dirección es siempre la misma, aunque salga una versión nueva.
 Para montarla en local: `npm run build:web` y servir la carpeta `dist-web/`.
 
 ## Qué hace

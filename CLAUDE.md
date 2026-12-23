@@ -40,9 +40,16 @@ de la misma app**, y las dos son igual de importantes:
      2. Publica la web con la misma versión.
    - No publiques la web sola salvo para arreglar un despliegue (`pages.yml`,
      manual).
-   - Cada versión de la web va en su propia carpeta (`/v1.8.0/…`), y la raíz
-     solo redirige. Así el navegador no mezcla archivos en caché de
-     versiones distintas: no lo cambies.
+   - Cada versión de la web va en su propia carpeta (`/v1.8.0/…`), así el
+     navegador no mezcla archivos en caché de versiones distintas.
+   - La raíz (`index.html`) es la propia app, con sus archivos apuntando a
+     esa carpeta: la dirección que ve el usuario no cambia nunca.
+   - `boot.js` recarga la página si la copia en caché pide una versión que
+     ya no existe.
+   - `404.html` manda los enlaces viejos a la raíz.
+   - Todo esto lo genera `scripts/build-web.js`.
+   - Las rutas de la app que no sean módulos tienen que ser absolutas o
+     relativas a `import.meta.url`, nunca a la página.
    - Desde Claude Code: `gh api -X POST repos/lucasgomi/cd-booklet-designer/actions/workflows/build.yml/dispatches -f ref=main -f 'inputs[release]=vX.Y.Z'`.
 4. **Textos de ejemplo genéricos.** El proyecto de ejemplo
    (`src/renderer/example.js`) y los textos de muestra usan nombres

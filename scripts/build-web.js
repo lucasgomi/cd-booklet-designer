@@ -24,23 +24,43 @@ for (const dir of ['renderer', 'shared', 'print', 'vendor', 'web']) {
   fs.cpSync(path.join(src, dir), path.join(app, dir), { recursive: true, filter: (f) => !f.endsWith('.map') });
 }
 fs.writeFileSync(path.join(app, 'web', 'build-info.js'), `export const VERSION = ${JSON.stringify(`${pkg.version} (web)`)};\n`);
-const redirect = (to) => `<!doctype html>
+fs.copyFileSync(path.join(root, 'build', 'icon.png'), path.join(out, 'icon.png'));
+
+// La raíz es la propia app (la dirección no cambia nunca), con sus archivos
+// apuntando a la carpeta de esta versión.
+const appHtml = fs.readFileSync(path.join(src, 'renderer', 'index.html'), 'utf8')
+  .replace(/(href|src)="\.\.\//g, `$1="${ver}/`)
+  .replace(/(href|src)="\.\//g, `$1="${ver}/renderer/`)
+  .replace('<meta charset="utf-8">', '<meta charset="utf-8">\n  <script src="boot.js"></script>\n  <link rel="icon" href="icon.png">');
+fs.writeFileSync(path.join(out, 'index.html'), appHtml);
+// Si el navegador tiene en caché la página de una versión anterior, sus
+// archivos ya no existen: se recarga una vez con la página nueva.
+fs.writeFileSync(path.join(out, 'boot.js'), `// Generado por scripts/build-web.js
+window.addEventListener('error', (e) => {
+  const t = e.target;
+  if (!t || !/^(SCRIPT|LINK)$/.test(t.tagName)) return;
+  let tried = false;
+  try { tried = sessionStorage.getItem('cdb-reload') === '1'; sessionStorage.setItem('cdb-reload', '1'); } catch (err) { /* sin almacenamiento */ }
+  if (!tried) location.replace(location.pathname + '?r=' + Date.now() + location.hash);
+}, true);
+window.addEventListener('load', () => { try { sessionStorage.removeItem('cdb-reload'); } catch (err) { /* sin almacenamiento */ } });
+`);
+// Enlaces antiguos (/renderer/index.html o /v1.x.x/…): a la dirección principal.
+const home = (to) => `<!doctype html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="cache-control" content="no-cache">
-  <meta http-equiv="refresh" content="0; url=${to}">
   <title>CD Booklet Designer</title>
-  <script>location.replace(${JSON.stringify(to)} + location.hash);</script>
+  <script>location.replace(${to} + location.hash);</script>
 </head>
-<body><a href="${to}">Abrir CD Booklet Designer</a></body>
+<body><a href="/cd-booklet-designer/">Abrir CD Booklet Designer</a></body>
 </html>
 `;
-fs.copyFileSync(path.join(root, 'build', 'icon.png'), path.join(out, 'icon.png'));
-fs.writeFileSync(path.join(out, 'index.html'), redirect(`${ver}/renderer/index.html`));
-// Enlaces antiguos a /renderer/index.html.
 fs.mkdirSync(path.join(out, 'renderer'));
-fs.writeFileSync(path.join(out, 'renderer', 'index.html'), redirect(`../${ver}/renderer/index.html`));
+fs.writeFileSync(path.join(out, 'renderer', 'index.html'), home("'../'"));
+// GitHub Pages sirve 404.html para cualquier ruta que no existe: la primera
+// parte de la ruta es la del sitio (/cd-booklet-designer/).
+fs.writeFileSync(path.join(out, '404.html'), home("'/' + (location.pathname.split('/')[1] || '') + '/'"));
 fs.writeFileSync(path.join(out, '.nojekyll'), '');
 console.log(`Web lista en ${path.relative(root, out)}/${ver}/ (versión ${pkg.version})`);
