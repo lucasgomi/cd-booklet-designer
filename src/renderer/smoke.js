@@ -2,7 +2,7 @@
 // proyecto de ejemplo, hace capturas y exporta PDF y PNG.
 import { store, commit, undo, usedAssets } from './store.js';
 import { switchTemplate } from './panels/design.js';
-import { drawCover } from './example.js';
+import { drawCover, drawSticker } from './example.js';
 import { addAsset } from './store.js';
 import { currentStyle, syncGroups } from '../shared/model.js';
 import { makeTrack } from '../shared/tracklist.js';
@@ -85,9 +85,13 @@ export async function runSmoke({ commands, showTab, exportLabelsPdf, exportLabel
   await exp('pdf', 'ticket');
   await exp('png', 'ticket');
   await step('05-ticket-qr', () => commit((s) => { s.styles.ticket = { ...currentStyle(s), codeType: 'qr', codeContent: 'https://open.spotify.com' }; }, { rebuild: 'design' }));
-  await step('06-sticker-seleccionado', () => {
+  await step('06-sticker-seleccionado', async () => {
+    // El ejemplo ya no trae stickers: se añade uno para probarlos.
+    addAsset('img_sticker_smoke', drawSticker('#2bb3d9'));
+    commit((s) => { s.images.stickers = [{ id: 'st_smoke', asset: 'img_sticker_smoke', name: 'globo.png', x: 99, y: 11.5, w: 14, rot: -8, shadow: true, flip: false, opacity: 1 }]; }, { rebuild: true });
     switchTemplate('header-list');
     showTab('images');
+    await wait(300);
     const el = document.querySelector('.cdb-sticker');
     const r = el.getBoundingClientRect();
     el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 }));

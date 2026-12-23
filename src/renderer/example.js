@@ -75,7 +75,7 @@ export function drawSky(w = 1600, hgt = 420) {
   return c.toDataURL('image/jpeg', 0.9);
 }
 
-/** Sticker de ejemplo: un globo-estrella con transparencia. */
+/** Sticker de prueba: un globo-estrella con transparencia (lo usa la prueba automática). */
 export function drawSticker(color = '#ff5f7e', points = 5) {
   const s = 600;
   const c = document.createElement('canvas');
@@ -143,14 +143,6 @@ export function exampleProject({ withCover = false } = {}) {
   const sky = newId('img');
   assets[sky] = drawSky();
   state.images.background = sky;
-  const a = newId('img');
-  const b = newId('img');
-  assets[a] = drawSticker('#2bb3d9');
-  assets[b] = drawSticker('#e2453c', 6);
-  state.images.stickers = [
-    { id: newId('st'), asset: a, name: 'globo-azul.png', x: 99, y: 11.5, w: 14, rot: -8, shadow: true, flip: false, opacity: 1 },
-    { id: newId('st'), asset: b, name: 'globo-rojo.png', x: 112.5, y: 15, w: 10.5, rot: 10, shadow: true, flip: false, opacity: 1 },
-  ];
   if (withCover) {
     const cov = newId('img');
     assets[cov] = drawCover();
