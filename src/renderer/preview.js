@@ -83,14 +83,18 @@ function applyZoom() {
   frame.style.width = `${W * zoom}px`;
   frame.style.height = `${H * zoom}px`;
   zoomLabel.textContent = `${Math.round(zoom * 100)} %`;
+  // La cuadrícula de la plancha de corte va en milímetros reales.
+  canvas.style.setProperty('--mm', `${PX_PER_MM * zoom}px`);
 }
 
 export function fit() {
   const W = sheetWidth(store.state) * PX_PER_MM;
   const H = PANEL_MM * PX_PER_MM;
-  // Margen alrededor de la hoja: el relleno del lienzo (menor en el móvil) por los dos lados.
-  const pad = 2 * (parseFloat(getComputedStyle(canvas).paddingLeft) || 32);
-  const z = Math.min((canvas.clientWidth - pad) / W, (canvas.clientHeight - pad) / H);
+  // Margen alrededor de la hoja: el relleno del lienzo (arriba deja sitio a la barra de zoom).
+  const cs = getComputedStyle(canvas);
+  const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+  const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+  const z = Math.min((canvas.clientWidth - padX) / W, (canvas.clientHeight - padY) / H);
   zoom = Math.max(0.2, Math.min(6, z));
   autoFit = true;
   applyZoom();

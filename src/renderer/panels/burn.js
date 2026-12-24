@@ -247,7 +247,7 @@ function renderTools(discs = computeDiscs()) {
     h('label', { class: 'check' }, all, h('span', { text: n ? `${n} elegida${n === 1 ? '' : 's'}` : 'Todas' })),
     h('span', { class: 'muted', text: S.songs.length ? `${S.songs.length} canciones · ${clock(total)} · ${discs.length} CD${discs.length === 1 ? '' : 's'}` : '' }),
     h('span', { class: 'spacer' }),
-    S.songs.length ? sort : null);
+    ...(S.songs.length ? [sort] : []));
 }
 
 function sortSongs(kind) {

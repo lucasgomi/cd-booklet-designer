@@ -1,7 +1,7 @@
 // Pestaña «Pegatina»: diseño circular para el disco y hojas de etiquetas
 // adhesivas (varios discos por hoja; se elige en cuál imprimir).
 import { store, commit, usedAssets, addAsset } from '../store.js';
-import { feedDiagram, feedSteps, printerFace, setPrinterFace } from '../feed-diagram.js';
+import { feedDiagram, feedSteps, facePicker, richText } from '../feed-diagram.js';
 import { h, section, row, textInput, toggle, select, colorInput, numberInput, opacityInput, button, toast, pickImages } from '../ui.js';
 import {
   renderLabel, LABEL_SHEETS, defaultSheetConfig, normalizeSheetConfig, LABEL_PRESETS, applyLabelPreset, newLabelText, normalizeLabel,
@@ -86,8 +86,13 @@ export function refreshLabelPreview() {
   const host = $('label-host');
   if (!stage || stage.hidden || !stage.clientWidth) return;
   setupStage(stage);
-  const avail = Math.max(120, Math.min(stage.clientWidth, stage.clientHeight) - 28);
+  // El relleno de la plancha deja sitio a la barra de arriba.
+  const cs = getComputedStyle(stage);
+  const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+  const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+  const avail = Math.max(120, Math.min(stage.clientWidth - padX, stage.clientHeight - padY));
   zoom = avail / (sheet.diameter * PX_PER_MM);
+  stage.style.setProperty('--mm', `${PX_PER_MM * zoom}px`);
   host.style.zoom = String(zoom);
   mountSheet(host, renderLabel(store.state, store.assets, { diameter: sheet.diameter, hole: sheet.hole, bleed: 0, guides: true, editor: true }));
   drawSelection(host);
@@ -256,8 +261,10 @@ function setupStage(stage) {
 }
 
 let feedHost = null;
+let faceHost = null;
 function drawMap() {
   if (feedHost) feedHost.replaceChildren(feedDiagram(sheet));
+  if (faceHost) faceHost.replaceChildren(facePicker(() => drawMap()));
   if (!mapHost) return;
   const { w, h: hh } = sheet.page;
   const NS = 'http://www.w3.org/2000/svg';
@@ -315,19 +322,22 @@ export function confirmFeed({ auto = false } = {}) {
     let mark = true;
     const pic = h('div', { class: 'feed-pic' });
     const steps = h('ol', { class: 'feed-steps' });
-    const paint = () => { pic.replaceChildren(feedDiagram(sheet)); steps.replaceChildren(...feedSteps(sheet).map((t) => h('li', { text: t }))); };
-    const dlg = h('dialog', { class: 'feed-dialog' },
-      h('h2', { text: 'Mete la hoja así' }),
+    const faceHost = h('div', {});
+    const paint = () => {
+      pic.replaceChildren(feedDiagram(sheet));
+      steps.replaceChildren(...feedSteps(sheet).map((t) => h('li', {}, h('span', {}, ...richText(t)))));
+      faceHost.replaceChildren(facePicker(() => { paint(); drawMap(); }));
+    };
+    const dlg = h('dialog', { class: 'feed-dialog', 'aria-labelledby': 'feed-title' },
+      h('h2', { id: 'feed-title', text: 'Mete la hoja así' }),
       h('div', { class: 'feed-body' }, pic, h('div', {},
         steps,
-        row('Tu impresora imprime la cara…', select(printerFace(), [
-          { value: '', label: 'No lo sé todavía' }, { value: 'up', label: 'De arriba (pegatinas hacia arriba)' }, { value: 'down', label: 'De abajo (pegatinas hacia abajo)' },
-        ], (v) => { setPrinterFace(v); paint(); drawMap(); }), { help: 'Se averigua una vez con un folio marcado: mira el manual «Cómo meter la hoja».' }),
-        h('div', { class: 'field' }, toggle(true, (v) => { mark = v; }, 'Marcar estas pegatinas como usadas')),
-        h('p', { class: 'help', text: 'Si algo sale mal, pincha en ellas en el dibujo de la hoja para dejarlas libres otra vez.' }))),
+        h('div', { class: 'field' }, h('span', { class: 'field-label', text: 'Tu impresora…' }), faceHost,
+          h('small', { class: 'help', text: 'Se averigua una vez con un folio marcado: mira el manual «Cómo meter la hoja».' })),
+        h('div', { class: 'field' }, toggle(true, (v) => { mark = v; }, 'Marcar estas pegatinas como usadas')))),
       h('div', { class: 'dialog-actions' },
         button('Cancelar', () => { dlg.close(); resolve(null); }),
-        button('Listo, imprimir', () => { dlg.close(); resolve({ mark }); }, { class: 'primary' })));
+        button('Imprimir pegatinas', () => { dlg.close(); resolve({ mark }); }, { class: 'primary' })));
     dlg.addEventListener('cancel', () => resolve(null));
     dlg.addEventListener('close', () => dlg.remove());
     paint();
@@ -636,9 +646,8 @@ export function renderLabelPanel(root) {
       { value: 'normal', label: 'Normal: el borde de ARRIBA de la hoja entra primero' },
       { value: 'rotated', label: 'Girada 180°: el borde de ARRIBA entra el último' },
     ], (v) => { sheet.rotated = v === 'rotated'; saveSheet(); drawMap(); }), { help: 'Lo de arriba es el borde de la pegatina 1 (como en el dibujo). «Girada» es sólo si le das la vuelta a la hoja: si la metes igual que la primera vez, deja «Normal» aunque esté empezada.' }),
-    row('Tu impresora imprime la cara…', select(printerFace(), [
-      { value: '', label: 'No lo sé todavía' }, { value: 'up', label: 'De arriba (pegatinas hacia arriba)' }, { value: 'down', label: 'De abajo (pegatinas hacia abajo)' },
-    ], (v) => { setPrinterFace(v); drawMap(); }), { help: 'Se averigua una vez (paso 1 del manual). Con esto, el dibujo de abajo te dice exactamente cómo meter la hoja.' }),
+    h('div', { class: 'field' }, h('span', { class: 'field-label', text: 'Tu impresora…' }), faceHost = h('div', {}),
+      h('small', { class: 'help', text: 'Se averigua una vez (paso 1 del manual). Con esto, el dibujo te dice exactamente cómo meter la hoja.' })),
     h('div', { class: 'feed-live' }, h('span', { class: 'field-label', text: 'Cómo meter la hoja ahora' }), feedHost = h('div', { class: 'feed-pic' })),
     h('div', { class: 'field' }, toggle(sheet.marks !== false, (v) => { sheet.marks = v; saveSheet(); }, 'Imprimir la flecha y los números de las pegatinas')),
     h('details', { class: 'label-measures' },

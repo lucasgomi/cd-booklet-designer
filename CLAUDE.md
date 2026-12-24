@@ -117,6 +117,18 @@ de la misma app**, y las dos son igual de importantes:
     En la web usa la API de carpetas o, si no la hay, un ZIP (`src/shared/zip.js`).
   - Los audios de prueba están en `test/fixtures` (los usan los tests y la
     prueba automática).
+- **Interfaz**:
+  - `src/renderer/app.css` sale entera de los tokens de `:root` (color,
+    tipo, radios, alto de control). Un componente nuevo sólo usa variables.
+    Tema claro en `:root[data-theme="light"]`; lo elige `theme.js` (sigue al
+    sistema o lo que se pulse, en `localStorage` `cdb-theme`).
+  - Pestañas: lista `TABS` de `app.js` (crea la barra y los paneles) más su
+    render en `panels`.
+  - Iconos SVG en `src/renderer/icons.js` (`icon('nombre')` o
+    `<i data-icon="nombre">` en el HTML). Los iconos nuevos, en SVG, no emojis.
+  - La vista previa va sobre una plancha de corte con cuadrícula en mm
+    reales (`--mm`, lo pone `preview.js`).
+  - Bocetos de otras direcciones en `docs/bocetos/`.
 - **Tipografías**:
   - Las incluidas sin conexión se copian a `src/vendor` con
     `scripts/prepare-vendor.js`, que se ejecuta en `postinstall`.

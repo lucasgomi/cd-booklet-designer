@@ -56,7 +56,7 @@ const FONTS = {
   'instrument-serif': 'Serif|400,700',
   'unbounded': 'Display|400,700',
   'shrikhand': 'Display|400,700',
-  'bricolage-grotesque': 'Sans|400,700',
+  'bricolage-grotesque': 'Sans|400,500,600,700,800', // también es la letra de los títulos de la interfaz
   'dela-gothic-one': 'Display|400,700',
   'major-mono-display': 'Mono|400,700',
   'silkscreen': 'Pixel|400,700',

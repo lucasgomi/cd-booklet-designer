@@ -1,0 +1,29 @@
+/* Boceto C · «Iridiscente»: la cara grabada de un CD. Azul noche, cristal translúcido y el arcoíris del disco como acento. */
+:root, :root[data-theme] {
+  --bg: #0c0f1f; --panel: rgba(23, 28, 52, .78); --raised: rgba(255,255,255,.06); --raised-2: rgba(255,255,255,.1); --sunken: rgba(5,8,20,.55);
+  --line: rgba(255,255,255,.09); --line-2: rgba(255,255,255,.18); --text: #eef0ff; --text-2: #c4c9e8; --muted: #8b91b8;
+  --mat: #121735; --mat-grid: rgba(160,180,255,.06); --mat-grid-major: rgba(160,180,255,.12); --mark: rgba(220,225,255,.5);
+  --ink: #9b8cff; --ink-strong: #c3b9ff; --ink-soft: rgba(155,140,255,.18); --ink-line: rgba(155,140,255,.6);
+  --primary-bg: #eef0ff; --primary-fg: #12163a; --primary-hover: #ffffff;
+  --r-sm: 10px; --r-md: 14px; --r-lg: 20px; --control-h: 34px;
+  --font-display: 'Unbounded', 'Inter', sans-serif;
+  --paper-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 30px 80px rgba(80, 60, 220, .35);
+  color-scheme: dark;
+}
+body { background:
+  radial-gradient(1200px 600px at 85% -10%, rgba(120, 90, 255, .28), transparent 60%),
+  radial-gradient(900px 500px at -10% 110%, rgba(40, 200, 220, .18), transparent 60%), #0c0f1f; }
+.topbar, .sidebar, .tabs { background: transparent; backdrop-filter: blur(18px); }
+.sidebar { background: rgba(18, 22, 44, .6); }
+.tabs { background: rgba(10, 12, 28, .4); }
+.stage, .canvas, .label-stage { background-color: transparent; }
+.brand { font-family: 'Unbounded'; font-weight: 700; font-size: 14px; }
+.panel-section h3 { font-weight: 600; font-size: 14px; letter-spacing: 0; }
+button.primary, .tabs button.active .tab-ico, .switch input:checked + .slider {
+  background: conic-gradient(from 210deg, #b9a8ff, #ffb6e1, #9ff0ff, #e9ffa8, #ffd1a6, #b9a8ff); color: #12163a; border-color: transparent; }
+.tabs button.active .tab-ico { color: #12163a; }
+.stage-bar { background: rgba(20, 24, 50, .7); border-color: rgba(255,255,255,.12); border-radius: 999px; }
+.stat { background: linear-gradient(135deg, rgba(185,168,255,.14), rgba(159,240,255,.06)); }
+.tag { background: rgba(255,182,225,.14); color: #ffc9ea; }
+.print-note { background: rgba(255, 209, 166, .12); color: #ffd1a6; }
+.sheet-frame::before { display: none; }

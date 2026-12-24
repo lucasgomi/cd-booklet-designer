@@ -1,0 +1,68 @@
+// Iconos de la interfaz: SVG de trazo, todos en una rejilla de 24 px con el
+// mismo grosor. Para añadir uno, se añade su dibujo a ICONS y se usa con
+// icon('nombre') en JS o con <i data-icon="nombre"></i> en el HTML.
+
+const ICONS = {
+  // Pestañas
+  disc: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.2"/><path d="M7.2 9.4a5.4 5.4 0 0 1 2.4-2.4"/>',
+  tracks: '<path d="M4 6h9M4 11h9M4 16h5"/><path d="M19 15.6V5.4l2.5-.9"/><circle cx="16.8" cy="15.8" r="2.2"/>',
+  template: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 10v10"/>',
+  design: '<path d="M3.5 19 8.6 5h1.3l5.1 14M5.6 14h7.3"/><circle cx="18.6" cy="16.6" r="2.4"/>',
+  images: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17.5 5-4.5 4 3.5 3-2.5 4 3.5"/>',
+  booklet: '<path d="M12 6.6C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.6z"/><path d="M12 6.6v12.9"/>',
+  sticker: '<path d="M20.5 12A8.5 8.5 0 1 1 12 3.5"/><path d="M12 3.5c4.7 0 8.5 3.8 8.5 8.5h-5A3.5 3.5 0 0 1 12 8.5z"/>',
+  burn: '<circle cx="12" cy="13" r="8"/><circle cx="12" cy="13" r="2"/><path d="M12 2v6.5M9.4 6 12 8.5 14.6 6"/>',
+  // Archivo y edición
+  new: '<path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z"/><path d="M14 3.5v5h5M12 11.5v6M9 14.5h6"/>',
+  open: '<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
+  save: '<path d="M5.5 3.5h10l4 4v11a2 2 0 0 1-2 2h-12a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z"/><path d="M8 3.5v4.5h6.5V3.5M7.5 20.5v-6h9v6"/>',
+  undo: '<path d="M8.5 5 4 9.5 8.5 14"/><path d="M4.5 9.5H15a5 5 0 0 1 0 10h-3"/>',
+  redo: '<path d="M15.5 5 20 9.5 15.5 14"/><path d="M19.5 9.5H9a5 5 0 0 0 0 10h3"/>',
+  // Salida
+  print: '<path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14h10v6.5H7z"/>',
+  download: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>',
+  // Vista previa
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  minus: '<path d="M5 12h14"/>',
+  fit: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  expand: '<path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5"/>',
+  // Varios
+  info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.1"/>',
+  more: '<circle cx="5.5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18.5" cy="12" r="1.3" fill="currentColor"/>',
+  sun: '<circle cx="12" cy="12" r="3.8"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+  moon: '<path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  alert: '<path d="M10.3 4.3 2.9 17.5A2 2 0 0 0 4.6 20.5h14.8a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5M12 17.2v.1"/>',
+  ok: '<circle cx="12" cy="12" r="8.5"/><path d="m8.2 12.3 2.6 2.6 5-5.2"/>',
+  bad: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5.5M12 16.2v.1"/>',
+  chevron: '<path d="m6 9 6 6 6-6"/>',
+  'chevron-up': '<path d="m6 15 6-6 6 6"/>',
+  up: '<path d="M12 19V5M6.5 10.5 12 5l5.5 5.5"/>',
+  down: '<path d="M12 5v14M6.5 13.5 12 19l5.5-5.5"/>',
+  copy: '<rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5v-2a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/>',
+  drag: '<circle cx="9" cy="6.5" r="1.2" fill="currentColor"/><circle cx="15" cy="6.5" r="1.2" fill="currentColor"/><circle cx="9" cy="12" r="1.2" fill="currentColor"/><circle cx="15" cy="12" r="1.2" fill="currentColor"/><circle cx="9" cy="17.5" r="1.2" fill="currentColor"/><circle cx="15" cy="17.5" r="1.2" fill="currentColor"/>',
+};
+
+const NS = 'http://www.w3.org/2000/svg';
+
+/** Devuelve el icono como elemento <svg> (decorativo: aria-hidden). */
+export function icon(name, { size = 20, cls = '' } = {}) {
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('width', size);
+  svg.setAttribute('height', size);
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('class', `ico${cls ? ` ${cls}` : ''}`);
+  svg.innerHTML = ICONS[name] || ICONS.info;
+  return svg;
+}
+
+/** Sustituye cada <i data-icon="nombre"> del documento por su icono. */
+export function hydrateIcons(root = document) {
+  for (const el of root.querySelectorAll('i[data-icon]')) {
+    el.replaceWith(icon(el.dataset.icon, { size: Number(el.dataset.size) || 20 }));
+  }
+}
+
+export const ICON_NAMES = Object.keys(ICONS);

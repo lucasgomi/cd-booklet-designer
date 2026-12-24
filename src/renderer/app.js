@@ -16,10 +16,59 @@ import { renderBurnPanel, addBurnDrop } from './panels/burn.js';
 import { exampleProject } from './example.js';
 import { toast } from './ui.js';
 import { openAbout } from './about.js';
+import { icon, hydrateIcons } from './icons.js';
+import { initTheme, toggleTheme } from './theme.js';
 
 const $ = (id) => document.getElementById(id);
 export const WEB_PRINT_HINT = 'En el diálogo de imprimir elige «Guardar como PDF» (o tu impresora), escala 100 % / tamaño real y sin márgenes.';
 const openPaste = setupPasteDialog();
+
+// ------------------------------------------------------------- pestañas
+
+// Una pestaña nueva = una entrada aquí y su render en `panels`. El grupo
+// separa las pestañas en la barra lateral (y no se ve en el móvil).
+const TABS = [
+  { id: 'disc', label: 'Disco', icon: 'disc', group: 'contenido' },
+  { id: 'tracks', label: 'Canciones', icon: 'tracks', group: 'contenido' },
+  { id: 'gallery', label: 'Plantilla', icon: 'template', group: 'diseño' },
+  { id: 'design', label: 'Diseño', icon: 'design', group: 'diseño' },
+  { id: 'images', label: 'Imágenes', icon: 'images', group: 'diseño' },
+  { id: 'booklet', label: 'Librito', icon: 'booklet', group: 'salida' },
+  { id: 'label', label: 'Pegatina', icon: 'sticker', group: 'salida' },
+  { id: 'burn', label: 'Grabar', icon: 'burn', group: 'salida' },
+];
+
+function buildTabs() {
+  const nav = $('tabs');
+  const sidebar = nav.parentElement;
+  let group = null;
+  TABS.forEach((t, i) => {
+    if (group && t.group !== group) nav.appendChild(Object.assign(document.createElement('span'), { className: 'tab-sep', role: 'presentation' }));
+    group = t.group;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.tab = t.id;
+    b.id = `tabbtn-${t.id}`;
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-controls', `tab-${t.id}`);
+    b.append(Object.assign(document.createElement('span'), { className: 'tab-ico' }), Object.assign(document.createElement('span'), { className: 'tab-text', textContent: t.label }));
+    b.firstChild.appendChild(icon(t.icon, { size: 22 }));
+    if (i === 0) b.classList.add('active');
+    nav.appendChild(b);
+    const body = document.createElement('div');
+    body.className = 'tab-body';
+    body.id = `tab-${t.id}`;
+    body.setAttribute('role', 'tabpanel');
+    body.setAttribute('aria-labelledby', b.id);
+    body.hidden = i !== 0;
+    sidebar.appendChild(body);
+  });
+  nav.setAttribute('role', 'tablist');
+  nav.setAttribute('aria-orientation', 'vertical');
+}
+buildTabs();
+hydrateIcons();
+initTheme();
 
 // ------------------------------------------------------------- paneles
 
@@ -84,8 +133,20 @@ $('tabs').addEventListener('click', (e) => {
   if (!btn) return;
   showTab(btn.dataset.tab);
 });
+$('tabs').addEventListener('keydown', (e) => {
+  const keys = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
+  if (!keys[e.key] || !e.target.closest('button[data-tab]')) return;
+  e.preventDefault();
+  const btns = [...$('tabs').querySelectorAll('button[data-tab]')];
+  const next = btns[(btns.indexOf(e.target.closest('button')) + keys[e.key] + btns.length) % btns.length];
+  next.focus();
+  showTab(next.dataset.tab);
+});
 export function showTab(name) {
-  for (const b of $('tabs').querySelectorAll('button')) b.classList.toggle('active', b.dataset.tab === name);
+  for (const b of $('tabs').querySelectorAll('button')) {
+    b.classList.toggle('active', b.dataset.tab === name);
+    b.setAttribute('aria-selected', String(b.dataset.tab === name));
+  }
   for (const n of Object.keys(panels)) $(`tab-${n}`).hidden = n !== name;
   // En «Pegatina» la vista previa grande muestra la pegatina en vez del librito.
   const labelMode = name === 'label';
@@ -219,6 +280,7 @@ const commands = {
   'zoom-fit': fit,
   'toggle-safe': toggleSafe,
   licenses: openAbout,
+  theme: toggleTheme,
   // Móvil: vista previa a media pantalla o casi completa.
   'toggle-preview': () => { document.body.classList.toggle('big-preview'); setTimeout(fit, 260); },
 };

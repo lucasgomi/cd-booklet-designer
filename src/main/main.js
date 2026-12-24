@@ -31,7 +31,7 @@ function createWindow() {
     minWidth: 1100,
     minHeight: 680,
     show: true,
-    backgroundColor: '#1d1f24',
+    backgroundColor: '#171b1a',
     title: 'CD Booklet Designer',
     icon: path.join(SRC, '..', 'build', 'icon.png'),
     webPreferences: { preload: PRELOAD, contextIsolation: true, nodeIntegration: false, sandbox: false, backgroundThrottling: false },

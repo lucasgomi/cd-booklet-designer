@@ -1,5 +1,6 @@
 // Componentes de formulario reutilizables para los paneles.
 import { h } from '../shared/dom.js';
+import { icon } from './icons.js';
 
 export { h };
 
@@ -89,8 +90,14 @@ export function opacityInput(value, onChange) {
   return numberInput(Math.round((value ?? 1) * 100), { min: 0, max: 100, step: 1, unit: '%' }, (v) => onChange(v / 100));
 }
 
+// Botones de un solo signo: se dibujan con el icono equivalente.
+const GLYPH_ICONS = { '✕': 'x', '×': 'x', '▴': 'chevron-up', '▾': 'chevron', '↑': 'up', '↓': 'down', '⧉': 'copy' };
+
 export function button(label, onClick, attrs = {}) {
-  const el = h('button', { type: 'button', text: label, ...attrs });
+  const glyph = GLYPH_ICONS[label];
+  const el = glyph
+    ? h('button', { type: 'button', 'aria-label': attrs.title || label, ...attrs }, icon(glyph, { size: 17 }))
+    : h('button', { type: 'button', text: label, ...attrs });
   el.addEventListener('click', onClick);
   return el;
 }
@@ -123,11 +130,20 @@ export function imageSize(url) {
 }
 
 let toastTimer = null;
+const TOAST_ICON = { ok: 'ok', warn: 'alert', bad: 'bad', info: 'info' };
+/** Aviso breve abajo a la derecha (en el móvil, encima de las pestañas). */
 export function toast(message, kind = 'info', ms = 3500) {
   const el = document.getElementById('toast');
-  el.textContent = message;
+  const close = h('button', { type: 'button', class: 'icon ghost toast-x', 'aria-label': 'Cerrar aviso' }, icon('x', { size: 16 }));
+  close.addEventListener('click', () => { el.hidden = true; });
+  el.replaceChildren(icon(TOAST_ICON[kind] || 'info', { size: 20, cls: 'toast-ico' }), h('span', { class: 'toast-text', text: message }), close);
   el.className = `toast ${kind}`;
+  el.style.setProperty('--toast-ms', `${ms}ms`);
   el.hidden = false;
+  // Reinicia la animación de entrada y la barra de tiempo.
+  el.classList.remove('in');
+  void el.offsetWidth;
+  el.classList.add('in');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { el.hidden = true; }, ms);
 }
