@@ -17,7 +17,7 @@ Validado · Requiere correcciones.
 
 | Solicitud | Recursos | Prioridad | Depende de | Estado |
 | --- | --- | --- | --- | --- |
-| 1. Marca | BRD-001 a BRD-004 | Alta | — | Pendiente de solicitar |
+| 1. Marca | BRD-001 a BRD-004 | Alta | — | Integrado |
 | 2. Texturas de los temas | THM-001, THM-002 | Media | — | Pendiente de solicitar |
 | 3. Láminas de impresión | PRT-001 a PRT-003 | Alta | — | Pendiente de solicitar |
 | 4. Gestos por fotogramas | ANI-001 a ANI-004 | Alta | Solicitud 3 (mismo estilo) | Pendiente de solicitar |
@@ -26,10 +26,11 @@ Validado · Requiere correcciones.
 
 | ID | Archivo previsto (en `src/renderer/assets/`) | Dónde se ve | Estado |
 | --- | --- | --- | --- |
-| BRD-001 | `brand/symbol.svg` | Barra superior, junto al nombre | Pendiente de solicitar |
-| BRD-002 | `brand/logo-horizontal.svg` | README, web y material de difusión | Pendiente de solicitar |
-| BRD-003 | `brand/app-icon.png` | Icono de Windows y de la app instalada | Pendiente de solicitar |
-| BRD-004 | `brand/favicon.png` | Pestaña del navegador | Pendiente de solicitar |
+| BRD-001 | `brand/symbol.svg` | Barra superior, junto al nombre | Integrado |
+| BRD-002 | `brand/logo-horizontal.svg` (y `-light`, para fondo claro) | README y material de difusión | Integrado |
+| BRD-002b | `brand/wordmark.svg` | Barra superior: el nombre dibujado | Integrado |
+| BRD-003 | `../brand/logo.svg`, `icon-512.png` y demás tamaños (`scripts/make-icons.js`) | Icono de Windows y de la app instalada | Integrado |
+| BRD-004 | `../brand/favicon.svg` | Pestaña del navegador | Integrado |
 | THM-001 | `themes/acid-topbar.webp` | Fondo de la barra superior, tema Acid Disc | Pendiente de solicitar |
 | THM-002 | `themes/analog-surface.webp` | Grano de los paneles, tema Analog | Pendiente de solicitar |
 | PRT-001 | `printing/rear-feed.webp` | Asistente de pegatinas, paso 3 | Pendiente de solicitar |
@@ -411,3 +412,7 @@ Criterios de aceptación: un título grande en blanco o en negro se lee sobre la
 ## Registro
 
 - Primera versión: seis solicitudes redactadas. Ninguna enviada todavía.
+- Marca recibida (símbolo «ds» en PNG transparente y lámina de usos). El símbolo se ha
+  vectorizado a partir del PNG; coincide al 99 %. El nombre pasa de «disc studio.» a
+  «Disc Studio», como en la lámina, con contornos de DM Sans 800. Pendiente de que
+  se dé por buena para pasarla a «Validado».

@@ -69,11 +69,7 @@
   /* ---- Letra */
   --font-ui: 'Inter', 'Segoe UI', system-ui, sans-serif;
   --font-display: 'DM Sans', 'Inter', system-ui, sans-serif;
-  --font-brand: 'DM Sans', 'Inter', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', Consolas, monospace;
-  --brand-weight: 700;
-  --brand-size: 21px;
-  --brand-spacing: -.035em;
   --head-weight: 700;
   --head-spacing: -.02em;
   --head-case: none;

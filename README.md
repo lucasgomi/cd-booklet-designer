@@ -1,6 +1,9 @@
 # Disc Studio
 
-<img src="src/renderer/brand/logo.svg" width="64" height="64" alt="">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="src/renderer/assets/brand/logo-horizontal.svg">
+  <img src="src/renderer/assets/brand/logo-horizontal-light.svg" width="420" alt="Disc Studio: diseña, imprime, graba">
+</picture>
 
 **🌐 Versión web (sin instalar, también en el móvil y sin conexión):** https://lucasgomi.github.io/cd-booklet-designer/
 

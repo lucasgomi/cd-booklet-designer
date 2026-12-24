@@ -43,9 +43,12 @@ export function applyThemeArt(theme) {
   }
 }
 
-/** Símbolo de la marca (silueta del color del tema): el definitivo o, mientras, un disco geométrico del color del tema. */
-export function brandMark(host) {
-  const url = artUrl('brand.symbol');
-  if (url) { host.replaceChildren(h('span', { class: 'brand-mask', style: { maskImage: `url("${url}")`, webkitMaskImage: `url("${url}")` } })); return; }
-  host.innerHTML = '<svg viewBox="0 0 32 32"><path d="M16 1.5a14.5 14.5 0 1 0 0 29 14.5 14.5 0 0 0 0-29zm0 10.2a4.3 4.3 0 1 1 0 8.6 4.3 4.3 0 0 1 0-8.6z" fill="currentColor"/><path d="M16 5.6A10.4 10.4 0 0 1 26.4 16M16 26.4A10.4 10.4 0 0 1 5.6 16" fill="none" stroke="var(--bg)" stroke-width="1.6" stroke-linecap="round"/></svg>';
+/** Silueta de la marca: un dibujo de un solo color que se tiñe con el del texto. */
+function silhouette(host, use) {
+  const url = `url("${artUrl(use)}")`;
+  host.replaceChildren(h('span', { class: 'brand-mask', style: { maskImage: url, webkitMaskImage: url } }));
 }
+/** El símbolo «ds», del acento del tema. */
+export const brandMark = (host) => silhouette(host, 'brand.symbol');
+/** El nombre, dibujado: es igual en todos los temas y no espera a las tipografías. */
+export const brandName = (host) => silhouette(host, 'brand.wordmark');

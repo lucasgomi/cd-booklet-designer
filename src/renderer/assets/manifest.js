@@ -13,11 +13,14 @@ const PRINT = (id, name, alt) => ({ id, file: `printing/${name}.webp`, use: `pri
 const ANIM = (id, name, frames, key, alt) => ({ id, file: `animations/${name}-{n}.webp`, use: `print.${name}`, w: 1200, h: 900, frames, key, ms: 1000, alt, ready: false });
 
 export const RESOURCES = [
-  // Marca. El símbolo es una silueta: la app la pinta con el acento del tema.
-  { id: 'BRD-001', file: 'brand/symbol.svg', use: 'brand.symbol', w: 256, h: 256, alt: '', ready: false },
-  { id: 'BRD-002', file: 'brand/logo-horizontal.svg', use: 'brand.logo', w: 960, h: 192, alt: 'Disc Studio', ready: false },
-  { id: 'BRD-003', file: 'brand/app-icon.png', use: 'brand.icon', w: 1024, h: 1024, alt: 'Disc Studio', ready: false },
-  { id: 'BRD-004', file: 'brand/favicon.png', use: 'brand.favicon', w: 64, h: 64, alt: '', ready: false },
+  // Marca. El símbolo y el nombre son siluetas: la app los pinta con los colores
+  // del tema. El icono y el favicon salen del símbolo (scripts/make-icons.js) y
+  // están en renderer/brand, que es donde los buscan el instalador y la web.
+  { id: 'BRD-001', file: 'brand/symbol.svg', use: 'brand.symbol', w: 256, h: 256, alt: '', ready: true },
+  { id: 'BRD-002', file: 'brand/logo-horizontal.svg', use: 'brand.logo', w: 960, h: 256, alt: 'Disc Studio', ready: true },
+  { id: 'BRD-002b', file: 'brand/wordmark.svg', use: 'brand.wordmark', w: 310.4, h: 64, alt: '', ready: true },
+  { id: 'BRD-003', file: '../brand/icon-512.png', use: 'brand.icon', w: 512, h: 512, alt: 'Disc Studio', ready: true },
+  { id: 'BRD-004', file: '../brand/favicon.svg', use: 'brand.favicon', w: 64, h: 64, alt: '', ready: true },
   // Texturas de los temas
   { id: 'THM-001', file: 'themes/acid-topbar.webp', use: 'theme.topbar', theme: 'acid', w: 2400, h: 160, alt: '', ready: false },
   { id: 'THM-002', file: 'themes/analog-surface.webp', use: 'theme.surface', theme: 'analog', w: 512, h: 512, alt: '', ready: false },

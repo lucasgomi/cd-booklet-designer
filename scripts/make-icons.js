@@ -9,16 +9,16 @@ import { createRequire } from 'node:module';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { chromium } = createRequire(import.meta.url)('playwright');
 const svg = fs.readFileSync(path.join(root, 'src/renderer/brand/logo.svg'), 'utf8');
-// Versión «maskable» (Android recorta en círculo): el dibujo con margen y fondo a sangre.
-const maskable = svg.replace('rx="12"', 'rx="0"').replace(/<path d="M8 20[^>]*\/>/, '')
-  .replace('<svg ', '<svg ').replace('viewBox="0 0 64 64"', 'viewBox="-10 -10 84 84"')
-  .replace('<rect width="64" height="64" rx="0"', '<rect x="-10" y="-10" width="84" height="84"');
+// Versión «maskable» (Android recorta en círculo) y la de iOS, que redondea él:
+// fondo a sangre, sin esquinas ni filo, y el símbolo con más margen.
+const bleed = (pad) => svg.replace(/<rect x="\.5"[^>]*\/>/, '').replace('viewBox="0 0 64 64"', `viewBox="${-pad} ${-pad} ${64 + 2 * pad} ${64 + 2 * pad}"`)
+  .replace('<rect width="64" height="64" rx="14"', `<rect x="${-pad}" y="${-pad}" width="${64 + 2 * pad}" height="${64 + 2 * pad}"`);
 const out = [
   [svg, 1024, 'build/icon.png'],
   [svg, 192, 'src/renderer/brand/icon-192.png'],
   [svg, 512, 'src/renderer/brand/icon-512.png'],
-  [maskable, 512, 'src/renderer/brand/icon-maskable-512.png'],
-  [svg, 180, 'src/renderer/brand/apple-touch-icon.png'],
+  [bleed(8), 512, 'src/renderer/brand/icon-maskable-512.png'],
+  [bleed(0), 180, 'src/renderer/brand/apple-touch-icon.png'],
 ];
 const browser = await chromium.launch();
 const page = await browser.newPage();

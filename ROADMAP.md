@@ -33,7 +33,8 @@ Antes y después, y dónde ha ido cada función:
 | Asistente de pegatinas y perfiles de impresora | ✅ | `spaces/sticker-assistant.js`, `src/shared/printers.js`. Las 24 combinaciones, en `test/printers.test.js`. **Falta probarlo en impresoras reales.** |
 | Espacio Grabar: reproductor, onda, medidores y registro | ✅ | `player.js`, `panels/burn.js`. |
 | Bienvenida y ayuda por herramienta | ✅ | `help.js`. |
-| Marca, ilustraciones y fotogramas | ⬜ | Encargados en `ART_REQUESTS.md`. Mientras, provisionales con su identificador. |
+| Marca | ✅ | Símbolo «ds», nombre, icono y favicon (BRD-001 a BRD-004). |
+| Ilustraciones, texturas y fotogramas | ⬜ | Encargados en `ART_REQUESTS.md`. Mientras, provisionales con su identificador. |
 | Colecciones de plantillas con arte pintado | ⬜ | Solicitud 6 de `ART_REQUESTS.md`. |
 | Sangrado (margen de corte) en librito y trasera | ✅ | 3 mm por defecto (0, 2 o 3 en *Imprimir → Papel*): `addBleed()` en `src/print/pages.js` refleja el borde del diseño. Sólo con marcas de corte. |
 | Textos de los paneles en inglés y valenciano | ⬜ | Traducido el armazón. |
@@ -184,6 +185,7 @@ Qué había antes de empezar Disc Studio:
 
 ## Registro
 
+- **Sin publicar**: logotipo nuevo.
 - **Sin publicar**: sangrado en el librito y la trasera; la cuadrícula de
   «Synthwave» y «Rave» vuelve a verse y la barra lateral de «Cabecera + lista»
   sale en el PDF igual que en pantalla con listas cortas.

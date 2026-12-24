@@ -254,7 +254,10 @@ importantes:
   partir de `src/web/sw.js`, con la versión y la lista de archivos).
   `src/renderer/pwa.js` lo registra sólo en la web. Las tipografías no se
   guardan al instalar (14 MB): se guardan al usarse.
-- **Logo**: `src/renderer/brand/logo.svg`; `node scripts/make-icons.js`
+- **Marca**: el símbolo «ds» (`assets/brand/symbol.svg`) y el nombre
+  (`wordmark.svg`) son siluetas que `art.js` tiñe con los colores del tema; el
+  nombre es igual en todos y se escribe «Disc Studio». El icono es
+  `brand/logo.svg` y el favicon, `brand/favicon.svg`; `node scripts/make-icons.js`
   genera `build/icon.png` y los iconos de la PWA.
 - **Interfaz**:
   - Iconos SVG en `src/renderer/icons.js` (`icon('nombre')` o

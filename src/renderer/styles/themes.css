@@ -45,8 +45,6 @@
   --ruler-fg: #b3a994;
   --guide: #7fd1c7;
   --font-display: 'Rubik', 'Inter', sans-serif;
-  --font-brand: 'Rubik', 'Inter', sans-serif;
-  --brand-size: 21px;
   --gap: 8px;
   --block-r: 12px;
   --r-md: 9px;
@@ -92,10 +90,6 @@
   --ruler-fg: #a3a3a3;
   --guide: #ff4fd8;
   --font-display: 'Archivo Black', 'Inter', sans-serif;
-  --font-brand: 'Archivo Black', 'Inter', sans-serif;
-  --brand-weight: 400;
-  --brand-size: 25px;
-  --brand-spacing: -.06em;
   --head-weight: 400;
   --head-spacing: -.035em;
   --r-xs: 2px;
@@ -144,9 +138,6 @@
   --ruler-fg: #94a6b5;
   --guide: #ffb454;
   --font-display: 'Barlow Condensed', 'Inter', sans-serif;
-  --font-brand: 'Barlow Condensed', 'Inter', sans-serif;
-  --brand-size: 24px;
-  --brand-spacing: 0;
   --head-spacing: .005em;
   --fs-lg: 17px;
   --fs-xl: 21px;
@@ -207,9 +198,6 @@
   --guide: #0b7bd1;
   --font-ui: 'Arimo', 'Helvetica Neue', Arial, sans-serif;
   --font-display: 'Arimo', 'Helvetica Neue', Arial, sans-serif;
-  --font-brand: 'Arimo', 'Helvetica Neue', Arial, sans-serif;
-  --brand-size: 22px;
-  --brand-spacing: -.055em;
   --head-spacing: -.035em;
   --fs-xl: 20px;
   --fs-2xl: 27px;

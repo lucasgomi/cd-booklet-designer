@@ -27,7 +27,7 @@ import { toast } from './ui.js';
 import { openAbout } from './about.js';
 import { icon, hydrateIcons } from './icons.js';
 import { initTheme } from './theme.js';
-import { brandMark } from './art.js';
+import { brandMark, brandName } from './art.js';
 import { t, applyI18n, onLangChange } from './i18n.js';
 import { openSettings } from './settings.js';
 import { initStatusbar, updateStatusbar, updateSaveState } from './statusbar.js';
@@ -46,6 +46,7 @@ initTheme();
 hydrateIcons();
 applyI18n();
 brandMark($('brand-mark'));
+brandName($('brand-name'));
 initTools({ openPaste });
 
 // Los espacios que no son «Diseñar» se pintan al entrar y, si algo cambia

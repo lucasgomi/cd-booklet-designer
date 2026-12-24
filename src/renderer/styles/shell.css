@@ -17,10 +17,9 @@ body { padding: var(--gap); gap: var(--gap); }
 :root[data-theme="analog"] .topbar { background-color: var(--panel); border-bottom: 0; }
 button.brand { gap: 10px; padding: 0 8px 0 2px; min-height: 42px; color: var(--text); }
 button.brand:hover { background: transparent; }
-.brand-mark { display: block; width: 32px; height: 32px; color: var(--ink); flex: none; }
+.brand-mark { display: block; width: 34px; height: 34px; color: var(--ink); flex: none; }
 .brand-mark svg, .brand-mark img { width: 100%; height: 100%; display: block; }
-.brand-name { font: var(--brand-weight) var(--brand-size)/1 var(--font-brand); letter-spacing: var(--brand-spacing); white-space: nowrap; }
-.brand-name i { font-style: normal; color: var(--ink); }
+.brand-name { display: block; height: 24px; aspect-ratio: 310.4 / 64; flex: none; }
 .workspaces { display: flex; gap: 4px; align-self: stretch; align-items: center; margin-left: var(--s3); }
 .ws-btn { min-height: 40px; padding: 0 16px; gap: 9px; border-radius: var(--r-tile); background: transparent; border-color: transparent; color: var(--text-2); font-size: 14px; font-weight: 600; }
 .ws-btn:hover { background: var(--raised); border-color: transparent; color: var(--text); }
@@ -218,13 +217,13 @@ html:not(.web) .web-only { display: none !important; }
 @media (max-height: 760px) and (min-width: 821px) { .strip-thumb { height: 42px; width: calc(42px * var(--ratio, 1)); min-width: 42px; } .rail-btn { flex-basis: 52px; min-height: 40px; gap: 3px; } .strip { padding: var(--s2) var(--s4); } }
 
 /* Si no cabe todo, se quita primero lo que ya se ve en otro sitio. */
-@container bottombar (max-width: 860px) { #sb-dpi { display: none; } }
+@container bottombar (max-width: 965px) { #sb-dpi { display: none; } }
 @container bottombar (max-width: 720px) { .view-btn span, .view-btn .ico + span + .ico { display: none; } }
 @container bottombar (max-width: 700px) { #sb-tracks { display: none; } }
-@container bottombar (max-width: 600px) { #sb-size { display: none; } }
-@container bottombar (max-width: 480px) { .sb-warn span { display: none; } }
+@container bottombar (max-width: 670px) { #sb-size { display: none; } }
+@container bottombar (max-width: 545px) { .sb-warn span { display: none; } }
 @container bottombar (max-width: 420px) { .bottombar .group { display: none; } }
-@container bottombar (max-width: 300px) { #zoom-label, .bottombar [data-cmd="zoom-fit"] { display: none; } }
+@container bottombar (max-width: 330px) { #zoom-label, .bottombar [data-cmd="zoom-fit"] { display: none; } }
 
 /* ---------------------------------------------------------------- móvil
    Barra compacta, partes del disco como fichas, lienzo, herramientas en una
@@ -240,7 +239,7 @@ html:not(.web) .web-only { display: none !important; }
   .mobile-only[hidden], .menu[hidden] { display: none !important; }
   body { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
   .topbar { padding: 0 var(--s2) 0 var(--s3); gap: var(--s2); }
-  .brand-name { display: inline; font-size: 19px; }
+  .brand-name { display: block; height: 22px; }
   .topbar .icon { min-width: 44px; min-height: 44px; }
   .workspaces { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; margin: 0; padding: 4px 8px env(safe-area-inset-bottom); height: calc(60px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); align-items: stretch; }
   .ws-btn { flex: 1; flex-direction: column; gap: 3px; min-height: 0; padding: 0; font-size: 11.5px; }

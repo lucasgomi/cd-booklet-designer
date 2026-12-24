@@ -88,5 +88,5 @@ Dos colores pedidos se han repartido de otra manera para que se lea:
 | Propiedades con pestaña de Capas | Hecho |
 | Acid Disc: titulares muy pesados y lima | Hecho. Falta la textura de la barra (THM-001) |
 | Analog: bloques separados y vúmetro | Hecho; el vúmetro mide el audio de verdad. Falta el grano (THM-002) |
-| Logotipo | Provisional (BRD-001 a BRD-004) |
+| Logotipo | Hecho |
 | Sangrado | Hecho en pegatina, librito y trasera; se elige en Imprimir → Papel |
