@@ -318,6 +318,8 @@ function printJob(payload, mode) {
 
 // ------------------------------------------------------------ puente
 
+const NO_BURN = { ok: false, error: { code: 'web', message: 'La web no puede grabar CDs: usa la app de Windows o guarda los WAV.' } };
+
 let menuHandler = () => {};
 let dirty = false;
 
@@ -368,6 +370,15 @@ const api = {
   pickOutputFolder,
   writeOutput,
   finishOutput,
+  // La web no graba CDs: sólo la app de Windows (con IMAPI2).
+  canBurnDisc: () => ({ available: false, reason: 'web' }),
+  burnDrives: async () => NO_BURN,
+  burnPrepare: async () => NO_BURN,
+  burnWriteTrack: async () => NO_BURN,
+  burnDisc: async () => NO_BURN,
+  burnCancel: async () => NO_BURN,
+  burnDiscard: async () => ({ ok: true }),
+  onBurnProgress: () => () => {},
   smokeFixtures: async () => [],
   showInFolder: async () => {},
   openPath: async () => {},

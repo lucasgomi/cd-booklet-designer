@@ -64,20 +64,30 @@ function id3Chunk(tags) {
 }
 
 /**
+ * Muestras de 16 bits intercaladas (L R L R…) y en little-endian, sin
+ * cabecera: lo que va dentro del WAV y lo que se graba en el CD.
+ */
+export function pcm16le(channels) {
+  const n = channels[0].length;
+  const ch = channels.length;
+  const pcm = new Uint8Array(n * ch * 2);
+  const v = new DataView(pcm.buffer);
+  for (let i = 0; i < n; i += 1) {
+    for (let c = 0; c < ch; c += 1) {
+      const s = Math.max(-1, Math.min(1, channels[c][i]));
+      v.setInt16((i * ch + c) * 2, s < 0 ? Math.round(s * 32768) : Math.round(s * 32767), true);
+    }
+  }
+  return pcm;
+}
+
+/**
  * WAV PCM de 16 bits a partir de los canales (Float32Array, de -1 a 1), con
  * las etiquetas dentro (título, artista, álbum, año, pista y género).
  */
 export function encodeWav(channels, rate = CD_RATE, tags = {}) {
-  const n = channels[0].length;
   const ch = channels.length;
-  const pcm = new Uint8Array(n * ch * 2);
-  const out = new Int16Array(pcm.buffer);
-  for (let i = 0; i < n; i += 1) {
-    for (let c = 0; c < ch; c += 1) {
-      const s = Math.max(-1, Math.min(1, channels[c][i]));
-      out[i * ch + c] = s < 0 ? Math.round(s * 32768) : Math.round(s * 32767);
-    }
-  }
+  const pcm = pcm16le(channels);
   const fmt = new Uint8Array(16);
   const v = new DataView(fmt.buffer);
   v.setUint16(0, 1, true); v.setUint16(2, ch, true); v.setUint32(4, rate, true); v.setUint32(8, rate * ch * 2, true); v.setUint16(12, ch * 2, true); v.setUint16(14, 16, true);

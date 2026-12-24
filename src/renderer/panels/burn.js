@@ -1,7 +1,8 @@
 // Pestaña «Grabar»: reúne las canciones descargadas (aunque estén repartidas
 // en subcarpetas), deja corregir sus datos de una en una o varias a la vez,
 // las reparte en CDs y las guarda en WAV de CD (44,1 kHz, 16 bits, estéreo)
-// con una lista .m3u8 en orden para el programa de grabación.
+// con una lista .m3u8 en orden para el programa de grabación. En la app de
+// Windows también graba cada CD directamente (burn-dialog.js, con IMAPI2).
 // La vista previa grande muestra la lista y, al lado, los datos de lo elegido
 // (en el móvil los datos van debajo, con las opciones).
 import { store, commit } from '../store.js';
@@ -11,6 +12,7 @@ import { audioDuration } from '../../shared/audio-duration.js';
 import { layoutDiscs, encodeWav, wavNames, m3u, clock, decodeAiff, SONG_TOOLS, CD_RATE } from '../../shared/audio-cd.js';
 import { TITLE_TOOLS, makeTrack, newId } from '../../shared/tracklist.js';
 import { openPlaylistDialog } from '../playlist-dialog.js';
+import { openBurnDialog, burnSupport } from '../burn-dialog.js';
 
 const AUDIO_RE = /\.(wav|mp3|flac|m4a|aac|ogg|oga|opus|aiff?|webm|weba|mp4)$/i;
 const FIELDS = [['title', 'Título'], ['artist', 'Artista'], ['album', 'Álbum'], ['albumArtist', 'Artista del álbum'], ['year', 'Año'], ['genre', 'Género']];
@@ -507,11 +509,50 @@ function renderOptions() {
       h('p', { class: 'help', text: `WAV de CD (44,1 kHz, 16 bits, estéreo) con título, artista, álbum y número de pista dentro.${discs.length > 1 ? ' Una carpeta por CD.' : ''} Cada CD lleva su lista «Lista en orden.m3u8»: en CDBurnerXP elige «Disco de audio» y arrastra esa lista abajo, a las pistas. Entran en este orden.` }),
       button('Convertir y guardar…', convert, { class: 'primary', icon: 'save', disabled: !S.songs.length || S.busy }),
       progressEl),
+    nativeSection(discs),
     section('Librito',
       h('p', { class: 'help', text: 'Pasa los títulos y duraciones a «Canciones» para el librito.' }),
       h('div', { class: 'btn-row wrap' }, ...(S.songs.length ? discs.map((_, i) => button(discs.length > 1 ? `CD ${i + 1} → Canciones` : 'Pasar a «Canciones»', () => toBooklet(i))) : [h('span', { class: 'muted', text: '—' })]))));
   renderSummary();
   placeDetail();
+}
+
+/**
+ * «Grabar en la grabadora»: sólo en el escritorio (en la web no aparece). Fuera
+ * de Windows los botones salen desactivados con el aviso.
+ */
+function nativeSection(discs) {
+  const support = burnSupport();
+  if (support.reason === 'web') return null;
+  const off = !support.available;
+  const many = discs.length > 1;
+  return section('Grabar en la grabadora',
+    h('p', { class: 'help', text: off
+      ? 'Sólo en Windows: aquí puedes guardar los WAV y grabarlos con otro programa.'
+      : 'Graba el CD directamente con la grabadora del ordenador, sin otro programa. Mete un CD-R vacío.' }),
+    h('div', { class: 'burn-native-btns' }, ...(S.songs.length
+      ? discs.map((_, i) => button(many ? `Grabar CD ${i + 1}…` : 'Grabar CD…', () => burnDisc(i), {
+        icon: 'burn', class: i === 0 ? 'primary' : '', disabled: off || S.busy, title: off ? 'Sólo en Windows' : `Grabar el CD ${i + 1} en la grabadora`,
+      }))
+      : [button('Grabar CD…', () => {}, { icon: 'burn', disabled: true, title: off ? 'Sólo en Windows' : 'Primero elige las canciones' })])));
+}
+
+/** Abre el diálogo de grabar para el CD `di` del reparto. */
+function burnDisc(di) {
+  if (S.songs.some((s) => s.loading)) { toast('Espera a que termine de leer las canciones.', 'warn'); return; }
+  const d = computeDiscs()[di];
+  if (!d) return;
+  const map = byId();
+  const songs = d.items.map((it) => map.get(it.id));
+  const bad = songs.filter((s) => s.error || s.duration == null);
+  if (bad.length) { toast(`Hay ${bad.length} canci${bad.length === 1 ? 'ón que no se lee' : 'ones que no se leen'} en este CD: quítalas antes de grabar.`, 'warn', 7000); return; }
+  if (d.total > prefs.limit * 60 && !confirm('Este CD se pasa de tiempo. ¿Seguir? (Antes de grabar se mira lo que cabe en el disco metido.)')) return;
+  const ctx = new OfflineAudioContext(2, 1, CD_RATE);
+  openBurnDialog({
+    title: `CD ${di + 1}`,
+    songs: songs.map((s) => ({ title: s.tags.title || s.name, artist: s.tags.artist, duration: s.duration, file: s.file })),
+    decode: async (song) => stereo(await decode(ctx, song.file)),
+  });
 }
 
 /** En el ordenador los datos van al lado de la lista; en el móvil, con las opciones. */
@@ -671,4 +712,4 @@ export function renderBurnPanel(rootEl, stageEl, options = {}) {
 }
 
 /** Para la prueba automática. */
-export const burnDebug = { state: S, prefs, computeDiscs, refresh, renderOptions };
+export const burnDebug = { state: S, prefs, computeDiscs, refresh, renderOptions, burnDisc };

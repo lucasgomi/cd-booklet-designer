@@ -921,6 +921,31 @@ body.burn-mode .stage-bar { position: static; transform: none; align-self: stret
 .burn-progress[hidden] { display: none; }
 .burn-progress progress { width: 100%; }
 #tab-burn .panel-section > button.primary { margin-top: var(--s2); }
+#tab-burn .burn-native-btns { display: flex; flex-wrap: wrap; gap: var(--s2); }
+
+/* Diálogo «Grabar CD» (escritorio, Windows). */
+dialog.burn-dlg { width: min(600px, 94vw); max-height: 90vh; overflow: auto; }
+.burn-dlg-grid { display: flex; flex-wrap: wrap; gap: 0 var(--s3); }
+.burn-dlg-grid .field.wide { width: 100%; }
+.burn-dlg-grid .field.half { width: calc(50% - var(--s3) / 2); min-width: 0; }
+.burn-dlg-drive { display: flex; gap: var(--s2); min-width: 0; }
+.burn-dlg-drive select { flex: 1; min-width: 0; }
+.burn-dlg-eject { display: flex; align-items: flex-end; padding-bottom: var(--s2); }
+.burn-media, .burn-result { display: flex; align-items: flex-start; gap: var(--s2); width: 100%; padding: var(--s2) var(--s3); margin: 0 0 var(--s3); border-radius: var(--r-md); border: 1px solid var(--line); background: var(--sunken); font-size: var(--fs-sm); line-height: 1.45; }
+.burn-media svg, .burn-result svg { flex: none; margin-top: 1px; }
+.burn-media.ok, .burn-result.ok { border-color: var(--ok); background: var(--ok-soft); }
+.burn-media.ok svg, .burn-result.ok svg { color: var(--ok); }
+.burn-media.warn, .burn-result.warn { border-color: var(--warn); background: var(--warn-soft); }
+.burn-media.warn svg, .burn-result.warn svg { color: var(--warn); }
+.burn-media.bad, .burn-result.bad { border-color: var(--bad); background: var(--bad-soft); }
+.burn-media.bad svg, .burn-result.bad svg { color: var(--bad); }
+.burn-result[hidden], .burn-native-progress[hidden] { display: none; }
+.burn-dlg-note { display: flex; gap: var(--s2); align-items: flex-start; }
+.burn-dlg-note svg { flex: none; margin-top: 2px; }
+.burn-native-progress { display: grid; gap: 6px; margin: var(--s3) 0; }
+.burn-native-progress progress { width: 100%; }
+.burn-phase { font-weight: 600; }
+.burn-phase-track { font-size: var(--fs-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ------------------------------------------- partes de cada versión */
 .mobile-only { display: none; }
@@ -955,6 +980,7 @@ html.web .web-only { display: flex; }
 /* Móvil: barra compacta arriba, vista previa grande, opciones debajo y
    pestañas abajo como en una app. El ordenador mantiene el panel lateral. */
 @media (max-width: 820px) {
+  .burn-dlg-grid .field.half { width: 100%; }
   :root { --control-h: 42px; --fs-md: 14px; }
   html, body { height: 100dvh; }
   .mobile-only { display: inline-flex; }
