@@ -1,0 +1,32 @@
+{
+  "created": "2026-01-01T00:00:00.000Z",
+  "count": 2,
+  "offset": 0,
+  "releases": [
+    {
+      "id": "11111111-2222-3333-4444-555555555555",
+      "score": 100,
+      "status": "Official",
+      "title": "Grandes Éxitos",
+      "artist-credit": [{ "name": "Artista de Ejemplo", "artist": { "id": "aaaaaaaa-0000-0000-0000-000000000001", "name": "Artista de Ejemplo" } }],
+      "release-group": { "id": "99999999-8888-7777-6666-555555555555", "primary-type": "Album" },
+      "date": "2004-03-15",
+      "country": "ES",
+      "label-info": [{ "catalog-number": "EJ-001", "label": { "id": "bbbbbbbb-0000-0000-0000-000000000001", "name": "Sello Inventado" } }],
+      "track-count": 5,
+      "media": [{ "format": "CD", "disc-count": 1, "track-count": 3 }, { "format": "CD", "disc-count": 1, "track-count": 2 }]
+    },
+    {
+      "id": "22222222-3333-4444-5555-666666666666",
+      "score": 88,
+      "title": "Grandes Éxitos",
+      "artist-credit": [
+        { "name": "Artista de Ejemplo", "joinphrase": " & " },
+        { "name": "Banda Imaginaria" }
+      ],
+      "release-group": { "id": "99999999-8888-7777-6666-555555555555", "primary-type": "Album" },
+      "date": "2005",
+      "media": [{ "format": "12\" Vinyl", "track-count": 4 }]
+    }
+  ]
+}

@@ -108,7 +108,7 @@ Qué había antes de empezar Disc Studio:
 |---|---|---|
 | Metadatos básicos (título, artista, álbum, año, género, pista, carátula) | ✅ | |
 | Metadatos avanzados (compositor, ISRC, sello…) | ⬜ | |
-| MusicBrainz / Cover Art Archive / Discogs | ⬜ | MusicBrainz y Cover Art Archive tienen CORS: funcionarían en web. Discogs pide un token del usuario. |
+| MusicBrainz / Cover Art Archive / Discogs | 🟡 | MusicBrainz y Cover Art Archive hechos («Buscar en MusicBrainz» en *Canciones*, `src/shared/musicbrainz.js` y `src/renderer/musicbrainz-dialog.js`): busca ediciones, trae pistas con duración (elige disco si hay varios), artista, título, año y portada; escritorio y web (CORS), una petición por segundo y User-Agent propio en escritorio. Falta Discogs: pide un token del usuario. |
 | Reproductor | 🟡 | «Grabar» deja escuchar cada canción. |
 | LUFS, ReplayGain, clipping, silencios | ⬜ | |
 | Fundidos, pausas, transiciones | ⬜ | |
@@ -150,7 +150,7 @@ Qué había antes de empezar Disc Studio:
 | Ajustes de imagen no destructivos (brillo, contraste…) | 🟡 | Las plantillas «Con foto» tienen filtros (B/N, sepia, saturado…). Falta un panel general. |
 | Accesibilidad: foco visible, etiquetas, teclado | 🟡 | Foco visible y etiquetas `aria` en la barra, las pestañas y los diálogos nuevos. Falta una revisión completa con lector de pantalla. |
 | Reducir animaciones | ✅ | Sigue al sistema y se puede forzar en Ajustes. |
-| Privacidad: sin cuentas, sin telemetría, todo local | ✅ | Explicado en Ajustes y en el README. Conexiones externas: tipografías del catálogo y listas de música, sólo cuando se piden. |
+| Privacidad: sin cuentas, sin telemetría, todo local | ✅ | Explicado en Ajustes y en el README. Conexiones externas: tipografías del catálogo, listas de música y MusicBrainz / Cover Art Archive, sólo cuando se piden. |
 | Formatos de proyecto portables | ✅ | `.cdbook` es JSON con las imágenes dentro. |
 
 ## Registro

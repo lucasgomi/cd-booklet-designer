@@ -21,8 +21,9 @@ de maquetación.
 
 **Gratis, sin cuentas, sin publicidad y sin telemetría.** Tus proyectos,
 imágenes y audios no salen de tu equipo. Sólo se conecta a Internet para
-descargar tipografías del catálogo y para leer listas de Spotify, Deezer,
-Tidal o YouTube cuando pegas un enlace.
+descargar tipografías del catálogo, para leer listas de Spotify, Deezer,
+Tidal o YouTube cuando pegas un enlace y para buscar un disco en MusicBrainz
+cuando pulsas *Buscar*.
 
 El estado de cada parte (hecho, parcial o pendiente) está en
 [ROADMAP.md](ROADMAP.md).
@@ -121,6 +122,17 @@ Para montarla en local: `npm run build:web` y servir la carpeta `dist-web/`.
     no dejan que una página los consulte); para los otros, la app de
     escritorio, o pegar la lista como texto (sirven «Artista - Canción
     3:45», un CSV exportado o un `.m3u8`).
+- *Buscar en MusicBrainz*: escribe el artista y el título (salen los del
+  disco) y busca en [MusicBrainz](https://musicbrainz.org/), la base de datos
+  libre de música. Enseña las ediciones que hay (año, país, formato, número
+  de pistas y sello, con la miniatura de la portada si la tiene); al elegir
+  una ves sus canciones con la duración y, si tiene varios discos, eliges
+  cuál (o todos, cada uno en su grupo). Puedes **reemplazar las canciones**
+  o **añadirlas al final**, y usar también el artista, el título y el año, y
+  la portada de [Cover Art Archive](https://coverartarchive.org/) para el
+  librito. Se deshace con Ctrl+Z. Funciona igual en el escritorio y en la
+  web, y sólo se conecta cuando pulsas *Buscar* (los datos de MusicBrainz
+  son CC0).
 - *Guardar la lista*: copiarla, o guardarla en `.m3u8`, `.csv` (se abre en
   Excel) o `.txt`.
 - Para reordenar, arrastra las filas por el asa `⋮⋮`.

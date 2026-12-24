@@ -1,0 +1,28 @@
+{
+  "id": "11111111-2222-3333-4444-555555555555",
+  "title": "Grandes Éxitos",
+  "date": "2004-03-15",
+  "country": "ES",
+  "barcode": "0000000000017",
+  "artist-credit": [{ "name": "Artista de Ejemplo", "joinphrase": "" }],
+  "release-group": { "id": "99999999-8888-7777-6666-555555555555", "primary-type": "Album" },
+  "label-info": [{ "catalog-number": "EJ-001", "label": { "name": "Sello Inventado" } }],
+  "cover-art-archive": { "front": true, "artwork": true, "count": 1 },
+  "media": [
+    {
+      "position": 1, "format": "CD", "title": "",
+      "tracks": [
+        { "position": 1, "title": "Canción de Prueba", "length": 215400, "artist-credit": [{ "name": "Artista de Ejemplo" }], "recording": { "title": "Canción de Prueba", "length": 215000 } },
+        { "position": 2, "title": "Otra Canción", "length": null, "recording": { "title": "Otra Canción", "length": 187600 } },
+        { "position": 3, "title": "Dúo Inventado", "length": 240000, "artist-credit": [{ "name": "Artista de Ejemplo", "joinphrase": " feat. " }, { "name": "Voz Invitada" }] }
+      ]
+    },
+    {
+      "position": 2, "format": "CD", "title": "Rarezas",
+      "tracks": [
+        { "position": 1, "title": "Maqueta Perdida", "length": 160000 },
+        { "position": 2, "title": "Directo Imaginario", "length": 302499 }
+      ]
+    }
+  ]
+}
