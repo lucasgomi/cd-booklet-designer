@@ -21,6 +21,8 @@ contextBridge.exposeInMainWorld('api', {
   openProject: invoke('project:open'),
   saveProject: invoke('project:save'),
   fetchPlaylist: invoke('playlist:fetch'),
+  // MusicBrainz / Cover Art Archive: (url, 'json' | 'dataUrl') → { ok, status, data }.
+  mbFetch: invoke('mb:fetch'),
   saveTextFile: invoke('file:save-text'),
   canFetchPlaylist: () => true,
   openCue: invoke('cue:open'),

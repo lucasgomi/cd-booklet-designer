@@ -8,6 +8,7 @@ import { fontCss } from '../renderer/font-embed.js';
 import { zipParts } from '../shared/zip.js';
 import { jpegWithDpi } from '../shared/image-dpi.js';
 import { fetchPlaylist, detectService, SERVICE_NAMES } from '../shared/playlist.js';
+import { isAllowedMbUrl } from '../shared/musicbrainz.js';
 
 const RELEASES = 'https://github.com/lucasgomi/cd-booklet-designer/releases/latest';
 const DPI = 300;
@@ -301,6 +302,17 @@ const api = {
     }
   },
   canFetchPlaylist: (service) => service === 'deezer',
+  // MusicBrainz y Cover Art Archive envían CORS: fetch directo (el navegador
+  // no deja cambiar el User-Agent; MusicBrainz identifica la web por Origin).
+  mbFetch: async (url, as = 'json') => {
+    if (!isAllowedMbUrl(url)) return { ok: false, status: 0, error: 'Dirección no permitida.' };
+    const res = await fetch(url, { headers: { Accept: as === 'json' ? 'application/json' : 'image/*' }, signal: AbortSignal.timeout(30000) });
+    if (!res.ok) return { ok: false, status: res.status };
+    if (as === 'json') return { ok: true, status: res.status, data: await res.json() };
+    const blob = await res.blob();
+    const data = await new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(r.result); r.onerror = reject; r.readAsDataURL(blob); });
+    return { ok: true, status: res.status, data };
+  },
   saveTextFile: async ({ data, suggestedName, extension, mime }) => {
     const name = `${safeName(suggestedName) || 'lista'}.${extension}`;
     download(new Blob([data], { type: `${mime || 'text/plain'};charset=utf-8` }), name);

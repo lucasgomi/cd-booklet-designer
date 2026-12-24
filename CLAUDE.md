@@ -128,6 +128,23 @@ importantes:
   - Spotify: página `embed` con `__NEXT_DATA__`. Tidal: `embed.tidal.com`
     (HTML con `<list-item>`). YouTube: `ytInitialData` (las 100 primeras).
     Apple Music no deja (403).
+- **MusicBrainz y Cover Art Archive** («Buscar en MusicBrainz» en
+  «Canciones»): `src/shared/musicbrainz.js` (puro: URL de búsqueda con
+  Lucene escapado y de detalle, conversión de los JSON, portadas
+  `front-500`/`-1200` con alternativa del release-group, cola de una
+  petición por segundo y reintento si responde 503; tests en
+  `test/musicbrainz.test.js` con JSON inventados en `test/fixtures/mb-*.json`).
+  El diálogo es `src/renderer/musicbrainz-dialog.js`; aplica en
+  `searchMusicBrainz()` de `panels/tracks.js` con un solo `commit` y la
+  portada va como asset (data URL).
+  - Peticiones: `window.api.mbFetch(url, 'json' | 'dataUrl')`. Escritorio:
+    `mb:fetch` en `main.js` con `net.request` y el User-Agent
+    `DiscStudio/<versión> ( https://github.com/lucasgomi/cd-booklet-designer )`
+    (sin correos ni datos personales); sólo deja `isAllowedMbUrl` (también en
+    cada redirección). Web: `fetch` directo (las dos tienen CORS); la CSP
+    de `index.html` incluye `musicbrainz.org`, `coverartarchive.org`,
+    `archive.org` y `*.archive.org` (las portadas redirigen allí).
+  - Sólo se conecta al pulsar «Buscar». Atribución visible en el diálogo.
 - **Pictogramas** de instrucciones: `src/renderer/pictograms.js` (personas
   blancas con contorno negro; extremidades con trazo doble). Los usan el
   manual de la pegatina y el diálogo «Mete la hoja así».

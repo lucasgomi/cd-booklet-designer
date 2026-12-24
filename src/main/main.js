@@ -1,5 +1,5 @@
 // Proceso principal: ventana, menús, diálogos de archivo y exportación.
-import { app, BrowserWindow, Menu, dialog, ipcMain, shell } from 'electron';
+import { app, BrowserWindow, Menu, dialog, ipcMain, net, shell } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,6 +8,7 @@ import { withDpi } from './png.js';
 import { jpegWithDpi } from '../shared/image-dpi.js';
 import { fetchPlaylist } from '../shared/playlist.js';
 import { createBurner } from './burn.js';
+import { isAllowedMbUrl, userAgent as mbUserAgent } from '../shared/musicbrainz.js';
 import { initUpdates, checkForUpdates, installUpdateNow, lastUpdateStatus } from './updater.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -349,6 +350,52 @@ ipcMain.handle('playlist:fetch', async (_e, url) => {
   } catch (err) {
     return { ok: false, error: /fetch failed|timeout|ENOTFOUND/i.test(String(err)) ? 'No hay conexión con el servicio.' : err.message };
   }
+});
+
+// MusicBrainz y Cover Art Archive: desde aquí se puede mandar el User-Agent
+// que piden sus normas. Sólo se piden sus direcciones (y archive.org, donde
+// están las imágenes): cada redirección se comprueba antes de seguirla. La
+// cola de una petición por segundo va en el renderer. net.request usa la red
+// de Chromium (respeta el proxy del sistema).
+const MB_MAX_BYTES = 20 * 1024 * 1024;
+function mbRequest(url, accept) {
+  return new Promise((resolve, reject) => {
+    const req = net.request({ url, redirect: 'manual' });
+    req.setHeader('User-Agent', mbUserAgent(app.getVersion()));
+    req.setHeader('Accept', accept);
+    const timer = setTimeout(() => { req.abort(); reject(new Error('timeout')); }, 30000);
+    const fail = (err) => { clearTimeout(timer); reject(err); };
+    let hops = 0;
+    req.on('redirect', (_status, _method, next) => {
+      if (isAllowedMbUrl(next) && ++hops <= 5) req.followRedirect();
+      else { req.abort(); fail(new Error('Dirección no permitida.')); }
+    });
+    req.on('response', (res) => {
+      const chunks = [];
+      let size = 0;
+      res.on('data', (c) => {
+        size += c.length;
+        if (size > MB_MAX_BYTES) { req.abort(); fail(new Error('Demasiado grande.')); return; }
+        chunks.push(c);
+      });
+      res.on('end', () => {
+        clearTimeout(timer);
+        const type = [].concat(res.headers['content-type'] || '')[0];
+        resolve({ status: res.statusCode, type, body: Buffer.concat(chunks) });
+      });
+      res.on('error', fail);
+    });
+    req.on('error', fail);
+    req.end();
+  });
+}
+ipcMain.handle('mb:fetch', async (_e, url, as = 'json') => {
+  if (!isAllowedMbUrl(url)) return { ok: false, status: 0, error: 'Dirección no permitida.' };
+  const res = await mbRequest(url, as === 'json' ? 'application/json' : 'image/*');
+  if (res.status < 200 || res.status >= 300) return { ok: false, status: res.status };
+  if (as === 'json') return { ok: true, status: res.status, data: JSON.parse(res.body.toString('utf8')) };
+  const mime = (res.type || 'image/jpeg').split(';')[0];
+  return { ok: true, status: res.status, data: `data:${mime};base64,${res.body.toString('base64')}` };
 });
 
 ipcMain.handle('file:save-text', async (_e, { data, suggestedName, filterName, extension }) => {

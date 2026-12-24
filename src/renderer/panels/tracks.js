@@ -7,6 +7,7 @@ import { syncGroups } from '../../shared/model.js';
 import { readAudioTags } from '../../shared/audio-tags.js';
 import { openPlaylistDialog, savePlaylistFile } from '../playlist-dialog.js';
 import { playlistToText } from '../../shared/playlist.js';
+import { openMusicBrainzDialog } from '../musicbrainz-dialog.js';
 
 
 let summaryEl = null;
@@ -91,6 +92,7 @@ export function renderTracksPanel(root, { openPaste }) {
       }, { icon: 'plus' }),
       button('Pegar lista…', openPaste),
       button('Desde Spotify, Tidal…', importPlaylist, { icon: 'link', title: 'Importa una lista pública de Spotify, Deezer, Tidal o YouTube, u ordena tus canciones como ella' }),
+      button('Buscar en MusicBrainz', searchMusicBrainz, { icon: 'search', title: 'Busca el disco en MusicBrainz y trae sus canciones, sus duraciones y la portada' }),
       button('Importar .cue…', importCue),
       button('Añadir audios…', pickAudioFiles, { title: 'Elige tus archivos de audio (wav, mp3, flac, m4a, ogg…): se crea la lista con sus duraciones' }),
       toolsMenu(),
@@ -318,6 +320,35 @@ export function importPlaylist() {
       toast(mode === 'sort'
         ? `Ordenadas ${result.pairs.length} canciones como en «${playlist.name || 'la lista'}».`
         : `${playlist.tracks.length} canciones importadas${playlist.name ? ` de «${playlist.name}»` : ''}.`, 'ok', 5000);
+    },
+  });
+}
+
+/** Busca el disco en MusicBrainz y trae canciones, datos y portada (un solo paso de deshacer). */
+export function searchMusicBrainz() {
+  const { disc, tracks, images } = store.state;
+  openMusicBrainzDialog({
+    artist: disc.artist, title: disc.title, hasTracks: tracks.length > 0, hasCover: !!images.cover,
+    onApply: ({ release, tracks: found, mode, useDisc, cover, discNumber }) => {
+      let coverId = null;
+      if (cover) { coverId = newId('img'); addAsset(coverId, cover); }
+      const fresh = found.map((t) => makeTrack(t.title, t.duration ?? null, t.group ? { group: t.group } : {}));
+      commit((s) => {
+        s.tracks = mode === 'append' ? [...s.tracks, ...fresh] : fresh;
+        if (fresh.some((t) => t.group)) syncGroups(s);
+        if (useDisc) {
+          if (release.artist) s.disc.artist = release.artist;
+          if (release.title) s.disc.title = release.title;
+          if (release.year) s.disc.date = release.year;
+          if (discNumber) s.disc.discNumber = discNumber;
+        }
+        if (coverId) s.images.cover = coverId;
+      }, { rebuild: true });
+      toast([
+        `${fresh.length} canciones ${mode === 'append' ? 'añadidas' : 'importadas'} de «${release.title}».`,
+        coverId ? 'También la portada.' : '',
+        'Ctrl+Z lo deshace.',
+      ].filter(Boolean).join(' '), 'ok', 5000);
     },
   });
 }
