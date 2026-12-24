@@ -366,3 +366,14 @@ test('hoja de 3 CD: medidas nuevas y corrección de la guardada', async () => {
   assert.equal(mine.slots[0].x, 60);
   assert.equal(mine.hole, 20);
 });
+
+test('pegatina: marco con valores por defecto y en los estilos', async () => {
+  const { normalizeLabel, applyLabelPreset, defaultLabel } = await import('../src/shared/label-model.js');
+  const old = normalizeLabel({ v: 2, background: 'color', texts: [] });
+  assert.equal(old.frame.show, false);
+  assert.equal(old.frame.width, 5);
+  const m = applyLabelPreset(defaultLabel(), 'marco-blanco');
+  assert.equal(m.frame.show, true);
+  assert.equal(m.frame.color, '#FFFFFF');
+  assert.ok(m.frame.line > 0 && m.frame.inner > 0);
+});

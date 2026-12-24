@@ -99,6 +99,11 @@ de la misma app**, y las dos son igual de importantes:
   - Modelo: `src/shared/label-model.js`.
   - Dibujo y hojas de etiquetas: `src/shared/disc-label.js`.
   - Pestaña: `src/renderer/panels/label.js`.
+  - Marco (`label.frame`): borde macizo desde el filo, línea fina y aro del
+    agujero; se pinta en `renderLabel` justo encima del fondo.
+  - «Mete la hoja así»: `src/renderer/feed-diagram.js` dibuja la hoja como
+    hay que meterla. La cara por la que imprime la impresora se guarda en
+    `localStorage` (`cdb-printer-face`).
 - **Grabar CD** (pestaña «Grabar»): `src/renderer/panels/burn.js`.
   - La lista vive sólo en memoria (son archivos del equipo, no del proyecto).
     Ocupa la vista previa grande (`#burn-stage`); en el móvil los datos de

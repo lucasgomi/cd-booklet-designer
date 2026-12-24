@@ -124,6 +124,16 @@ export async function runSmoke({ commands, showTab, exportLabelsPdf, exportLabel
     slots()[2].dispatchEvent(new MouseEvent('click', { bubbles: true }));
   });
   report.labelSlots = JSON.parse(localStorage.getItem('cdb.labelSheet') || '{}').selected;
+  {
+    // Aviso de cómo meter la hoja (se cierra solo en la prueba).
+    const { confirmFeed } = await import('./panels/label.js');
+    localStorage.setItem('cdb-printer-face', 'down');
+    const shown = confirmFeed({ auto: 1500 });
+    await wait(600);
+    await window.api.smokeCapture('07a2-meter-hoja');
+    report.steps.push({ name: 'meter-hoja', ok: !!(await shown) });
+    localStorage.removeItem('cdb-printer-face');
+  }
   report.steps.push({ name: 'export-pegatinas-pdf', ok: !!(await exportLabelsPdf(false)) });
   report.steps.push({ name: 'export-pegatinas-prueba', ok: !!(await exportLabelsPdf(true)) });
   report.steps.push({ name: 'export-pegatina-png', ok: !!(await exportLabelPng()) });

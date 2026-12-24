@@ -337,6 +337,13 @@ discos. También se pueden exportar e importar como archivo
     margen y el número de cada pegatina en su agujero (zona que se tira).
     Si al volver a meter la hoja el borde de arriba entra el último, elige
     *Girada 180°*: cada pegatina se imprime en su sitio y del derecho.
+  - **«Mete la hoja así»**: al imprimir sale un dibujo de la hoja tal y
+    como hay que meterla (pegatinas hacia arriba o hacia abajo, qué borde
+    entra primero y en qué pegatinas se imprime), y puede marcarlas como
+    usadas. La cara por la que imprime tu impresora se elige una vez.
+  - **Marco**: borde del grosor y color que quieras entre el filo y la
+    imagen, con línea fina opcional y aro junto al agujero. Estilos
+    «Portada con marco» y «Marco negro y dorado».
   - **Manual paso a paso** en la pestaña («Cómo meter la hoja en la
     impresora»): averiguar por qué cara imprime la impresora con un folio
     marcado a lápiz, comprobar a contraluz con la hoja de prueba, imprimir y

@@ -52,6 +52,9 @@ export function defaultLabel() {
     dim: 0,
     hub: { show: false, color: '#FFFFFF', size: 46, border: 0, borderColor: '#000000' },
     edge: { show: false, color: '#FFFFFF', width: 0.6, inset: 2.5 },
+    // Marco: borde macizo desde el filo hacia dentro (con línea fina opcional
+    // entre el marco y la imagen) y aro alrededor del agujero. En mm.
+    frame: { show: false, width: 5, color: '#FFFFFF', line: 0, lineColor: '#000000', inner: 0, innerColor: '#FFFFFF' },
     texts: [
       newLabelText({ text: '{titulo}', path: 'top', size: 13 }),
       newLabelText({ text: '{artista}', path: 'bottom', size: 13 }),
@@ -83,6 +86,7 @@ export function normalizeLabel(l) {
     ...base, ...l,
     hub: { ...base.hub, ...(l.hub || {}) },
     edge: { ...base.edge, ...(l.edge || {}) },
+    frame: { ...base.frame, ...(l.frame || {}) },
     list: { ...base.list, ...(l.list || {}) },
     texts: (Array.isArray(l.texts) ? l.texts : base.texts).map((t) => newLabelText({ ...t, id: t.id || textId() })),
   };
@@ -95,6 +99,20 @@ export const LABEL_PRESETS = [
     make: () => ({ background: 'cover', dim: 0.15, texts: [
       newLabelText({ text: '{titulo}', path: 'top', size: 13 }),
       newLabelText({ text: '{artista}', path: 'bottom', size: 12, weight: 600 }),
+    ] }),
+  },
+  {
+    id: 'marco-blanco', name: 'Portada con marco',
+    make: () => ({ background: 'cover', dim: 0, frame: { show: true, width: 6.5, color: '#FFFFFF', line: 0.35, lineColor: '#111111', inner: 3, innerColor: '#FFFFFF' }, texts: [
+      newLabelText({ text: '{titulo}', path: 'top', size: 9, weight: 700, color: '#111111', outline: false, uppercase: true, spacing: 0.18, offset: 3.4 }),
+      newLabelText({ text: '{artista}', path: 'bottom', size: 7.5, weight: 500, color: '#111111', outline: false, uppercase: true, spacing: 0.18, offset: 3.4 }),
+    ] }),
+  },
+  {
+    id: 'marco-negro', name: 'Marco negro y dorado',
+    make: () => ({ background: 'cover', dim: 0, frame: { show: true, width: 7, color: '#111111', line: 0.6, lineColor: '#D4AF37', inner: 4, innerColor: '#111111' }, texts: [
+      newLabelText({ text: '{titulo}', path: 'top', size: 9.5, weight: 700, color: '#D4AF37', outline: false, uppercase: true, spacing: 0.2, offset: 3.6 }),
+      newLabelText({ text: '{artista}', path: 'bottom', size: 7.5, weight: 500, color: '#F3F0E8', outline: false, uppercase: true, spacing: 0.2, offset: 3.6 }),
     ] }),
   },
   {
@@ -246,6 +264,7 @@ export function applyLabelPreset(label, id) {
   const made = p.make();
   return normalizeLabel({
     ...base, image: label.image, imageScale: label.imageScale, imageX: label.imageX, imageY: label.imageY, ...made,
-    hub: { ...base.hub, ...(made.hub || {}) }, edge: { ...base.edge, ...(made.edge || {}) }, list: { ...base.list, ...(made.list || {}) },
+    hub: { ...base.hub, ...(made.hub || {}) }, edge: { ...base.edge, ...(made.edge || {}) }, frame: { ...base.frame, ...(made.frame || {}) },
+    list: { ...base.list, ...(made.list || {}) },
   });
 }

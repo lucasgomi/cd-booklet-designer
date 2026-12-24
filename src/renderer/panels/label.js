@@ -1,6 +1,7 @@
 // Pestaña «Pegatina»: diseño circular para el disco y hojas de etiquetas
 // adhesivas (varios discos por hoja; se elige en cuál imprimir).
 import { store, commit, usedAssets, addAsset } from '../store.js';
+import { feedDiagram, feedSteps, printerFace, setPrinterFace } from '../feed-diagram.js';
 import { h, section, row, textInput, toggle, select, colorInput, numberInput, opacityInput, button, toast, pickImages } from '../ui.js';
 import {
   renderLabel, LABEL_SHEETS, defaultSheetConfig, normalizeSheetConfig, LABEL_PRESETS, applyLabelPreset, newLabelText, normalizeLabel,
@@ -254,7 +255,9 @@ function setupStage(stage) {
   new ResizeObserver(() => requestAnimationFrame(refreshLabelPreview)).observe(stage);
 }
 
+let feedHost = null;
 function drawMap() {
+  if (feedHost) feedHost.replaceChildren(feedDiagram(sheet));
   if (!mapHost) return;
   const { w, h: hh } = sheet.page;
   const NS = 'http://www.w3.org/2000/svg';
@@ -306,13 +309,53 @@ function payload(extra = {}) {
   return { state: store.state, assets: usedAssets(), suggestedName: name, sheet, ...extra };
 }
 
+/** Aviso antes de imprimir: cómo meter la hoja. Devuelve { mark } o null si se cancela. */
+export function confirmFeed({ auto = false } = {}) {
+  return new Promise((resolve) => {
+    let mark = true;
+    const pic = h('div', { class: 'feed-pic' });
+    const steps = h('ol', { class: 'feed-steps' });
+    const paint = () => { pic.replaceChildren(feedDiagram(sheet)); steps.replaceChildren(...feedSteps(sheet).map((t) => h('li', { text: t }))); };
+    const dlg = h('dialog', { class: 'feed-dialog' },
+      h('h2', { text: 'Mete la hoja así' }),
+      h('div', { class: 'feed-body' }, pic, h('div', {},
+        steps,
+        row('Tu impresora imprime la cara…', select(printerFace(), [
+          { value: '', label: 'No lo sé todavía' }, { value: 'up', label: 'De arriba (pegatinas hacia arriba)' }, { value: 'down', label: 'De abajo (pegatinas hacia abajo)' },
+        ], (v) => { setPrinterFace(v); paint(); drawMap(); }), { help: 'Se averigua una vez con un folio marcado: mira el manual «Cómo meter la hoja».' }),
+        h('div', { class: 'field' }, toggle(true, (v) => { mark = v; }, 'Marcar estas pegatinas como usadas')),
+        h('p', { class: 'help', text: 'Si algo sale mal, pincha en ellas en el dibujo de la hoja para dejarlas libres otra vez.' }))),
+      h('div', { class: 'dialog-actions' },
+        button('Cancelar', () => { dlg.close(); resolve(null); }),
+        button('Listo, imprimir', () => { dlg.close(); resolve({ mark }); }, { class: 'primary' })));
+    dlg.addEventListener('cancel', () => resolve(null));
+    dlg.addEventListener('close', () => dlg.remove());
+    paint();
+    document.body.appendChild(dlg);
+    dlg.showModal();
+    if (auto) setTimeout(() => { dlg.close(); resolve({ mark: false }); }, auto);
+  });
+}
+
 export async function exportLabelsPdf(test = false) {
   if (!test && !sheet.selected.length) { toast('Elige al menos una pegatina de la hoja (pincha en el dibujo).', 'warn'); return null; }
+  let mark = false;
+  if (!test && !(await window.api.smokeDir())) {
+    const ok = await confirmFeed();
+    if (!ok) return null;
+    mark = ok.mark;
+  }
   toast(test ? 'Generando hoja de prueba…' : 'Generando PDF de pegatinas…', 'info', 20000);
   try {
     const res = await window.api.exportLabels(payload(), { test });
     if (!res) { toast('Exportación cancelada.'); return null; }
-    const tip = test ? '' : ' Cuando las imprimas, pulsa «Marcar elegidas como usadas» para no repetir hueco.';
+    if (mark) {
+      sheet.used = [...new Set([...(sheet.used || []), ...sheet.selected])].sort();
+      sheet.selected = sheet.slots.map((_, i) => i).filter((i) => !sheet.used.includes(i)).slice(0, 1);
+      saveSheet();
+      drawMap();
+    }
+    const tip = test || mark ? '' : ' Cuando las imprimas, pulsa «Marcar elegidas como usadas» para no repetir hueco.';
     toast((res.path ? 'PDF guardado. Imprime al 100 % / tamaño real, sin «ajustar a la página».' : 'En el diálogo de imprimir elige «Guardar como PDF» (o tu impresora), escala 100 % / tamaño real y sin márgenes.') + tip, 'ok', 10000);
     if (!(await window.api.smokeDir())) window.api.showInFolder(res.path);
     return res;
@@ -410,7 +453,17 @@ function backgroundSection(L) {
 function centerSection(L) {
   const hub = (patch, rebuild = false) => setL((l) => { Object.assign(l.hub, patch); }, { key: `label.hub.${Object.keys(patch)}`, rebuild });
   const edge = (patch, rebuild = false) => setL((l) => { Object.assign(l.edge, patch); }, { key: `label.edge.${Object.keys(patch)}`, rebuild });
+  const frame = (patch, rebuild = false) => setL((l) => { Object.assign(l.frame, patch); }, { key: `label.frame.${Object.keys(patch)}`, rebuild });
+  const F = L.frame;
   return section('Centro y borde',
+    h('div', { class: 'field' }, toggle(F.show, (v) => frame({ show: v }, true), 'Marco alrededor de la imagen')),
+    F.show ? row('Ancho del marco', numberInput(F.width, { min: 0, max: 25, step: 0.5, unit: 'mm' }, (v) => frame({ width: v })), { half: true }) : null,
+    F.show ? row('Color del marco', colorInput(F.color, (v) => frame({ color: v })), { half: true }) : null,
+    F.show ? row('Línea entre marco e imagen', numberInput(F.line, { min: 0, max: 3, step: 0.05, unit: 'mm' }, (v) => frame({ line: v }, true)), { half: true, help: '0 = sin línea' }) : null,
+    F.show && F.line > 0 ? row('Color de la línea', colorInput(F.lineColor, (v) => frame({ lineColor: v })), { half: true }) : null,
+    F.show ? row('Aro junto al agujero', numberInput(F.inner, { min: 0, max: 30, step: 0.5, unit: 'mm' }, (v) => frame({ inner: v }, true)), { half: true, help: '0 = sin aro' }) : null,
+    F.show && F.inner > 0 ? row('Color del aro', colorInput(F.innerColor, (v) => frame({ innerColor: v })), { half: true }) : null,
+    F.show ? h('div', { class: 'toolbar' }, button('Mismo color en los dos', () => frame({ innerColor: F.color }, true))) : null,
     h('div', { class: 'field' }, toggle(L.hub.show, (v) => hub({ show: v }, true), 'Círculo central (como la etiqueta de un vinilo)')),
     L.hub.show ? row('Color', colorInput(L.hub.color, (v) => hub({ color: v }))) : null,
     L.hub.show ? row('Diámetro', numberInput(L.hub.size, { min: 20, max: 100, step: 0.5, unit: 'mm' }, (v) => hub({ size: v }))) : null,
@@ -583,6 +636,10 @@ export function renderLabelPanel(root) {
       { value: 'normal', label: 'Normal: el borde de ARRIBA de la hoja entra primero' },
       { value: 'rotated', label: 'Girada 180°: el borde de ARRIBA entra el último' },
     ], (v) => { sheet.rotated = v === 'rotated'; saveSheet(); drawMap(); }), { help: 'Lo de arriba es el borde de la pegatina 1 (como en el dibujo). «Girada» es sólo si le das la vuelta a la hoja: si la metes igual que la primera vez, deja «Normal» aunque esté empezada.' }),
+    row('Tu impresora imprime la cara…', select(printerFace(), [
+      { value: '', label: 'No lo sé todavía' }, { value: 'up', label: 'De arriba (pegatinas hacia arriba)' }, { value: 'down', label: 'De abajo (pegatinas hacia abajo)' },
+    ], (v) => { setPrinterFace(v); drawMap(); }), { help: 'Se averigua una vez (paso 1 del manual). Con esto, el dibujo de abajo te dice exactamente cómo meter la hoja.' }),
+    h('div', { class: 'feed-live' }, h('span', { class: 'field-label', text: 'Cómo meter la hoja ahora' }), feedHost = h('div', { class: 'feed-pic' })),
     h('div', { class: 'field' }, toggle(sheet.marks !== false, (v) => { sheet.marks = v; saveSheet(); }, 'Imprimir la flecha y los números de las pegatinas')),
     h('details', { class: 'label-measures' },
       h('summary', { text: 'Medidas de la hoja (por si tu marca es distinta)' }),

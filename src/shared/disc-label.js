@@ -225,6 +225,25 @@ export function renderLabel(state, assets, { diameter = 117, hole = 41, bleed = 
     },
   }, backgroundLayer(L, state, assets, S, afterMount));
 
+  // Marco: desde el filo (y el sangrado) hacia dentro, con la línea fina
+  // entre el marco y la imagen, y aro alrededor del agujero.
+  const F = L.frame;
+  if (F.show) {
+    const full = { position: 'absolute', inset: 0, pointerEvents: 'none' };
+    if (F.inner > 0) {
+      const ri = hole / 2 + F.inner;
+      disc.appendChild(h('div', { style: { ...full, background: `radial-gradient(circle at center, ${F.innerColor} ${ri}mm, transparent ${ri + 0.02}mm)` } }));
+    }
+    if (F.width > 0 || F.line > 0) {
+      const a = Math.max(0, R - F.width - F.line);
+      const b = a + F.line;
+      const stops = F.line > 0
+        ? `transparent ${a}mm, ${F.lineColor} ${a + 0.02}mm, ${F.lineColor} ${b}mm, ${F.color} ${b + 0.02}mm`
+        : `transparent ${a}mm, ${F.color} ${a + 0.02}mm`;
+      disc.appendChild(h('div', { class: 'cdb-label-frame', style: { ...full, background: `radial-gradient(circle at center, ${stops})` } }));
+    }
+  }
+
   // Círculo central (como la etiqueta de un vinilo) y aro decorativo.
   if (L.hub.show) {
     const d = Math.max(hole, L.hub.size);
