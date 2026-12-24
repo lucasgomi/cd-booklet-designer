@@ -61,6 +61,15 @@ function buildTabs() {
     body.setAttribute('role', 'tabpanel');
     body.setAttribute('aria-labelledby', b.id);
     body.hidden = i !== 0;
+    if (t.id === 'gallery') {
+      // Móvil: al bajar por la galería la vista previa se hace aún más pequeña
+      // y vuelve a su tamaño al subir del todo (con margen para que no tiemble).
+      body.addEventListener('scroll', () => {
+        const mini = document.body.classList.contains('stage-mini');
+        if (!mini && body.scrollTop > 80) document.body.classList.add('stage-mini');
+        else if (mini && body.scrollTop < 4) document.body.classList.remove('stage-mini');
+      }, { passive: true });
+    }
     sidebar.appendChild(body);
   });
   nav.setAttribute('role', 'tablist');
@@ -156,6 +165,9 @@ export function showTab(name) {
   const burnMode = name === 'burn';
   document.body.classList.toggle('burn-mode', burnMode);
   $('burn-stage').hidden = !burnMode;
+  // En la galería del móvil la vista previa se encoge para dejar sitio a las plantillas.
+  document.body.classList.toggle('gallery-mode', name === 'gallery');
+  document.body.classList.remove('stage-mini');
   if (labelMode) requestAnimationFrame(refreshLabelPreview); else schedule();
   if (name === 'gallery' && galleryStale) {
     galleryStale = false;
