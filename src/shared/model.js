@@ -38,6 +38,7 @@ export function defaultState() {
       background: null,       // id de asset
       cover: null,
       stickers: [],           // { id, asset, x, y, w, rot, shadow, flip }
+      photos: [],             // ids de asset: fotos de los collages
     },
     booklet: { enabled: false, coverSide: 'right', coverMode: 'auto' }, // coverMode: auto | design | image
     label: defaultLabel(),    // pegatina del disco

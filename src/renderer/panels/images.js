@@ -86,8 +86,42 @@ export function renderImagesPanel(root) {
         }),
         state.images.background ? button('Quitar', () => commit((s) => { s.images.background = null; }, { rebuild: 'images' }), { class: 'danger' }) : null))));
 
+  root.appendChild(photosSection());
+
   root.appendChild(section('Stickers (PNG con transparencia)',
     h('p', { class: 'help', text: 'Colócalos libremente: arrastra para mover, esquina inferior derecha para escalar, círculo superior para rotar. Supr borra el seleccionado; las flechas lo mueven 0,5 mm (con Mayús, 5 mm).' }),
-    h('div', { class: 'toolbar' }, button('+ Añadir stickers…', addStickers, { class: 'primary' })),
+    h('div', { class: 'toolbar' }, button('Añadir stickers…', addStickers, { class: 'primary', icon: 'plus' })),
     ...state.images.stickers.map((st, i) => stickerCard(st, i)).reverse()));
+}
+
+/** Fotos de los collages: las usan las plantillas de la categoría «Collage». */
+function photosSection() {
+  const { state, assets } = store;
+  const photos = state.images.photos || [];
+  const add = async () => {
+    const files = await pickImages({ multiple: true });
+    if (!files.length) return;
+    const ids = files.map((f) => { const id = newId('img'); addAsset(id, f.url); return id; });
+    commit((s) => { s.images.photos = [...(s.images.photos || []), ...ids]; }, { rebuild: 'images' });
+    toast(`${ids.length} foto${ids.length === 1 ? '' : 's'} añadida${ids.length === 1 ? '' : 's'}. Elige una plantilla de «Collage» para verlas.`, 'ok', 5000);
+  };
+  const grid = h('div', { class: 'photo-grid' }, ...photos.map((id, i) => h('div', { class: 'photo-tile', 'data-i': i },
+    h('img', { src: assets[id] || '', alt: `Foto ${i + 1}` }),
+    h('span', { class: 'photo-n', text: String(i + 1) }),
+    button('✕', () => commit((s) => { s.images.photos.splice(i, 1); }, { rebuild: 'images' }), { class: 'icon small photo-x', title: 'Quitar foto' }))));
+  if (window.Sortable && photos.length > 1) {
+    window.Sortable.create(grid, {
+      animation: 140, delayOnTouchOnly: true, delay: 120, filter: '.photo-x',
+      onEnd: (e) => {
+        if (e.oldIndex === e.newIndex) return;
+        commit((s) => { const [m] = s.images.photos.splice(e.oldIndex, 1); s.images.photos.splice(e.newIndex, 0, m); }, { rebuild: 'images' });
+      },
+    });
+  }
+  return section('Fotos para collages',
+    h('p', { class: 'help', text: 'Las plantillas de «Collage» las reparten solas; en «Diseño» eliges cuántas se ven y cómo. Arrastra para cambiar el orden.' }),
+    photos.length ? grid : h('div', { class: 'empty', text: 'Todavía no hay fotos. Sube unas cuantas (sirven las del móvil).' }),
+    h('div', { class: 'toolbar' },
+      button('Añadir fotos…', add, { class: photos.length ? '' : 'primary', icon: 'images' }),
+      photos.length ? button('Quitar todas', () => commit((s) => { s.images.photos = []; }, { rebuild: 'images' }), { class: 'danger' }) : null));
 }

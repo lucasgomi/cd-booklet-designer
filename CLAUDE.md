@@ -88,6 +88,13 @@ de la misma app**, y las dos son igual de importantes:
     y `COMMON_DEFAULTS`. Una plantilla nueva de ese tipo sale corta.
   - Las portadas no usan `fitTitle`/`fitList`: los avisos de «no cabe»
     son sólo para la lista.
+- **Plantillas con fábrica**: `templates/factory.js` (`template()`) crea
+  defaults, controles, columnas automáticas y estilos a partir de
+  `colors`/`fonts`. Las usan `basicas.js`, `foto.js`, `collage.js` (con
+  `collageRects()` y las fotos de `state.images.photos`) y
+  `experimentales.js` (dibujos en SVG en línea; los atributos SVG no
+  admiten `var()`). En la prueba automática entran solas (ids `b-`, `f-`,
+  `c-`, `x-`).
 - **Rock transgresivo**: `templates/transgresivo.js` crea las 7 plantillas
   con `make()`. Las escenas (carretera, luna, hongo, naíf, alambrada y
   árbol) están en `templates/transgresivo-kit.js` como SVG. La pegatina las
@@ -104,6 +111,21 @@ de la misma app**, y las dos son igual de importantes:
   - «Mete la hoja así»: `src/renderer/feed-diagram.js` dibuja la hoja como
     hay que meterla. La cara por la que imprime la impresora se guarda en
     `localStorage` (`cdb-printer-face`).
+- **Listas de Spotify, Deezer, Tidal y YouTube**: `src/shared/playlist.js`
+  (enlaces, lectura de cada servicio, lista pegada, parecido y exportar a
+  M3U8/CSV/texto; tests en `test/playlist.test.js`). El diálogo es
+  `src/renderer/playlist-dialog.js` (lo usan «Canciones» y «Grabar»).
+  - Escritorio: `window.api.fetchPlaylist` → `playlist:fetch` en `main.js`
+    (sólo pide a los dominios de esos servicios).
+  - Web: ningún servicio tiene CORS; sólo Deezer funciona, por JSONP
+    (`api.deezer.com` está en `script-src` de la CSP). Los demás piden
+    pegar la lista o usar el escritorio.
+  - Spotify: página `embed` con `__NEXT_DATA__`. Tidal: `embed.tidal.com`
+    (HTML con `<list-item>`). YouTube: `ytInitialData` (las 100 primeras).
+    Apple Music no deja (403).
+- **Pictogramas** de instrucciones: `src/renderer/pictograms.js` (personas
+  blancas con contorno negro; extremidades con trazo doble). Los usan el
+  manual de la pegatina y el diálogo «Mete la hoja así».
 - **Grabar CD** (pestaña «Grabar»): `src/renderer/panels/burn.js`.
   - La lista vive sólo en memoria (son archivos del equipo, no del proyecto).
     Ocupa la vista previa grande (`#burn-stage`); en el móvil los datos de
@@ -125,7 +147,9 @@ de la misma app**, y las dos son igual de importantes:
   - Pestañas: lista `TABS` de `app.js` (crea la barra y los paneles) más su
     render en `panels`.
   - Iconos SVG en `src/renderer/icons.js` (`icon('nombre')` o
-    `<i data-icon="nombre">` en el HTML). Los iconos nuevos, en SVG, no emojis.
+    `<i data-icon="nombre">` en el HTML; en botones, `button(texto, fn,
+    { icon: 'nombre' })`). Los iconos nuevos, en SVG, no emojis.
+  - Galería: buscador, categorías y favoritas (`localStorage` `cdb-favs`).
   - La vista previa va sobre una plancha de corte con cuadrícula en mm
     reales (`--mm`, lo pone `preview.js`).
   - Bocetos de otras direcciones en `docs/bocetos/`.

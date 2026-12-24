@@ -95,9 +95,13 @@ const GLYPH_ICONS = { '✕': 'x', '×': 'x', '▴': 'chevron-up', '▾': 'chevro
 
 export function button(label, onClick, attrs = {}) {
   const glyph = GLYPH_ICONS[label];
+  // attrs.icon: icono delante del texto (los iconos son SVG, nunca emojis).
+  const { icon: lead, ...rest } = attrs;
   const el = glyph
-    ? h('button', { type: 'button', 'aria-label': attrs.title || label, ...attrs }, icon(glyph, { size: 17 }))
-    : h('button', { type: 'button', text: label, ...attrs });
+    ? h('button', { type: 'button', 'aria-label': rest.title || label, ...rest }, icon(glyph, { size: 17 }))
+    : lead
+      ? h('button', { type: 'button', class: `with-icon ${rest.class || ''}`.trim(), ...Object.fromEntries(Object.entries(rest).filter(([k]) => k !== 'class')) }, icon(lead, { size: 16 }), h('span', { text: label }))
+      : h('button', { type: 'button', text: label, ...rest });
   el.addEventListener('click', onClick);
   return el;
 }

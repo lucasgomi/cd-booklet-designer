@@ -20,6 +20,9 @@ contextBridge.exposeInMainWorld('api', {
   initialFile: invoke('app:initial-file'),
   openProject: invoke('project:open'),
   saveProject: invoke('project:save'),
+  fetchPlaylist: invoke('playlist:fetch'),
+  saveTextFile: invoke('file:save-text'),
+  canFetchPlaylist: () => true,
   openCue: invoke('cue:open'),
   readCue: invoke('cue:read'),
   // Ruta real de un archivo soltado en la ventana (arrastrar y soltar).

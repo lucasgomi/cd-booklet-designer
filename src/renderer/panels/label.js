@@ -2,6 +2,7 @@
 // adhesivas (varios discos por hoja; se elige en cuál imprimir).
 import { store, commit, usedAssets, addAsset } from '../store.js';
 import { feedDiagram, feedSteps, facePicker, richText } from '../feed-diagram.js';
+import { pictogram } from '../pictograms.js';
 import { h, section, row, textInput, toggle, select, colorInput, numberInput, opacityInput, button, toast, pickImages } from '../ui.js';
 import {
   renderLabel, LABEL_SHEETS, defaultSheetConfig, normalizeSheetConfig, LABEL_PRESETS, applyLabelPreset, newLabelText, normalizeLabel,
@@ -325,7 +326,8 @@ export function confirmFeed({ auto = false } = {}) {
     const faceHost = h('div', {});
     const paint = () => {
       pic.replaceChildren(feedDiagram(sheet));
-      steps.replaceChildren(...feedSteps(sheet).map((t) => h('li', {}, h('span', {}, ...richText(t)))));
+      const pics = ['meter', 'arriba', 'pegatinas', 'guias'];
+      steps.replaceChildren(...feedSteps(sheet).map((t, i) => h('li', { class: 'with-picto' }, h('span', {}, ...richText(t)), pictogram(pics[i] || 'meter'))));
       faceHost.replaceChildren(facePicker(() => { paint(); drawMap(); }));
     };
     const dlg = h('dialog', { class: 'feed-dialog', 'aria-labelledby': 'feed-title' },
@@ -575,26 +577,28 @@ function listSection(L) {
 
 /** Instrucciones paso a paso para meter la hoja de pegatinas en la impresora. */
 function feedManual() {
-  const step = (title, ...items) => [h('h4', { text: title }), h('ol', {}, ...items.map((t) => h('li', { text: t })))];
+  // Cada paso: [pictograma | null, texto]. Los pictogramas son personas
+  // haciendo cada cosa, para entenderlo de un vistazo.
+  const step = (title, ...items) => [h('h4', { text: title }), h('ol', { class: 'picto-steps' },
+    ...items.map(([pic, t]) => h('li', { class: pic ? 'has-picto' : '' }, pic ? pictogram(pic, t) : null, h('span', { text: t }))))];
   return h('details', { class: 'label-howto feed-manual' },
-    h('summary', { text: '📖 Cómo meter la hoja en la impresora (léelo la primera vez)' }),
+    h('summary', { text: 'Cómo meter la hoja en la impresora (léelo la primera vez)' }),
     ...step('1. Averigua por qué cara imprime tu impresora (sólo una vez)',
-      'Coge un folio normal y haz una cruz a lápiz cerca de un borde.',
-      'Mételo en la impresora con la cruz hacia arriba y el borde de la cruz entrando primero.',
-      'Imprime la «Hoja de prueba» (abajo).',
-      'Si lo impreso sale en la cara de la cruz, tu impresora imprime la cara de arriba: las pegatinas irán hacia arriba. Si sale en la otra cara, imprime la de abajo: las pegatinas irán hacia abajo.',
-      'La flecha «▲ ARRIBA» sale en el borde que entró primero.'),
+      ['marcar', 'Coge un folio normal y haz una cruz a lápiz cerca de un borde.'],
+      ['meter', 'Mételo con la cruz hacia arriba y el borde de la cruz entrando primero.'],
+      ['imprimir', 'Imprime la «Hoja de prueba» (abajo).'],
+      [null, 'Si lo impreso sale en la cara de la cruz, tu impresora imprime la cara de arriba: las pegatinas irán hacia arriba. Si sale en la otra cara, imprime la de abajo: las pegatinas irán hacia abajo. La flecha «▲ ARRIBA» sale en el borde que entró primero.']),
     ...step('2. Comprueba que cae en su sitio',
-      'Pon la hoja de prueba encima de la de pegatinas, a contraluz (contra una ventana), con los bordes bien juntos.',
-      'Los círculos tienen que caer justo encima de las pegatinas. Si se van unos milímetros, corrígelo en «Calibración de la impresora».'),
+      ['contraluz', 'Pon la hoja de prueba encima de la de pegatinas, contra una ventana, con los bordes bien juntos. Los círculos tienen que caer justo encima de las pegatinas.'],
+      [null, 'Si se van unos milímetros, corrígelo en «Calibración de la impresora».']),
     ...step('3. Imprime',
-      'Pon la hoja de pegatinas como en el dibujo: la pegatina 1 arriba a la derecha. Escribe «ARRIBA» a lápiz en ese margen.',
-      'Métela con las pegatinas hacia la cara que imprime y el borde de ARRIBA entrando primero. Deja «Normal».',
-      'Ajusta las guías de la bandeja a la hoja para que no entre torcida. Si tu impresora tiene tipo de papel, elige «etiquetas» o «papel grueso».',
-      'Al terminar, pulsa «Marcar elegidas como usadas».'),
+      ['arriba', 'Pon la hoja como en el dibujo (la pegatina 1 arriba a la derecha) y escribe «ARRIBA» a lápiz en ese margen.'],
+      ['guias', 'Métela con las pegatinas hacia la cara que imprime y el borde de ARRIBA primero. Ajusta las guías para que no entre torcida.'],
+      ['usadas', 'Al terminar, pulsa «Marcar elegidas como usadas».'],
+      [null, 'Si tu impresora tiene tipo de papel, elige «etiquetas» o «papel grueso».']),
     ...step('4. Vuelve a usar una hoja empezada',
-      'Métela igual que la primera vez y deja «Normal»: la app ya sabe qué pegatinas quedan y no imprime donde ya no hay.',
-      'Sólo si la metes al revés (el borde de ARRIBA entra el último), elige «Girada 180°».'));
+      ['pegatinas', 'Métela igual que la primera vez y deja «Normal»: la app ya sabe qué pegatinas quedan y no imprime donde ya no hay.'],
+      [null, 'Sólo si la metes al revés (el borde de ARRIBA entra el último), elige «Girada 180°».']));
 }
 
 export function renderLabelPanel(root) {

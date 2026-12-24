@@ -19,7 +19,7 @@ const cmdArgs = needsXvfb ? ['-a', '-s', '-screen 0 1600x1000x24', electron, ...
 
 const env = { ...process.env, CDBOOK_SMOKE: out };
 delete env.NODE_OPTIONS; // Electron no admite algunas opciones de Node
-const res = spawnSync(cmd, cmdArgs, { env, stdio: 'inherit', timeout: 180000 });
+const res = spawnSync(cmd, cmdArgs, { env, stdio: 'inherit', timeout: Number(process.env.CDBOOK_SMOKE_TIMEOUT) || 900000 });
 const reportFile = path.join(out, 'report.json');
 if (!fs.existsSync(reportFile)) {
   console.error('La prueba no terminó (sin informe). Código:', res.status, res.error || '');

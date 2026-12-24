@@ -71,13 +71,26 @@ Para montarla en local: `npm run build:web` y servir la carpeta `dist-web/`.
   minúsculas; quitar los «feat.», lo que va entre paréntesis o los números
   del principio; ordenar de la A a la Z, invertir o mezclar; quitar
   repetidas; y copiar la lista como texto.
+- *Desde Spotify, Tidal…*: pega el enlace de una lista o un álbum público
+  de **Spotify, Deezer, Tidal o YouTube** y:
+  - **ordena tus canciones como en la lista**: busca cada una por parecido
+    del nombre (sin tildes, sin «(Remastered)», «feat.» ni «Official
+    Video»), y las que no aparecen se quedan al final; o
+  - **usa la lista tal cual**: títulos, duraciones y, si quieres, el nombre
+    de la lista como título del disco.
+  - En la versión web sólo Deezer se lee directamente (los demás servicios
+    no dejan que una página los consulte); para los otros, la app de
+    escritorio, o pegar la lista como texto (sirven «Artista - Canción
+    3:45», un CSV exportado o un `.m3u8`).
+- *Guardar la lista*: copiarla, o guardarla en `.m3u8`, `.csv` (se abre en
+  Excel) o `.txt`.
 - Para reordenar, arrastra las filas por el asa `⋮⋮`.
 - Grupos: activa *Colorear los números según el grupo* y elige un color
   para cada grupo (por ejemplo, el álbum de origen).
 
 **Plantillas** (pestaña *Plantilla*: galería con miniaturas en vivo hechas
-con tus datos, estilos de un clic y botón «Sorpréndeme»; los ajustes finos
-están en *Diseño*)
+con tus datos, buscador, filtro por categoría, favoritas ★, estilos de un
+clic y botón «Sorpréndeme»; los ajustes finos están en *Diseño*)
 1. **Cabecera + lista**: cabecera con imagen de fondo, título y línea de
    datos. Debajo, la lista en una columna con filas alternas resaltadas y
    barra vertical opcional.
@@ -205,6 +218,35 @@ con logo escrito a brocha, carátula y contracarátula):
 
 Cada una trae 4 estilos de color.
 
+**Básicas** (limpias, sin imagen): Blanco, Suiza, Editorial, Ficha técnica,
+Centrada, Bloque de color, Cuaderno, Archivo, Degradado suave, Números
+grandes y Duraciones (una barra con el disco entero, cada tramo una
+canción).
+
+**Con foto** (usan la imagen de fondo; sin ella se ven con un relleno de
+color): Foto a sangre, Media foto (a un lado o arriba, del ancho que
+quieras), Ventana (arco, óvalo, píldora…), Duotono, Película, Foto en
+círculo, Galería (con marco y paspartú), Desenfoque, Revista y Trama de
+puntos. Casi todas tienen filtro de foto (blanco y negro, sepia,
+saturado…).
+
+**Collage** (usan las *Fotos para collages* de la pestaña *Imágenes*; con
+una sola foto, la trocean):
+- **Collage dinámico**: eliges cuántas fotos (de 1 a 24), el reparto
+  (mosaico, rejilla, tiras o bandas), la separación, las esquinas y si la
+  lista va debajo, al lado o encima en una tarjeta. «Barajar el mosaico»
+  prueba otros repartos.
+- Polaroids esparcidas, Recortes (fanzine de tijera con título de letras
+  recortadas), Hoja de contactos (con la foto elegida marcada en rojo),
+  Bento y Franjas diagonales.
+
+**Experimentales** (la lista convertida en otra cosa, con dibujos sacados de
+los datos del disco): Forma de onda, Reloj (cada canción, un sector de lo
+que dura), Código de barras, Línea de metro, Tipo gigante, Panel LED, Panel
+de salidas (hora a la que empieza cada canción), Prospecto, Información
+nutricional (% del disco de cada canción), Constelación, Ecualizador, Pixel
+(un bicho de píxeles distinto para cada título), Carta mística y Anillos.
+
 Cada plantilla trae **estilos incluidos**: combinaciones de colores y
 letras que se aplican con un clic y se deshacen con Ctrl+Z.
 
@@ -247,6 +289,8 @@ discos. También se pueden exportar e importar como archivo
 **Imágenes**
 - Imagen de fondo de la cabecera, o del fondo del ticket, con encuadre y
   zoom.
+- *Fotos para collages*: sube varias de una vez (sirven las del móvil) y
+  ordénalas arrastrando. Las usan las plantillas de «Collage».
 - Stickers PNG con transparencia. Se colocan con el ratón: arrastra para
   moverlos, usa la esquina para escalarlos y el círculo superior para
   rotarlos (con Mayús, en saltos de 15°). Cada uno puede llevar sombra,
@@ -344,7 +388,8 @@ discos. También se pueden exportar e importar como archivo
   - **Marco**: borde del grosor y color que quieras entre el filo y la
     imagen, con línea fina opcional y aro junto al agujero. Estilos
     «Portada con marco» y «Marco negro y dorado».
-  - **Manual paso a paso** en la pestaña («Cómo meter la hoja en la
+  - **Manual paso a paso con pictogramas** (personas blancas con contorno
+    negro haciendo cada paso) en la pestaña («Cómo meter la hoja en la
     impresora»): averiguar por qué cara imprime la impresora con un folio
     marcado a lápiz, comprobar a contraluz con la hoja de prueba, imprimir y
     volver a usar una hoja empezada.
@@ -366,7 +411,10 @@ discos. También se pueden exportar e importar como archivo
   - Herramientas para arreglar descargas: separar «Artista - Título»,
     quitar «(Official Video)» y «[HD]», quitar « - Topic» del artista…
   - Avisa de las canciones repetidas y deja escucharlas.
-- Se ordena arrastrando. La lista se reparte en CDs de 80 o 74 minutos
+- Se ordena arrastrando, con «Ordenar…» o **como una playlist** de
+  Spotify, Deezer, Tidal o YouTube: pegas el enlace y busca cada archivo por
+  parecido del nombre (también lee el artista y la duración para
+  desempatar). La lista se reparte en CDs de 80 o 74 minutos
   (contando la pausa entre canciones), automáticamente o a mano, y marca en
   rojo lo que no entra.
 - «Convertir y guardar» las pasa a WAV de CD (44,1 kHz, 16 bits, estéreo)
@@ -478,3 +526,11 @@ src/shared/templates/   una plantilla por archivo
 2. Regístrala en `src/shared/templates/index.js`.
 
 Para ver un ejemplo, consulta `header-list.js` y `ticket.js`.
+
+Las plantillas sencillas se escriben más cortas con `template()` de
+`templates/factory.js`: declaras los colores y las letras
+(`colors: [[clave, etiqueta, valor]]`, `fonts: [[etiqueta, prefijo, familia,
+grosor, tamaño]]`) y la fábrica crea los valores por defecto, los
+controles, las columnas automáticas y dos estilos. Trae también
+`photoBox()`, `bgPhoto()` y `photoList()` para las fotos. Mira
+`basicas.js`, `foto.js`, `collage.js` y `experimentales.js`.

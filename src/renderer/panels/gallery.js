@@ -2,6 +2,7 @@
 // todas las plantillas y de los estilos incluidos de la actual.
 import { store, commit } from '../store.js';
 import { h, section, button, toast } from '../ui.js';
+import { icon } from '../icons.js';
 import { renderFitted, mountSheet } from '../../shared/render.js';
 import { TEMPLATES, getTemplate, templateCategories } from '../../shared/templates/index.js';
 import { currentStyle, PANEL_MM } from '../../shared/model.js';
@@ -13,7 +14,7 @@ const cache = new Map(); // clave -> nodo ya maquetado (se clona al reutilizar)
 let observer = null;
 
 function dataKey(state) {
-  return JSON.stringify([state.disc, state.tracks, state.images.background, state.groups, state.colorByGroup, state.customFonts]);
+  return JSON.stringify([state.disc, state.tracks, state.images.background, state.images.photos, state.groups, state.colorByGroup, state.customFonts]);
 }
 
 /** Pinta la miniatura dentro de `box` (que ya está en el DOM y visible). */
@@ -55,12 +56,49 @@ function thumbBox(templateId, style) {
   return box;
 }
 
-function card({ templateId, style, label, sub, active, onClick, title }) {
-  const el = h('button', { type: 'button', class: `gallery-card${active ? ' active' : ''}`, title: title || label },
+// Favoritas: se guardan en el equipo (no en el proyecto).
+const FAV_KEY = 'cdb-favs';
+const favs = new Set((() => { try { return JSON.parse(localStorage.getItem(FAV_KEY) || '[]'); } catch { return []; } })());
+const saveFavs = () => { try { localStorage.setItem(FAV_KEY, JSON.stringify([...favs])); } catch { /* sin almacenamiento */ } };
+let query = '';
+let filterCat = '';
+
+function card({ templateId, style, label, sub, active, onClick, title, fav = false, cat = '' }) {
+  const el = h('div', { class: `gallery-card${active ? ' active' : ''}`, role: 'button', tabindex: 0, title: title || label, 'data-search': `${label} ${title || ''} ${cat}`.toLowerCase() },
     thumbBox(templateId, style),
     h('span', { class: 'gallery-label' }, h('b', { text: label }), sub ? h('small', { text: sub }) : null));
-  el.addEventListener('click', onClick);
+  el.addEventListener('click', (e) => { if (!e.target.closest('.fav-btn')) onClick(); });
+  el.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === el) { e.preventDefault(); onClick(); } });
+  if (fav) {
+    const on = favs.has(templateId);
+    const star = h('button', { type: 'button', class: `fav-btn${on ? ' on' : ''}`, title: on ? 'Quitar de favoritas' : 'Añadir a favoritas', 'aria-pressed': String(on) }, icon('star', { size: 16 }));
+    star.addEventListener('click', () => {
+      if (favs.has(templateId)) favs.delete(templateId); else favs.add(templateId);
+      saveFavs();
+      renderGalleryPanel(star.closest('.tab-body') || document.getElementById('tab-gallery'));
+    });
+    el.appendChild(star);
+  }
   return el;
+}
+
+/** Oculta las plantillas que no encajan con la búsqueda o la categoría (sin repintar). */
+function applyFilter(root) {
+  const q = query.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  let shown = 0;
+  for (const sec of root.querySelectorAll('.gallery-cat')) {
+    const catOk = !filterCat || sec.dataset.cat === filterCat;
+    let any = 0;
+    for (const c of sec.querySelectorAll('.gallery-card')) {
+      const ok = catOk && (!q || c.dataset.search.normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(q));
+      c.hidden = !ok;
+      if (ok) any += 1;
+    }
+    sec.hidden = !any;
+    shown += sec.dataset.cat === 'Favoritas' ? 0 : any;
+  }
+  const empty = root.querySelector('.gallery-empty');
+  if (empty) empty.hidden = shown > 0;
 }
 
 function applyPreset(tpl, preset) {
@@ -106,18 +144,42 @@ export function renderGalleryPanel(root) {
       });
     })),
     h('div', { class: 'toolbar' },
-      button('🎲 Sorpréndeme', surprise, { class: 'primary', title: 'Plantilla y estilo al azar (Ctrl+Z para volver)' }),
+      button('Sorpréndeme', surprise, { class: 'primary', icon: 'shuffle', title: 'Plantilla y estilo al azar (Ctrl+Z para volver)' }),
       button('Ajustar a mano en «Diseño» →', () => document.querySelector('#tabs [data-tab="design"]').click()))));
 
-  for (const cat of templateCategories()) {
-    root.appendChild(section(cat.name, h('div', { class: 'gallery-grid' }, ...cat.templates.map((t) => {
-      // Cada plantilla se ve con el estilo que tenga ya en el proyecto (o el suyo por defecto).
-      const st = { ...t.defaults, ...(store.state.styles[t.id] || {}) };
-      return card({
-        templateId: t.id, style: st, label: t.name, active: t.id === tpl.id,
-        onClick: () => switchTemplate(t.id), title: t.description,
-      });
-    }))));
+  // Buscador y categorías.
+  const cats = templateCategories();
+  const search = h('input', { type: 'search', class: 'gallery-search', placeholder: `Buscar entre ${TEMPLATES.length} plantillas…`, value: query, 'aria-label': 'Buscar plantilla' });
+  search.addEventListener('input', () => { query = search.value; applyFilter(root); });
+  const chip = (name, label = name) => {
+    const b = h('button', { type: 'button', class: `chip${filterCat === name ? ' on' : ''}`, text: label, 'aria-pressed': String(filterCat === name) });
+    b.addEventListener('click', () => {
+      filterCat = filterCat === name ? '' : name;
+      for (const x of root.querySelectorAll('.gallery-chips .chip')) { const on = x === b && filterCat === name; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); }
+      root.querySelector('.gallery-chips .chip[data-all]')?.classList.toggle('on', !filterCat);
+      applyFilter(root);
+    });
+    return b;
+  };
+  const all = h('button', { type: 'button', class: `chip${filterCat ? '' : ' on'}`, text: 'Todas', 'data-all': '1' });
+  all.addEventListener('click', () => { filterCat = ''; for (const x of root.querySelectorAll('.gallery-chips .chip')) x.classList.toggle('on', x === all); applyFilter(root); });
+  root.appendChild(h('div', { class: 'gallery-tools' },
+    h('label', { class: 'gallery-search-wrap' }, icon('search', { size: 16 }), search),
+    h('div', { class: 'gallery-chips' }, all, ...(favs.size ? [chip('Favoritas', '★ Favoritas')] : []), ...cats.map((c) => chip(c.name)))));
+
+  const tplCard = (t) => {
+    // Cada plantilla se ve con el estilo que tenga ya en el proyecto (o el suyo por defecto).
+    const st = { ...t.defaults, ...(store.state.styles[t.id] || {}) };
+    return card({ templateId: t.id, style: st, label: t.name, active: t.id === tpl.id, onClick: () => switchTemplate(t.id), title: t.description, fav: true, cat: t.category || 'Clásicas' });
+  };
+  const favList = TEMPLATES.filter((t) => favs.has(t.id));
+  for (const cat of [...(favList.length ? [{ name: 'Favoritas', templates: favList }] : []), ...cats]) {
+    const sec = section(cat.name === 'Favoritas' ? '★ Favoritas' : `${cat.name} · ${cat.templates.length}`, h('div', { class: 'gallery-grid' }, ...cat.templates.map(tplCard)));
+    sec.classList.add('gallery-cat');
+    sec.dataset.cat = cat.name;
+    root.appendChild(sec);
   }
+  root.appendChild(h('p', { class: 'empty gallery-empty', hidden: true, text: 'Ninguna plantilla encaja con la búsqueda.' }));
+  applyFilter(root);
   root.appendChild(h('p', { class: 'help', text: 'Las miniaturas usan tus canciones e imágenes. Cambiar de plantilla no borra los ajustes de las demás: cada una recuerda los suyos.' }));
 }

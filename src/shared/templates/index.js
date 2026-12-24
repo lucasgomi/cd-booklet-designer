@@ -55,12 +55,16 @@ import boarding from './boarding.js';
 import gameboy from './gameboy.js';
 import postcard from './postcard.js';
 import menu from './menu.js';
+import basicas from './basicas.js';
+import foto from './foto.js';
+import collage from './collage.js';
+import experimentales from './experimentales.js';
 
 // `category` (opcional) agrupa las plantillas en la interfaz.
 export const TEMPLATES = [headerList, ticket, twoColumns, setlist, lineup, terminal, notes, coquette, acid, bookIndex, playlist, y2k, vinyl, cassette, polaroid,
   fanzine, brutalist, artdeco, synthwave, bauhaus, newspaper, boarding, gameboy, postcard, menu, trapGotico, flyerBarrio, radioPop, collageLs, pop3d, comic, goldRecord,
   rockDuroTpl, heavyTpl, movidaTpl, popModernoTpl, flamencoTpl, urbanoTpl, jazzTpl, raveTpl, lofiTpl, westernTpl, clasicaTpl, hiphop90Tpl, indieTpl, boleroTpl, verbenaTpl,
-  ...transgresivo];
+  ...transgresivo, ...basicas, ...foto, ...collage, ...experimentales];
 
 export function templateCategories() {
   const groups = new Map();

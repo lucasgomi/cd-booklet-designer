@@ -437,7 +437,8 @@ async function offerRecovery() {
   bar.className = 'update-bar recover-bar';
   const when = new Date(rec.at).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' });
   const text = document.createElement('span');
-  text.textContent = `💾 Tienes un trabajo sin guardar del ${when}${rec.name ? ` («${rec.name}»)` : ''}.`;
+  text.textContent = `Tienes un trabajo sin guardar del ${when}${rec.name ? ` («${rec.name}»)` : ''}.`;
+  bar.appendChild(icon('save', { size: 16 }));
   const btn = (label, cls, fn) => {
     const b = document.createElement('button');
     b.textContent = label;

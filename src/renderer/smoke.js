@@ -243,7 +243,8 @@ export async function runSmoke({ commands, showTab, exportLabelsPdf, exportLabel
   const ids = ['two-columns', 'setlist', 'lineup', 'terminal', 'notes', 'coquette', 'acid', 'book-index', 'playlist', 'y2k', 'vinyl', 'cassette', 'polaroid',
     'fanzine', 'brutalist', 'artdeco', 'synthwave', 'bauhaus', 'newspaper', 'boarding', 'gameboy', 'postcard', 'menu', 'trap-gotico', 'flyer-barrio', 'radio-pop', 'collage-ls', 'pop3d', 'comic', 'gold-record',
     'rock-duro', 'heavy', 'movida', 'pop-moderno', 'flamenco', 'urbano', 'jazz', 'rave', 'lofi', 'western', 'clasica', 'hiphop90', 'indie', 'bolero', 'verbena',
-    'carretera', 'luna-llena', 'ley-latina', 'hongo', 'naif', 'alambrada', 'arbol-rojo'];
+    'carretera', 'luna-llena', 'ley-latina', 'hongo', 'naif', 'alambrada', 'arbol-rojo',
+    ...(await import('../shared/templates/index.js')).TEMPLATES.map((t) => t.id).filter((id) => /^[bfcx]-/.test(id))];
   for (const id of only || ids) {
     await step(`09-${id}`, () => { switchTemplate(id); showTab('design'); });
     report[`overflow-${id}`] = lastAnalysis;

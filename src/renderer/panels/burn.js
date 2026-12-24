@@ -10,6 +10,7 @@ import { readAudioTags } from '../../shared/audio-tags.js';
 import { audioDuration } from '../../shared/audio-duration.js';
 import { layoutDiscs, encodeWav, wavNames, m3u, clock, decodeAiff, SONG_TOOLS, CD_RATE } from '../../shared/audio-cd.js';
 import { TITLE_TOOLS, makeTrack, newId } from '../../shared/tracklist.js';
+import { openPlaylistDialog } from '../playlist-dialog.js';
 
 const AUDIO_RE = /\.(wav|mp3|flac|m4a|aac|ogg|oga|opus|aiff?|webm|weba|mp4)$/i;
 const FIELDS = [['title', 'Título'], ['artist', 'Artista'], ['album', 'Álbum'], ['albumArtist', 'Artista del álbum'], ['year', 'Año'], ['genre', 'Género']];
@@ -202,7 +203,7 @@ function renderList() {
   if (!S.songs.length) {
     listEl.append(h('div', { class: 'burn-empty' },
       h('p', { text: 'Elige la carpeta donde tienes las canciones descargadas: se buscan también en todas sus subcarpetas.' }),
-      button('📁 Elegir carpeta…', pickFolder, { class: 'primary' }),
+      button('Elegir carpeta…', pickFolder, { class: 'primary', icon: 'folder' }),
       h('p', { class: 'muted', text: 'O arrastra aquí carpetas o archivos de audio.' })));
     renderTools(discs);
     return;
@@ -241,13 +242,27 @@ function renderTools(discs = computeDiscs()) {
   const sort = select('', [
     { value: '', label: 'Ordenar…' }, { value: 'path', label: 'Por carpeta y archivo' }, { value: 'artist', label: 'Por artista' },
     { value: 'title', label: 'Por título' }, { value: 'album', label: 'Por álbum' }, { value: 'long', label: 'De más larga a más corta' },
-    { value: 'reverse', label: 'Al revés' },
-  ], (v) => sortSongs(v));
+    { value: 'reverse', label: 'Al revés' }, { value: 'playlist', label: 'Como una lista de Spotify, Tidal…' },
+  ], (v) => (v === 'playlist' ? sortByPlaylistDialog() : sortSongs(v)));
   toolsEl.replaceChildren(
     h('label', { class: 'check' }, all, h('span', { text: n ? `${n} elegida${n === 1 ? '' : 's'}` : 'Todas' })),
     h('span', { class: 'muted', text: S.songs.length ? `${S.songs.length} canciones · ${clock(total)} · ${discs.length} CD${discs.length === 1 ? '' : 's'}` : '' }),
     h('span', { class: 'spacer' }),
     ...(S.songs.length ? [sort] : []));
+}
+
+/** Ordena los archivos como una lista pública (o pegada), por parecido del nombre. */
+export function sortByPlaylistDialog() {
+  const items = S.songs.map((s) => ({ title: s.tags.title || s.name, artist: s.tags.artist || '', duration: s.duration, file: s.rel, song: s }));
+  openPlaylistDialog({
+    items, itemLabel: 'archivos', canReplace: false,
+    onApply: ({ result }) => {
+      S.songs = [...result.pairs.map((p) => p.item.song), ...result.unmatchedItems.map((i) => i.song)];
+      refresh();
+      const miss = result.unmatchedEntries.length;
+      toast(`Ordenadas ${result.pairs.length} canciones como en la lista.${miss ? ` Faltan ${miss} de la lista.` : ''}`, 'ok', 6000);
+    },
+  });
 }
 
 function sortSongs(kind) {
@@ -471,8 +486,9 @@ function renderOptions() {
   root.replaceChildren(
     h('div', { hidden: true }, Object.assign(pickInput(true), { id: 'burn-folder-input' }), Object.assign(pickInput(false), { id: 'burn-files-input' })),
     section('Canciones',
-      h('div', { class: 'btn-row wrap' }, button('📁 Elegir carpeta…', pickFolder, { class: 'primary' }), button('＋ Añadir archivos…', pickFiles)),
+      h('div', { class: 'btn-row wrap' }, button('Elegir carpeta…', pickFolder, { class: 'primary', icon: 'folder' }), button('Añadir archivos…', pickFiles, { icon: 'plus' })),
       h('p', { class: 'help', text: 'Busca los audios en la carpeta y en todas sus subcarpetas: MP3, M4A, FLAC, OGG, Opus, WAV… También puedes arrastrar carpetas o archivos a la lista.' }),
+      S.songs.length > 1 ? button('Ordenar como una playlist…', sortByPlaylistDialog, { icon: 'link', title: 'Pega el enlace de una lista de Spotify, Deezer, Tidal o YouTube y ordeno los archivos igual' }) : null,
       summaryEl,
       S.songs.length ? button('Vaciar la lista', () => {
         if (!confirm('¿Quitar todas las canciones de la lista? (Los archivos no se borran.)')) return;
@@ -489,7 +505,7 @@ function renderOptions() {
       row('Nombre de los archivos', select(prefs.withArtist ? 'artist' : 'title', [{ value: 'title', label: 'Título.wav' }, { value: 'artist', label: 'Artista - Título.wav' }], (v) => setPref('withArtist', v === 'artist'))),
       toggle(prefs.numbered, (v) => setPref('numbered', v), 'Número delante (01 - …)'),
       h('p', { class: 'help', text: `WAV de CD (44,1 kHz, 16 bits, estéreo) con título, artista, álbum y número de pista dentro.${discs.length > 1 ? ' Una carpeta por CD.' : ''} Cada CD lleva su lista «Lista en orden.m3u8»: en CDBurnerXP elige «Disco de audio» y arrastra esa lista abajo, a las pistas. Entran en este orden.` }),
-      button('💾 Convertir y guardar…', convert, { class: 'primary', disabled: !S.songs.length || S.busy }),
+      button('Convertir y guardar…', convert, { class: 'primary', icon: 'save', disabled: !S.songs.length || S.busy }),
       progressEl),
     section('Librito',
       h('p', { class: 'help', text: 'Pasa los títulos y duraciones a «Canciones» para el librito.' }),

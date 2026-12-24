@@ -5,6 +5,8 @@ import { parseDuration, formatDuration, totalSeconds, formatTotal, CD_LIMIT_SECO
 import { parsePastedText, parseCue, cueToTracks, makeTrack, titlesFromFilenames, newId, TITLE_TOOLS, tracksToText } from '../../shared/tracklist.js';
 import { syncGroups } from '../../shared/model.js';
 import { readAudioTags } from '../../shared/audio-tags.js';
+import { openPlaylistDialog, savePlaylistFile } from '../playlist-dialog.js';
+import { playlistToText } from '../../shared/playlist.js';
 
 
 let summaryEl = null;
@@ -82,12 +84,13 @@ export function renderTracksPanel(root, { openPaste }) {
 
   root.appendChild(section('Lista de canciones',
     h('div', { class: 'toolbar' },
-      button('+ Añadir', () => {
+      button('Añadir', () => {
         commit((s) => { s.tracks.push(makeTrack()); }, { rebuild: 'tracks' });
         const inputs = root.querySelectorAll('.track-row .title');
         inputs[inputs.length - 1]?.focus();
-      }),
+      }, { icon: 'plus' }),
       button('Pegar lista…', openPaste),
+      button('Desde Spotify, Tidal…', importPlaylist, { icon: 'link', title: 'Importa una lista pública de Spotify, Deezer, Tidal o YouTube, u ordena tus canciones como ella' }),
       button('Importar .cue…', importCue),
       button('Añadir audios…', pickAudioFiles, { title: 'Elige tus archivos de audio (wav, mp3, flac, m4a, ogg…): se crea la lista con sus duraciones' }),
       toolsMenu(),
@@ -98,7 +101,8 @@ export function renderTracksPanel(root, { openPaste }) {
     state.tracks.length
       ? h('div', { class: 'track-head' }, h('span'), h('span', { text: 'Nº' }), h('span', { text: 'Título' }), h('span', { text: 'Duración' }), h('span', { text: 'Grupo' }), h('span'))
       : h('p', { class: 'empty', text: 'Añade canciones, pega una lista o importa un .cue.' }),
-    list, datalist));
+    list, datalist,
+    state.tracks.length ? exportRow() : null));
   root.appendChild(groupsSection());
 
   sortable = window.Sortable.create(list, {
@@ -285,4 +289,58 @@ export function setupPasteDialog() {
     dlg.showModal();
     text.focus();
   };
+}
+
+/** Importa una lista pública: ordena las canciones como ella o las sustituye. */
+export function importPlaylist() {
+  const items = store.state.tracks.map((t) => ({ title: t.title, duration: t.duration, id: t.id }));
+  openPlaylistDialog({
+    items, itemLabel: 'canciones', canReplace: true,
+    onApply: ({ playlist, result, mode, setDisc }) => {
+      const artists = [...new Set(playlist.tracks.map((t) => t.artist).filter(Boolean))];
+      commit((s) => {
+        if (mode === 'sort') {
+          const byId = new Map(s.tracks.map((t) => [t.id, t]));
+          const durOf = new Map(result.pairs.map((p) => [p.item.id, p.entry.duration]));
+          s.tracks = [...result.pairs.map((p) => p.item.id), ...result.unmatchedItems.map((i) => i.id)].map((id) => {
+            const t = byId.get(id);
+            // Las que no tenían duración la toman de la lista.
+            return t.duration == null && durOf.get(id) ? { ...t, duration: durOf.get(id) } : t;
+          });
+        } else {
+          s.tracks = playlist.tracks.map((t) => makeTrack(t.title, t.duration ?? null));
+        }
+        if (setDisc && playlist.name && mode === 'replace') {
+          s.disc.title = playlist.name;
+          if (artists.length === 1) s.disc.artist = artists[0];
+        }
+      }, { rebuild: true });
+      toast(mode === 'sort'
+        ? `Ordenadas ${result.pairs.length} canciones como en «${playlist.name || 'la lista'}».`
+        : `${playlist.tracks.length} canciones importadas${playlist.name ? ` de «${playlist.name}»` : ''}.`, 'ok', 5000);
+    },
+  });
+}
+
+/** La lista del proyecto como «playlist» para exportarla. */
+function projectPlaylist() {
+  const { disc, tracks } = store.state;
+  return {
+    name: [disc.artist, disc.title].filter(Boolean).join(' - ') || 'Lista',
+    tracks: tracks.map((t) => ({ title: t.title, artist: disc.artist || '', album: disc.title || '', duration: t.duration })),
+  };
+}
+
+function exportRow() {
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(playlistToText(projectPlaylist()));
+      toast('Lista copiada: pégala donde quieras.', 'ok');
+    } catch { toast('No se ha podido copiar.', 'bad'); }
+  };
+  return h('div', { class: 'pl-files track-export' }, h('span', { class: 'muted', text: 'Guardar la lista:' }),
+    button('Copiar', copy, { class: 'small', title: 'Copia la lista como texto (1. Título (3:45))' }),
+    button('.m3u8', () => savePlaylistFile(projectPlaylist(), 'm3u8'), { class: 'small', title: 'Lista de reproducción' }),
+    button('.csv', () => savePlaylistFile(projectPlaylist(), 'csv'), { class: 'small', title: 'Hoja de cálculo (Excel, LibreOffice)' }),
+    button('.txt', () => savePlaylistFile(projectPlaylist(), 'txt'), { class: 'small', title: 'Texto' }));
 }

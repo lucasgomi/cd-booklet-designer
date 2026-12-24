@@ -46,7 +46,7 @@ function control(item, style) {
   switch (item.type) {
     case 'color': return row(item.label, colorInput(v, (x) => setStyle(item.key, x)));
     case 'opacity': return row(item.label, opacityInput(v, (x) => setStyle(item.key, x)));
-    case 'number': return row(item.label, numberInput(v, item, (x) => setStyle(item.key, x)));
+    case 'number': return row(item.label, numberInput(v, item, (x) => setStyle(item.key, x)), { help: item.help });
     case 'toggle': return h('div', { class: 'field' }, toggle(v, (x) => setStyle(item.key, x, rebuild), item.label));
     case 'text': return row(item.label, textInput(v, (x) => setStyle(item.key, x), { maxLength: item.maxLength || 300 }), { help: item.help, half: item.half });
     case 'textarea': return row(item.label, textArea(v, (x) => setStyle(item.key, x)), { help: item.help });

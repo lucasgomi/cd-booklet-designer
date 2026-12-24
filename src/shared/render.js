@@ -23,6 +23,7 @@ export function prepareTracks(state, style) {
       title: useShort ? t.shortTitle.trim() : t.title,
       fullTitle: t.title,
       duration: formatDuration(t.duration, style.durationFormat),
+      seconds: Number(t.duration) || 0, // para los diseños que dibujan la duración
       numberColor: state.colorByGroup && g ? groupColor(state, g, groups.indexOf(g)) : null,
     };
   });

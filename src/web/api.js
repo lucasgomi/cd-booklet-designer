@@ -5,10 +5,37 @@ import { renderLabel, normalizeSheetConfig } from '../shared/disc-label.js';
 import { normalizeState, sheetWidth, PANEL_MM } from '../shared/model.js';
 import { fetchFontCss, loadCustomFonts } from '../shared/fonts.js';
 import { zipParts } from '../shared/zip.js';
+import { fetchPlaylist, detectService, SERVICE_NAMES } from '../shared/playlist.js';
 
 const RELEASES = 'https://github.com/lucasgomi/cd-booklet-designer/releases/latest';
 const DPI = 300;
 const PX_PER_MM = 96 / 25.4;
+
+// ------------------------------------------------------------- listas
+
+let jsonpSeq = 0;
+/** Pide a la API de Deezer por JSONP (no tiene CORS) y devuelve el texto JSON. */
+function deezerJsonp(url) {
+  const u = new URL(url);
+  if (u.hostname !== 'api.deezer.com') {
+    const info = detectService(url);
+    const err = new Error(`Desde la web no se pueden leer las listas de ${SERVICE_NAMES[info?.service] || 'ese servicio'}: el servicio no lo permite. Pega la lista como texto, o usa la app de escritorio, que sí puede.`);
+    err.needsDesktop = true;
+    return Promise.reject(err);
+  }
+  return new Promise((resolve, reject) => {
+    const cb = `__cdbDeezer${(jsonpSeq += 1)}`;
+    u.searchParams.set('output', 'jsonp');
+    u.searchParams.set('callback', cb);
+    const script = document.createElement('script');
+    const done = () => { delete window[cb]; script.remove(); clearTimeout(timer); };
+    const timer = setTimeout(() => { done(); reject(new Error('Deezer no responde.')); }, 15000);
+    window[cb] = (data) => { done(); resolve(JSON.stringify(data)); };
+    script.onerror = () => { done(); reject(new Error('No hay conexión con Deezer.')); };
+    script.src = u.toString();
+    document.head.appendChild(script);
+  });
+}
 
 // ------------------------------------------------------------- archivos
 
@@ -307,6 +334,21 @@ const api = {
     return f ? { text: await f.text(), durations: {} } : null;
   },
   readCue: async () => null,
+  // Desde el navegador sólo Deezer deja leer sus listas (JSONP); el resto
+  // de servicios no envía CORS: hay que pegar la lista o usar el escritorio.
+  fetchPlaylist: async (url) => {
+    try {
+      return { ok: true, playlist: await fetchPlaylist(url, deezerJsonp) };
+    } catch (err) {
+      return { ok: false, error: err.message, needsDesktop: !!err.needsDesktop };
+    }
+  },
+  canFetchPlaylist: (service) => service === 'deezer',
+  saveTextFile: async ({ data, suggestedName, extension, mime }) => {
+    const name = `${safeName(suggestedName) || 'lista'}.${extension}`;
+    download(new Blob([data], { type: `${mime || 'text/plain'};charset=utf-8` }), name);
+    return name;
+  },
   pathForFile: () => '',
   exportPdf: (payload) => printJob(payload, 'pdf'),
   exportPng,

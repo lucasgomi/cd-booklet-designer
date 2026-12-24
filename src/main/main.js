@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { audioDuration } from './audio.js';
 import { withDpi } from './png.js';
+import { fetchPlaylist } from '../shared/playlist.js';
 import { initUpdates, checkForUpdates, installUpdateNow, lastUpdateStatus } from './updater.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -288,6 +289,33 @@ ipcMain.handle('project:save', async (_e, { path: current, data, suggestedName, 
       [{ name: 'Proyecto de librito', extensions: ['cdbook'] }]);
     if (!file) return null;
   }
+  fs.writeFileSync(file, data, 'utf8');
+  return file;
+});
+
+// Listas públicas de Spotify, Deezer, Tidal y YouTube (desde aquí no hay
+// problema de CORS). Sólo se piden direcciones de esos servicios.
+const PLAYLIST_HOSTS = /^https:\/\/(open\.spotify\.com|api\.deezer\.com|(www\.)?deezer\.com|deezer\.page\.link|link\.deezer\.com|embed\.tidal\.com|www\.youtube\.com)\//;
+ipcMain.handle('playlist:fetch', async (_e, url) => {
+  const get = async (u) => {
+    if (!PLAYLIST_HOSTS.test(u)) throw new Error('Dirección no permitida.');
+    const res = await fetch(u, {
+      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36', 'Accept-Language': 'es-ES,es;q=0.9,en;q=0.8' },
+      signal: AbortSignal.timeout(20000),
+    });
+    if (!res.ok) throw new Error(res.status === 404 ? 'No existe o es privada.' : `El servicio ha respondido ${res.status}.`);
+    return res.text();
+  };
+  try {
+    return { ok: true, playlist: await fetchPlaylist(url, get) };
+  } catch (err) {
+    return { ok: false, error: /fetch failed|timeout|ENOTFOUND/i.test(String(err)) ? 'No hay conexión con el servicio.' : err.message };
+  }
+});
+
+ipcMain.handle('file:save-text', async (_e, { data, suggestedName, filterName, extension }) => {
+  const file = await askSavePath('Guardar', `${safeName(suggestedName) || 'lista'}.${extension}`, [{ name: filterName || extension.toUpperCase(), extensions: [extension] }]);
+  if (!file) return null;
   fs.writeFileSync(file, data, 'utf8');
   return file;
 });
