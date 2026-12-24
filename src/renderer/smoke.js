@@ -410,6 +410,14 @@ export async function runSmoke({ commands, showTab, exportLabelsPdf, exportLabel
     burnDebug.renderOptions();
   });
   report.burn.discs = burnDebug.computeDiscs().map((d) => d.items.length);
+  // Grabar directamente: un botón por CD; fuera de Windows, desactivados.
+  {
+    const btns = [...document.querySelectorAll('#tab-burn .burn-native-btns button')];
+    const support = window.api.canBurnDisc();
+    report.burn.native = { buttons: btns.length, disabled: btns.every((b) => b.disabled), available: support.available };
+    const want = burnDebug.computeDiscs().length;
+    report.steps.push({ name: 'grabar-directo', ok: btns.length === want && (support.available || btns.every((b) => b.disabled)) });
+  }
   await step('14d-grabar-a-mano', async () => {
     burnDebug.prefs.auto = false;
     burn.breaks = new Set([burn.songs[2].id]);

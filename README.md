@@ -475,6 +475,18 @@ discos. También se pueden exportar e importar como archivo
     número delante).
   - En la web, Chrome y Edge en el ordenador guardan en una carpeta; los
     demás navegadores descargan un ZIP.
+- **Grabar el CD directamente** (sólo la app de Windows): «Grabar CD…» en
+  cada CD del reparto. Usa el grabador que trae Windows (IMAPI2), sin
+  instalar nada.
+  - Eliges la grabadora y la velocidad; dice si el CD metido está vacío y si
+    caben las canciones («Volver a mirar» después de cambiar el disco).
+  - Barra de progreso por canción, «Cancelar» y «Expulsar al terminar».
+    Si cancelas entre dos canciones el CD se cierra con las que ya estén; a
+    mitad de una, un CD-R se queda inservible.
+  - Se graba canción a canción (Track-At-Once): quedan siempre 2 segundos
+    de silencio entre pistas y el CD no lleva CD-Text. Si necesitas otra
+    cosa, guarda los WAV y grábalos con otro programa.
+  - En la web no aparece: el navegador no puede usar la grabadora.
 - Un botón pasa la lista de cada CD a «Canciones» para el librito.
 
 **Tipografías**

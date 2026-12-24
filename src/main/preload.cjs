@@ -37,6 +37,19 @@ contextBridge.exposeInMainWorld('api', {
   pickOutputFolder: invoke('burn:pick-folder'),
   writeOutput: invoke('burn:write'),
   finishOutput: invoke('burn:finish'),
+  // Grabar CD directamente en la grabadora (sólo Windows, IMAPI2).
+  canBurnDisc: () => (process.platform === 'win32' ? { available: true } : { available: false, reason: 'platform' }),
+  burnDrives: invoke('burn:drives'),
+  burnPrepare: invoke('burn:prepare'),
+  burnWriteTrack: invoke('burn:track'),
+  burnDisc: invoke('burn:disc'),
+  burnCancel: invoke('burn:cancel'),
+  burnDiscard: invoke('burn:discard'),
+  onBurnProgress: (fn) => {
+    const listener = (_e, msg) => fn(msg);
+    ipcRenderer.on('burn:progress', listener);
+    return () => ipcRenderer.removeListener('burn:progress', listener);
+  },
   smokeFixtures: invoke('app:smoke-fixtures'),
   showInFolder: invoke('shell:show'),
   openPath: invoke('shell:open'),

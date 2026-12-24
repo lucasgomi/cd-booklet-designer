@@ -144,6 +144,17 @@ importantes:
     En la web usa la API de carpetas o, si no la hay, un ZIP (`src/shared/zip.js`).
   - Los audios de prueba están en `test/fixtures` (los usan los tests y la
     prueba automática).
+  - Grabación directa (sólo Windows): `src/renderer/burn-dialog.js` (diálogo
+    «Grabar CD…», un botón por CD; en la web no aparece y fuera de Windows
+    sale desactivado). `window.api.burnDrives`/`burnPrepare`/
+    `burnWriteTrack`/`burnDisc`/`burnCancel`/`burnDiscard`/`onBurnProgress`
+    van a `src/main/burn.js`, que lanza `src/main/burn/imapi-burn.ps1`
+    (IMAPI2, Track-At-Once) con `powershell.exe -STA -File`, sin shell. El
+    trabajo va en un JSON aparte; el script responde con una línea JSON por
+    mensaje. Las pistas son PCM crudo rellenado a 2352 bytes en archivos
+    temporales (`src/shared/disc-burn.js`, tests en `test/disc-burn.test.js`).
+    El `.ps1` va en UTF-8 **con BOM** (PowerShell 5.1) y fuera del asar
+    (`asarUnpack`). Limitación: 2 s entre pistas y sin CD-Text.
 - **Traducciones**: `src/renderer/i18n.js` (es, en, ca). En JS `t('clave',
   { var })`; en el HTML `data-i18n`, `data-i18n-title`, `data-i18n-aria` y
   `data-i18n-placeholder`. Un texto nuevo de la barra, los menús o los avisos

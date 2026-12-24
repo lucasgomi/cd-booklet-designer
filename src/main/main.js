@@ -7,6 +7,7 @@ import { audioDuration } from './audio.js';
 import { withDpi } from './png.js';
 import { jpegWithDpi } from '../shared/image-dpi.js';
 import { fetchPlaylist } from '../shared/playlist.js';
+import { createBurner } from './burn.js';
 import { initUpdates, checkForUpdates, installUpdateNow, lastUpdateStatus } from './updater.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -45,6 +46,19 @@ function createWindow() {
   mainWindow.loadFile(path.join(SRC, 'renderer', 'index.html'));
   if (SMOKE_DIR) logConsole(mainWindow, 'ui');
   mainWindow.on('close', (e) => {
+    // Cerrar a mitad de una grabación deja el CD inservible.
+    if (burner.isBusy() && !SMOKE_DIR) {
+      const stop = dialog.showMessageBoxSync(mainWindow, {
+        type: 'warning',
+        buttons: ['Seguir grabando', 'Parar y salir'],
+        defaultId: 0,
+        cancelId: 0,
+        title: 'Grabando un CD',
+        message: 'Se está grabando un CD. Si sales ahora, el CD se queda a medias (un CD-R no se puede volver a usar).',
+      });
+      if (stop === 0) { e.preventDefault(); return; }
+      burner.cleanup();
+    }
     if (!dirty || forceClose || SMOKE_DIR) return;
     e.preventDefault();
     const choice = dialog.showMessageBoxSync(mainWindow, {
@@ -438,6 +452,24 @@ ipcMain.handle('burn:finish', () => {
   if (burnDir && !SMOKE_DIR) shell.openPath(burnDir);
   return { path: burnDir };
 });
+// Grabación directa (sólo Windows, con IMAPI2 desde PowerShell). El script
+// tiene que estar fuera del asar para que PowerShell pueda leerlo
+// («asarUnpack» en package.json).
+const burner = createBurner({
+  script: path.join(here, 'burn', 'imapi-burn.ps1').replace(`app.asar${path.sep}`, `app.asar.unpacked${path.sep}`),
+  tmpRoot: path.join(app.getPath('temp'), 'Disc Studio'),
+});
+ipcMain.handle('burn:drives', () => burner.drives());
+ipcMain.handle('burn:prepare', () => burner.prepare());
+ipcMain.handle('burn:track', (_e, id, index, bytes, opts) => burner.writeTrack(String(id), index,
+  bytes instanceof Uint8Array ? Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength) : bytes, opts || {}));
+ipcMain.handle('burn:disc', (e, id, options) => burner.burn(String(id), options || {}, (m) => {
+  if (!e.sender.isDestroyed()) e.sender.send('burn:progress', m);
+}));
+ipcMain.handle('burn:cancel', (_e, id) => burner.cancel(String(id)));
+ipcMain.handle('burn:discard', (_e, id) => burner.discard(String(id)));
+app.on('will-quit', () => burner.cleanup());
+
 // Audios de prueba para la prueba automática.
 ipcMain.handle('app:smoke-fixtures', () => {
   if (!SMOKE_DIR) return [];

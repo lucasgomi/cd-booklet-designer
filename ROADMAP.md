@@ -122,7 +122,8 @@ Qué había antes de empezar Disc Studio:
 | PWA (manifest, instalación) | ✅ | `manifest.webmanifest` generado por `build-web.js`. |
 | Funcionamiento sin conexión (Service Worker) | ✅ | `sw.js`: guarda la app de la versión actual al instalarse; las tipografías se guardan al usarse. Las listas de música y las fuentes del catálogo en línea necesitan conexión. |
 | Escritorio en Linux y macOS | ⬜ | Electron ya lo permite; falta configurarlo en `build.yml` y probarlo. |
-| Grabación nativa | ⬜ | En la web no es posible (🚫): el navegador no tiene acceso a la grabadora. |
+| Grabación nativa en escritorio | 🟡 | App de Windows: botón «Grabar CD…» por cada CD del reparto, con IMAPI2 desde PowerShell (`src/main/burn.js`, `src/main/burn/imapi-burn.ps1`, `burn-dialog.js`, `shared/disc-burn.js`). Modo Track-At-Once: **2 s de silencio entre pistas siempre y sin CD-Text**. Probado sin grabadora (tests del PCM, el protocolo y los argumentos; el script se analiza con PowerShell 7; diálogo con Playwright y una grabadora de mentira); **falta probarlo en un Windows con grabadora**. Siguiente paso: sin pausas y con CD-Text (Disc-At-Once con `IMAPI2.MsftDiscFormat2RawCD` + `IMAPI2.MsftRawCDImageCreator`); borrar CD-RW; Linux/macOS (`cdrdao`/`drutil`). |
+| Grabación en la web | 🚫 | El navegador no tiene acceso a la grabadora: la web guarda los WAV y la lista (carpeta o ZIP). |
 | Intercambio de plantillas | 🟡 | Ya se exportan e importan ajustes como archivo. Faltan autor, licencia, miniatura y paquetes. |
 
 ---
@@ -131,6 +132,10 @@ Qué había antes de empezar Disc Studio:
 
 - **La web no puede grabar discos** ni leer la grabadora. Exporta los WAV y
   la lista para un programa de grabación.
+- **Grabación directa (Windows)**: IMAPI2 en Track-At-Once pone siempre 2 s
+  entre pistas y no escribe CD-Text. Para un CD sin pausas o con CD-Text hay
+  que usar Disc-At-Once (pendiente) o guardar los WAV y grabarlos con otro
+  programa.
 - **Listas de música en la web**: sólo Deezer (JSONP). Spotify, Tidal y
   YouTube no envían cabeceras CORS: hay que usar el escritorio o pegar la
   lista.
@@ -155,6 +160,10 @@ Qué había antes de empezar Disc Studio:
 
 ## Registro
 
+- **Grabación directa** (sin publicar): pestaña «Grabar» en la app de
+  Windows, con IMAPI2 (Track-At-Once). Pruebas: `test/disc-burn.test.js`,
+  `npm run smoke` (fuera de Windows los botones salen desactivados) y la
+  web con Playwright (no aparece el botón). Sin probar en una grabadora real.
 - **v2.0.0** (fase 1 y partes de las fases 2, 4 y 6): nombre e identidad
   Disc Studio, traducciones del armazón (es/en/ca), ajustes, barra de estado,
   nombre del proyecto y estado de guardado, colores de la portada con
