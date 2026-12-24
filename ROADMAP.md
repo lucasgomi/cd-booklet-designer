@@ -185,11 +185,11 @@ Qué había antes de empezar Disc Studio:
 
 ## Registro
 
-- **Sin publicar**: logotipo nuevo.
-- **Sin publicar**: sangrado en el librito y la trasera; la cuadrícula de
+- **v3.0.0**: logotipo nuevo.
+- **v3.0.0**: sangrado en el librito y la trasera; la cuadrícula de
   «Synthwave» y «Rave» vuelve a verse y la barra lateral de «Cabecera + lista»
   sale en el PDF igual que en pantalla con listas cortas.
-- **Sin publicar**: rediseño integral de la interfaz (temas, cuatro espacios,
+- **v3.0.0**: rediseño integral de la interfaz (temas, cuatro espacios,
   partes del disco, Imprimir con asistente de pegatinas, Grabar con reproductor
   y medidores). Web: imprimir ya no estropea el uso sin conexión, y
   funciona también sin ella; las letras de la interfaz se guardan al instalar.
