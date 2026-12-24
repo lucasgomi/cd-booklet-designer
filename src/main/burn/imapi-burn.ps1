@@ -437,6 +437,9 @@ function Invoke-Burn {
     }
   } finally {
     Send-Message @{ type = 'progress'; phase = 'closing'; track = $written; tracks = $n; percent = 100; total = 100 }
+    # Sin ninguna pista escrita no se cierra el disco: así un CD-R vacío no se
+    # pierde (ya grabado, sin sitio o cancelado antes de la primera pista).
+    if ($written -eq 0) { try { $tao.DoNotFinalizeMedia = $true } catch { } }
     try { $tao.ReleaseMedia() } catch {
       if ($null -eq $failure) { $failure = @{ code = 'write'; message = 'Al cerrar el CD'; record = $_; extra = @{} } }
     }
