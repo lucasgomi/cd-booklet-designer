@@ -394,6 +394,7 @@ const commands = {
   'export-png': () => exportPng('png'),
   'export-jpg': () => exportPng('jpg'),
   'export-svg': exportSvg,
+  'view-3d': () => import('./preview3d.js').then((m) => m.open3d()),
   calibration: exportCalibration,
   settings: openSettings,
   'export-tray': exportTray,

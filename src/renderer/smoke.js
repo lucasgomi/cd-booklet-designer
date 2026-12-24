@@ -144,6 +144,15 @@ export async function runSmoke({ commands, showTab, exportLabelsPdf, exportLabel
   report.steps.push({ name: 'export-svg', ok: !!(await commands['export-svg']()) });
   selectLayer(null);
   for (let i = 0; i < 4; i += 1) undo();
+  // Vista 3D: se abre, prueba las cuatro vistas y se cierra (si hay WebGL).
+  await step('07-vista-3d', async () => {
+    const { open3d, webglAvailable } = await import('./preview3d.js');
+    if (!webglAvailable()) { report.webgl = false; return; }
+    const ctx = await open3d();
+    if (!ctx) throw new Error('no se abre la vista 3D');
+    for (const v of ['open', 'disc', 'booklet', 'closed']) { ctx.setView(v); await wait(250); }
+  });
+  document.querySelector('dialog.p3d-dlg')?.close();
   // Colores de la portada: sacar y aplicar.
   await step('07-colores-portada', async () => {
     showTab('design');

@@ -149,6 +149,7 @@ copy('jsbarcode/dist/JsBarcode.all.min.js', 'JsBarcode.all.min.js');
 copy('qrcode-generator/dist/qrcode.js', 'qrcode.js');
 copy('sortablejs/Sortable.min.js', 'Sortable.min.js');
 copy('html-to-image/dist/html-to-image.js', 'html-to-image.js'); // PNG en la versión web
+copy('three/build/three.module.min.js', 'three.module.min.js'); // vista previa 3D (se carga al abrirla)
 
 let css = '';
 const catalog = [];
@@ -193,21 +194,21 @@ for (const [pkg, spec] of Object.entries(FONTS)) {
 }
 
 const MIT = (who) => `MIT License\n\nCopyright (c) ${who}\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.`;
-for (const lib of ['jsbarcode', 'qrcode-generator', 'sortablejs', 'html-to-image']) {
+for (const lib of ['jsbarcode', 'qrcode-generator', 'sortablejs', 'html-to-image', 'three']) {
   const dir = path.join(nm, lib);
   const pkgJson = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
   const author = typeof pkgJson.author === 'string' ? pkgJson.author : pkgJson.author?.name || lib;
   notices.push({ kind: 'lib', name: lib, license: pkgJson.license, url: `https://www.npmjs.com/package/${lib}`, text: readLicense(dir) || MIT(author) });
 }
 fs.writeFileSync(path.join(vendor, 'THIRD-PARTY-LICENSES.txt'),
-  `Licencias de terceros incluidas en CD Booklet Designer\n${'='.repeat(54)}\n\n`
+  `Licencias de terceros incluidas en Disc Studio\n${'='.repeat(46)}\n\n`
   + notices.map((n) => `${n.name} (${n.license})\n${n.url}\n${'-'.repeat(60)}\n${n.text}\n`).join('\n\n'));
 // Resumen en la raíz del repositorio (se regenera con cada npm install).
 const row = (n) => `| [${n.name}](${n.url}) | ${n.license} |`;
 fs.writeFileSync(path.join(root, 'THIRD-PARTY-NOTICES.md'), `# Avisos de terceros
 
-Generado por \`scripts/prepare-vendor.js\`. El código propio de CD Booklet
-Designer es MIT (ver \`LICENSE\`).
+Generado por \`scripts/prepare-vendor.js\`. El código propio de Disc Studio
+es MIT (ver \`LICENSE\`).
 
 La app incluye estas tipografías y bibliotecas de terceros. Sus licencias
 permiten redistribuirlas siempre que vayan acompañadas del texto de la

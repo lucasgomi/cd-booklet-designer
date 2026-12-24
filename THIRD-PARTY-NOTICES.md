@@ -1,7 +1,7 @@
 # Avisos de terceros
 
-Generado por `scripts/prepare-vendor.js`. El código propio de CD Booklet
-Designer es MIT (ver `LICENSE`).
+Generado por `scripts/prepare-vendor.js`. El código propio de Disc Studio
+es MIT (ver `LICENSE`).
 
 La app incluye estas tipografías y bibliotecas de terceros. Sus licencias
 permiten redistribuirlas siempre que vayan acompañadas del texto de la
@@ -149,4 +149,5 @@ tipografías.
 | [qrcode-generator](https://www.npmjs.com/package/qrcode-generator) | MIT |
 | [sortablejs](https://www.npmjs.com/package/sortablejs) | MIT |
 | [html-to-image](https://www.npmjs.com/package/html-to-image) | MIT |
+| [three](https://www.npmjs.com/package/three) | MIT |
 | [Electron](https://www.electronjs.org) (sólo escritorio; el instalador incluye sus licencias y las de Chromium) | MIT |
