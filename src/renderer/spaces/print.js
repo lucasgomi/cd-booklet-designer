@@ -1,0 +1,225 @@
+// Espacio «Imprimir»: qué se imprime (izquierda), la hoja a escala (centro) y
+// sus opciones, la impresora y las comprobaciones (derecha). Lo de las
+// pegatinas, paso a paso, está en sticker-assistant.js.
+import { h, section, propSection, row, select, toggle, button, numberInput, toast, prompt } from '../ui.js';
+import { icon } from '../icons.js';
+import { store } from '../store.js';
+import { getPref, setPref } from '../prefs.js';
+import { artSlot } from '../art.js';
+import { pictogram } from '../pictograms.js';
+import { hasTray } from '../surfaces.js';
+import { setWorkspace } from '../workspace.js';
+import { PAPERS, printOptions, canDouble } from '../../print/pages.js';
+import { isMultipage, pageCount } from '../../shared/pages.js';
+import { LABEL_SHEETS } from '../../shared/disc-label.js';
+import { isCalibrated } from '../../shared/printers.js';
+import {
+  sheetConfig, setSheet, chooseSheet, printer, printerList, setPrinter, usePrinter, addPrinter, removePrinter,
+  freeSlots, markPrinted, labelPayload, exportLabelsPdf, exportLabelPng, onPrintingChange,
+} from '../printing.js';
+import { feedDiagram, feedSteps, richText } from '../feed-diagram.js';
+import { pageView, sheetMap, checksFor, checkList } from '../print-parts.js';
+import { openAssistant } from './sticker-assistant.js';
+
+let actions = null; // { payload(), exportPdf(extra), exportTray(), exportCalibration(), help() }, los pone app.js
+let ui = null;
+let item = 'booklet';
+let withTray = true;
+
+export function initPrint(a) {
+  actions = a;
+  onPrintingChange(() => { if (ui && item === 'label') { paintOptions(); show(); } });
+}
+
+const options = () => printOptions(getPref('print'));
+const setOption = (patch) => { setPref('print', { ...options(), ...patch }); paintOptions(); show(); };
+const paperName = () => PAPERS[options().paper].name;
+
+function items() {
+  const { state } = store;
+  const multi = isMultipage(state);
+  return [
+    { id: 'booklet', icon: 'booklet', title: multi ? `Librito de ${pageCount(state)} páginas` : state.booklet.enabled ? 'Librito con portada' : 'Hoja interior', size: state.booklet.enabled ? '240 × 120 mm, se dobla' : '120 × 120 mm' },
+    hasTray() ? { id: 'tray', icon: 'tray', title: 'Trasera y lomos', size: '151 × 118 mm, se dobla' } : null,
+    { id: 'label', icon: 'disc', title: 'Pegatina del CD', size: `Ø ${sheetConfig().diameter} mm, hoja adhesiva` },
+    { id: 'calibration', icon: 'ruler', title: 'Hoja de calibración', size: 'Comprueba la escala' },
+  ].filter(Boolean);
+}
+
+/** Trabajo que se ve (y se imprime) para lo elegido. */
+function job() {
+  if (item === 'calibration') return { mode: 'calibration' };
+  // La hoja de pegatinas se enseña como la tienes delante: sin giro ni ajuste.
+  if (item === 'label') return { ...labelPayload(), mode: 'labels', sheet: { ...sheetConfig(), rotated: false, offsetX: 0, offsetY: 0 } };
+  const parts = item === 'tray' ? ['tray'] : withTray && hasTray() ? ['booklet', 'tray'] : ['booklet'];
+  return { ...actions.payload(), mode: 'pdf', parts, print: options() };
+}
+
+async function show() {
+  if (!ui) return;
+  const j = job();
+  const pages = await ui.view.show(j);
+  if (!pages) return;
+  const p = pages[0].style;
+  const mm = (v) => parseFloat(v).toLocaleString('es-ES', { maximumFractionDigits: 1 });
+  ui.paper.textContent = item === 'label' ? `${LABEL_SHEETS.find((s) => s.id === sheetConfig().sheetId)?.name || 'Hoja de pegatinas'} · ${mm(p.width)} × ${mm(p.height)} mm`
+    : `${item === 'calibration' ? 'A4 vertical' : `${paperName()} apaisado`} · ${mm(p.width)} × ${mm(p.height)} mm${pages.length > 1 ? ` · ${pages.length} páginas` : ''}`;
+  ui.checks.replaceChildren(checkList(await checksFor(item, pages)));
+}
+
+// ------------------------------------------------------------- montaje
+
+const ASSEMBLY = {
+  booklet: () => {
+    const { state } = store;
+    const multi = isMultipage(state);
+    return [state.booklet.enabled ? ['print.fold-booklet'] : ['print.case-assembly'], multi
+      ? ['Imprime a doble cara, girando por el **lado corto**.', 'Recorta cada hoja por las marcas de las esquinas.', 'Ponlas una dentro de otra, dobla por el centro y grapa el pliegue.', 'Mete el librito bajo las pestañas de la tapa.']
+      : state.booklet.enabled
+        ? ['Recorta por las marcas de las esquinas.', 'Dobla por la marca central, con la portada hacia fuera.', 'Mételo bajo las pestañas de la tapa.']
+        : ['Recorta por las marcas de las esquinas.', 'Mete la hoja bajo las pestañas de la tapa.']];
+  },
+  tray: () => [['print.case-assembly'], ['Recorta por las marcas de las esquinas.', 'Dobla los dos lomos **hacia atrás**, por las marcas discontinuas.', 'Suelta con cuidado la bandeja negra o transparente del disco.', 'Pon la trasera con lo impreso hacia fuera y vuelve a encajar la bandeja.']],
+  label: () => [['print.side-guides', 'guias'], ['Imprime en la hoja adhesiva y deja secar la tinta unos minutos.', 'Despega la pegatina y céntrala por el agujero del disco.', 'Alisa desde el centro hacia fuera.']],
+  calibration: () => null,
+};
+
+function assembly() {
+  const a = ASSEMBLY[item]();
+  if (!a) return h('p', { class: 'help', text: 'Mide con una regla lo impreso. Si 150 mm no miden 150 mm, tu impresora está cambiando la escala: busca «100 %» o «tamaño real» en su diálogo.' });
+  const [[use, pic], steps] = a;
+  return h('div', { class: 'assembly' }, artSlot(use, { fallback: pic ? pictogram(pic) : null }),
+    h('ol', { class: 'feed-steps' }, ...steps.map((t) => h('li', {}, h('span', {}, ...richText(t))))));
+}
+
+function paintItems() {
+  const all = items();
+  if (!all.some((i) => i.id === item)) item = 'booklet';
+  ui.items.replaceChildren(...all.map((i) => {
+    const b = h('button', { type: 'button', class: `print-item${i.id === item ? ' on' : ''}`, 'data-print': i.id, 'aria-pressed': String(i.id === item) },
+      icon(i.icon, { size: 22 }), h('span', {}, h('b', { text: i.title }), h('small', { text: i.size })));
+    b.addEventListener('click', () => { item = i.id; paintAll(); });
+    return b;
+  }));
+  ui.extra.replaceChildren(...(item === 'booklet' && hasTray() ? [toggle(withTray, (v) => { withTray = v; show(); }, 'Añadir la trasera al mismo PDF')] : []));
+  ui.assembly.replaceChildren(assembly());
+}
+
+// ------------------------------------------------------------- opciones
+
+const num = (value, opts, fn) => numberInput(value, opts, fn);
+/** Cambios de medidas: se guardan al momento, sin rehacer los campos mientras se escribe. */
+let quiet = 0;
+const measured = (fn) => (v) => { quiet += 1; fn(v); quiet -= 1; clearTimeout(measured.t); measured.t = setTimeout(show, 250); };
+
+function paperOptions() {
+  const o = options();
+  return [section('Papel',
+    row('Tamaño', select(o.paper, Object.entries(PAPERS).map(([value, p]) => ({ value, label: `${p.name} (${p.w} × ${p.h} mm)` })), (v) => setOption({ paper: v }))),
+    item === 'booklet' && canDouble(store.state)
+      ? row('Copias por hoja', select(String(o.copies), [{ value: '1', label: 'Una, centrada' }, { value: '2', label: 'Dos, para aprovechar el papel' }], (v) => setOption({ copies: Number(v) }))) : null,
+    h('div', { class: 'field' }, toggle(o.marks, (v) => setOption({ marks: v }), 'Marcas de corte y de doblez')))];
+}
+
+function printerSection() {
+  const p = printer();
+  const ok = isCalibrated(p);
+  return section('Impresora',
+    h('div', { class: 'printer-row' },
+      select(p.id, printerList().map((x) => ({ value: x.id, label: x.name })), usePrinter),
+      button('Cambiar el nombre', async () => { const v = await prompt('Nombre de la impresora', '', p.name); if (v?.trim()) setPrinter({ name: v.trim() }); }, { class: 'icon ghost icon-only', icon: 'pencil', title: 'Cambiar el nombre' }),
+      button('Añadir otra impresora', async () => { const v = await prompt('Nombre de la impresora nueva', '', ''); if (v?.trim()) addPrinter(v.trim()); }, { class: 'icon ghost icon-only', icon: 'plus', title: 'Añadir otra impresora' }),
+      printerList().length > 1 ? button('Quitar esta impresora', () => { if (confirm(`¿Quitar «${p.name}» y su calibración?`)) removePrinter(p.id); }, { class: 'icon ghost icon-only', icon: 'trash', title: 'Quitar esta impresora' }) : null),
+    h('p', { class: `printer-state ${ok ? 'ok' : 'warn'}` }, icon(ok ? 'check' : 'alert', { size: 16 }), h('span', { text: ok ? 'Calibrada: la app sabe cómo meter la hoja.' : 'Sin calibrar. Se hace una vez, con un folio.' })),
+    button(ok ? 'Repetir la calibración' : 'Calibrar con un folio…', () => openAssistant(3), { icon: 'ruler', class: 'wide-btn' }));
+}
+
+function labelOptions() {
+  const sheet = sheetConfig();
+  const p = printer();
+  const free = freeSlots().length;
+  return [
+    section('Hoja de pegatinas',
+      row('Formato', select(sheet.sheetId, LABEL_SHEETS.map((s) => ({ value: s.id, label: s.name })), chooseSheet)),
+      h('p', { class: 'help', text: `${free === sheet.slots.length ? 'Hoja entera.' : `Quedan ${free} de ${sheet.slots.length}.`} Toca una pegatina en la hoja para elegirla.` }),
+      h('div', { class: 'toolbar' },
+        button('Todas las libres', () => setSheet({ selected: freeSlots() })),
+        button('Marcar como usadas', () => {
+          if (!sheet.selected.length) { toast('Elige primero las pegatinas que ya has impreso.', 'warn'); return; }
+          markPrinted();
+          toast('Marcadas como usadas: no se volverá a imprimir en ellas.', 'ok');
+        }, { title: 'Recuerda qué pegatinas de esta hoja ya has gastado' }),
+        button('Hoja nueva', () => setSheet({ used: [], selected: [0] }), { title: 'Deja libres todas las pegatinas' }))),
+    printerSection(),
+    propSection('Cómo meter la hoja', [
+      h('div', { class: 'feed-pic' }, feedDiagram(sheet, p)),
+      h('ol', { class: 'feed-steps small' }, ...feedSteps(sheet, p).map((t) => h('li', {}, h('span', {}, ...richText(t))))),
+      row('Esta hoja la meto', select(sheet.rotated ? 'r' : 'n', [{ value: 'n', label: 'Normal: ARRIBA entra primero' }, { value: 'r', label: 'Girada: ARRIBA entra la última' }], (v) => setSheet({ rotated: v === 'r' })),
+        { help: 'Girar es dar media vuelta a la hoja sobre la mesa, sin volverla del otro lado.' }),
+    ], { icon: 'print', open: true, id: 'print-feed' }),
+    propSection('Ajuste fino', [
+      h('p', { class: 'help', text: 'Si todo sale movido lo mismo, corrígelo aquí. Positivo: a la derecha o hacia abajo.' }),
+      row('Horizontal', num(p.offsetX, { min: -10, max: 10, step: 0.25, unit: 'mm' }, measured((v) => setPrinter({ offsetX: v }))), { half: true }),
+      row('Vertical', num(p.offsetY, { min: -10, max: 10, step: 0.25, unit: 'mm' }, measured((v) => setPrinter({ offsetY: v }))), { half: true }),
+      row('Sangrado', num(sheet.bleed, { min: 0, max: 3, step: 0.25, unit: 'mm' }, measured((v) => setSheet({ bleed: v }))), { help: 'El diseño sobresale un poco de la pegatina para que no queden filos blancos.' }),
+      h('div', { class: 'field' }, toggle(sheet.marks !== false, (v) => setSheet({ marks: v }), 'Imprimir la flecha y los números')),
+    ], { icon: 'sliders', id: 'print-fine' }),
+    propSection('Medidas de la hoja', [
+      h('p', { class: 'help', text: 'Si tu marca es distinta, mídela con una regla desde la esquina de arriba a la izquierda.' }),
+      row('Pegatina', num(sheet.diameter, { min: 80, max: 125, step: 0.5, unit: 'mm' }, measured((v) => setSheet({ diameter: v }))), { half: true }),
+      row('Agujero', num(sheet.hole, { min: 0, max: 46, step: 0.5, unit: 'mm' }, measured((v) => setSheet({ hole: v }))), { half: true }),
+      ...sheet.slots.flatMap((s, i) => ['x', 'y'].map((k) => row(`Centro ${i + 1}, ${k === 'x' ? 'izquierda' : 'arriba'}`,
+        num(s[k], { min: 0, max: k === 'x' ? sheet.page.w : sheet.page.h, step: 0.5, unit: 'mm' }, measured((v) => setSheet({ slots: sheetConfig().slots.map((o, j) => (j === i ? { ...o, [k]: v } : o)) }))), { half: true }))),
+    ], { icon: 'ruler', id: 'print-measures' }),
+  ];
+}
+
+function paintOptions() {
+  if (quiet || !ui) return;
+  const top = ui.options.scrollTop;
+  const checks = h('section', { class: 'panel-section' }, h('h3', { text: 'Antes de imprimir' }), ui.checks);
+  ui.options.replaceChildren(...(item === 'label' ? labelOptions() : item === 'calibration' ? [] : paperOptions()), checks);
+  ui.options.scrollTop = top;
+  const web = document.documentElement.classList.contains('web');
+  const verb = web ? 'Imprimir o guardar PDF…' : 'Guardar PDF para imprimir…';
+  ui.foot.replaceChildren(...(item === 'label' ? [
+    button('Imprimir pegatinas…', () => openAssistant(isCalibrated(printer()) ? 7 : 1), { class: 'primary wide-btn', icon: 'print' }),
+    h('div', { class: 'print-foot-row' },
+      button('Hoja de prueba', () => exportLabelsPdf(true), { title: 'Sólo los contornos, para probar en papel normal' }),
+      button('PDF directo', () => exportLabelsPdf(false), { title: 'Sin pasar por el asistente' }),
+      button('PNG', exportLabelPng, { title: `La pegatina suelta a ${getPref('dpi')} ppp` })),
+  ] : [
+    button(verb, () => (item === 'calibration' ? actions.exportCalibration() : item === 'tray' ? actions.exportTray() : actions.exportPdf({ parts: job().parts })), { class: 'primary wide-btn', icon: 'print' }),
+  ]));
+}
+
+function paintAll() { paintItems(); paintOptions(); show(); }
+
+function build(root) {
+  const view = h('div', { class: 'print-view', tabindex: 0, 'aria-label': 'Vista previa de la hoja, a escala' });
+  ui = { items: h('div', { class: 'print-items' }), extra: h('div', { class: 'field' }), assembly: h('div', {}), options: h('div', { class: 'print-options' }), foot: h('footer', { class: 'print-foot' }), paper: h('span', { class: 'print-paper' }), checks: h('div', {}), pct: h('span', { class: 'print-pct' }) };
+  let fit = true;
+  const zoomBtn = button('Tamaño real', () => { fit = !fit; ui.view.setZoom(fit ? 'fit' : 1); zoomBtn.lastChild.textContent = fit ? 'Tamaño real' : 'Ajustar'; }, { icon: 'expand', class: 'ghost' });
+  root.replaceChildren(
+    h('aside', { class: 'print-side block' }, h('div', { class: 'tool-head' }, h('h2', { text: 'Imprimir' }), button('Ayuda', () => actions.help(), { class: 'icon ghost icon-only', icon: 'help', title: 'Ayuda' })),
+      h('div', { class: 'print-side-body' }, ui.items, ui.extra, h('section', { class: 'panel-section desk-only' }, h('h3', { text: 'Cómo se monta' }), ui.assembly))),
+    h('section', { class: 'print-stage block', id: 'print-stage' }, h('header', { class: 'print-bar' }, ui.paper, h('span', { class: 'spacer' }), ui.pct, zoomBtn, button('Editar el diseño', () => setWorkspace('design'), { icon: 'brush', class: 'ghost' })), view),
+    h('aside', { class: 'print-right block', id: 'tab-print' }, ui.options, ui.foot));
+  ui.view = pageView(view, {
+    overlay: (page) => (item === 'label' && page.dataset.label === 'Hoja de pegatinas' ? sheetMap({ over: true }) : null),
+    onChange: (pct) => { ui.pct.textContent = `${pct} %`; },
+  });
+}
+
+export function renderPrint(root) {
+  if (!ui) build(root);
+  paintAll();
+}
+
+/** Abre el asistente con la pegatina elegida como trabajo. */
+export function openStickerAssistant() {
+  item = 'label';
+  if (ui) paintAll();
+  openAssistant(1);
+}
+export function choosePrint(id) { item = id; if (ui) paintAll(); }

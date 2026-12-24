@@ -56,8 +56,8 @@ fs.writeFileSync(path.join(out, 'manifest.webmanifest'), JSON.stringify({
   start_url: './',
   scope: './',
   display: 'standalone',
-  background_color: '#171b1a',
-  theme_color: '#171b1a',
+  background_color: '#141518',
+  theme_color: '#141518',
   categories: ['design', 'music', 'productivity'],
   icons: [
     { src: `${ver}/renderer/brand/icon-192.png`, sizes: '192x192', type: 'image/png' },
@@ -70,7 +70,9 @@ fs.writeFileSync(path.join(out, 'manifest.webmanifest'), JSON.stringify({
 // tipografías (14 MB) y los textos completos de las licencias: las
 // tipografías se guardan la primera vez que se usan.
 const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? walk(path.join(dir, d.name)) : [path.join(dir, d.name)]));
-const lazy = (rel) => /\/vendor\/fonts\/.*\.(woff2?|ttf)$/.test(rel) || /(licenses-text\.js|THIRD-PARTY-LICENSES\.txt)$/.test(rel);
+// Las de la propia interfaz (los seis temas) sí: sin conexión tiene que verse igual.
+const uiFont = (rel) => /\/(inter-latin-[4-7]00|dm-sans-latin-[4-7]00|rubik-latin-[5-7]00|archivo-black-latin-400|barlow-condensed-latin-[5-7]00|arimo-latin-[4-7]00|jetbrains-mono-latin-400)-normal\.woff2$/.test(rel);
+const lazy = (rel) => !uiFont(rel) && (/\/vendor\/fonts\/.*\.(woff2?|ttf)$/.test(rel) || /(licenses-text\.js|THIRD-PARTY-LICENSES\.txt)$/.test(rel));
 const files = walk(app).map((f) => `${ver}/${path.relative(app, f).split(path.sep).join('/')}`).filter((f) => !lazy(`/${f}`));
 const swTemplate = fs.readFileSync(path.join(root, 'src', 'web', 'sw.js'), 'utf8');
 fs.writeFileSync(path.join(out, 'sw.js'), swTemplate

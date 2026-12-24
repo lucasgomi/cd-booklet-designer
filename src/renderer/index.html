@@ -3,127 +3,173 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#171B1A">
+  <meta name="theme-color" content="#141518">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' data: blob: https://fonts.googleapis.com https://fonts.gstatic.com https://api.fontshare.com https://cdn.fontshare.com https://cdn.jsdelivr.net https://musicbrainz.org https://coverartarchive.org https://archive.org https://*.archive.org; img-src 'self' data: blob: https://coverartarchive.org https://archive.org https://*.archive.org; media-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.fontshare.com https://cdn.jsdelivr.net; script-src 'self' https://api.deezer.com">
   <title>Disc Studio</title>
   <meta name="description" content="Diseña, imprime y graba tus CDs: libritos, pegatinas y discos de audio. Gratis, sin cuentas y sin subir nada.">
   <link rel="icon" href="./brand/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../vendor/fonts/fonts.css">
+  <link rel="stylesheet" href="./styles/tokens.css">
+  <link rel="stylesheet" href="./styles/themes.css">
   <link rel="stylesheet" href="./app.css">
+  <link rel="stylesheet" href="./styles/shell.css">
+  <link rel="stylesheet" href="./styles/spaces.css">
   <script src="../vendor/JsBarcode.all.min.js"></script>
   <script src="../vendor/qrcode.js"></script>
   <script src="../vendor/Sortable.min.js"></script>
   <script type="module" src="../web/api.js"></script>
   <script type="module" src="./app.js"></script>
 </head>
-<body>
-  <header class="topbar">
-    <div class="brand"><img class="brand-logo" src="./brand/logo.svg" alt="" width="26" height="26"><span class="brand-name">Disc Studio</span></div>
-    <div class="project-name desk-only" id="project-name">
-      <span class="project-file" id="project-file" data-i18n="app.untitled">Sin título</span>
-      <span class="save-state" id="save-state"><i class="save-dot"></i><span id="save-text" data-i18n="save.saved">Guardado</span></span>
-    </div>
-    <div class="group desk-only">
-      <button data-cmd="home" class="ghost" data-i18n-title="cmd.home.title" title="Proyectos recientes y versiones"><i data-icon="home" data-size="18"></i><span data-i18n="cmd.home">Proyectos</span></button>
-      <button data-cmd="new" class="ghost" data-i18n-title="cmd.new.title" title="Nuevo proyecto (Ctrl+N)"><i data-icon="new" data-size="18"></i><span data-i18n="cmd.new">Nuevo</span></button>
-      <button data-cmd="open" class="ghost" data-i18n-title="cmd.open.title" title="Abrir proyecto (Ctrl+O)"><i data-icon="open" data-size="18"></i><span data-i18n="cmd.open">Abrir…</span></button>
-      <button data-cmd="save" class="ghost" data-i18n-title="cmd.save.title" title="Guardar (Ctrl+S)"><i data-icon="save" data-size="18"></i><span data-i18n="cmd.save">Guardar</span></button>
-    </div>
+<body data-ws="design">
+  <a class="skip-link" href="#workspace" data-i18n="a11y.skip">Saltar al contenido</a>
+  <header class="topbar block">
+    <button type="button" class="brand ghost" data-cmd="home" data-i18n-title="ws.home" title="Inicio" aria-label="Disc Studio">
+      <span class="brand-mark" id="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">disc studio<i>.</i></span>
+    </button>
+    <!-- Los cuatro espacios de trabajo se crean desde WORKSPACES (workspace.js). -->
+    <nav class="workspaces" id="workspaces" data-i18n-aria="ws.aria" aria-label="Espacios de trabajo"></nav>
+    <button type="button" class="project-name ghost desk-only" id="project-name" aria-haspopup="menu" aria-expanded="false" aria-controls="project-menu">
+      <i data-icon="folder" data-size="18"></i>
+      <span class="project-text">
+        <span class="project-file" id="project-file" data-i18n="app.untitled">Sin título</span>
+        <span class="save-state" id="save-state"><i class="save-dot"></i><span id="save-text" data-i18n="save.saved">Guardado</span></span>
+      </span>
+      <i data-icon="chevron" data-size="14"></i>
+    </button>
+    <div class="spacer"></div>
     <div class="group history">
       <button data-cmd="undo" class="icon ghost" data-i18n-title="cmd.undo" data-i18n-aria="cmd.undo" title="Deshacer (Ctrl+Z)" aria-label="Deshacer"><i data-icon="undo"></i></button>
       <button data-cmd="redo" class="icon ghost" data-i18n-title="cmd.redo" data-i18n-aria="cmd.redo" title="Rehacer (Ctrl+Y)" aria-label="Rehacer"><i data-icon="redo"></i></button>
-    </div>
-    <label class="tpl-pick"><span class="tpl-label" data-i18n="cmd.template">Plantilla</span>
-      <select id="template-select" data-i18n-aria="cmd.template" aria-label="Plantilla"></select>
-    </label>
-    <button data-cmd="styles" class="ghost styles-btn" data-i18n-title="cmd.styles.title" title="Explorar todos los estilos (Ctrl+E)"><i data-icon="palette" data-size="18"></i><span data-i18n="cmd.styles">Estilos</span></button>
-    <div class="spacer"></div>
-    <div class="print-note desk-only" data-i18n-title="cmd.printNote.title" title="Al imprimir el PDF, elige «Tamaño real» o «100 %». No uses «Ajustar a la página».">
-      <i data-icon="print" data-size="16"></i><span data-i18n="cmd.printNote">Imprime al 100 %</span>
+      <button data-cmd="save" class="icon ghost desk-only" data-i18n-title="cmd.save.title" data-i18n-aria="cmd.save" title="Guardar (Ctrl+S)" aria-label="Guardar"><i data-icon="save"></i></button>
     </div>
     <div class="group desk-only">
-      <button data-cmd="export-png" data-i18n-title="cmd.exportPng.title" title="Imagen PNG (Ctrl+Mayús+P)"><span data-i18n="cmd.exportPng">Exportar PNG</span></button>
-      <button data-cmd="export-pdf" class="primary" data-i18n-title="cmd.exportPdf.title" title="PDF para imprimir (Ctrl+P)"><i data-icon="print" data-size="18"></i><span data-i18n="cmd.exportPdf">Exportar PDF</span></button>
-    </div>
-    <div class="group desk-only">
-      <button data-cmd="theme" class="icon ghost theme-btn" data-i18n-title="cmd.theme.title" data-i18n-aria="cmd.theme.title" title="Tema claro u oscuro" aria-label="Tema claro u oscuro"><i data-icon="moon"></i></button>
       <button data-cmd="settings" class="icon ghost" data-i18n-title="cmd.settings" data-i18n-aria="cmd.settings" title="Ajustes" aria-label="Ajustes"><i data-icon="settings"></i></button>
-      <button data-cmd="licenses" class="icon ghost" data-i18n-title="cmd.about" data-i18n-aria="cmd.about" title="Acerca de y licencias" aria-label="Acerca de y licencias"><i data-icon="info"></i></button>
     </div>
+    <button type="button" class="primary export-btn desk-only" id="export-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="export-menu"><i data-icon="export" data-size="18"></i><span data-i18n="cmd.export">Exportar</span><i data-icon="chevron" data-size="14"></i></button>
     <button class="icon ghost mobile-only" id="mobile-menu-btn" data-i18n-aria="cmd.more" aria-label="Más opciones" aria-expanded="false" aria-controls="mobile-menu"><i data-icon="more"></i></button>
   </header>
 
+  <!-- Menú del proyecto (nombre de la barra superior). -->
+  <div class="menu" id="project-menu" role="menu" hidden>
+    <button role="menuitem" data-cmd="new"><i data-icon="new" data-size="18"></i><span data-i18n="cmd.newProject">Nuevo proyecto</span><kbd>Ctrl+N</kbd></button>
+    <button role="menuitem" data-cmd="open"><i data-icon="open" data-size="18"></i><span data-i18n="cmd.open">Abrir…</span><kbd>Ctrl+O</kbd></button>
+    <button role="menuitem" data-cmd="save"><i data-icon="save" data-size="18"></i><span data-i18n="cmd.save">Guardar</span><kbd>Ctrl+S</kbd></button>
+    <button role="menuitem" data-cmd="save-as"><i data-icon="save" data-size="18"></i><span data-i18n="cmd.saveAs">Guardar como…</span></button>
+    <hr>
+    <button role="menuitem" data-cmd="home"><i data-icon="history" data-size="18"></i><span data-i18n="cmd.home.title">Proyectos recientes y versiones</span></button>
+    <button role="menuitem" data-cmd="example"><i data-icon="disc" data-size="18"></i><span data-i18n="cmd.example">Abrir el proyecto de ejemplo</span></button>
+    <hr>
+    <a role="menuitem" class="web-only" href="https://github.com/lucasgomi/cd-booklet-designer/releases/latest" target="_blank" rel="noopener"><i data-icon="download" data-size="18"></i><span data-i18n="cmd.windowsApp">App para Windows</span></a>
+    <button role="menuitem" data-cmd="licenses"><i data-icon="info" data-size="18"></i><span data-i18n="cmd.about">Acerca de y licencias</span></button>
+  </div>
+
+  <!-- Menú de exportar. -->
+  <div class="menu" id="export-menu" role="menu" hidden>
+    <button role="menuitem" data-cmd="export-pdf"><i data-icon="print" data-size="18"></i><span data-i18n="cmd.exportPdfMobile">Exportar PDF (imprimir al 100 %)</span><kbd>Ctrl+P</kbd></button>
+    <button role="menuitem" data-cmd="export-tray"><i data-icon="booklet" data-size="18"></i><span data-i18n="cmd.exportTray">Trasera de caja normal (PDF)</span></button>
+    <button role="menuitem" data-cmd="export-labels"><i data-icon="sticker" data-size="18"></i><span data-i18n="cmd.exportLabels">Pegatinas del CD (PDF)</span></button>
+    <hr>
+    <button role="menuitem" data-cmd="export-png"><i data-icon="images" data-size="18"></i><span data-i18n="cmd.exportPng">Exportar PNG</span></button>
+    <button role="menuitem" data-cmd="export-jpg"><i data-icon="images" data-size="18"></i><span data-i18n="cmd.exportJpg">Exportar JPEG</span></button>
+    <button role="menuitem" data-cmd="export-svg"><i data-icon="images" data-size="18"></i><span data-i18n="cmd.exportSvg">Exportar SVG</span></button>
+    <hr>
+    <button role="menuitem" data-cmd="go-print"><i data-icon="sliders" data-size="18"></i><span data-i18n="cmd.goPrint">Preparar la impresión…</span></button>
+  </div>
+
   <!-- Móvil: lo que en el ordenador va en la barra superior. -->
-  <div class="mobile-menu" id="mobile-menu" role="menu" hidden>
-    <button data-cmd="home"><i data-icon="home" data-size="18"></i><span data-i18n="cmd.home.title">Proyectos recientes y versiones</span></button>
-    <button data-cmd="styles"><i data-icon="palette" data-size="18"></i><span data-i18n="cmd.styles.title">Explorar todos los estilos</span></button>
-    <button data-cmd="new"><i data-icon="new" data-size="18"></i><span data-i18n="cmd.newProject">Nuevo proyecto</span></button>
-    <button data-cmd="open"><i data-icon="open" data-size="18"></i><span data-i18n="cmd.open">Abrir…</span></button>
-    <button data-cmd="save"><i data-icon="save" data-size="18"></i><span data-i18n="cmd.save">Guardar</span></button>
-    <button data-cmd="save-as"><i data-icon="save" data-size="18"></i><span data-i18n="cmd.saveAs">Guardar como…</span></button>
+  <div class="menu mobile-menu" id="mobile-menu" role="menu" hidden>
+    <button role="menuitem" data-cmd="new"><i data-icon="new" data-size="18"></i><span data-i18n="cmd.newProject">Nuevo proyecto</span></button>
+    <button role="menuitem" data-cmd="open"><i data-icon="open" data-size="18"></i><span data-i18n="cmd.open">Abrir…</span></button>
+    <button role="menuitem" data-cmd="save"><i data-icon="save" data-size="18"></i><span data-i18n="cmd.save">Guardar</span></button>
+    <button role="menuitem" data-cmd="save-as"><i data-icon="save" data-size="18"></i><span data-i18n="cmd.saveAs">Guardar como…</span></button>
     <hr>
-    <button data-cmd="export-pdf" class="primary"><i data-icon="print" data-size="18"></i><span data-i18n="cmd.exportPdfMobile">Exportar PDF (imprimir al 100 %)</span></button>
-    <button data-cmd="export-png"><i data-icon="download" data-size="18"></i><span data-i18n="cmd.exportPngMobile">Exportar PNG</span></button>
-    <button data-cmd="export-jpg"><i data-icon="download" data-size="18"></i><span data-i18n="cmd.exportJpg">Exportar JPEG</span></button>
-    <button data-cmd="view-3d"><i data-icon="cube" data-size="18"></i><span data-i18n="cmd.3d">Ver en 3D</span></button>
-    <button data-cmd="export-svg"><i data-icon="download" data-size="18"></i><span data-i18n="cmd.exportSvg">Exportar SVG</span></button>
-    <button data-cmd="export-labels"><i data-icon="sticker" data-size="18"></i><span data-i18n="cmd.exportLabels">Pegatinas del CD (PDF)</span></button>
-    <button data-cmd="export-tray"><i data-icon="booklet" data-size="18"></i><span data-i18n="cmd.exportTray">Trasera de caja normal (PDF)</span></button>
-    <button data-cmd="calibration"><i data-icon="ruler" data-size="18"></i><span data-i18n="cmd.calibration">Hoja de calibración (PDF)</span></button>
+    <button role="menuitem" data-cmd="styles"><i data-icon="palette" data-size="18"></i><span data-i18n="cmd.styles.title">Explorar todos los estilos</span></button>
+    <button role="menuitem" data-cmd="view-3d"><i data-icon="cube" data-size="18"></i><span data-i18n="cmd.3d">Ver en 3D</span></button>
     <hr>
-    <button data-cmd="settings"><i data-icon="settings" data-size="18"></i><span data-i18n="cmd.settings">Ajustes</span></button>
-    <button data-cmd="theme" class="theme-btn"><i data-icon="moon" data-size="18"></i><span class="theme-text">Tema claro</span></button>
-    <a class="web-only" href="https://github.com/lucasgomi/cd-booklet-designer/releases/latest" target="_blank" rel="noopener"><i data-icon="download" data-size="18"></i><span data-i18n="cmd.windowsApp">App para Windows</span></a>
-    <button data-cmd="licenses"><i data-icon="info" data-size="18"></i><span data-i18n="cmd.about">Acerca de y licencias</span></button>
+    <button role="menuitem" data-cmd="export-pdf" class="primary"><i data-icon="print" data-size="18"></i><span data-i18n="cmd.exportPdfMobile">Exportar PDF (imprimir al 100 %)</span></button>
+    <button role="menuitem" data-cmd="export-png"><i data-icon="images" data-size="18"></i><span data-i18n="cmd.exportPng">Exportar PNG</span></button>
+    <button role="menuitem" data-cmd="export-jpg"><i data-icon="images" data-size="18"></i><span data-i18n="cmd.exportJpg">Exportar JPEG</span></button>
+    <button role="menuitem" data-cmd="export-svg"><i data-icon="images" data-size="18"></i><span data-i18n="cmd.exportSvg">Exportar SVG</span></button>
+    <hr>
+    <button role="menuitem" data-cmd="help"><i data-icon="help" data-size="18"></i><span data-i18n="cmd.help">Ayuda</span></button>
+    <button role="menuitem" data-cmd="settings"><i data-icon="settings" data-size="18"></i><span data-i18n="cmd.settings">Ajustes</span></button>
+    <a role="menuitem" class="web-only" href="https://github.com/lucasgomi/cd-booklet-designer/releases/latest" target="_blank" rel="noopener"><i data-icon="download" data-size="18"></i><span data-i18n="cmd.windowsApp">App para Windows</span></a>
+    <button role="menuitem" data-cmd="licenses"><i data-icon="info" data-size="18"></i><span data-i18n="cmd.about">Acerca de y licencias</span></button>
   </div>
 
   <div class="update-bar" id="update-bar" hidden></div>
 
-  <main>
-    <aside class="sidebar">
-      <!-- Las pestañas y sus paneles se crean desde TABS (app.js). -->
-      <nav class="tabs" id="tabs" data-i18n-aria="tabs.aria" aria-label="Secciones"></nav>
-    </aside>
+  <div class="workspace" id="workspace">
+    <!-- Diseñar -->
+    <main class="ws ws-design" id="ws-design">
+      <!-- Raíl de herramientas: sale de TOOLS (workspace.js). -->
+      <nav class="rail block" id="tabs" data-i18n-aria="tools.aria" aria-label="Herramientas"></nav>
 
-    <section class="stage">
-      <button data-cmd="toggle-preview" class="stage-fab mobile-only" id="toggle-preview" data-i18n-title="cmd.bigPreview" data-i18n-aria="cmd.bigPreview" title="Vista previa más grande" aria-label="Vista previa más grande"><i data-icon="expand"></i></button>
-      <div class="stage-bar">
-        <div class="zoom">
-          <button data-cmd="zoom-out" class="icon ghost" data-i18n-title="cmd.zoomOut" data-i18n-aria="cmd.zoomOut" title="Alejar" aria-label="Alejar"><i data-icon="minus" data-size="18"></i></button>
-          <span id="zoom-label">100 %</span>
-          <button data-cmd="zoom-in" class="icon ghost" data-i18n-title="cmd.zoomIn" data-i18n-aria="cmd.zoomIn" title="Acercar" aria-label="Acercar"><i data-icon="plus" data-size="18"></i></button>
-          <button data-cmd="zoom-fit" class="ghost" data-i18n-title="cmd.fit.title" title="Ajustar a la ventana"><i data-icon="fit" data-size="18"></i><span data-i18n="cmd.fit">Ajustar</span></button>
-          <button data-cmd="view-3d" class="ghost" title="Caja, disco y librito en 3D"><i data-icon="cube" data-size="18"></i><span data-i18n="cmd.3d">Ver en 3D</span></button>
+      <aside class="tool-panel block" id="tool-panel" aria-labelledby="tool-title">
+        <header class="tool-head">
+          <h2 id="tool-title"></h2>
+          <div class="tool-actions" id="tool-actions"></div>
+          <button type="button" class="icon ghost" id="tool-help" data-i18n-title="help.tool" data-i18n-aria="help.tool" title="Ayuda de esta herramienta" aria-label="Ayuda de esta herramienta"><i data-icon="help" data-size="18"></i></button>
+          <button type="button" class="icon ghost desk-only" data-cmd="toggle-panel" data-i18n-title="panel.collapse" data-i18n-aria="panel.collapse" title="Plegar el panel" aria-label="Plegar el panel"><i data-icon="collapse" data-size="18"></i></button>
+        </header>
+        <div class="tool-body" id="tool-body"></div>
+        <div class="panel-resizer desk-only" id="panel-resizer" role="separator" tabindex="0" aria-orientation="vertical" data-i18n-aria="panel.resize" aria-label="Ancho del panel" aria-valuemin="280" aria-valuemax="560"></div>
+      </aside>
+
+      <section class="stage block" id="stage">
+        <nav id="spread-nav" class="strip" data-i18n-aria="strip.aria" aria-label="Partes del disco"></nav>
+        <div class="canvas-wrap" id="canvas-wrap">
+          <canvas class="ruler ruler-x desk-only" id="ruler-x" aria-hidden="true"></canvas>
+          <canvas class="ruler ruler-y desk-only" id="ruler-y" aria-hidden="true"></canvas>
+          <span class="ruler-corner desk-only" aria-hidden="true">mm</span>
+          <button data-cmd="toggle-preview" class="stage-fab mobile-only" id="toggle-preview" data-i18n-title="cmd.bigPreview" data-i18n-aria="cmd.bigPreview" title="Vista previa más grande" aria-label="Vista previa más grande"><i data-icon="expand"></i></button>
+          <div class="canvas" id="canvas">
+            <div class="sheet-frame" id="sheet-frame"><div id="sheet-host"></div><div class="sheet-grid" id="sheet-grid" hidden></div><div class="user-guides" id="user-guides"></div></div>
+          </div>
+          <div class="label-stage" id="label-stage" hidden><div id="label-host"></div></div>
         </div>
-        <label class="check" data-i18n-title="stage.safe" title="Margen de seguridad"><input type="checkbox" id="show-safe" checked> <span data-i18n="stage.safe">Margen de seguridad</span> <span class="muted" data-i18n="stage.safeNote">(5 mm, no se imprime)</span></label>
-        <span id="size-label" class="size-label"></span>
-        <span class="label-only" data-i18n="stage.labelHint">Pincha un texto para moverlo, girarlo o cambiar su tamaño</span>
-        <span class="burn-only" data-i18n="stage.burnHint">Ctrl + clic o Mayús + clic para elegir varias · arrastra ⋮⋮ para ordenar</span>
-      </div>
-      <nav id="spread-nav" class="spread-nav" aria-label="Páginas del librito" hidden></nav>
-      <div class="canvas" id="canvas">
-        <div class="sheet-frame" id="sheet-frame"><div id="sheet-host"></div></div>
-      </div>
-      <div class="label-stage" id="label-stage" hidden><div id="label-host"></div></div>
-      <div class="burn-stage" id="burn-stage" hidden></div>
-      <div class="warnings" id="warnings"></div>
-    </section>
+        <div class="warnings" id="warnings"></div>
+        <footer class="bottombar desk-only" id="statusbar">
+          <div class="group" role="group" data-i18n-aria="canvas.tools" aria-label="Herramienta del lienzo">
+            <button type="button" class="icon ghost" data-canvas-tool="pan" data-i18n-title="canvas.pan" data-i18n-aria="canvas.pan" title="Mover la vista (H o mantén Espacio)" aria-label="Mover la vista"><i data-icon="hand"></i></button>
+            <button type="button" class="icon ghost" data-canvas-tool="select" data-i18n-title="canvas.select" data-i18n-aria="canvas.select" title="Seleccionar (V)" aria-label="Seleccionar"><i data-icon="cursor"></i></button>
+          </div>
+          <div class="zoom-box">
+            <button data-cmd="zoom-out" class="icon ghost" data-i18n-title="cmd.zoomOut" data-i18n-aria="cmd.zoomOut" title="Alejar" aria-label="Alejar"><i data-icon="minus" data-size="16"></i></button>
+            <button type="button" class="ghost" id="zoom-label" data-cmd="zoom-100" data-i18n-title="canvas.zoom100" title="Ver a tamaño real">100 %</button>
+            <button data-cmd="zoom-in" class="icon ghost" data-i18n-title="cmd.zoomIn" data-i18n-aria="cmd.zoomIn" title="Acercar" aria-label="Acercar"><i data-icon="plus" data-size="16"></i></button>
+          </div>
+          <button data-cmd="zoom-fit" class="icon ghost" data-i18n-title="cmd.fit.title" data-i18n-aria="cmd.fit.title" title="Ajustar a la ventana" aria-label="Ajustar a la ventana"><i data-icon="fit"></i></button>
+          <button type="button" class="ghost view-btn" id="view-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="view-menu" data-i18n-title="canvas.view" title="Ver"><i data-icon="eye" data-size="18"></i><span data-i18n="canvas.view">Ver</span><i data-icon="chevron-up" data-size="14"></i></button>
+          <button data-cmd="view-3d" class="ghost view-btn" data-i18n-title="cmd.3d.title" title="Caja, disco y librito en 3D"><i data-icon="cube" data-size="18"></i><span data-i18n="cmd.3dShort">3D</span></button>
+          <span class="spacer"></span>
+          <span id="sb-size" class="sb-item"></span>
+          <button type="button" class="sb-item ghost" id="sb-dpi" data-cmd="settings" data-i18n-title="status.dpi.title"></button>
+          <span id="sb-tracks" class="sb-item"></span>
+          <button type="button" class="sb-warn" id="sb-warn" aria-live="polite"></button>
+        </footer>
+      </section>
 
-    <!-- Inspector de la capa elegida (editor libre). En el móvil va dentro de la pestaña «Capas». -->
-    <aside class="inspector desk-only" id="inspector" aria-label="Inspector" hidden></aside>
-  </main>
+      <!-- Inspector: lo elegido en el lienzo o, si no hay nada, la plantilla. -->
+      <aside class="inspector block" id="inspector" data-i18n-aria="insp.aria" aria-label="Propiedades"></aside>
+    </main>
 
-  <!-- Barra de estado (ordenador): zoom, medidas, resolución, guardado y avisos. -->
-  <footer class="statusbar desk-only" id="statusbar" aria-live="polite">
-    <span id="sb-zoom"></span>
-    <span id="sb-size"></span>
-    <span id="sb-dpi" data-i18n-title="status.dpi.title"></span>
-    <span id="sb-tracks"></span>
-    <span class="spacer"></span>
-    <button type="button" class="sb-warn" id="sb-warn"></button>
-    <span id="sb-save"></span>
-    <span id="sb-version" class="muted"></span>
-  </footer>
+    <!-- Inicio, Imprimir y Grabar -->
+    <main class="ws ws-home" id="ws-home" hidden></main>
+    <main class="ws ws-print" id="ws-print" hidden></main>
+    <main class="ws ws-burn" id="ws-burn" hidden></main>
+  </div>
+
+  <div class="menu view-menu" id="view-menu" role="menu" hidden>
+    <label class="menu-check"><input type="checkbox" id="show-safe" checked><span data-i18n="stage.safe">Margen de seguridad</span><small data-i18n="stage.safeShort">5 mm</small></label>
+    <label class="menu-check"><input type="checkbox" id="show-rulers" checked><span data-i18n="canvas.rulers">Reglas</span></label>
+    <label class="menu-check"><input type="checkbox" id="show-guides" checked><span data-i18n="canvas.guides">Guías</span></label>
+    <label class="menu-check"><input type="checkbox" id="show-grid"><span data-i18n="canvas.grid">Cuadrícula</span><small>5 mm</small></label>
+    <label class="menu-check"><input type="checkbox" id="use-snap" checked><span data-i18n="canvas.snap">Imanes al mover</span></label>
+    <hr>
+    <button type="button" role="menuitem" data-cmd="clear-guides"><i data-icon="x" data-size="16"></i><span data-i18n="canvas.clearGuides">Quitar las guías de esta cara</span></button>
+  </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
   <div class="drop-overlay" id="drop-overlay" hidden>

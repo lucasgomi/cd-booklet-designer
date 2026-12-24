@@ -2,136 +2,112 @@
 import { store, subscribe, commit, undo, redo, loadProject, markSaved, markDirty, usedAssets } from './store.js';
 import { startAutosave, pendingRecoveries, forget } from './autosave.js';
 import { startLibrary, versionOnSave, listProjects } from './library.js';
-import { openHome } from './home.js';
+import { renderHome, initHome } from './spaces/home.js';
 import { defaultState, normalizeState, FILE_FORMAT, FILE_VERSION } from '../shared/model.js';
-import { templateCategories } from '../shared/templates/index.js';
 import { loadCustomFonts } from '../shared/fonts.js';
 import { applyUserFonts } from '../shared/user-fonts.js';
-import { renderDiscPanel } from './panels/disc.js';
-import { renderTracksPanel, updateTracksSummary, setupPasteDialog, importCueResult, importAudioFiles } from './panels/tracks.js';
-import { renderDesignPanel, refreshUserTemplates, switchTemplate } from './panels/design.js';
-import { renderImagesPanel, setSelectedSticker, addStickerFiles } from './panels/images.js';
-import { renderBookletPanel } from './panels/booklet.js';
-import { renderGalleryPanel } from './panels/gallery.js';
-import { renderLabelPanel, refreshLabelPreview, exportLabelsPdf, exportLabelPng } from './panels/label.js';
-import { initPreview, schedule, fit, zoomIn, zoomOut, toggleSafe, markTrackRows, fitScale, fitCols, getSpread } from './preview.js';
-import { renderBurnPanel, addBurnDrop } from './panels/burn.js';
-import * as layersApi from './panels/layers.js';
-import { renderLayersPanel, renderInspectors, onLayerSelection, selectLayer, pruneSelection } from './panels/layers.js';
+import { updateTracksSummary, setupPasteDialog, importCueResult, importAudioFiles } from './panels/tracks.js';
+import { refreshUserTemplates } from './panels/design.js';
+import { setSelectedSticker, addStickerFiles } from './panels/images.js';
+import { refreshLabelPreview, onLabelSelection, selectText } from './panels/label.js';
+import { exportLabelsPdf, exportLabelPng } from './printing.js';
+import { initPreview, schedule, fit, zoomIn, zoomOut, zoomReal, toggleSafe, markTrackRows, fitScale, fitCols, getSpread } from './preview.js';
+import { renderBurn, addBurnDrop } from './spaces/burn.js';
+import { railPlayer } from './player.js';
+import { initPrint, renderPrint, openStickerAssistant } from './spaces/print.js';
+import { getSelectedLayer, onLayerSelection, selectLayer, pruneSelection } from './panels/layers.js';
+import { initWorkspace, setWorkspace, currentWorkspace, setTool, currentTool, togglePanel, bindMenu, isMobile } from './workspace.js';
+import { initTools, renderTool } from './tools.js';
+import { renderInspector, showProperties } from './inspector.js';
+import { surface, setSurface, onSurfaceChange } from './surfaces.js';
+import { clearGuides, redrawRulers } from './canvas-tools.js';
+import { refreshStrip } from './strip.js';
 import { exampleProject } from './example.js';
 import { toast } from './ui.js';
 import { openAbout } from './about.js';
 import { icon, hydrateIcons } from './icons.js';
-import { initTheme, toggleTheme } from './theme.js';
+import { initTheme } from './theme.js';
+import { brandMark } from './art.js';
 import { t, applyI18n, onLangChange } from './i18n.js';
 import { openSettings } from './settings.js';
 import { initStatusbar, updateStatusbar, updateSaveState } from './statusbar.js';
 import { initPwa } from './pwa.js';
 import { getPref, applyPrefs } from './prefs.js';
+import { openHelp, maybeWelcome } from './help.js';
 
 const $ = (id) => document.getElementById(id);
 export const WEB_PRINT_HINT = 'En el diálogo de imprimir elige «Guardar como PDF» (o tu impresora), escala 100 % / tamaño real y sin márgenes.';
 const openPaste = setupPasteDialog();
 
-// ------------------------------------------------------------- pestañas
+// ---------------------------------------------- espacios y herramientas
 
-// Una pestaña nueva = una entrada aquí y su render en `panels`. El grupo
-// separa las pestañas en la barra lateral (y no se ve en el móvil).
-const TABS = [
-  { id: 'disc', label: 'Disco', icon: 'disc', group: 'contenido' },
-  { id: 'tracks', label: 'Canciones', icon: 'tracks', group: 'contenido' },
-  { id: 'gallery', label: 'Plantilla', icon: 'template', group: 'diseño' },
-  { id: 'design', label: 'Diseño', icon: 'design', group: 'diseño' },
-  { id: 'images', label: 'Imágenes', icon: 'images', group: 'diseño' },
-  { id: 'layers', label: 'Capas', icon: 'layers', group: 'diseño' },
-  { id: 'booklet', label: 'Librito', icon: 'booklet', group: 'salida' },
-  { id: 'label', label: 'Pegatina', icon: 'sticker', group: 'salida' },
-  { id: 'burn', label: 'Grabar', icon: 'burn', group: 'salida' },
-];
-
-function buildTabs() {
-  const nav = $('tabs');
-  const sidebar = nav.parentElement;
-  let group = null;
-  TABS.forEach((tab, i) => {
-    if (group && tab.group !== group) nav.appendChild(Object.assign(document.createElement('span'), { className: 'tab-sep', role: 'presentation' }));
-    group = tab.group;
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.dataset.tab = tab.id;
-    b.id = `tabbtn-${tab.id}`;
-    b.setAttribute('role', 'tab');
-    b.setAttribute('aria-controls', `tab-${tab.id}`);
-    b.append(Object.assign(document.createElement('span'), { className: 'tab-ico' }), Object.assign(document.createElement('span'), { className: 'tab-text', textContent: t(`tab.${tab.id}`) }));
-    b.firstChild.appendChild(icon(tab.icon, { size: 22 }));
-    if (i === 0) b.classList.add('active');
-    nav.appendChild(b);
-    const body = document.createElement('div');
-    body.className = 'tab-body';
-    body.id = `tab-${tab.id}`;
-    body.setAttribute('role', 'tabpanel');
-    body.setAttribute('aria-labelledby', b.id);
-    body.hidden = i !== 0;
-    if (tab.id === 'gallery') {
-      // Móvil: al bajar por la galería la vista previa se hace aún más pequeña
-      // y vuelve a su tamaño al subir del todo (con margen para que no tiemble).
-      body.addEventListener('scroll', () => {
-        const mini = document.body.classList.contains('stage-mini');
-        if (!mini && body.scrollTop > 80) document.body.classList.add('stage-mini');
-        else if (mini && body.scrollTop < 4) document.body.classList.remove('stage-mini');
-      }, { passive: true });
-    }
-    sidebar.appendChild(body);
-  });
-  nav.setAttribute('role', 'tablist');
-  nav.setAttribute('aria-orientation', 'vertical');
-}
 applyPrefs();
-buildTabs();
+initTheme();
 hydrateIcons();
 applyI18n();
-initTheme();
+brandMark($('brand-mark'));
+initTools({ openPaste });
 
-// ------------------------------------------------------------- paneles
+// Los espacios que no son «Diseñar» se pintan al entrar y, si algo cambia
+// mientras no se ven, otra vez al volver.
+const spaces = { home: () => renderHome($('ws-home')), print: () => renderPrint($('ws-print')), burn: () => renderBurn($('ws-burn')) };
+const stale = new Set(Object.keys(spaces));
+let sideTimer = null;
 
-const panels = {
-  disc: () => renderDiscPanel($('tab-disc')),
-  tracks: () => renderTracksPanel($('tab-tracks'), { openPaste }),
-  gallery: () => renderGalleryPanel($('tab-gallery')),
-  design: () => renderDesignPanel($('tab-design')),
-  images: () => renderImagesPanel($('tab-images')),
-  layers: () => renderLayersPanel($('tab-layers')),
-  booklet: () => renderBookletPanel($('tab-booklet'), { exportPdf, exportPng, exportTray, exportSvg }),
-  label: () => renderLabelPanel($('tab-label')),
-  burn: () => renderBurnPanel($('tab-burn'), $('burn-stage'), { showTab: (n) => showTab(n) }),
-};
-// Qué paneles dependen de cada tipo de cambio.
-const REBUILD = {
-  tracks: ['tracks', 'disc'],
-  groups: ['tracks'],
-  disc: ['disc', 'tracks'],
-  design: ['design'],
-  images: ['images'],
-  layers: ['layers'],
-  booklet: ['booklet', 'label'],
-  label: ['label'],
-};
+function showSpace(id) {
+  if (spaces[id] && (stale.has(id) || id === 'home')) { stale.delete(id); spaces[id](); }
+  if (id === 'design') { paintSides(); schedule(); requestAnimationFrame(() => { fitStage(); }); }
+}
+function fitStage() {
+  if (surface().kind === 'cd') refreshLabelPreview(); else { fit(); redrawRulers(); }
+  refreshStrip({ thumbs: false });
+}
 
-let galleryStale = true;
+/** Panel de la herramienta e inspector. `except`: el que tiene el foco (no se toca mientras se escribe). */
+function paintSides({ except = null } = {}) {
+  if (currentWorkspace() !== 'design') return;
+  if (!except || !$('tool-body').contains(except)) renderTool();
+  if (!except || !$('inspector').contains(except)) renderInspector();
+}
 
-function rebuild(which) {
-  const names = which === true ? Object.keys(panels) : REBUILD[which] || [];
-  // La galería es costosa: sólo se redibuja si está a la vista (y al abrirla).
-  if (which && which !== true && !$('tab-gallery').hidden && !names.includes('gallery')) names.push('gallery');
-  if ($('tab-gallery').hidden) galleryStale = true;
-  // Conserva el scroll de cada panel al redibujarlo.
-  for (const n of names) {
-    const el = $(`tab-${n}`);
-    if (n === 'gallery' && el.hidden) continue;
-    const top = el.scrollTop;
-    panels[n]();
-    el.scrollTop = top;
-  }
+/** La parte del disco que se ve: hoja o CD. */
+function paintSurface() {
+  const cd = surface().kind === 'cd';
+  document.body.classList.toggle('label-mode', cd);
+  $('canvas').hidden = cd;
+  $('label-stage').hidden = !cd;
+  $('canvas-wrap').classList.toggle('is-cd', cd);
+  refreshStrip({ thumbs: false });
+  paintSides();
+  if (cd) requestAnimationFrame(refreshLabelPreview);
+  updateStatusbar();
+}
+onSurfaceChange(paintSurface);
+
+initWorkspace({
+  onWorkspace: showSpace,
+  onTool: (id) => { renderTool(id); if (isMobile()) $('tool-body').scrollTop = 0; },
+  onLayout: () => requestAnimationFrame(() => { fitStage(); renderInspector(); }),
+});
+
+railPlayer($('rail-vu'));
+
+bindMenu('project-name', 'project-menu');
+bindMenu('export-btn', 'export-menu');
+bindMenu('mobile-menu-btn', 'mobile-menu');
+bindMenu('view-btn', 'view-menu', { place: 'above', keep: true });
+
+/** Abre un espacio, una herramienta o una parte del disco por su nombre. */
+export function showTab(name) {
+  const to = {
+    home: ['home'], print: ['print'], burn: ['burn'],
+    project: ['design', 'project'], disc: ['design', 'project'], booklet: ['design', 'project'],
+    gallery: ['design', 'templates'], design: ['design', isMobile() ? 'props' : 'templates'],
+    label: ['design', 'text', 'cd'],
+  }[name] || ['design', name];
+  setWorkspace(to[0]);
+  if (to[2]) setSurface(to[2]);
+  if (to[1]) setTool(to[1]);
 }
 
 function updateTitle() {
@@ -141,89 +117,44 @@ function updateTitle() {
   window.api.setTitle(title);
   updateSaveState();
 }
-
-// Al cambiar de idioma: pestañas, título y barra de estado.
-onLangChange(() => {
-  for (const tab of TABS) {
-    const el = document.querySelector(`#tabbtn-${tab.id} .tab-text`);
-    if (el) el.textContent = t(`tab.${tab.id}`);
-  }
-  updateTitle();
-});
+onLangChange(() => { updateTitle(); renderInspector(); });
 
 subscribe(({ rebuild: which, title }) => {
   if (title) updateTitle();
-  if (which === true && pruneSelection()) renderInspectors();
+  if (which === true) pruneSelection();
   if (which === true || which === 'fonts') applyUserFonts(store.state.userFonts, store.assets);
-  if (which) rebuild(which);
+  if (which) {
+    paintSides();
+    if (which === true || which === 'booklet') paintSurface();
+  } else if (!title) {
+    // Escribiendo o arrastrando: el otro lado se pone al día al parar.
+    clearTimeout(sideTimer);
+    sideTimer = setTimeout(() => { if (currentTool() !== 'templates') paintSides({ except: document.activeElement }); else if (!$('inspector').contains(document.activeElement)) renderInspector(); }, 400);
+  }
+  for (const id of ['home', 'print']) stale.add(id);
   if (which === true || which === 'tracks' || which === 'disc') markTrackRows();
-  if (which === true) $('template-select').value = store.state.templateId;
   updateTracksSummary();
   updateStatusbar();
   schedule();
-  if (!$('tab-label').hidden && which !== 'label' && which !== true) refreshLabelPreview();
+  if (surface().kind === 'cd') refreshLabelPreview();
 });
 
-// Editor libre: al elegir una capa se redibujan la vista previa, la lista de
-// capas y el inspector. En el móvil se abre la pestaña «Capas», que es donde
-// está el inspector.
-onLayerSelection(() => {
-  rebuild('layers');
-  schedule();
-  if (window.matchMedia('(max-width: 820px)').matches && document.querySelector('#tabbtn-layers:not(.active)') && store.state.layers.length) {
-    const { getSelectedLayer } = layersApi;
-    if (getSelectedLayer()) showTab('layers');
-  }
-});
-
-// Pestañas.
-$('tabs').addEventListener('click', (e) => {
-  const btn = e.target.closest('button[data-tab]');
-  if (!btn) return;
-  showTab(btn.dataset.tab);
-});
-$('tabs').addEventListener('keydown', (e) => {
-  const keys = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
-  if (!keys[e.key] || !e.target.closest('button[data-tab]')) return;
-  e.preventDefault();
-  const btns = [...$('tabs').querySelectorAll('button[data-tab]')];
-  const next = btns[(btns.indexOf(e.target.closest('button')) + keys[e.key] + btns.length) % btns.length];
-  next.focus();
-  showTab(next.dataset.tab);
-});
-export function showTab(name) {
-  for (const b of $('tabs').querySelectorAll('button')) {
-    b.classList.toggle('active', b.dataset.tab === name);
-    b.setAttribute('aria-selected', String(b.dataset.tab === name));
-  }
-  for (const n of Object.keys(panels)) $(`tab-${n}`).hidden = n !== name;
-  // En «Pegatina» la vista previa grande muestra la pegatina en vez del librito.
-  const labelMode = name === 'label';
-  document.body.classList.toggle('label-mode', labelMode);
-  $('label-stage').hidden = !labelMode;
-  // En «Grabar» la vista previa grande es la lista de canciones.
-  const burnMode = name === 'burn';
-  document.body.classList.toggle('burn-mode', burnMode);
-  $('burn-stage').hidden = !burnMode;
-  // En la galería del móvil la vista previa se encoge para dejar sitio a las plantillas.
-  document.body.classList.toggle('gallery-mode', name === 'gallery');
-  document.body.classList.remove('stage-mini');
-  if (labelMode) requestAnimationFrame(refreshLabelPreview); else schedule();
-  if (name === 'gallery' && galleryStale) {
-    galleryStale = false;
-    panels.gallery();
-  }
+// Al elegir algo en el lienzo se enseñan sus propiedades (en el móvil, la
+// herramienta «Propiedades»).
+function onSelection(any) {
+  if (any) showProperties();
+  if (any && isMobile() && currentTool() !== 'props') setTool('props', { open: false });
+  paintSides();
 }
-
-// Selector de plantilla de la barra superior.
-const tplSelect = $('template-select');
-for (const cat of templateCategories()) {
-  const group = document.createElement('optgroup');
-  group.label = cat.name;
-  for (const t of cat.templates) group.appendChild(new Option(t.name, t.id));
-  tplSelect.appendChild(group);
-}
-tplSelect.addEventListener('change', () => switchTemplate(tplSelect.value));
+onLayerSelection(() => { onSelection(!!getSelectedLayer()); schedule(); });
+onLabelSelection(({ focus }) => {
+  onSelection(true);
+  if (!focus) return;
+  const ta = [...document.querySelectorAll('[data-label-text]')].find((x) => x.offsetParent);
+  ta?.focus();
+  ta?.select();
+});
+document.addEventListener('cdb-deselect', () => { paintSides(); schedule(); });
 
 // ---------------------------------------------------------- proyectos
 
@@ -272,9 +203,21 @@ async function openStored(entry, version = null) {
   }
 }
 
-function showHome() {
-  return openHome({
-    newProject: () => { if (!confirmDiscard()) return false; commands.new(true); return true; },
+function setupHome() {
+  initHome({
+    // Proyecto nuevo con lo elegido en el asistente ({ state, tool }).
+    create: (state, tool = 'project') => {
+      if (!confirmDiscard()) return false;
+      setSelectedSticker(null);
+      selectLayer(null);
+      loadProject(state);
+      setSurface('list');
+      setWorkspace('design');
+      setTool(tool);
+      return true;
+    },
+    canDiscard: confirmDiscard,
+    recover: recoverWork,
     openFile: async () => {
       if (!confirmDiscard()) return false;
       const res = await window.api.openProject();
@@ -283,7 +226,8 @@ function showHome() {
       return true;
     },
     example: () => { if (!confirmDiscard()) return false; commands.example(true); return true; },
-    openEntry: (p) => (p.id === store.projectId || confirmDiscard() ? openStored(p) : false),
+    go: showTab,
+    openEntry: (p) => (p.id === store.projectId ? true : confirmDiscard() ? openStored(p) : false),
     restore: (p, v) => (confirmDiscard() ? openStored(p, v) : false),
   });
 }
@@ -302,13 +246,14 @@ async function save(saveAs = false) {
 }
 
 function exportPayload() {
-  return { state: store.state, assets: usedAssets(), suggestedName: suggestedName(), fitScale, fitCols, spread: getSpread() };
+  return { state: store.state, assets: usedAssets(), suggestedName: suggestedName(), fitScale, fitCols, spread: getSpread(), print: getPref('print') };
 }
 
-async function exportPdf() {
+/** PDF del librito; `extra.parts` puede añadir la trasera al mismo archivo. */
+async function exportPdf(extra = {}) {
   toast('Generando PDF…', 'info', 20000);
   try {
-    const res = await window.api.exportPdf(exportPayload());
+    const res = await window.api.exportPdf({ ...exportPayload(), ...extra });
     if (!res) { toast('Exportación cancelada.'); return null; }
     toast(res.path ? 'PDF guardado. Recuerda: imprimir al 100 % / tamaño real.' : WEB_PRINT_HINT, 'ok', 9000);
     if (!(await window.api.smokeDir())) window.api.showInFolder(res.path);
@@ -378,20 +323,32 @@ async function exportCalibration() {
   }
 }
 
+initPrint({ payload: exportPayload, exportPdf, exportTray, exportCalibration, help: () => openHelp('print') });
+
 const commands = {
-  new: (asked = false) => { if (asked === true || confirmDiscard()) { setSelectedSticker(null); selectLayer(null); loadProject(defaultState()); showTab('disc'); } },
-  home: () => showHome(),
+  // Al crear desde el menú se pregunta lo justo (formato, caja, plantilla…).
+  new: async (asked = false) => {
+    if (asked === true) { setSelectedSticker(null); selectLayer(null); loadProject(defaultState()); showTab('project'); return; }
+    setWorkspace('home');
+    (await import('./wizard.js')).openWizard();
+  },
+  home: () => setWorkspace('home'),
+  'go-print': () => setWorkspace('print'),
+  help: () => openHelp(currentWorkspace() === 'design' ? null : currentWorkspace()),
+  'toggle-panel': () => togglePanel(),
+  'clear-guides': clearGuides,
+  'zoom-100': () => { if (surface().kind !== 'cd') zoomReal(); },
   styles: () => import('./style-explorer.js').then((m) => m.openStyleExplorer()),
   open: async () => {
     if (!confirmDiscard()) return;
     const res = await window.api.openProject();
-    if (res) await openFromData(res.data, res.path);
+    if (res) { await openFromData(res.data, res.path); setWorkspace('design'); }
   },
   save: () => save(false),
   'save-as': () => save(true),
   'save-and-close': async () => { if (await save(false)) window.api.closeNow(); },
-  example: (asked = false) => { if (asked === true || confirmDiscard()) { const ex = exampleProject(); setSelectedSticker(null); selectLayer(null); loadProject(ex.state, ex.assets); } },
-  'export-pdf': exportPdf,
+  example: (asked = false) => { if (asked === true || confirmDiscard()) { const ex = exampleProject(); setSelectedSticker(null); selectLayer(null); loadProject(ex.state, ex.assets); setWorkspace('design'); } },
+  'export-pdf': () => exportPdf(),
   'export-png': () => exportPng('png'),
   'export-jpg': () => exportPng('jpg'),
   'export-svg': exportSvg,
@@ -399,7 +356,7 @@ const commands = {
   calibration: exportCalibration,
   settings: openSettings,
   'export-tray': exportTray,
-  'export-labels': () => { showTab('label'); return exportLabelsPdf(false); },
+  'export-labels': () => { setWorkspace('print'); openStickerAssistant(); },
   undo: () => undo(),
   redo: () => redo(),
   'zoom-in': zoomIn,
@@ -407,31 +364,21 @@ const commands = {
   'zoom-fit': fit,
   'toggle-safe': toggleSafe,
   licenses: openAbout,
-  theme: toggleTheme,
   // Móvil: vista previa a media pantalla o casi completa.
   'toggle-preview': () => { document.body.classList.toggle('big-preview'); setTimeout(fit, 260); },
 };
 
 window.api.onMenu((cmd) => commands[cmd]?.());
 
-// Móvil: menú «⋯» con lo que en el ordenador va en la barra superior.
-{
-  const menu = $('mobile-menu');
-  const btn = $('mobile-menu-btn');
-  const setOpen = (open) => { menu.hidden = !open; btn.setAttribute('aria-expanded', String(open)); };
-  btn.addEventListener('click', (e) => { e.stopPropagation(); setOpen(menu.hidden); });
-  menu.addEventListener('click', (e) => { if (e.target.closest('button, a')) setOpen(false); });
-  document.addEventListener('pointerdown', (e) => { if (!menu.hidden && !menu.contains(e.target) && e.target !== btn) setOpen(false); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
-}
 document.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-cmd]');
   if (btn) commands[btn.dataset.cmd]?.();
 });
 // Deshacer/rehacer fuera de los campos de texto (dentro, el del propio campo).
 document.addEventListener('keydown', (e) => {
-  if (!(e.ctrlKey || e.metaKey) || e.target.closest('input, textarea')) return;
+  if (!(e.ctrlKey || e.metaKey)) return;
   const k = e.key.toLowerCase();
+  if (e.target.closest('input, textarea')) return;
   if (k === 'e' && !e.shiftKey && !e.altKey) { e.preventDefault(); commands.styles(); return; }
   if (k === 'z' && !e.shiftKey) { e.preventDefault(); undo(); } else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); redo(); }
 });
@@ -460,7 +407,7 @@ function setupDrop() {
     e.preventDefault();
     depth = 0;
     overlay.hidden = true;
-    if (document.body.classList.contains('burn-mode')) { addBurnDrop(e.dataTransfer); return; }
+    if (currentWorkspace() === 'burn') { addBurnDrop(e.dataTransfer); return; }
     const files = [...e.dataTransfer.files];
     const ext = (f) => f.name.toLowerCase().split('.').pop();
     const project = files.find((f) => ext(f) === 'cdbook');
@@ -557,6 +504,27 @@ window.api.onUpdate(renderUpdate);
 
 // ---------------------------------------------------------------- inicio
 
+/** Abre un trabajo sin guardar de otra sesión. Devuelve false si se cancela o falla. */
+async function recoverWork(rec) {
+  if (store.dirty && !confirm('Hay cambios sin guardar en el proyecto abierto. ¿Sustituirlos por el trabajo recuperado?')) return false;
+  try {
+    const parsed = JSON.parse(rec.data);
+    const state = normalizeState(parsed.state);
+    await loadCustomFonts(state.customFonts);
+    setSelectedSticker(null);
+    loadProject(state, parsed.assets || {}, rec.path || null);
+    markDirty();
+    await forget(rec.session);
+    document.querySelector('.recover-bar')?.remove();
+    setWorkspace('design');
+    toast('Trabajo recuperado. Guárdalo para no perderlo.', 'ok', 6000);
+    return true;
+  } catch {
+    toast('No se pudo recuperar la copia.', 'bad');
+    return false;
+  }
+}
+
 /** Si quedó trabajo sin guardar de otra sesión, ofrece recuperarlo. */
 async function offerRecovery() {
   const [rec] = await pendingRecoveries();
@@ -577,28 +545,15 @@ async function offerRecovery() {
   const spacer = document.createElement('div');
   spacer.className = 'spacer';
   bar.append(text, spacer,
-    btn('Recuperar', 'primary', async () => {
-      bar.remove();
-      if (store.dirty && !confirm('Hay cambios sin guardar en el proyecto abierto. ¿Sustituirlos por el trabajo recuperado?')) return;
-      try {
-        const parsed = JSON.parse(rec.data);
-        const state = normalizeState(parsed.state);
-        await loadCustomFonts(state.customFonts);
-        setSelectedSticker(null);
-        loadProject(state, parsed.assets || {}, rec.path || null);
-        markDirty();
-        await forget(rec.session);
-        toast('Trabajo recuperado. Guárdalo para no perderlo.', 'ok', 6000);
-      } catch {
-        toast('No se pudo recuperar la copia.', 'bad');
-      }
-    }),
+    btn('Recuperar', 'primary', async () => { bar.remove(); await recoverWork(rec); }),
     btn('Descartar', '', async () => { bar.remove(); await forget(rec.session); }));
   $('update-bar').after(bar);
 }
 
 async function start() {
-  initPreview({ selectionChanged: () => rebuild('images'), editTrack });
+  initPreview({ selectionChanged: (id) => onSelection(!!id), editTrack });
+  setupHome();
+  paintSurface();
   setupDrop();
   window.api.updateStatus().then((s) => { if (s && s.state !== 'idle') renderUpdate(s); });
   window.api.appVersion().then((v) => { document.querySelector('.brand').title = `Disc Studio ${v}`; initStatusbar(v); });
@@ -613,6 +568,8 @@ async function start() {
     loadProject(ex.state, ex.assets);
   }
   await document.fonts.ready;
+  setWorkspace('design');
+  setTool('templates', { open: false });
   schedule();
   const smoke = await window.api.smokeDir();
   if (!smoke) {
@@ -620,11 +577,11 @@ async function start() {
     startLibrary(serialize, suggestedName);
     offerRecovery();
     // Pantalla de inicio con los recientes (si los hay y no se ha abierto un archivo).
-    if (!initial && getPref('showHome') !== false && (await listProjects()).length) showHome();
+    if (!initial && getPref('showHome') !== false && (await listProjects()).length) setWorkspace('home'); else maybeWelcome();
   }
   if (smoke) {
     const { runSmoke } = await import('./smoke.js');
-    runSmoke({ commands, showTab, exportPdf, exportPng, commit, openPaste, exportLabelsPdf, exportLabelPng, exportTray });
+    runSmoke({ commands, showTab, exportPdf, exportPng, commit, openPaste, exportLabelsPdf, exportLabelPng, exportTray, setWorkspace, setTool, setSurface, selectText });
   }
 }
 

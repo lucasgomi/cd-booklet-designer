@@ -15,6 +15,12 @@ grabar tus propios CDs:
 - la pegatina del disco, en hojas de etiquetas;
 - el CD de audio: convierte tus canciones a WAV de CD y las reparte en discos.
 
+La app se divide en cuatro espacios: **Inicio** (tus proyectos), **Diseñar**
+(las partes del disco sobre un lienzo con reglas), **Imprimir** (la hoja a escala,
+la impresora y un asistente para las pegatinas) y **Grabar** (canciones, CDs y
+grabación). Tiene seis temas: Graphite Studio, Analog, Acid Disc, Titanium,
+Swiss Edition y Pearl.
+
 Además de las plantillas tiene:
 
 - **Capas**: textos (también con los datos del disco, como `{artista}`),
@@ -82,20 +88,23 @@ Para montarla en local: `npm run build:web` y servir la carpeta `dist-web/`.
 
 **General**
 - **Idiomas**: español, inglés y valenciano/catalán (en *Ajustes*). Por ahora
-  se traducen la barra superior, los menús, las pestañas y los avisos
-  generales; el contenido de cada pestaña sigue en español.
-- **Ajustes**: idioma, tema (automático, claro u oscuro), resolución de
+  se traducen la barra superior, los menús, las herramientas y los avisos
+  generales; el contenido de cada panel sigue en español.
+- **Ajustes**: idioma, tema (seis, o automático según el sistema), resolución de
   exportación (150, 300 o 600 ppp), calidad del JPEG y reducir animaciones.
-- **Barra de estado** (ordenador): zoom, medidas de la hoja, resolución de
-  exportación, pistas y duración, avisos y estado del guardado. Arriba se ve
-  el nombre del proyecto y si está guardado.
-- **Hoja de calibración** (menú *Archivo* o «⋯» en el móvil): reglas de 150 y
+- **Lienzo** (ordenador): reglas y guías en milímetros, cuadrícula, mano para
+  mover la vista y zoom. Debajo, las medidas, la resolución y los avisos.
+- **Partes del disco**: portada, interior, páginas, CD, trasera y lomos, con su
+  miniatura en vivo. Las herramientas trabajan sobre la parte que ves.
+- **Asistente de proyecto**: tipo de disco, formato, número de discos,
+  plantilla y canciones. Se puede terminar en cualquier paso.
+- **Hoja de calibración** (*Imprimir*): reglas de 150 y
   200 mm, el cuadrado de 120 mm del librito y el círculo de 117 mm de la
   pegatina, para comprobar que la impresora no escala.
 - **Avisos de calidad**: títulos que no caben, lista que no cabe, más de 80
   minutos e imágenes con poca resolución para el tamaño al que se imprimen.
 
-**Datos del disco** (pestaña *Disco*)
+**Datos del disco** (*Diseñar → Proyecto*)
 - Artista, título del recopilatorio, número de disco y fecha. Cada uno tiene
   un interruptor para mostrarlo u ocultarlo.
 - Cuenta las pistas y calcula la duración total. El formato del total se
@@ -151,11 +160,11 @@ Para montarla en local: `npm run build:web` y servir la carpeta `dist-web/`.
 - Grupos: activa *Colorear los números según el grupo* y elige un color
   para cada grupo (por ejemplo, el álbum de origen).
 
-**Plantillas** (pestaña *Plantilla*: galería con miniaturas en vivo hechas
-con tus datos, buscador, filtro por categoría, favoritas ★, estilos de un
-clic y botón «Sorpréndeme»; los ajustes finos están en *Diseño*)
+**Plantillas** (*Diseñar → Plantillas*: galería con miniaturas en vivo hechas
+con tus datos, buscador, filtro por categoría, favoritas, estilos de un clic y
+botón «Sorpréndeme»; los ajustes finos están en *Propiedades*, a la derecha)
 
-**Estilos**: hay más de 800 (botón *Estilos* de la barra o Ctrl+E). El
+**Estilos**: hay más de 800 (*Explorar estilos* o Ctrl+E). El
 explorador los enseña en grande con tus datos: filtra por ambiente (claros,
 oscuros, vivos, pastel, neón, retro…) y por color, busca por nombre, guarda
 favoritos ★ y, al pasar el ratón (o al tocar en el móvil), ves el estilo en
@@ -301,7 +310,7 @@ círculo, Galería (con marco y paspartú), Desenfoque, Revista y Trama de
 puntos. Casi todas tienen filtro de foto (blanco y negro, sepia,
 saturado…).
 
-**Collage** (usan las *Fotos para collages* de la pestaña *Imágenes*; con
+**Collage** (usan las *Fotos para collages* de *Imágenes*; con
 una sola foto, la trocean):
 - **Collage dinámico**: eliges cuántas fotos (de 1 a 24), el reparto
   (mosaico, rejilla, tiras o bandas), la separación, las esquinas y si la
@@ -323,7 +332,7 @@ letras que se aplican con un clic y se deshacen con Ctrl+Z.
 
 **Adornos modulares**: los adornos de cada plantilla (cintas, tachones,
 estrellas, sellos, el lazo, el abanico, las formas de Bauhaus…) se quitan o
-se dejan **uno a uno** en *Diseño → Adornos*. También se puede pinchar un
+se dejan **uno a uno** en *Elementos*. También se puede pinchar un
 adorno en la vista previa y pulsar «Ocultar» (Ctrl+Z lo recupera).
 
 Todo lo visual se ajusta desde la interfaz:
@@ -344,7 +353,7 @@ discos. También se pueden exportar e importar como archivo
 `.cdtemplate`.
 
 **Portada del librito**
-- En «Librito» se elige la portada: *Automática* (tu imagen si la subes; si
+- En *Proyecto* se elige la portada: *Automática* (tu imagen si la subes; si
   no, la del diseño), *La que diseña la plantilla* o *Tu imagen*.
 - Las plantillas de «Carátula + lista» traen su portada diseñada a juego.
   Las demás generan una portada tipográfica con sus colores y su letra.
@@ -353,7 +362,7 @@ discos. También se pueden exportar e importar como archivo
 - Para las cajas de CD normales (no slim): la trasera de la bandeja, de
   151 × 118 mm con los dos lomos.
 - Usa la plantilla y la lista del librito; los lomos llevan el artista y
-  el título con sus colores.
+  el título con sus colores, o los textos y colores que tú pongas.
 - Se exporta en PDF A4 a tamaño real, con marcas de corte y de pliegue de
   los lomos.
 
@@ -367,7 +376,7 @@ discos. También se pueden exportar e importar como archivo
   rotarlos (con Mayús, en saltos de 15°). Cada uno puede llevar sombra,
   opacidad y volteo. Las flechas los mueven y Supr los borra.
 
-**Colores de la portada** (en *Diseño*)
+**Colores de la portada** (en *Colores*)
 - Saca los colores dominantes de la portada, la imagen de fondo o una foto,
   en tu equipo y sin servicios externos.
 - Propone paletas: la de la imagen, complementaria, análoga, monocroma,
@@ -385,7 +394,7 @@ discos. También se pueden exportar e importar como archivo
 - Las duraciones usan cifras de ancho fijo para que queden alineadas.
 - Avisa si la lista no cabe en la página.
 
-**Discos largos** (ajuste automático, en *Diseño*)
+**Discos largos** (ajuste automático, en *Proyecto*)
 - Si la lista no cabe, la letra de **toda** la lista se reduce por igual
   (nunca una sola fila) hasta el tamaño más grande que quepa, con un mínimo
   del 55 %. El tamaño que eliges es el máximo. Se puede desactivar.
@@ -400,7 +409,15 @@ discos. También se pueden exportar e importar como archivo
   columnas.
 - El PDF y el PNG usan exactamente el mismo ajuste que ves en pantalla.
 
-**Librito completo e impresión** (pestaña *Librito*)
+**Imprimir** (espacio *Imprimir*)
+- Eliges qué se imprime (librito, trasera, pegatina u hoja de calibración) y
+  ves la hoja a escala, tal como va a salir.
+- Papel A4 o Carta, una o dos copias por hoja si la hoja va suelta, marcas de
+  corte y la trasera en el mismo PDF que el librito.
+- Comprueba lo que puede salir mal (títulos cortados, fotos pequeñas, una
+  impresora sin calibrar…) y explica cómo se monta.
+
+**Librito completo**
 - Modo librito: monta la portada (120 × 120 mm) junto a la lista en una
   hoja de 240 × 120 mm.
 - **Exportar PDF**: A4 apaisado a tamaño real, con marcas de corte en las
@@ -423,7 +440,7 @@ discos. También se pueden exportar e importar como archivo
   equipo o en el navegador. Si cierras sin guardar, o se recarga la página
   en el móvil, al volver a abrir la app te ofrece recuperarla.
 
-**Pegatina del CD** (pestaña «Pegatina»)
+**Pegatina del CD** (parte *CD* en *Diseñar*; la hoja, en *Imprimir*)
 - Diseño circular para el propio disco, con el agujero central. Se edita
   sobre una vista previa en la que se pueden arrastrar los textos: los rectos
   se mueven y los curvos giran alrededor del disco.
@@ -462,36 +479,38 @@ discos. También se pueden exportar e importar como archivo
     margen y el número de cada pegatina en su agujero (zona que se tira).
     Si al volver a meter la hoja el borde de arriba entra el último, elige
     *Girada 180°*: cada pegatina se imprime en su sitio y del derecho.
-  - **«Mete la hoja así»**: al imprimir sale un dibujo de la hoja tal y
-    como hay que meterla (pegatinas hacia arriba o hacia abajo, qué borde
-    entra primero y en qué pegatinas se imprime), y puede marcarlas como
-    usadas. La cara por la que imprime tu impresora se elige una vez.
+  - **Asistente de pegatinas**: diez pasos, del formato de la hoja a comprobar
+    el resultado. Con un folio marcado a lápiz averigua por qué cara imprime
+    tu impresora y por qué borde empieza, y lo guarda en un **perfil** (puedes
+    tener varios). Con eso dibuja cómo meter tu hoja y enseña el movimiento:
+    voltearla, girarla o las dos cosas. Los ocho casos están en
+    [docs/rediseno/orientacion-papel.md](docs/rediseno/orientacion-papel.md).
   - **Marco**: borde del grosor y color que quieras entre el filo y la
     imagen, con línea fina opcional y aro junto al agujero. Estilos
     «Portada con marco» y «Marco negro y dorado».
-  - **Manual paso a paso con pictogramas** (personas blancas con contorno
-    negro haciendo cada paso) en la pestaña («Cómo meter la hoja en la
-    impresora»): averiguar por qué cara imprime la impresora con un folio
-    marcado a lápiz, comprobar a contraluz con la hoja de prueba, imprimir y
-    volver a usar una hoja empezada.
   - Si tu marca coloca los discos en otro sitio, puedes cambiar las medidas.
   - Calibración de la impresora y sangrado.
   - Hoja de prueba con sólo los contornos, para comprobarlo a contraluz.
 - También se exporta la pegatina sola en PNG, a la resolución elegida en *Ajustes*.
 
-**Grabar CD de audio** (pestaña «Grabar»)
+**Grabar CD de audio** (espacio *Grabar*)
+- **Reproductor** con la forma de onda de la canción y medidores de nivel que
+  leen la señal de cada canal (de aguja en el tema Analog). Sigue sonando
+  mientras diseñas.
+- Cada canción enseña su duración y por dónde va el CD al acabarla; cada CD, lo
+  que queda libre. Un **registro** apunta lo leído, convertido y grabado.
 - Eliges la carpeta de las descargas y busca los audios también en todas sus
   subcarpetas: MP3, M4A, FLAC, OGG, Opus, WebM, WAV y AIFF. También se
   pueden arrastrar carpetas o archivos.
 - Lee sus datos (título, artista, álbum, año, género y carátula). Si un
   archivo no los tiene, los saca del nombre («Artista - Título (Official
   Video).mp3»).
-- Dos ventanas: a un lado la lista y al otro los datos de lo elegido.
+- En el centro, la lista; a la derecha, los datos de lo elegido.
   - Ctrl + clic o Mayús + clic (o las casillas) para elegir varias.
   - Lo que escribas se pone en todas las elegidas.
   - Herramientas para arreglar descargas: separar «Artista - Título»,
     quitar «(Official Video)» y «[HD]», quitar « - Topic» del artista…
-  - Avisa de las canciones repetidas y deja escucharlas.
+  - Avisa de las canciones repetidas.
 - Se ordena arrastrando, con «Ordenar…» o **como una playlist** de
   Spotify, Deezer, Tidal o YouTube: pegas el enlace y busca cada archivo por
   parecido del nombre (también lee el artista y la duración para

@@ -17,6 +17,29 @@ en un iPhone emulado (sin errores de consola, sin scroll horizontal).
 
 ---
 
+## Rediseño integral (en curso)
+
+Antes y después, y dónde ha ido cada función:
+[docs/rediseno/auditoria.md](docs/rediseno/auditoria.md). Arte encargado fuera:
+[ART_REQUESTS.md](ART_REQUESTS.md).
+
+| Parte | Estado | Notas |
+|---|---|---|
+| Sistema de temas (Graphite Studio, Analog, Acid Disc, Titanium, Swiss Edition, Pearl) | ✅ | `styles/tokens.css` y `themes.css`; contraste comprobado en `test/themes.test.js`. Faltan sus texturas (THM-001 y THM-002). |
+| Cuatro espacios: Inicio, Diseñar, Imprimir y Grabar | ✅ | `workspace.js` y `spaces/`. |
+| Inicio y asistente de proyecto | ✅ | `spaces/home.js`, `wizard.js`. |
+| Editor: raíl, panel, partes del disco, reglas, guías, propiedades y barra inferior | ✅ | `tools.js`, `inspector.js`, `surfaces.js`, `strip.js`, `canvas-tools.js`. |
+| Espacio Imprimir con vista a escala y comprobaciones | ✅ | `spaces/print.js`; la vista y el PDF salen del mismo código (`src/print/pages.js`). |
+| Asistente de pegatinas y perfiles de impresora | ✅ | `spaces/sticker-assistant.js`, `src/shared/printers.js`. Las 24 combinaciones, en `test/printers.test.js`. **Falta probarlo en impresoras reales.** |
+| Espacio Grabar: reproductor, onda, medidores y registro | ✅ | `player.js`, `panels/burn.js`. |
+| Bienvenida y ayuda por herramienta | ✅ | `help.js`. |
+| Marca, ilustraciones y fotogramas | ⬜ | Encargados en `ART_REQUESTS.md`. Mientras, provisionales con su identificador. |
+| Colecciones de plantillas con arte pintado | ⬜ | Solicitud 6 de `ART_REQUESTS.md`. |
+| Sangrado (margen de corte) en librito y trasera | ⬜ | La pegatina sí lo tiene. Las plantillas pintan hasta el filo, no más allá. |
+| Textos de los paneles en inglés y valenciano | ⬜ | Traducido el armazón. |
+
+---
+
 ## Auditoría inicial (versión 1.17.1)
 
 Qué había antes de empezar Disc Studio:
@@ -40,7 +63,7 @@ Qué había antes de empezar Disc Studio:
 | PNG a 300 ppp con pHYs | ✅ | `src/main/png.js`, `src/web/api.js` |
 | Deshacer/rehacer | ✅ | `store.js` |
 | Autoguardado y recuperación (IndexedDB) | ✅ | `autosave.js` |
-| Tema claro/oscuro/automático | ✅ | `theme.js` |
+| Tema claro/oscuro/automático | ✅ | `theme.js` (ahora, seis temas) |
 | Tipografías: incluidas sin conexión + catálogo de Google, Fontshare y Fontsource | ✅ | `fonts.js`, `fontpicker.js` |
 | Canciones: pegar lista, `.cue`, audios con etiquetas, herramientas | ✅ | `panels/tracks.js` |
 | Listas de Spotify, Deezer, Tidal y YouTube; exportar M3U8/CSV/TXT | ✅ | `src/shared/playlist.js` |
@@ -61,7 +84,7 @@ Qué había antes de empezar Disc Studio:
 | Barra de estado inferior (zoom, medidas, resolución, estado, avisos) | ✅ | Escritorio. En el móvil se oculta. |
 | Nombre del proyecto e indicador de guardado en la barra superior | ✅ | |
 | Diálogo de ajustes (tema, idioma, resolución de exportación) | ✅ | |
-| Rediseño completo como espacio de trabajo con inspector a la derecha | 🟡 | El inspector de capas va a la derecha de la vista previa (`#inspector`); en el móvil, dentro de «Capas». Las demás pestañas siguen en el panel lateral. |
+| Rediseño completo como espacio de trabajo con inspector a la derecha | ✅ | Ver «Rediseño integral». |
 | Modo básico / avanzado | 🟡 | Interruptor en «Capas» (`prefs.editorMode`): el avanzado enseña más opciones en el inspector. El resto de paneles aún no lo usa. |
 
 ## Fase 2: editor profesional
@@ -110,7 +133,7 @@ Qué había antes de empezar Disc Studio:
 | Metadatos básicos (título, artista, álbum, año, género, pista, carátula) | ✅ | |
 | Metadatos avanzados (compositor, ISRC, sello…) | ⬜ | |
 | MusicBrainz / Cover Art Archive / Discogs | 🟡 | MusicBrainz y Cover Art Archive hechos («Buscar en MusicBrainz» en *Canciones*, `src/shared/musicbrainz.js` y `src/renderer/musicbrainz-dialog.js`): busca ediciones, trae pistas con duración (elige disco si hay varios), artista, título, año y portada; escritorio y web (CORS), una petición por segundo y User-Agent propio en escritorio. Falta Discogs: pide un token del usuario. |
-| Reproductor | 🟡 | «Grabar» deja escuchar cada canción. |
+| Reproductor | ✅ | Forma de onda real, medidores de nivel por canal, anterior y siguiente. Sigue sonando al cambiar de espacio. |
 | LUFS, ReplayGain, clipping, silencios | ⬜ | |
 | Fundidos, pausas, transiciones | ⬜ | |
 | WAV de CD 44,1 kHz/16 bits | ✅ | |
@@ -149,10 +172,10 @@ Qué había antes de empezar Disc Studio:
 
 | Área | Estado | Notas |
 |---|---|---|
-| Pantalla de inicio con proyectos recientes y miniaturas | ✅ | `home.js` y `library.js` (IndexedDB, `idb.js`): nuevo, abrir, ejemplo; recientes con miniatura, buscar, renombrar, duplicar y borrar. |
+| Pantalla de inicio con proyectos recientes y miniaturas | ✅ | `spaces/home.js` y `library.js` (IndexedDB, `idb.js`): nuevo, abrir, ejemplo; recientes con miniatura, buscar, renombrar, duplicar y borrar. |
 | Recuperación tras cierres inesperados | ✅ | `autosave.js`. |
 | Historial de versiones y copias de seguridad | ✅ | Una versión cada 10 minutos de trabajo y otra al guardar (hasta 15 por proyecto), y se restaura desde la pantalla de inicio. Se quedan en el navegador o en el equipo, nunca se suben. |
-| Importar fuentes TTF/OTF/WOFF/WOFF2 propias | ⬜ | |
+| Importar fuentes TTF/OTF/WOFF/WOFF2 propias | ✅ | `src/shared/user-fonts.js`. |
 | Ajustes de imagen no destructivos (brillo, contraste…) | 🟡 | Las plantillas «Con foto» tienen filtros (B/N, sepia, saturado…). Falta un panel general. |
 | Accesibilidad: foco visible, etiquetas, teclado | 🟡 | Foco visible y etiquetas `aria` en la barra, las pestañas y los diálogos nuevos. Falta una revisión completa con lector de pantalla. |
 | Reducir animaciones | ✅ | Sigue al sistema y se puede forzar en Ajustes. |
@@ -161,16 +184,20 @@ Qué había antes de empezar Disc Studio:
 
 ## Registro
 
-- **Sin publicar**: 473 estilos nuevos y explorador de estilos; arreglos de
+- **Sin publicar**: rediseño integral de la interfaz (temas, cuatro espacios,
+  partes del disco, Imprimir con asistente de pegatinas, Grabar con reproductor
+  y medidores). Web: imprimir ya no estropea el uso sin conexión, y
+  funciona también sin ella; las letras de la interfaz se guardan al instalar.
+- **v2.2.0**: 473 estilos nuevos y explorador de estilos; arreglos de
   la barra superior y de la de la vista previa entre 821 y 1720 px de ancho.
-- **Sin publicar (siguiente versión)**: editor libre con capas e inspector,
+- **v2.1.0**: editor libre con capas e inspector,
   pantalla de inicio con proyectos recientes y versiones, tipografías propias,
   exportar SVG, vista previa 3D, librito de 4 a 16 páginas con imposición,
   búsqueda en MusicBrainz con portada de Cover Art Archive, y grabación
   directa en Windows. Pruebas: `npm test` (83), `npm run smoke` y la web con
   Playwright en ordenador e iPhone emulado (capas, inicio, tipografía, 3D,
   librito de 8 páginas con su PDF), sin errores y sin scroll horizontal.
-- **Grabación directa** (sin publicar): pestaña «Grabar» en la app de
+- **Grabación directa** (v2.1.0): pestaña «Grabar» en la app de
   Windows, con IMAPI2 (Track-At-Once). Pruebas: `test/disc-burn.test.js`,
   `npm run smoke` (fuera de Windows los botones salen desactivados) y la
   web con Playwright (no aparece el botón). Sin probar en una grabadora real.

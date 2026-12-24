@@ -7,11 +7,14 @@ import { fileURLToPath } from 'node:url';
 import electron from 'electron';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const out = path.join(root, 'smoke-out');
+// CDBOOK_SMOKE_OUT: otra carpeta de salida (con su propio perfil), para lanzar
+// varias tandas de plantillas a la vez.
+const out = process.env.CDBOOK_SMOKE_OUT ? path.resolve(process.env.CDBOOK_SMOKE_OUT) : path.join(root, 'smoke-out');
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 
 const args = [root];
+if (process.env.CDBOOK_SMOKE_OUT) args.unshift(`--user-data-dir=${path.join(out, 'perfil')}`);
 if (process.platform === 'linux') args.push('--no-sandbox', '--disable-gpu');
 const needsXvfb = process.platform === 'linux' && !process.env.DISPLAY;
 const cmd = needsXvfb ? 'xvfb-run' : electron;

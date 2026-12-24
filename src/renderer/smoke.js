@@ -46,7 +46,7 @@ async function runLong(n, showTab) {
   await window.api.smokeDone(report);
 }
 
-export async function runSmoke({ commands, showTab, exportLabelsPdf, exportLabelPng, exportTray }) {
+export async function runSmoke({ commands, showTab, exportPdf, exportLabelsPdf, exportLabelPng, exportTray, setWorkspace, setTool, setSurface, selectText }) {
   const longN = await window.api.smokeLong();
   if (longN) { window.confirm = () => true; await wait(1200); await runLong(longN, showTab); return; }
   const report = { steps: [], errors: [] };
@@ -73,6 +73,37 @@ export async function runSmoke({ commands, showTab, exportLabelsPdf, exportLabel
   };
 
   await wait(1200);
+  // Inicio, los seis temas y el asistente de proyecto.
+  await step('00-inicio', async () => { setWorkspace('home'); await wait(1500); if (!document.querySelector('.home-tpl')) throw new Error('no salen las plantillas'); });
+  await step('00-asistente', async () => {
+    document.querySelector('.home-action.primary').click();
+    await wait(600);
+    if (!document.querySelector('dialog.wizard[open]')) throw new Error('no se abre el asistente');
+  });
+  document.querySelector('dialog.wizard')?.close();
+  setWorkspace('design');
+  {
+    const { THEMES, setTheme, themeChoice } = await import('./theme.js');
+    const before = themeChoice();
+    for (const th of THEMES) {
+      await step(`00-tema-${th.id}`, () => { setTheme(th.id); if (document.documentElement.dataset.theme !== th.id) throw new Error('no cambia'); });
+    }
+    setTheme(before);
+  }
+  // Todas las herramientas con todas las partes del disco: ninguna se queda en blanco.
+  await step('00-herramientas', async () => {
+    const { TOOLS } = await import('./workspace.js');
+    for (const sf of ['list', 'cd', 'tray', 'spine']) {
+      setSurface(sf);
+      for (const tl of TOOLS.filter((x) => x.id !== 'props')) {
+        setTool(tl.id);
+        await wait(60);
+        if (!document.getElementById('tool-body').childElementCount) throw new Error(`${tl.id} vacía con ${sf}`);
+      }
+      if (!document.getElementById('inspector').textContent.trim()) throw new Error(`propiedades vacías con ${sf}`);
+    }
+    setSurface('list');
+  });
   await step('01-cabecera-lista', () => showTab('disc'));
   await step('02-canciones', () => showTab('tracks'));
   await step('03-ticket-avisos', () => { switchTemplate('ticket'); showTab('design'); });
@@ -178,7 +209,7 @@ export async function runSmoke({ commands, showTab, exportLabelsPdf, exportLabel
     commit((s) => { s.booklet.pages = 8; s.booklet.listPage = 3; }, { rebuild: 'booklet' });
     addLayer('text', { panel: 'p6', text: 'Página seis', size: 22, x: 60, y: 60 });
     await wait(500);
-    if (document.querySelectorAll('#spread-nav .spread-btn').length !== 5) throw new Error('no salen los 5 pliegos');
+    if (document.querySelectorAll('#spread-nav .strip-card.spread-btn').length !== 5) throw new Error('no salen los 5 pliegos');
     if (!document.querySelector('#sheet-host .cdb-panel-list')) throw new Error('no se ve la lista en su pliego');
   });
   {
@@ -192,70 +223,75 @@ export async function runSmoke({ commands, showTab, exportLabelsPdf, exportLabel
   undo(); undo();
   // Colores de la portada: sacar y aplicar.
   await step('07-colores-portada', async () => {
-    showTab('design');
-    const det = [...document.querySelectorAll('#tab-design details')].find((d) => /portada/.test(d.querySelector('summary').textContent));
-    det.open = true;
-    det.scrollIntoView();
+    setTool('colors');
+    await wait(200);
     for (let i = 0; i < 20 && !document.querySelector('.pal-row'); i += 1) await wait(150);
     document.querySelectorAll('.pal-row')[2]?.click();
     await wait(200);
-    [...document.querySelectorAll('#tab-design button')].find((b) => /Aplicar estos colores/.test(b.textContent))?.click();
+    [...document.querySelectorAll('#tool-body button')].find((b) => /Aplicar estos colores/.test(b.textContent))?.click();
     if (!document.querySelector('.pal-row')) throw new Error('no salen los colores');
   });
   undo();
   report.steps.push({ name: 'export-trasera', ok: !!(await exportTray()) });
-  await step('07a-trasera', () => document.querySelector('.tray-preview')?.scrollIntoView({ block: 'center' }));
-  // Pegatina del CD: pestaña, hoja de 3 (eligiendo la 2 y la 3), prueba y PNG.
-  await step('07b-pegatina', async () => {
-    showTab('label');
-    await wait(300);
-    // Empezar siempre igual: hoja A4 de 3, nueva, sin elegir nada y sin girar.
-    const fmt = [...document.querySelectorAll('#tab-label select')].find((x) => [...x.options].some((o) => o.value === 'a4-3'));
-    fmt.value = 'a4-3';
-    fmt.dispatchEvent(new Event('change'));
-    await wait(300);
-    const slots = () => document.querySelectorAll('.label-map .slot');
-    slots()[0].dispatchEvent(new MouseEvent('click', { bubbles: true })); // la 1 viene elegida: se quita
-    await wait(100);
-    slots()[1].dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    await wait(100);
-    slots()[2].dispatchEvent(new MouseEvent('click', { bubbles: true }));
-  });
-  report.labelSlots = JSON.parse(localStorage.getItem('cdb.labelSheet') || '{}').selected;
-  {
-    // Aviso de cómo meter la hoja (se cierra solo en la prueba).
-    const { confirmFeed } = await import('./panels/label.js');
-    localStorage.setItem('cdb-printer-face', 'down');
-    const shown = confirmFeed({ auto: 1500 });
+  await step('07a-trasera', () => setSurface('tray'));
+  // Imprimir: librito y trasera en el mismo PDF, dos copias en papel Carta.
+  const printView = async (id) => {
+    setWorkspace('print');
+    document.querySelector(`[data-print="${id}"]`).click();
+    for (let i = 0; i < 40 && !document.querySelector('#print-stage .print-page'); i += 1) await wait(100);
     await wait(600);
-    await window.api.smokeCapture('07a2-meter-hoja');
-    report.steps.push({ name: 'meter-hoja', ok: !!(await shown) });
-    localStorage.removeItem('cdb-printer-face');
-  }
+    return document.querySelectorAll('#print-stage .print-page').length;
+  };
+  await step('07a2-imprimir-librito', async () => { const n = await printView('booklet'); if (n !== 2) throw new Error(`se esperaban 2 páginas y hay ${n}`); });
+  report.steps.push({ name: 'export-pdf-conjunto', ok: !!(await exportPdf({ parts: ['booklet', 'tray'], suggestedName: 'conjunto' })) });
+  report.steps.push({ name: 'export-pdf-carta-2', ok: !!(await window.api.exportPdf({ state: { ...store.state, booklet: { ...store.state.booklet, enabled: false } }, assets: usedAssets(), suggestedName: 'carta-2', fitScale, fitCols, print: { paper: 'letter', copies: 2, marks: true } })) });
+  await step('07a3-imprimir-calibracion', () => printView('calibration'));
+  // Pegatina: hoja de 3 nueva, eligiendo la 2 y la 3 sobre la hoja a escala.
+  const { sheetConfig, chooseSheet, setSheet, setPrinter, markPrinted, labelPayload } = await import('./printing.js');
+  chooseSheet('a4-3');
+  const tap = async (i) => { document.querySelectorAll('#print-stage .label-map .slot')[i].dispatchEvent(new MouseEvent('click', { bubbles: true })); await wait(500); };
+  await step('07b-pegatina', async () => {
+    await printView('label');
+    await tap(0); // la 1 viene elegida: se quita
+    await tap(1);
+    await tap(2);
+  });
+  report.labelSlots = sheetConfig().selected;
+  // Asistente: los diez pasos, contestando la calibración.
+  await step('07b1-asistente-pegatinas', async () => {
+    const { openAssistant } = await import('./spaces/sticker-assistant.js');
+    openAssistant(1);
+    const pick = async (v) => { document.querySelector(`.sticker-assistant [data-value="${v}"]`).click(); await wait(80); };
+    for (let n = 1; n <= 10; n += 1) {
+      document.querySelectorAll('.sa-steps button')[n - 1].click();
+      await wait(n === 8 ? 900 : 120);
+      if (n === 3) await pick('rear');
+      if (n === 4) await pick('down');
+      if (n === 5) await pick('last');
+      if (n === 7) await window.api.smokeCapture('07b1-meter-hoja');
+      if (!document.querySelector('.sa-body').textContent.trim()) throw new Error(`paso ${n} vacío`);
+    }
+    document.querySelectorAll('.sa-steps button')[6].click();
+    await wait(200);
+  });
+  document.querySelector('dialog.sticker-assistant')?.close();
+  report.pageRotated = labelPayload().sheet.rotated; // la flecha sale en el borde contrario: se gira
+  setPrinter({ feed: '', face: '', arrow: '' });
   report.steps.push({ name: 'export-pegatinas-pdf', ok: !!(await exportLabelsPdf(false)) });
   report.steps.push({ name: 'export-pegatinas-prueba', ok: !!(await exportLabelsPdf(true)) });
   report.steps.push({ name: 'export-pegatina-png', ok: !!(await exportLabelPng()) });
   // Hoja empezada: 2 y 3 usadas, imprimir en la 1 con la hoja girada 180°.
-  {
-    const btn = (re) => [...document.querySelectorAll('#tab-label button')].find((b) => re.test(b.textContent));
-    btn(/Marcar elegidas como usadas/).click();
-    await wait(200);
-    document.querySelectorAll('.label-map .slot')[0].dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    await wait(200);
-    const sel = [...document.querySelectorAll('#tab-label select')].find((x) => [...x.options].some((o) => o.value === 'rotated'));
-    sel.value = 'rotated';
-    sel.dispatchEvent(new Event('change'));
-    await wait(300);
-    const { sheetConfig } = await import('./panels/label.js');
-    report.sheetRotated = { ...sheetConfig(), slots: undefined, page: undefined };
-    const base = { state: store.state, assets: usedAssets(), sheet: sheetConfig() };
-    report.steps.push({ name: 'export-pegatinas-girada', ok: !!(await window.api.exportLabels({ ...base, suggestedName: 'girada' })) });
-    report.steps.push({ name: 'export-pegatinas-girada-prueba', ok: !!(await window.api.exportLabels({ ...base, suggestedName: 'girada' }, { test: true })) });
-    await step('07b2-hoja-usada', () => document.querySelector('.label-map')?.scrollIntoView({ block: 'center' }));
-  }
+  markPrinted();
+  setSheet({ rotated: true, selected: [0] });
+  report.sheetRotated = { ...sheetConfig(), slots: undefined, page: undefined };
+  report.steps.push({ name: 'export-pegatinas-girada', ok: !!(await window.api.exportLabels({ ...labelPayload(), suggestedName: 'girada' })) });
+  report.steps.push({ name: 'export-pegatinas-girada-prueba', ok: !!(await window.api.exportLabels({ ...labelPayload(), suggestedName: 'girada' }, { test: true })) });
+  await step('07b2-hoja-usada', () => wait(600));
+  setWorkspace('design');
+  setSurface('cd');
   // Estilos rápidos de la pegatina: un PNG de cada uno.
   const { LABEL_PRESETS, applyLabelPreset, normalizeLabel } = await import('../shared/disc-label.js');
-  const sheetCfg = () => JSON.parse(localStorage.getItem('cdb.labelSheet'));
+  const sheetCfg = () => sheetConfig();
   for (const p of LABEL_PRESETS) {
     const { withCustomFont, loadCustomFonts, isBundled } = await import('../shared/fonts.js');
     const extra = p.make().texts.map((t) => t.font).filter((f) => f && !isBundled(f));
@@ -298,15 +334,13 @@ export async function runSmoke({ commands, showTab, exportLabelsPdf, exportLabel
     commit((s) => { s.label = applyLabelPreset(normalizeLabel(s.label), 'cdr'); }, { rebuild: 'label' });
     await wait(300);
     await drag(document.querySelector('#label-host [data-ltext]'), 30, 12);
-    document.querySelector('#tab-label .lt-card.open')?.scrollIntoView({ block: 'start' });
   });
   report.labelDrag = normalizeLabel(store.state.label).texts[0];
   // Selector de tipografías: filtro «Góticas».
   await step('07d-selector-fuentes', async () => {
-    document.querySelector('#tab-label .font-button')?.click()
-      || [...document.querySelectorAll('#tab-label .lt-head button')][0]?.click();
-    await wait(300);
-    document.querySelector('#tab-label .font-button')?.click();
+    selectText(normalizeLabel(store.state.label).texts[0].id);
+    await wait(400);
+    document.querySelector('#inspector .font-button').click();
     await wait(400);
     [...document.querySelectorAll('.font-picker .chip')].find((c) => /Góticas/.test(c.textContent))?.click();
     await wait(1500);
@@ -327,6 +361,7 @@ export async function runSmoke({ commands, showTab, exportLabelsPdf, exportLabel
     await wait(500);
     report.steps.push({ name: 'export-pegatina-otras-fuentes', ok: !!(await window.api.exportLabelPng({ state: store.state, assets: usedAssets(), suggestedName: 'otras-fuentes', sheet: sheetCfg() })) });
   }
+  setSurface('list');
   await step('08-grupos', () => {
     commit((s) => {
       s.tracks.forEach((t, i) => { t.group = i < 9 ? 'Cara A' : i < 18 ? 'Cara B' : 'Extras'; });
@@ -419,8 +454,9 @@ export async function runSmoke({ commands, showTab, exportLabelsPdf, exportLabel
     x.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 }));
     await wait(200);
     [...document.querySelectorAll('#deco-menu button')].find((b) => /ocultar/i.test(b.textContent)).click();
+    setTool('elements');
     await wait(300);
-    const starToggle = [...document.querySelectorAll('#tab-design .switch')].find((l) => /Estrella/.test(l.textContent));
+    const starToggle = [...document.querySelectorAll('#tool-body .switch')].find((l) => /Estrella/.test(l.textContent));
     starToggle.querySelector('input').click();
     await wait(500);
   });
@@ -441,6 +477,16 @@ export async function runSmoke({ commands, showTab, exportLabelsPdf, exportLabel
     files.push({ file: new File([fx.find((f) => f.name === 'tono.wav').data], 'Grupo Inventado - Canción Nueva (Official Video).wav'), rel: 'Descargas/Grupo Inventado - Canción Nueva (Official Video).wav' });
     files.push({ file: new File(['no soy audio'], 'portada.jpg'), rel: 'Descargas/portada.jpg' });
     await addBurnFiles(files);
+  });
+  // Reproductor: suena de verdad, con su onda y sus medidores.
+  await step('14a-reproductor', async () => {
+    const pl = await import('./player.js');
+    document.querySelector('.burn-row button.n').click();
+    let top = -60;
+    for (let i = 0; i < 30 && !(top > -60 && pl.peaksOf(pl.currentSong())); i += 1) { await wait(100); top = Math.max(top, ...pl.levels().map((l) => l.peak)); }
+    report.player = { song: pl.currentSong()?.name, peak: Math.round(top), wave: !!pl.peaksOf(pl.currentSong()) };
+    pl.pause();
+    if (!report.player.wave) throw new Error('no hay forma de onda');
   });
   report.burn = { songs: burn.songs.map((x) => ({ name: x.name, title: x.tags.title, artist: x.tags.artist, duration: x.duration })) };
   await step('14b-grabar-varias', async () => {
@@ -489,7 +535,7 @@ export async function runSmoke({ commands, showTab, exportLabelsPdf, exportLabel
     for (let i = 0; i < 200 && burn.busy; i += 1) await wait(200);
   });
   await step('14f-grabar-librito', async () => {
-    [...document.querySelectorAll('#tab-burn button')].find((b) => /CD 1 → Canciones/.test(b.textContent)).click();
+    [...document.querySelectorAll('#tab-burn button')].find((b) => /Pasar el CD 1/.test(b.textContent)).click();
     await wait(400);
   });
   report.burn.booklet = store.state.tracks.map((t) => t.title);

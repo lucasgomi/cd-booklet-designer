@@ -23,16 +23,16 @@ importantes:
    - Guardar y abrir van por descarga o por la API de archivos, el PDF por
      el diálogo de imprimir y el PNG por html-to-image.
 2. **La web tiene que ir bien en el móvil.**
-   - Las reglas de pantalla estrecha están en el bloque
-     `@media (max-width: 820px)` de `src/renderer/app.css`.
+   - Las reglas de pantalla estrecha están en los bloques
+     `@media (max-width: 820px)` de `styles/shell.css`, `styles/spaces.css`
+     y `app.css`.
    - En el móvil la maqueta es otra:
-     - Barra compacta arriba (plantilla, deshacer y menú «⋯»; las acciones
-       del menú llevan `data-cmd`).
-     - Vista previa grande debajo, con el botón ⤢ para ampliarla.
-     - Opciones debajo de la vista previa.
-     - Pestañas abajo, con icono.
-   - En el ordenador se mantiene el panel lateral. Los elementos `.desk-only`
-     y `.mobile-only` separan las dos maquetas.
+     - Barra compacta arriba (deshacer y menú «⋯»; las acciones llevan
+       `data-cmd`).
+     - Partes del disco como fichas, lienzo, herramientas en una fila
+       deslizable y opciones debajo.
+     - Los cuatro espacios, abajo.
+   - Los elementos `.desk-only` y `.mobile-only` separan las dos maquetas.
    - Nada puede desbordar a lo ancho, los controles deben ser cómodos para
      el dedo y los arrastres usan eventos `pointer`.
    - Pruébalo con Playwright en un móvil emulado (`devices['iPhone 13']`).
@@ -72,10 +72,43 @@ importantes:
   exporta PDF y PNG. Salida en `smoke-out/` y `report.json`.
   - `CDBOOK_SMOKE_ONLY=id1,id2` prueba solo esas plantillas.
   - `CDBOOK_SMOKE_LONG=45` prueba un disco largo en todas.
+  - `CDBOOK_SMOKE_OUT=carpeta` cambia la salida y el perfil: sirve para lanzar
+    a la vez varias tandas de `CDBOOK_SMOKE_ONLY` (entera tarda unos 20 min).
 - Web: ejecuta `npm run build:web` y sirve `dist-web/`
   (`python3 -m http.server`). Ábrela con Playwright en escritorio y en
   móvil: sin errores de consola, que exporte el PNG y que no haya scroll
   horizontal.
+
+## Armazón de la interfaz
+
+- **Cuatro espacios** (`src/renderer/workspace.js`): Inicio, Diseñar, Imprimir y
+  Grabar. `setWorkspace(id)`, `setTool(id)` y `setSurface(id)`. Cada espacio se
+  monta en `spaces/*.js`; el mapa de funciones, en
+  `docs/rediseno/auditoria.md`.
+- **Partes del disco** (`surfaces.js`): portada, interior, páginas, `cd`, `tray`
+  y `spine`. La tira de miniaturas es `strip.js`. El panel (`tools.js`) y las
+  propiedades (`inspector.js`) dependen de la herramienta, la parte y lo
+  elegido; montan piezas de `panels/*.js`.
+- **Estilos**: `styles/tokens.css` (todos los valores; Graphite Studio es
+  `:root`), `styles/themes.css` (los otros cinco temas), `styles/shell.css`,
+  `styles/spaces.css` y `app.css` (componentes). Un componente nuevo sólo usa
+  variables. Un tema nuevo: ficha en `THEMES` de `theme.js` y bloque en
+  `themes.css`; `test/themes.test.js` comprueba el contraste.
+- **Arte externo**: `assets/manifest.js` + `art.js` (`artSlot(use)`). Si un
+  recurso no ha llegado se ve un provisional con su identificador. Cada uno
+  tiene su encargo en `ART_REQUESTS.md`: actualiza el estado al integrarlo. No
+  dibujes con código ilustraciones complejas; pídelas ahí.
+- **Movimiento** (`motion.js`): `frameSequence` (fotogramas encargados) y
+  `sheetMotion` (voltear y girar la hoja, con los datos reales). Siempre con
+  pausa, repetir y versión quieta.
+- **Imprimir**: `src/print/pages.js` monta las páginas en mm y lo usan la vista
+  previa (`print-parts.js`) y el PDF (`print.js`), así que son iguales.
+  `printing.js` guarda la hoja de pegatinas y los perfiles de impresora
+  (`src/shared/printers.js`). Antes de tocar la orientación lee
+  `docs/rediseno/orientacion-papel.md`: girar no es voltear.
+- **Reproductor** (`player.js`): uno para toda la app. La onda sale del audio
+  decodificado y los medidores, de `AnalyserNode`; nada se simula.
+- **Ayuda, bienvenida y asistente de proyecto**: `help.js` y `wizard.js`.
 
 ## Piezas principales
 
@@ -106,7 +139,7 @@ importantes:
   reutiliza con el fondo `scene`.
 - **Editor libre (capas)**: modelo y dibujo en `src/shared/layers.js`
   (`state.layers`; centro x, y en mm respecto a su página `panel`: `list`,
-  `cover` o `pN` en el librito de varias páginas). Pestaña e inspector en
+  `cover` o `pN` en el librito de varias páginas). Herramienta e inspector en
   `src/renderer/panels/layers.js`; arrastres, imanes y teclado en
   `preview.js`. Se pintan en `renderSheet` encima de la plantilla.
 - **Librito de varias páginas**: `src/shared/pages.js` (4/8/12/16 páginas,
@@ -116,7 +149,7 @@ importantes:
   `print.js`). El ajuste de la lista se mide siempre en su página.
 - **Vista 3D**: `src/renderer/preview3d.js` (Three.js en `src/vendor`,
   cargado sólo al abrirla; texturas con html-to-image).
-- **Pantalla de inicio y versiones**: `home.js`, `library.js` e `idb.js`
+- **Pantalla de inicio y versiones**: `spaces/home.js`, `library.js` e `idb.js`
   (IndexedDB `cdbook`: autosave, projects, versions).
 - **Tipografías propias**: `src/shared/user-fonts.js` (`state.userFonts`,
   lee la tabla `name` y `OS/2`). `font-embed.js` incrusta las fuentes en
@@ -136,12 +169,12 @@ importantes:
 - **Pegatina del CD**:
   - Modelo: `src/shared/label-model.js`.
   - Dibujo y hojas de etiquetas: `src/shared/disc-label.js`.
-  - Pestaña: `src/renderer/panels/label.js`.
+  - Controles: `src/renderer/panels/label.js` (parte «CD»). La hoja y la
+    impresora, en el espacio Imprimir.
   - Marco (`label.frame`): borde macizo desde el filo, línea fina y aro del
     agujero; se pinta en `renderLabel` justo encima del fondo.
-  - «Mete la hoja así»: `src/renderer/feed-diagram.js` dibuja la hoja como
-    hay que meterla. La cara por la que imprime la impresora se guarda en
-    `localStorage` (`cdb-printer-face`).
+  - «Mete la hoja así»: `src/renderer/feed-diagram.js` dibuja la hoja como hay
+    que meterla, según el perfil de la impresora.
 - **Listas de Spotify, Deezer, Tidal y YouTube**: `src/shared/playlist.js`
   (enlaces, lectura de cada servicio, lista pegada, parecido y exportar a
   M3U8/CSV/texto; tests en `test/playlist.test.js`). El diálogo es
@@ -173,11 +206,11 @@ importantes:
   - Sólo se conecta al pulsar «Buscar». Atribución visible en el diálogo.
 - **Pictogramas** de instrucciones: `src/renderer/pictograms.js` (personas
   blancas con contorno negro; extremidades con trazo doble). Los usan el
-  manual de la pegatina y el diálogo «Mete la hoja así».
-- **Grabar CD** (pestaña «Grabar»): `src/renderer/panels/burn.js`.
+  asistente de pegatinas y el montaje, mientras no llegan las ilustraciones.
+- **Grabar CD** (espacio «Grabar»): `src/renderer/panels/burn.js`.
   - La lista vive sólo en memoria (son archivos del equipo, no del proyecto).
-    Ocupa la vista previa grande (`#burn-stage`); en el móvil los datos de
-    lo elegido van con las opciones.
+    Va en `#burn-stage`, con el reproductor encima y los datos y el registro al
+    lado; en el móvil los datos van con las opciones.
   - Duración por cabeceras en `src/shared/audio-duration.js` y etiquetas en
     `audio-tags.js`. Reparto en CDs, WAV con etiquetas (LIST/INFO e ID3),
     la lista `.m3u8` (UTF-8, la que importa CDBurnerXP), AIFF y limpieza de
@@ -223,18 +256,12 @@ importantes:
 - **Logo**: `src/renderer/brand/logo.svg`; `node scripts/make-icons.js`
   genera `build/icon.png` y los iconos de la PWA.
 - **Interfaz**:
-  - `src/renderer/app.css` sale entera de los tokens de `:root` (color,
-    tipo, radios, alto de control). Un componente nuevo sólo usa variables.
-    Tema claro en `:root[data-theme="light"]`; lo elige `theme.js` (sigue al
-    sistema o lo que se pulse, en `localStorage` `cdb-theme`).
-  - Pestañas: lista `TABS` de `app.js` (crea la barra y los paneles) más su
-    render en `panels`.
   - Iconos SVG en `src/renderer/icons.js` (`icon('nombre')` o
     `<i data-icon="nombre">` en el HTML; en botones, `button(texto, fn,
     { icon: 'nombre' })`). Los iconos nuevos, en SVG, no emojis.
   - Galería: buscador, categorías y favoritas (`localStorage` `cdb-favs`).
-  - La vista previa va sobre una plancha de corte con cuadrícula en mm
-    reales (`--mm`, lo pone `preview.js`).
+  - El lienzo es neutro, con reglas, guías y cuadrícula en mm reales
+    (`canvas-tools.js`; `--mm` lo pone `preview.js`).
   - Bocetos de otras direcciones en `docs/bocetos/`.
 - **Tipografías**:
   - Las incluidas sin conexión se copian a `src/vendor` con

@@ -2,7 +2,7 @@
 // exportación, calidad del JPEG y animaciones. localStorage «cdb-prefs».
 const KEY = 'cdb-prefs';
 export const DPI_OPTIONS = [150, 300, 600];
-const DEFAULTS = { dpi: 300, jpgQuality: 92, reduceMotion: false, editorMode: 'basic' };
+const DEFAULTS = { dpi: 300, jpgQuality: 92, reduceMotion: false, print: { paper: 'a4', copies: 1, marks: true } };
 
 let prefs = load();
 const listeners = new Set();

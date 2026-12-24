@@ -2,8 +2,12 @@
 import { store, commit } from './store.js';
 import { t } from './i18n.js';
 import { renderFitted, renderSheet, scaledState, mountSheet, analyzeSheet, FIT_MIN_SCALE, h } from '../shared/render.js';
-import { isMultipage, spreads, spreadLabel, listPage, pageForPanel } from '../shared/pages.js';
-import { sheetWidth, PANEL_MM, currentStyle } from '../shared/model.js';
+import { isMultipage, spreads, listPage } from '../shared/pages.js';
+import { PANEL_MM, currentStyle } from '../shared/model.js';
+import { renderTray, renderSpine } from '../shared/tray.js';
+import { surface, showPanel, onSurfaceChange } from './surfaces.js';
+import { initCanvasTools, redrawRulers, drawUserGuides, guidesOf, viewOpt } from './canvas-tools.js';
+import { initStrip, refreshStrip } from './strip.js';
 import { totalSeconds, formatTotal, CD_LIMIT_SECONDS } from '../shared/time.js';
 import { getSelectedSticker, setSelectedSticker } from './panels/images.js';
 import { button, toast } from './ui.js';
@@ -18,7 +22,6 @@ const frame = document.getElementById('sheet-frame');
 const host = document.getElementById('sheet-host');
 const warningsEl = document.getElementById('warnings');
 const zoomLabel = document.getElementById('zoom-label');
-const sizeLabel = document.getElementById('size-label');
 const safeToggle = document.getElementById('show-safe');
 
 let zoom = 1;
@@ -33,46 +36,22 @@ export let fitScale = 1;
 /** Columnas decididas por el ajuste automático (undefined = las de la plantilla). */
 export let fitCols;
 
-// ------------------------------------------------ librito de varias páginas
-
-let spreadIdx = null; // pliego que se ve (null = el de la lista)
 let fitHost = null;   // hoja oculta donde se calcula el ajuste de la lista
 
-/** Páginas del pliego que se ve, o null si el librito es de una sola hoja. */
+/** Páginas del pliego que se ve (o el de la lista, si se ve el CD…); null si el librito es de una sola hoja. */
 export function getSpread() {
   const { state } = store;
   if (!isMultipage(state)) return null;
-  const all = spreads(state);
-  if (spreadIdx === null || spreadIdx >= all.length) spreadIdx = Math.max(0, all.findIndex((sp) => sp.includes(listPage(state))));
-  return all[spreadIdx];
-}
-
-/** Lleva la vista al pliego donde está esa página. */
-export function showPage(page) {
-  if (!isMultipage(store.state) || !page) return;
-  const i = spreads(store.state).findIndex((sp) => sp.includes(page));
-  if (i >= 0 && i !== spreadIdx) { spreadIdx = i; autoFit = true; schedule(); }
-}
-
-function renderSpreadNav() {
-  const nav = document.getElementById('spread-nav');
-  if (!nav) return;
-  const { state } = store;
-  if (!isMultipage(state)) { nav.hidden = true; nav.replaceChildren(); return; }
-  nav.hidden = false;
-  const current = getSpread();
-  nav.replaceChildren(...spreads(state).map((sp, i) => {
-    const b = h('button', { type: 'button', class: `spread-btn${sp === current ? ' on' : ''}`, text: spreadLabel(state, sp), 'aria-pressed': String(sp === current), title: sp.length > 1 ? `Páginas ${sp[0]} y ${sp[1]}` : `Página ${sp[0]}` });
-    b.addEventListener('click', () => { spreadIdx = i; autoFit = true; selectLayer(null); schedule(); });
-    return b;
-  }));
+  return surface(state).spread || spreads(state).find((sp) => sp.includes(listPage(state)));
 }
 
 export function initPreview({ selectionChanged, editTrack }) {
-  document.addEventListener('cdb-show-panel', (e) => showPage(pageForPanel(store.state, e.detail?.panel)));
+  document.addEventListener('cdb-show-panel', (e) => showPanel(e.detail?.panel));
+  onSurfaceChange(() => { autoFit = true; if (getSelectedLayer()) selectLayer(null); select(null); schedule(); });
+  initCanvasTools({ getZoom: () => zoom, onChange: schedule });
+  initStrip(() => ({ scale: fitScale, cols: fitCols }));
   onSelectionChange = selectionChanged;
   onEditTrack = editTrack || onEditTrack;
-  safeToggle.addEventListener('change', () => schedule());
   new ResizeObserver(() => { if (autoFit) fit(); }).observe(canvas);
   host.addEventListener('pointerdown', onPointerDown);
   host.addEventListener('dblclick', onDoubleClick);
@@ -90,7 +69,7 @@ export function initPreview({ selectionChanged, editTrack }) {
 
 export function toggleSafe() {
   safeToggle.checked = !safeToggle.checked;
-  schedule();
+  safeToggle.dispatchEvent(new Event('change'));
 }
 
 /** Redibuja en el próximo fotograma (agrupa cambios seguidos). */
@@ -106,54 +85,62 @@ export function schedule() {
 function render() {
   const { state, assets } = store;
   const many = getSelectedLayers();
-  const opts = { editor: true, showSafe: safeToggle.checked, selectedSticker: getSelectedSticker(), selectedLayer: many.length === 1 ? many[0] : null };
-  const spread = getSpread();
+  const s = surface(state);
+  const opts = { editor: true, showSafe: safeToggle.checked, selectedSticker: getSelectedSticker(), selectedLayer: many.length === 1 ? many[0] : null, spread: s.spread, face: s.face };
+  const listSpread = isMultipage(state) ? [listPage(state)] : null;
+  const showsList = s.kind === 'sheet' && s.face !== 'cover' && (!s.spread || s.spread.includes(listPage(state)));
   let fitted;
-  if (spread && !spread.includes(listPage(state))) {
-    // La lista no está en este pliego: el ajuste se calcula aparte (para que
-    // el PDF salga igual) y se pinta el pliego con esa escala.
+  let measured;
+  if (showsList) {
+    fitted = renderFitted(state, assets, opts, (el) => mountSheet(host, el));
+    measured = fitted.sheet;
+  } else {
+    // La lista no está a la vista: el ajuste se calcula aparte (para que el
+    // PDF salga igual y los avisos sigan ahí) y se pinta lo que toque.
     if (!fitHost) {
       fitHost = document.createElement('div');
       fitHost.style.cssText = 'position:fixed;left:-30000px;top:0;visibility:hidden';
       document.body.appendChild(fitHost);
     }
-    const f = renderFitted(state, assets, { editor: false, spread: [listPage(state)] }, (s) => mountSheet(fitHost, s));
-    const sheet = renderSheet(scaledState(state, f.scale, f.cols), assets, { ...opts, spread });
-    mountSheet(host, sheet);
-    fitHost.replaceChildren();
-    fitted = { ...f, sheet };
-  } else {
-    fitted = renderFitted(state, assets, { ...opts, spread }, (s) => mountSheet(host, s));
+    fitted = renderFitted(state, assets, { editor: false, spread: listSpread, face: 'list' }, (el) => mountSheet(fitHost, el));
+    measured = fitted.sheet;
+    const scaled = scaledState(state, fitted.scale, fitted.cols);
+    if (s.kind === 'tray') mountSheet(host, renderTray(scaled, assets, { editor: true }));
+    else if (s.kind === 'spine') mountSheet(host, renderSpine(state));
+    else if (s.kind === 'sheet') mountSheet(host, renderSheet(scaled, assets, opts));
+    else host.replaceChildren();
   }
-  const { sheet } = fitted;
-  renderSpreadNav();
   // Varias capas elegidas: se marcan todas (sin tiradores).
   if (many.length > 1) for (const id of many) host.querySelector(`[data-layer-id="${id}"]`)?.classList.add('selected', 'multi');
   fitScale = fitted.scale;
   fitCols = fitted.cols;
-  const W = sheetWidth(state, spread);
-  sizeLabel.textContent = t(W > PANEL_MM ? 'stage.sizeBooklet' : 'stage.size', { w: W, h: PANEL_MM });
-  if (W !== lastWidth) { lastWidth = W; autoFit = true; }
+  if (s.id !== lastWidth) { lastWidth = s.id; autoFit = true; }
   if (autoFit) fit(); else applyZoom();
-  lastAnalysis = analyzeSheet(sheet);
+  lastAnalysis = analyzeSheet(measured);
+  if (!showsList) fitHost.replaceChildren();
+  refreshStrip();
   renderWarnings();
 }
 
 function applyZoom() {
-  const W = sheetWidth(store.state, getSpread()) * PX_PER_MM;
-  const H = PANEL_MM * PX_PER_MM;
-  host.style.transform = `scale(${zoom})`;
-  frame.style.width = `${W * zoom}px`;
-  frame.style.height = `${H * zoom}px`;
-  zoomLabel.textContent = `${Math.round(zoom * 100)} %`;
-  document.dispatchEvent(new CustomEvent('cdb-zoom', { detail: { zoom } }));
-  // La cuadrícula de la plancha de corte va en milímetros reales.
-  canvas.style.setProperty('--mm', `${PX_PER_MM * zoom}px`);
+  const s = surface();
+  const k = PX_PER_MM * zoom;
+  // El lomo se dibuja tumbado, para poder leerlo.
+  host.style.transform = s.kind === 'spine' ? `translateY(${s.h * k}px) scale(${zoom}) rotate(-90deg)` : `scale(${zoom})`;
+  frame.style.width = `${s.w * k}px`;
+  frame.style.height = `${s.h * k}px`;
+  if (s.kind !== 'cd') zoomLabel.textContent = `${Math.round(zoom * 100)} %`;
+  // Cuadrícula y tiradores, en milímetros reales.
+  canvas.style.setProperty('--mm', `${k}px`);
+  drawUserGuides();
+  redrawRulers();
 }
 
 export function fit() {
-  const W = sheetWidth(store.state, getSpread()) * PX_PER_MM;
-  const H = PANEL_MM * PX_PER_MM;
+  const s = surface();
+  const W = s.w * PX_PER_MM;
+  const H = s.h * PX_PER_MM;
+  if (!canvas.clientWidth) return; // sin sitio (otro espacio de trabajo o el CD)
   // Margen alrededor de la hoja: el relleno del lienzo (arriba deja sitio a la barra de zoom).
   const cs = getComputedStyle(canvas);
   const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
@@ -169,6 +156,7 @@ export function setZoom(z) {
   autoFit = false;
   applyZoom();
 }
+export const zoomReal = () => setZoom(1);
 export const zoomIn = () => setZoom(zoom * 1.2);
 export const zoomOut = () => setZoom(zoom / 1.2);
 
@@ -178,7 +166,7 @@ function select(id) {
   if (getSelectedSticker() === id) return;
   setSelectedSticker(id);
   schedule();
-  onSelectionChange();
+  onSelectionChange(id);
 }
 
 function hideDecoMenu() {
@@ -199,7 +187,7 @@ function showDecoMenu(decoEl, e) {
   menu.appendChild(button('Ocultar', () => {
     hideDecoMenu();
     commit((s) => { s.styles[s.templateId] = { ...currentStyle(s), [key]: false }; }, { rebuild: 'design' });
-    toast(`«${label}» oculto. Ctrl+Z para recuperarlo, o en Diseño → Adornos.`, 'ok', 5000);
+    toast(`«${label}» oculto. Ctrl+Z para recuperarlo, o en Propiedades → Adornos.`, 'ok', 5000);
   }, { class: 'small primary' }));
   canvas.appendChild(menu);
 }
@@ -308,9 +296,9 @@ function onLayerPointerDown(e, layerEl) {
     const dy = (ev.clientY - start.y) / scale;
     if (handle === 'move') {
       if (start.list.length === 1) {
-        const snap = ev.altKey
+        const snap = ev.altKey || !viewOpt('use-snap')
           ? { x: start.list[0].x + dx, y: start.list[0].y + dy, guides: [] }
-          : snapMove(l, start.list[0].x + dx, start.list[0].y + dy, layers, { threshold: 6 / scale });
+          : snapMove(l, start.list[0].x + dx, start.list[0].y + dy, layers, { threshold: 6 / scale, extra: viewOpt('show-guides') ? guidesOf(l.panel) : null });
         l.x = +snap.x.toFixed(2);
         l.y = +snap.y.toFixed(2);
         place(l);
@@ -363,7 +351,7 @@ function onDoubleClick(e) {
   if (!el) return;
   selectLayer(el.dataset.layerId);
   requestAnimationFrame(() => {
-    const ta = document.querySelector('#inspector:not([hidden]) [data-layer-text], .layer-inspector-inline [data-layer-text]');
+    const ta = document.querySelector('#inspector [data-layer-text], #tool-body [data-layer-text]');
     if (ta && ta.offsetParent) { ta.focus(); ta.select(); }
   });
 }
@@ -386,7 +374,7 @@ function onLayerKey(e) {
 }
 
 function onKey(e) {
-  if (e.target.closest?.('input, textarea, select, [contenteditable], dialog')) return;
+  if (e.target.closest?.('input, textarea, select, [contenteditable], dialog') || document.body.dataset.ws !== 'design') return;
   if (onLayerKey(e)) return;
   const id = getSelectedSticker();
   if (!id || e.target.closest?.('input, textarea, select, [contenteditable]')) return;
@@ -468,13 +456,13 @@ function renderWarnings() {
   if (missing) items.push(h('div', { class: 'warning' }, `${missing} ${missing === 1 ? 'canción no tiene' : 'canciones no tienen'} duración.`));
   if (lastAnalysis.vertical) {
     items.push(h('div', { class: 'warning bad' }, state.autoFit === false
-      ? '⚠ La lista no cabe en la página: activa «Ajustar la letra si no cabe» (Diseño), o reduce el tamaño de letra, la altura de fila o los márgenes.'
+      ? '⚠ La lista no cabe en la página: activa «Ajustar la letra si no cabe» (Propiedades), o reduce el tamaño de letra, la altura de fila o los márgenes.'
       : `⚠ No caben ${state.tracks.length} canciones ni con la letra al ${Math.round(FIT_MIN_SCALE * 100)} %: prueba una plantilla de dos o tres columnas (Dos columnas, Periódico, Ticket…), reduce márgenes o reparte el disco en dos libritos.`));
   } else if (fitScale < 1 || fitCols > 1 && currentStyle(state).columns === 'auto') {
     const parts = [];
     if (fitCols > 1 && currentStyle(state).columns === 'auto') parts.push('la lista se ha repartido en dos columnas');
     if (fitScale < 1) parts.push(`la letra de la lista se ha reducido al ${Math.round(fitScale * 100)} % (igual en todas las filas)`);
-    items.push(h('div', { class: 'warning info' }, `ℹ Para que quepan las ${state.tracks.length} canciones, ${parts.join(' y ')}. Se puede cambiar en «Diseño».`));
+    items.push(h('div', { class: 'warning info' }, `ℹ Para que quepan las ${state.tracks.length} canciones, ${parts.join(' y ')}. Se puede cambiar en «Propiedades».`));
   }
   const style = currentStyle(state);
   for (const o of lastAnalysis.overflow) {

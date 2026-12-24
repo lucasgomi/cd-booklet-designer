@@ -2,7 +2,7 @@
 // uso sin conexión y privacidad. Todo se guarda en este equipo.
 import { h } from './ui.js';
 import { t, LANGS, currentLang, setLang } from './i18n.js';
-import { themeChoice, setTheme } from './theme.js';
+import { themePicker } from './theme-picker.js';
 import { getPref, setPref, DPI_OPTIONS } from './prefs.js';
 import { offlineStatus } from './pwa.js';
 
@@ -35,7 +35,7 @@ export function openSettings() {
         h('label', { class: 'field' }, h('span', { class: 'field-label', text: t('settings.language') }), lang,
           currentLang() === 'es' ? null : h('small', { class: 'help', text: t('settings.languageNote') })),
         h('div', { class: 'field' }, h('span', { class: 'field-label', text: t('settings.theme') }),
-          radios('theme', [['auto', t('settings.themeAuto')], ['light', t('settings.themeLight')], ['dark', t('settings.themeDark')]], themeChoice(), setTheme)),
+          themePicker(), h('small', { class: 'help', text: t('settings.themeNote') })),
         h('div', { class: 'field' }, h('span', { class: 'field-label', text: t('settings.dpi') }),
           radios('dpi', DPI_OPTIONS.map((d) => [d, t('status.dpi', { dpi: d })]), getPref('dpi'), (d) => setPref('dpi', Number(d))),
           h('small', { class: 'help', text: t('settings.dpiNote') })),

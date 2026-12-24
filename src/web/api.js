@@ -374,17 +374,4 @@ if (!window.api) {
     if (keys[k]) { e.preventDefault(); menuHandler(keys[k]); }
   });
   window.addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
-  // Enlace a la app de escritorio.
-  window.addEventListener('DOMContentLoaded', () => {
-    const brand = document.querySelector('.topbar .brand');
-    if (!brand) return;
-    const a = document.createElement('a');
-    a.href = RELEASES;
-    a.target = '_blank';
-    a.rel = 'noopener';
-    a.className = 'web-download';
-    a.textContent = '⬇ App para Windows';
-    a.title = 'Descarga la app de escritorio (funciona sin internet y exporta el PDF directamente)';
-    brand.after(a);
-  });
 }

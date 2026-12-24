@@ -1,4 +1,5 @@
 // Pestaña «Canciones»: lista editable, pegar texto, importar .cue, grupos.
+import { icon } from '../icons.js';
 import { store, commit, addAsset } from '../store.js';
 import { h, section, button, toggle, colorInput, toast } from '../ui.js';
 import { parseDuration, formatDuration, totalSeconds, formatTotal, CD_LIMIT_SECONDS } from '../../shared/time.js';
@@ -31,7 +32,7 @@ export function updateTracksSummary() {
 }
 
 function trackRow(t, i) {
-  const dur = h('input', { type: 'text', class: 'dur', value: formatDuration(t.duration, 'm:ss'), placeholder: 'm:ss', spellcheck: false });
+  const dur = h('input', { type: 'text', class: 'dur', value: formatDuration(t.duration, 'm:ss'), placeholder: 'm:ss', spellcheck: false, 'aria-label': `Duración de la canción ${i + 1}` });
   dur.addEventListener('input', () => {
     const v = dur.value.trim();
     const sec = parseDuration(v);
@@ -40,11 +41,11 @@ function trackRow(t, i) {
   });
   dur.addEventListener('blur', () => { if (!dur.classList.contains('invalid')) dur.value = formatDuration(store.state.tracks[i]?.duration, 'm:ss'); });
 
-  const title = h('input', { type: 'text', class: 'title', value: t.title, placeholder: 'Título' });
+  const title = h('input', { type: 'text', class: 'title', value: t.title, placeholder: 'Título', 'aria-label': `Título de la canción ${i + 1}` });
   title.addEventListener('input', () => commit((s) => { s.tracks[i].title = title.value; }, { key: `title.${t.id}` }));
-  const short = h('input', { type: 'text', class: 'short', value: t.shortTitle, placeholder: 'Versión abreviada (opcional)' });
+  const short = h('input', { type: 'text', class: 'short', value: t.shortTitle, placeholder: 'Versión abreviada (opcional)', 'aria-label': `Versión abreviada de la canción ${i + 1}` });
   short.addEventListener('input', () => commit((s) => { s.tracks[i].shortTitle = short.value; }, { key: `short.${t.id}` }));
-  const group = h('input', { type: 'text', class: 'group', value: t.group, placeholder: 'Grupo', list: 'group-list' });
+  const group = h('input', { type: 'text', class: 'group', value: t.group, placeholder: 'Grupo', list: 'group-list', 'aria-label': `Grupo de la canción ${i + 1}` });
   group.addEventListener('input', () => commit((s) => { s.tracks[i].group = group.value; }, { key: `group.${t.id}` }));
   group.addEventListener('change', () => commit((s) => { syncGroups(s); }, { rebuild: 'groups' }));
 
@@ -73,6 +74,7 @@ function groupsSection() {
       : h('p', { class: 'muted', text: 'Todavía no hay grupos.' }));
 }
 
+let importOpen = false;
 export function renderTracksPanel(root, { openPaste }) {
   const { state } = store;
   sortable?.destroy();
@@ -83,28 +85,32 @@ export function renderTracksPanel(root, { openPaste }) {
   const datalist = h('datalist', { id: 'group-list' },
     ...Object.keys(state.groups).map((g) => h('option', { value: g })));
 
-  root.appendChild(section('Lista de canciones',
-    h('div', { class: 'toolbar' },
-      button('Añadir', () => {
+  root.appendChild(section('',
+    h('div', { class: 'track-actions wrap' },
+      button('Añadir canción', () => {
         commit((s) => { s.tracks.push(makeTrack()); }, { rebuild: 'tracks' });
         const inputs = root.querySelectorAll('.track-row .title');
         inputs[inputs.length - 1]?.focus();
-      }, { icon: 'plus' }),
-      button('Pegar lista…', openPaste),
-      button('Desde Spotify, Tidal…', importPlaylist, { icon: 'link', title: 'Importa una lista pública de Spotify, Deezer, Tidal o YouTube, u ordena tus canciones como ella' }),
-      button('Buscar en MusicBrainz', searchMusicBrainz, { icon: 'search', title: 'Busca el disco en MusicBrainz y trae sus canciones, sus duraciones y la portada' }),
-      button('Importar .cue…', importCue),
-      button('Añadir audios…', pickAudioFiles, { title: 'Elige tus archivos de audio (wav, mp3, flac, m4a, ogg…): se crea la lista con sus duraciones' }),
-      toolsMenu(),
+      }, { icon: 'plus', class: 'primary' }),
+      button('Pegar lista…', openPaste, { icon: 'copy' })),
+    h('details', { class: 'import-box', open: !state.tracks.length || importOpen },
+      h('summary', {}, icon('download', { size: 18 }), h('span', { text: 'Traer canciones de…' }), icon('chevron', { size: 16, cls: 'insp-chev' })),
+      h('div', { class: 'import-list' },
+        button('Spotify, Tidal, Deezer o YouTube', importPlaylist, { icon: 'link', class: 'ghost', title: 'Importa una lista pública, u ordena tus canciones como ella' }),
+        button('MusicBrainz', searchMusicBrainz, { icon: 'search', class: 'ghost', title: 'Busca el disco y trae sus canciones, sus duraciones y la portada' }),
+        button('Mis archivos de audio', pickAudioFiles, { icon: 'tracks', class: 'ghost', title: 'Wav, mp3, flac, m4a, ogg…: se crea la lista con sus duraciones' }),
+        button('Un archivo .cue', importCue, { icon: 'open', class: 'ghost' }))),
+    state.tracks.length ? h('div', { class: 'track-actions' }, toolsMenu(),
       button('Vaciar', () => {
         if (state.tracks.length && confirm('¿Borrar todas las canciones?')) commit((s) => { s.tracks = []; }, { rebuild: 'tracks' });
-      }, { class: 'danger' })),
+      }, { class: 'danger' })) : null,
     summaryEl,
     state.tracks.length
       ? h('div', { class: 'track-head' }, h('span'), h('span', { text: 'Nº' }), h('span', { text: 'Título' }), h('span', { text: 'Duración' }), h('span', { text: 'Grupo' }), h('span'))
       : h('p', { class: 'empty', text: 'Añade canciones, pega una lista o importa un .cue.' }),
     list, datalist,
     state.tracks.length ? exportRow() : null));
+  root.querySelector('.import-box')?.addEventListener('toggle', (e) => { importOpen = e.target.open; });
   root.appendChild(groupsSection());
 
   sortable = window.Sortable.create(list, {
@@ -374,4 +380,9 @@ function exportRow() {
     button('.m3u8', () => savePlaylistFile(projectPlaylist(), 'm3u8'), { class: 'small', title: 'Lista de reproducción' }),
     button('.csv', () => savePlaylistFile(projectPlaylist(), 'csv'), { class: 'small', title: 'Hoja de cálculo (Excel, LibreOffice)' }),
     button('.txt', () => savePlaylistFile(projectPlaylist(), 'txt'), { class: 'small', title: 'Texto' }));
+}
+
+/** Empieza a traer canciones desde el asistente de proyecto nuevo. */
+export function startImport(source) {
+  return { link: importPlaylist, mb: searchMusicBrainz, audio: pickAudioFiles }[source]?.();
 }

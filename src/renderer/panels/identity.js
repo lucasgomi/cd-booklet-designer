@@ -1,9 +1,9 @@
-// «Colores de la portada» (pestaña Diseño): saca los colores dominantes de
+// «Colores de la portada» (herramienta «Colores»): saca los colores dominantes de
 // la portada, la imagen de fondo o una foto, propone armonías y los reparte
 // entre los colores de la plantilla y de la pegatina. Comprueba el contraste
 // del texto sobre el fondo (WCAG). Todo se calcula en el equipo.
 import { store, commit } from '../store.js';
-import { h, button, toggle, toast } from '../ui.js';
+import { h, section, button, toggle, toast } from '../ui.js';
 import { getTemplate } from '../../shared/templates/index.js';
 import { currentStyle } from '../../shared/model.js';
 import { extractPalette, harmonies, paletteRoles, styleFromRoles, contrastRatio, contrastLevel, roleForKey, backgroundFor } from '../../shared/palette.js';
@@ -110,7 +110,7 @@ function applyRoles(roles) {
   toast(withLabel ? 'Colores aplicados al librito y a la pegatina (Ctrl+Z para deshacer).' : 'Colores aplicados al librito (Ctrl+Z para deshacer).', 'ok', 5000);
 }
 
-export function identitySection(collapsible, rerender) {
+export function identitySection(rerender) {
   const list = sources();
   const body = [];
   body.push(h('p', { class: 'help', text: 'Saca los colores de la portada (o de la imagen de fondo o una foto) y los reparte entre el fondo, el texto y los acentos de la plantilla y de la pegatina. Se calcula en tu equipo; la imagen no sale de él.' }));
@@ -147,5 +147,5 @@ export function identitySection(collapsible, rerender) {
     report.length
       ? h('ul', { class: 'help list' }, ...report.map((r) => h('li', { class: 'bad-text', text: r })))
       : h('p', { class: 'help', text: 'Los textos contrastan bien con su fondo (4,5:1 o más, nivel AA).' })));
-  return collapsible('Colores de la portada', body);
+  return section('Colores de la portada', ...body);
 }

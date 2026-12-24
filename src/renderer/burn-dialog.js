@@ -22,9 +22,10 @@ export function burnSupport() {
  * Abre el diálogo para un CD. opts:
  *  - title: «CD 1»
  *  - songs: [{ title, artist, duration, file }] en orden
+ *  - log(nivel, texto): apunta en el registro
  *  - decode(song): Promise<[Float32Array, Float32Array]> a 44,1 kHz
  */
-export function openBurnDialog({ title, songs, decode }) {
+export function openBurnDialog({ title, songs, decode, log = () => {} }) {
   let drives = [];
   let state = 'loading'; // loading | ready | decoding | burning | done
   let jobId = null;
@@ -140,6 +141,7 @@ export function openBurnDialog({ title, songs, decode }) {
   }
 
   function showResult(kind, text) {
+    log(kind, `${title}: ${text}`);
     result.hidden = false;
     result.className = `burn-result ${kind}`;
     result.replaceChildren(icon(kind === 'ok' ? 'ok' : kind === 'bad' ? 'bad' : 'alert', { size: 18 }), h('span', { text }));
@@ -155,6 +157,7 @@ export function openBurnDialog({ title, songs, decode }) {
   }
 
   async function start() {
+    log('info', `${title}: empieza la grabación de ${songs.length} canciones.`);
     const d = current();
     if (!d || busy()) return;
     result.hidden = true;

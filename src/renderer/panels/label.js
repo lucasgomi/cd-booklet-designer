@@ -1,48 +1,30 @@
-// Pestaña «Pegatina»: diseño circular para el disco y hojas de etiquetas
-// adhesivas (varios discos por hoja; se elige en cuál imprimir).
-import { getPref } from '../prefs.js';
-import { store, commit, usedAssets, addAsset } from '../store.js';
-import { feedDiagram, feedSteps, facePicker, richText } from '../feed-diagram.js';
-import { pictogram } from '../pictograms.js';
-import { h, section, row, textInput, toggle, select, colorInput, numberInput, opacityInput, button, toast, pickImages } from '../ui.js';
-import {
-  renderLabel, LABEL_SHEETS, defaultSheetConfig, normalizeSheetConfig, LABEL_PRESETS, applyLabelPreset, newLabelText, normalizeLabel,
-} from '../../shared/disc-label.js';
+// Pegatina del CD: secciones que usan las herramientas de «Diseñar» cuando en
+// el lienzo se ve el CD, propiedades del texto elegido y edición directa sobre
+// el disco. La hoja de etiquetas y la impresora están en printing.js.
+import { store, commit, addAsset } from '../store.js';
+import { h, section, propSection, row, nameControls, textInput, textArea, toggle, select, colorInput, numberInput, opacityInput, button, pickImages, segButtons } from '../ui.js';
+import { icon } from '../icons.js';
+import { renderLabel, LABEL_PRESETS, applyLabelPreset, newLabelText, normalizeLabel } from '../../shared/disc-label.js';
 import { currentStyle } from '../../shared/model.js';
 import { mountSheet } from '../../shared/render.js';
 import { fontWeights, withCustomFont, isBundled, loadCustomFonts } from '../../shared/fonts.js';
 import { PLACEHOLDER_HELP } from '../../shared/text.js';
 import { newId } from '../../shared/tracklist.js';
 import { fontButton } from '../fontpicker.js';
+import { sheetConfig } from '../printing.js';
 
-const SHEET_KEY = 'cdb.labelSheet';
-
-// La hoja de pegatinas es del equipo (papel que tienes en casa), no del proyecto.
-let sheet = loadSheet();
-function loadSheet() {
-  try {
-    return normalizeSheetConfig(JSON.parse(localStorage.getItem(SHEET_KEY) || 'null'));
-  } catch {
-    return defaultSheetConfig();
-  }
-}
-function saveSheet() {
-  try { localStorage.setItem(SHEET_KEY, JSON.stringify(sheet)); } catch { /* sin almacenamiento */ }
-}
-export function sheetConfig() {
-  return sheet;
-}
-
-let mapHost = null;
-let panelRoot = null;
 let selected = null; // id del texto seleccionado
 let guides = { x: false };   // guía de centrado visible mientras se arrastra
 let dragCount = 0;
+let onSelect = () => {};
+/** Avisa al elegir otro texto (o al soltarlo): fn({ focus }). */
+export function onLabelSelection(fn) { onSelect = fn; }
+export const getSelectedLabelText = () => selected;
 
 const label = () => normalizeLabel(store.state.label);
 const $ = (id) => document.getElementById(id);
 
-/** Cambia la pegatina. `rebuild` redibuja el panel (cambios de estructura). */
+/** Cambia la pegatina. `rebuild` redibuja los paneles (cambios de estructura). */
 function setL(fn, { key = null, rebuild = false } = {}) {
   commit((s) => {
     s.label = normalizeLabel(s.label);
@@ -50,34 +32,16 @@ function setL(fn, { key = null, rebuild = false } = {}) {
   }, { key, rebuild: rebuild ? 'label' : false });
 }
 const setText = (id, patch, opts = {}) => setL((l) => { Object.assign(l.texts.find((t) => t.id === id) || {}, patch); }, { key: `label.${id}.${Object.keys(patch).join()}`, ...opts });
-// Teclado y rueda: el panel se pone al día un momento después de la última pulsación.
-let syncTimer = null;
-const syncPanelSoon = () => {
-  clearTimeout(syncTimer);
-  syncTimer = setTimeout(() => { if (panelRoot) { const top = panelRoot.scrollTop; renderLabelPanel(panelRoot); panelRoot.scrollTop = top; } }, 500);
-};
 
-/** Cambia el texto seleccionado y abre su ficha en el panel. */
-function selectText(id, { focus = false } = {}) {
-  const changed = selected !== id;
+/** Elige un texto de la pegatina y enseña sus propiedades. */
+export function selectText(id, { focus = false } = {}) {
+  if (selected === id && !focus) return;
   selected = id;
-  if (changed && panelRoot) {
-    const top = panelRoot.scrollTop;
-    renderLabelPanel(panelRoot);
-    panelRoot.scrollTop = top;
-    panelRoot.querySelector('.lt-card.open')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  }
-  if (focus) {
-    const input = panelRoot?.querySelector('.lt-card.open .lt-head input');
-    input?.focus();
-    input?.select();
-  }
+  onSelect({ focus });
   refreshLabelPreview();
 }
 
-// ------------------------------------------------- vista previa grande
-// Al abrir la pestaña «Pegatina», la zona de la vista previa muestra la
-// pegatina a tamaño grande y ahí se editan los textos con el ratón o el dedo.
+// ------------------------------------------------- lienzo del CD
 
 let zoom = 1;
 const PX_PER_MM = 96 / 25.4;
@@ -93,10 +57,11 @@ export function refreshLabelPreview() {
   const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
   const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
   const avail = Math.max(120, Math.min(stage.clientWidth - padX, stage.clientHeight - padY));
-  zoom = avail / (sheet.diameter * PX_PER_MM);
+  zoom = avail / (sheetConfig().diameter * PX_PER_MM);
+  $('zoom-label').textContent = `${Math.round(zoom * 100)} %`;
   stage.style.setProperty('--mm', `${PX_PER_MM * zoom}px`);
   host.style.zoom = String(zoom);
-  mountSheet(host, renderLabel(store.state, store.assets, { diameter: sheet.diameter, hole: sheet.hole, bleed: 0, guides: true, editor: true }));
+  mountSheet(host, renderLabel(store.state, store.assets, { diameter: sheetConfig().diameter, hole: sheetConfig().hole, bleed: 0, guides: true, editor: true }));
   drawSelection(host);
 }
 
@@ -104,7 +69,7 @@ export function refreshLabelPreview() {
 function drawSelection(host) {
   const T = label().texts.find((t) => t.id === selected);
   const px = (n) => `${(n / zoom).toFixed(2)}px`; // tamaño fijo en pantalla pese al zoom
-  const S = sheet.diameter;
+  const S = sheetConfig().diameter;
   const c = S / 2;
   const NS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(NS, 'svg');
@@ -150,7 +115,7 @@ function setupStage(stage) {
   const host = $('label-host');
   const center = () => {
     const r = host.getBoundingClientRect();
-    return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, mmPerPx: sheet.diameter / r.width };
+    return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, mmPerPx: sheetConfig().diameter / r.width };
   };
   stage.addEventListener('pointerdown', (e) => {
     const handle = e.target.closest('[data-h]');
@@ -208,14 +173,8 @@ function setupStage(stage) {
     const { moved } = drag;
     drag = null;
     if (guides.x) guides = { x: false };
-    // Los números del panel (posición, tamaño, giro) se ponen al día al soltar.
-    if (moved && panelRoot) {
-      const top = panelRoot.scrollTop;
-      renderLabelPanel(panelRoot);
-      panelRoot.scrollTop = top;
-    } else {
-      refreshLabelPreview();
-    }
+    // Los números de las propiedades se ponen al día al soltar.
+    if (moved) commit(() => {}, { rebuild: 'label' }); else refreshLabelPreview();
   };
   stage.addEventListener('pointerup', end);
   stage.addEventListener('pointercancel', end);
@@ -229,11 +188,10 @@ function setupStage(stage) {
     if (!T) return;
     e.preventDefault();
     setText(T.id, { size: Math.min(80, Math.max(4, T.size + (e.deltaY < 0 ? 0.5 : -0.5))) }, { key: `label.wheel.${T.id}` });
-    syncPanelSoon();
   }, { passive: false });
   // Teclado: flechas mueven (o giran/acercan los curvos), + y − cambian el tamaño.
   document.addEventListener('keydown', (e) => {
-    if (stage.hidden || !selected || e.target.closest('input, textarea, select, dialog')) return;
+    if (stage.hidden || document.body.dataset.ws !== 'design' || !selected || e.target.closest('input, textarea, select, dialog')) return;
     const T = label().texts.find((t) => t.id === selected);
     if (!T) return;
     const step = e.shiftKey ? 2 : 0.5;
@@ -257,143 +215,11 @@ function setupStage(stage) {
     if (!patch) return;
     e.preventDefault();
     setText(T.id, patch, { key: `label.key.${T.id}.${Object.keys(patch)}` });
-    syncPanelSoon();
   });
   new ResizeObserver(() => requestAnimationFrame(refreshLabelPreview)).observe(stage);
 }
 
-let feedHost = null;
-let faceHost = null;
-function drawMap() {
-  if (feedHost) feedHost.replaceChildren(feedDiagram(sheet));
-  if (faceHost) faceHost.replaceChildren(facePicker(() => drawMap()));
-  if (!mapHost) return;
-  const { w, h: hh } = sheet.page;
-  const NS = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(NS, 'svg');
-  svg.setAttribute('viewBox', `0 0 ${w} ${hh}`);
-  svg.setAttribute('class', 'label-map');
-  const add = (tag, attrs, parent = svg) => {
-    const e = document.createElementNS(NS, tag);
-    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
-    parent.appendChild(e);
-    return e;
-  };
-  add('rect', { x: 0, y: 0, width: w, height: hh, class: 'page' });
-  // Flecha de la parte de arriba de la hoja (la misma que se imprime).
-  const arrow = add('text', { x: w / 2, y: 9, 'text-anchor': 'middle', class: 'arrow' });
-  arrow.textContent = '▲ ARRIBA';
-  const used = sheet.used || [];
-  sheet.slots.forEach((s, i) => {
-    const on = sheet.selected.includes(i);
-    const gone = used.includes(i);
-    const g = add('g', { class: `slot${on ? ' on' : ''}${gone ? ' used' : ''}`, 'data-slot': i });
-    add('circle', { cx: s.x, cy: s.y, r: sheet.diameter / 2 }, g);
-    add('circle', { cx: s.x, cy: s.y, r: sheet.hole / 2, class: 'hole' }, g);
-    const t = add('text', { x: s.x, y: s.y + sheet.hole / 2 + 14, 'text-anchor': 'middle' }, g);
-    t.textContent = gone ? `${i + 1} usada` : on ? `${i + 1} ✓` : String(i + 1);
-    g.addEventListener('click', () => {
-      if (gone) {
-        if (!confirm(`La pegatina ${i + 1} está marcada como usada. ¿Volver a dejarla libre?`)) return;
-        sheet.used = used.filter((x) => x !== i);
-      } else {
-        sheet.selected = on ? sheet.selected.filter((x) => x !== i) : [...sheet.selected, i].sort();
-      }
-      saveSheet();
-      drawMap();
-    });
-  });
-  const n = sheet.selected.length;
-  const free = sheet.slots.length - used.length;
-  mapHost.replaceChildren(svg, h('p', { class: 'help', text: [
-    n ? `Se imprimirá en: ${sheet.selected.map((i) => i + 1).join(', ')}.` : 'Pincha un círculo para elegir en qué pegatina imprimir.',
-    used.length ? `Usadas: ${used.map((i) => i + 1).join(', ')} (quedan ${free} libres; no se imprime en ellas).` : '',
-    sheet.rotated ? 'Hoja girada 180°: cada pegatina se coloca en su sitio aunque la metas al revés.' : '',
-  ].filter(Boolean).join(' ') }));
-}
-
-function payload(extra = {}) {
-  const d = store.state.disc;
-  const name = [d.artist, d.title].filter(Boolean).join(' - ') || 'disco';
-  return { state: store.state, assets: usedAssets(), suggestedName: name, sheet, ...extra };
-}
-
-/** Aviso antes de imprimir: cómo meter la hoja. Devuelve { mark } o null si se cancela. */
-export function confirmFeed({ auto = false } = {}) {
-  return new Promise((resolve) => {
-    let mark = true;
-    const pic = h('div', { class: 'feed-pic' });
-    const steps = h('ol', { class: 'feed-steps' });
-    const faceHost = h('div', {});
-    const paint = () => {
-      pic.replaceChildren(feedDiagram(sheet));
-      const pics = ['meter', 'arriba', 'pegatinas', 'guias'];
-      steps.replaceChildren(...feedSteps(sheet).map((t, i) => h('li', { class: 'with-picto' }, h('span', {}, ...richText(t)), pictogram(pics[i] || 'meter'))));
-      faceHost.replaceChildren(facePicker(() => { paint(); drawMap(); }));
-    };
-    const dlg = h('dialog', { class: 'feed-dialog', 'aria-labelledby': 'feed-title' },
-      h('h2', { id: 'feed-title', text: 'Mete la hoja así' }),
-      h('div', { class: 'feed-body' }, pic, h('div', {},
-        steps,
-        h('div', { class: 'field' }, h('span', { class: 'field-label', text: 'Tu impresora…' }), faceHost,
-          h('small', { class: 'help', text: 'Se averigua una vez con un folio marcado: mira el manual «Cómo meter la hoja».' })),
-        h('div', { class: 'field' }, toggle(true, (v) => { mark = v; }, 'Marcar estas pegatinas como usadas')))),
-      h('div', { class: 'dialog-actions' },
-        button('Cancelar', () => { dlg.close(); resolve(null); }),
-        button('Imprimir pegatinas', () => { dlg.close(); resolve({ mark }); }, { class: 'primary' })));
-    dlg.addEventListener('cancel', () => resolve(null));
-    dlg.addEventListener('close', () => dlg.remove());
-    paint();
-    document.body.appendChild(dlg);
-    dlg.showModal();
-    if (auto) setTimeout(() => { dlg.close(); resolve({ mark: false }); }, auto);
-  });
-}
-
-export async function exportLabelsPdf(test = false) {
-  if (!test && !sheet.selected.length) { toast('Elige al menos una pegatina de la hoja (pincha en el dibujo).', 'warn'); return null; }
-  let mark = false;
-  if (!test && !(await window.api.smokeDir())) {
-    const ok = await confirmFeed();
-    if (!ok) return null;
-    mark = ok.mark;
-  }
-  toast(test ? 'Generando hoja de prueba…' : 'Generando PDF de pegatinas…', 'info', 20000);
-  try {
-    const res = await window.api.exportLabels(payload(), { test });
-    if (!res) { toast('Exportación cancelada.'); return null; }
-    if (mark) {
-      sheet.used = [...new Set([...(sheet.used || []), ...sheet.selected])].sort();
-      sheet.selected = sheet.slots.map((_, i) => i).filter((i) => !sheet.used.includes(i)).slice(0, 1);
-      saveSheet();
-      drawMap();
-    }
-    const tip = test || mark ? '' : ' Cuando las imprimas, pulsa «Marcar elegidas como usadas» para no repetir hueco.';
-    toast((res.path ? 'PDF guardado. Imprime al 100 % / tamaño real, sin «ajustar a la página».' : 'En el diálogo de imprimir elige «Guardar como PDF» (o tu impresora), escala 100 % / tamaño real y sin márgenes.') + tip, 'ok', 10000);
-    if (!(await window.api.smokeDir())) window.api.showInFolder(res.path);
-    return res;
-  } catch (err) {
-    toast(`No se pudo exportar: ${err.message}`, 'bad', 8000);
-    return null;
-  }
-}
-
-export async function exportLabelPng() {
-  const dpi = getPref('dpi');
-  toast(`Generando PNG a ${dpi} ppp…`, 'info', 20000);
-  try {
-    const res = await window.api.exportLabelPng({ ...payload(), dpi });
-    if (!res) { toast('Exportación cancelada.'); return null; }
-    toast(`PNG guardado (${res.width} × ${res.height} px, ${dpi} ppp).`, 'ok', 6000);
-    if (!(await window.api.smokeDir())) window.api.showInFolder(res.path);
-    return res;
-  } catch (err) {
-    toast(`No se pudo exportar el PNG: ${err.message}`, 'bad', 8000);
-    return null;
-  }
-}
-
-function presetsSection() {
+export function labelPresetsSection() {
   const host = h('div', { class: 'label-presets' });
   for (const p of LABEL_PRESETS) {
     const mini = h('div', { class: 'lp-mini' });
@@ -412,15 +238,16 @@ function presetsSection() {
     host.appendChild(b);
     // Miniatura: la pegatina con ese estilo y los datos de este disco.
     const st = { ...store.state, label: applyLabelPreset(label(), p.id) };
-    const el = renderLabel(st, store.assets, { diameter: sheet.diameter, hole: sheet.hole });
-    const inner = h('div', { style: { zoom: String(72 / (sheet.diameter * 96 / 25.4)) } });
+    const el = renderLabel(st, store.assets, { diameter: sheetConfig().diameter, hole: sheetConfig().hole });
+    const inner = h('div', { style: { zoom: String(72 / (sheetConfig().diameter * 96 / 25.4)) } });
     mini.appendChild(inner);
     requestAnimationFrame(() => mountSheet(inner, el));
   }
   return section('Estilos rápidos', host, h('p', { class: 'help', text: 'Un punto de partida: luego cambia lo que quieras abajo.' }));
 }
 
-function backgroundSection(L) {
+export function labelBackgroundSection() {
+  const L = label();
   const hasCover = !!(store.state.images.cover && store.assets[store.state.images.cover]);
   const kind = L.background;
   const photo = kind === 'cover' || kind === 'image';
@@ -442,7 +269,7 @@ function backgroundSection(L) {
     kind === 'scene' ? row('Escena', select(L.scene || 'carretera', [
       { value: 'carretera', label: 'Carretera del desierto' }, { value: 'luna-llena', label: 'Luna llena' }, { value: 'hongo', label: 'Hongo atómico' },
       { value: 'naif', label: 'Pintura naíf' }, { value: 'alambrada', label: 'Alambrada' }, { value: 'arbol-rojo', label: 'Árbol rojo' }, { value: 'ley-latina', label: 'Papel de «Ley latina»' },
-    ], (v) => setL((l) => { l.scene = v; }, { rebuild: true })), { help: 'Usa los colores de esa plantilla (cámbialos en Diseño con la plantilla elegida).' }) : null,
+    ], (v) => setL((l) => { l.scene = v; }, { rebuild: true })), { help: 'Usa los colores de esa plantilla (cámbialos en «Colores» con la plantilla elegida).' }) : null,
     kind === 'image' ? h('div', { class: 'toolbar' },
       button(L.image ? 'Cambiar imagen…' : 'Subir imagen…', async () => {
         const [f] = await pickImages();
@@ -464,7 +291,8 @@ function backgroundSection(L) {
     row('Oscurecer', opacityInput(L.dim, (v) => setL((l) => { l.dim = v; }, { key: 'label.dim' })), { help: 'Para que los textos se lean mejor sobre fotos.' }));
 }
 
-function centerSection(L) {
+export function labelRingsSection() {
+  const L = label();
   const hub = (patch, rebuild = false) => setL((l) => { Object.assign(l.hub, patch); }, { key: `label.hub.${Object.keys(patch)}`, rebuild });
   const edge = (patch, rebuild = false) => setL((l) => { Object.assign(l.edge, patch); }, { key: `label.edge.${Object.keys(patch)}`, rebuild });
   const frame = (patch, rebuild = false) => setL((l) => { Object.assign(l.frame, patch); }, { key: `label.frame.${Object.keys(patch)}`, rebuild });
@@ -494,67 +322,105 @@ function fontPick(current, onPick) {
   return fontButton(current || style.titleFont, (f) => onPick(f), {});
 }
 
-function textCard(T, i, n) {
-  const open = T.id === selected;
+const PATHS = [{ value: 'free', label: 'Recto' }, { value: 'top', label: 'Curva arriba' }, { value: 'bottom', label: 'Curva abajo' }];
+
+/** Textos de la pegatina (herramientas «Texto» y «Capas»). */
+export function labelTextsSection() {
+  const L = label();
+  const add = (over) => { setL((l) => { const t = newLabelText(over); l.texts.push(t); selected = t.id; }, { rebuild: true }); onSelect({}); };
+  return section('Textos de la pegatina',
+    h('div', { class: 'toolbar' },
+      button('Texto recto', () => add({ text: 'Texto', path: 'free', y: 30 }), { icon: 'plus', class: 'primary' }),
+      button('Texto en curva', () => add({ text: '{fecha}', path: 'top', offset: 12, size: 9 }), { icon: 'plus' })),
+    h('div', { class: 'layer-list lt-list' }, ...L.texts.map((T) => {
+      const b = h('button', { type: 'button', class: 'layer-main ghost', 'aria-pressed': String(T.id === selected) },
+        h('span', { class: 'layer-ico' }, icon(T.path === 'free' ? 'text' : 'rotate', { size: 18 })),
+        h('span', { class: 'layer-name' }, h('b', { text: T.text.split('\n')[0] || 'Texto vacío' }), h('small', { class: 'muted', text: PATHS.find((p) => p.value === T.path)?.label || '' })));
+      b.addEventListener('click', () => selectText(T.id));
+      return h('div', { class: `layer-row lt-card${T.id === selected ? ' selected' : ''}`, 'data-ltext-row': T.id }, b);
+    })),
+    L.texts.length ? null : h('p', { class: 'empty', text: 'La pegatina no lleva textos sueltos.' }),
+    h('p', { class: 'help', text: `Arrástralos en el disco: los rectos se mueven y los curvos giran alrededor. ${PLACEHOLDER_HELP}` }));
+}
+
+/** Tipografía de cada texto y de la lista, juntas (herramienta «Tipografías»). */
+export function labelFontsSection() {
+  const L = label();
+  return section('Letra de la pegatina',
+    ...L.texts.map((T) => h('div', { class: 'field wide' }, h('span', { class: 'field-label', text: T.text.split('\n')[0].slice(0, 40) || 'Texto' }), textFont(T))),
+    L.list.show ? h('div', { class: 'field wide' }, h('span', { class: 'field-label', text: 'Lista de canciones' }),
+      fontPick(L.list.font, (f) => setL((l, s) => { l.list.font = f; s.customFonts = withCustomFont(s.customFonts, f); }, { rebuild: true }))) : null);
+}
+
+const textFont = (T) => fontPick(T.font, (f) => setL((l, s) => {
+  const t = l.texts.find((x) => x.id === T.id);
+  t.font = f;
+  t.weight = fontWeights(f).reduce((a, b) => (Math.abs(b - t.weight) < Math.abs(a - t.weight) ? b : a));
+  s.customFonts = withCustomFont(s.customFonts, f);
+}, { rebuild: true }));
+
+/** Propiedades del texto elegido en la pegatina, por secciones; null si no hay. */
+export function labelTextSections() {
+  const L = label();
+  const i = L.texts.findIndex((t) => t.id === selected);
+  if (i < 0) { selected = null; return null; }
+  const T = L.texts[i];
   const arc = T.path !== 'free';
   const set = (patch, rebuild = false) => setText(T.id, patch, { rebuild });
-  const head = h('div', { class: 'lt-head' },
-    textInput(T.text, (v) => set({ text: v }), { placeholder: 'Texto o {titulo}, {artista}…' }),
-    select(T.path, [{ value: 'free', label: 'Recto' }, { value: 'top', label: 'Curva arriba' }, { value: 'bottom', label: 'Curva abajo' }], (v) => set({ path: v }, true)),
-    button(open ? '▴' : '▾', () => selectText(open ? null : T.id), { class: 'icon', title: open ? 'Cerrar' : 'Editar estilo' }));
-  const card = h('div', { class: `lt-card${open ? ' open' : ''}` }, head);
-  if (!open) return card;
-  card.append(...[
-    h('div', { class: 'font-control' },
-      h('span', { class: 'field-label', text: 'Tipografía' }),
-      h('div', { class: 'font-line' },
-        fontPick(T.font, (f) => setL((l, s) => { const t = l.texts.find((x) => x.id === T.id); t.font = f; t.weight = fontWeights(f).reduce((a, b) => (Math.abs(b - t.weight) < Math.abs(a - t.weight) ? b : a)); s.customFonts = withCustomFont(s.customFonts, f); }, { rebuild: true })),
-        select(T.weight, fontWeights(T.font || currentStyle(store.state).titleFont).map((w) => ({ value: w, label: String(w) })), (v) => set({ weight: Number(v) })))),
-    row('Tamaño', numberInput(T.size, { min: 4, max: 60, step: 0.5, unit: 'pt' }, (v) => set({ size: v }))),
-    row('Color', colorInput(T.color, (v) => set({ color: v })), { half: true }),
-    row('Opacidad', opacityInput(T.opacity ?? 1, (v) => set({ opacity: v })), { half: true }),
-    h('div', { class: 'field inline-toggles' },
-      toggle(T.uppercase, (v) => set({ uppercase: v }), 'MAYÚSCULAS'),
-      toggle(T.italic, (v) => set({ italic: v }), 'Cursiva'),
-      toggle(T.outline, (v) => set({ outline: v }, true), 'Contorno')),
-    row('Efecto', select(T.effect || 'none', [
-      { value: 'none', label: 'Ninguno' }, { value: '3d', label: '3D (relieve)' }, { value: 'long', label: 'Sombra larga' },
-      { value: 'shadow', label: 'Sombra' }, { value: 'double', label: 'Doble contorno' },
-    ], (v) => set({ effect: v }, true)), { half: true }),
-    T.effect && T.effect !== 'none' ? row('Color del efecto', colorInput(T.effectColor || '#000000', (v) => set({ effectColor: v })), { half: true }) : null,
-    T.effect && T.effect !== 'none' ? row(T.effect === 'double' ? 'Grosor' : 'Profundidad', numberInput(T.effectDepth ?? 1.5, { min: 0.2, max: 8, step: 0.1, unit: 'mm' }, (v) => set({ effectDepth: v })), { half: true }) : null,
-    T.effect && !['none', 'double'].includes(T.effect) ? row('Dirección', numberInput(T.effectAngle ?? 45, { min: 0, max: 360, step: 5, unit: '°' }, (v) => set({ effectAngle: v })), { half: true }) : null,
-    row('Resplandor (neón)', opacityInput(T.glow || 0, (v) => set({ glow: v }, (v > 0) !== ((T.glow || 0) > 0))), { half: true }),
-    T.glow > 0 ? row('Color del resplandor', colorInput(T.glowColor || '#FFFFFF', (v) => set({ glowColor: v })), { half: true }) : null,
-    T.outline ? row('Color del contorno', colorInput(T.outlineColor, (v) => set({ outlineColor: v })), { half: true }) : null,
-    T.outline ? row('Grosor del contorno', numberInput(Math.round((T.outlineWidth ?? 0.16) * 100), { min: 2, max: 40, step: 1, unit: '%' }, (v) => set({ outlineWidth: v / 100 })), { half: true }) : null,
-    row('Espaciado entre letras', numberInput(Math.round((T.spacing || 0) * 100), { min: -10, max: 80, step: 1, unit: '%' }, (v) => set({ spacing: v / 100 }))),
-    arc ? row('Distancia al borde', numberInput(T.offset ?? 4.5, { min: 0, max: 40, step: 0.5, unit: 'mm' }, (v) => set({ offset: v })), { half: true }) : null,
-    arc ? row('Girar', numberInput(T.angle || 0, { min: -180, max: 180, step: 1, unit: '°' }, (v) => set({ angle: v })), { half: true }) : null,
-    !arc ? row('Horizontal', numberInput(T.x || 0, { min: -60, max: 60, step: 0.5, unit: 'mm' }, (v) => set({ x: v })), { half: true }) : null,
-    !arc ? row('Vertical', numberInput(T.y || 0, { min: -60, max: 60, step: 0.5, unit: 'mm' }, (v) => set({ y: v })), { half: true }) : null,
-    !arc ? row('Girar', numberInput(T.angle || 0, { min: -180, max: 180, step: 1, unit: '°' }, (v) => set({ angle: v })), { half: true }) : null,
-    !arc ? row('Alineación (varias líneas)', select(T.align || 'center', [{ value: 'left', label: 'Izquierda' }, { value: 'center', label: 'Centro' }, { value: 'right', label: 'Derecha' }], (v) => set({ align: v })), { half: true }) : null,
-    h('div', { class: 'toolbar' },
-      button('Duplicar', () => setL((l) => { const copy = { ...T, id: newLabelText().id, y: (T.y || 0) + 8 }; l.texts.splice(i + 1, 0, copy); selected = copy.id; }, { rebuild: true })),
-      i > 0 ? button('Subir', () => setL((l) => { l.texts.splice(i - 1, 0, ...l.texts.splice(i, 1)); }, { rebuild: true }), { title: 'Dibujarlo por debajo de los demás' }) : null,
-      i < n - 1 ? button('Bajar', () => setL((l) => { l.texts.splice(i + 1, 0, ...l.texts.splice(i, 1)); }, { rebuild: true })) : null,
-      button('Borrar', () => { selected = null; setL((l) => { l.texts.splice(i, 1); }, { rebuild: true }); }, { class: 'danger' }))].filter(Boolean));
-  return card;
+  const flag = (key, text, title, cls) => {
+    const b = h('button', { type: 'button', class: `icon${T[key] ? ' on' : ''} ${cls}`, title, 'aria-label': title, 'aria-pressed': String(!!T[key]), text });
+    b.addEventListener('click', () => set({ [key]: !T[key] }, true));
+    return b;
+  };
+  return {
+    title: T.text.split('\n')[0] || 'Texto',
+    icon: 'text',
+    sections: [
+      propSection('Contenido', [
+        row('Texto', textArea(T.text, (v) => set({ text: v }), { rows: 2, 'data-label-text': '1', placeholder: 'Texto o {titulo}, {artista}…' }), { wide: true }),
+        row('Forma', select(T.path, PATHS, (v) => set({ path: v }, true)), { wide: true })], { icon: 'text', open: true }),
+      propSection('Tipografía', [
+        row('Letra', textFont(T), { wide: true }),
+        row('Tamaño', numberInput(T.size, { min: 4, max: 60, step: 0.5, unit: 'pt' }, (v) => set({ size: v })), { half: true }),
+        row('Grosor', select(T.weight, fontWeights(T.font || currentStyle(store.state).titleFont).map((w) => ({ value: w, label: String(w) })), (v) => set({ weight: Number(v) })), { half: true }),
+        h('div', { class: 'field half' }, h('span', { class: 'field-label', text: 'Estilo' }), h('div', { class: 'btn-seg' }, flag('italic', 'I', 'Cursiva', 'st-i'), flag('uppercase', 'AA', 'Mayúsculas', 'st-u'))),
+        !arc ? h('div', { class: 'field half' }, h('span', { class: 'field-label', text: 'Alineación' }), segButtons(T.align || 'center', [['left', 'txt-left', 'Izquierda'], ['center', 'txt-center', 'Centro'], ['right', 'txt-right', 'Derecha']], (v) => set({ align: v }, true))) : null,
+      ], { icon: 'fonts', open: true }),
+      propSection('Color', [
+        row('Texto', colorInput(T.color, (v) => set({ color: v })), { wide: true }),
+        row('Opacidad', opacityInput(T.opacity ?? 1, (v) => set({ opacity: v })), { wide: true })], { icon: 'palette', open: true }),
+      propSection('Espaciado', [
+        row('Entre letras', numberInput(Math.round((T.spacing || 0) * 100), { min: -10, max: 80, step: 1, unit: '%' }, (v) => set({ spacing: v / 100 })), { wide: true })], { icon: 'fonts' }),
+      propSection('Posición y tamaño', [
+        arc ? row('Distancia al borde', numberInput(T.offset ?? 4.5, { min: 0, max: 40, step: 0.5, unit: 'mm' }, (v) => set({ offset: v })), { wide: true }) : null,
+        !arc ? row('Horizontal', numberInput(T.x || 0, { min: -60, max: 60, step: 0.5, unit: 'mm' }, (v) => set({ x: v })), { half: true }) : null,
+        !arc ? row('Vertical', numberInput(T.y || 0, { min: -60, max: 60, step: 0.5, unit: 'mm' }, (v) => set({ y: v })), { half: true }) : null,
+        row('Girar', numberInput(T.angle || 0, { min: -180, max: 180, step: 1, unit: '°' }, (v) => set({ angle: v })), { wide: true })], { icon: 'fit' }),
+      propSection('Bordes', [
+        h('div', { class: 'field wide' }, toggle(T.outline, (v) => set({ outline: v }, true), 'Contorno')),
+        T.outline ? row('Color', colorInput(T.outlineColor, (v) => set({ outlineColor: v })), { wide: true }) : null,
+        T.outline ? row('Grosor', numberInput(Math.round((T.outlineWidth ?? 0.16) * 100), { min: 2, max: 40, step: 1, unit: '%' }, (v) => set({ outlineWidth: v / 100 })), { wide: true }) : null], { icon: 'square' }),
+      propSection('Efectos', [
+        row('Relieve y sombra', select(T.effect || 'none', [
+          { value: 'none', label: 'Ninguno' }, { value: '3d', label: '3D (relieve)' }, { value: 'long', label: 'Sombra larga' },
+          { value: 'shadow', label: 'Sombra' }, { value: 'double', label: 'Doble contorno' },
+        ], (v) => set({ effect: v }, true)), { wide: true }),
+        T.effect && T.effect !== 'none' ? row('Color del efecto', colorInput(T.effectColor || '#000000', (v) => set({ effectColor: v })), { wide: true }) : null,
+        T.effect && T.effect !== 'none' ? row(T.effect === 'double' ? 'Grosor' : 'Profundidad', numberInput(T.effectDepth ?? 1.5, { min: 0.2, max: 8, step: 0.1, unit: 'mm' }, (v) => set({ effectDepth: v })), { half: true }) : null,
+        T.effect && !['none', 'double'].includes(T.effect) ? row('Dirección', numberInput(T.effectAngle ?? 45, { min: 0, max: 360, step: 5, unit: '°' }, (v) => set({ effectAngle: v })), { half: true }) : null,
+        row('Resplandor (neón)', opacityInput(T.glow || 0, (v) => set({ glow: v }, (v > 0) !== ((T.glow || 0) > 0))), { wide: true }),
+        T.glow > 0 ? row('Color del resplandor', colorInput(T.glowColor || '#FFFFFF', (v) => set({ glowColor: v })), { wide: true }) : null], { icon: 'sun' }),
+    ],
+    actions: h('div', { class: 'insp-actions' },
+      button('Duplicar', () => { setL((l) => { const copy = { ...T, id: newLabelText().id, y: (T.y || 0) + 8 }; l.texts.splice(i + 1, 0, copy); selected = copy.id; }, { rebuild: true }); onSelect({}); }, { icon: 'copy', class: 'small' }),
+      i > 0 ? button('Atrás', () => setL((l) => { l.texts.splice(i - 1, 0, ...l.texts.splice(i, 1)); }, { rebuild: true }), { icon: 'down', class: 'small', title: 'Dibujarlo por debajo de los demás' }) : null,
+      i < L.texts.length - 1 ? button('Delante', () => setL((l) => { l.texts.splice(i + 1, 0, ...l.texts.splice(i, 1)); }, { rebuild: true }), { icon: 'up', class: 'small' }) : null,
+      button('Borrar', () => { setL((l) => { l.texts.splice(i, 1); }, { rebuild: true }); selectText(null); }, { icon: 'x', class: 'small danger' })),
+  };
 }
 
-function textsSection(L) {
-  const add = (over) => setL((l) => { const t = newLabelText(over); l.texts.push(t); selected = t.id; }, { rebuild: true });
-  return section('Textos',
-    h('p', { class: 'help', text: 'Arrastra los textos en la vista previa: los rectos se mueven y los curvos giran alrededor del disco.' }),
-    ...L.texts.map((t, i) => textCard(t, i, L.texts.length)),
-    h('div', { class: 'toolbar' },
-      button('+ Texto recto', () => add({ text: 'Texto', path: 'free', y: 30 })),
-      button('+ Texto en curva', () => add({ text: '{fecha}', path: 'top', offset: 12, size: 9 }))),
-    h('p', { class: 'help', text: PLACEHOLDER_HELP }));
-}
-
-function listSection(L) {
+export function labelListSection() {
+  const L = label();
   const Ls = L.list;
   const set = (patch, rebuild = false) => setL((l) => { Object.assign(l.list, patch); }, { key: `label.list.${Object.keys(patch)}`, rebuild });
   return section('Lista de canciones',
@@ -568,120 +434,11 @@ function listSection(L) {
       h('span', { class: 'field-label', text: 'Tipografía' }),
       h('div', { class: 'font-line' },
         fontPick(Ls.font, (f) => setL((l, s) => { l.list.font = f; s.customFonts = withCustomFont(s.customFonts, f); }, { rebuild: true })),
-        select(Ls.weight, fontWeights(Ls.font || currentStyle(store.state).titleFont).map((w) => ({ value: w, label: String(w) })), (v) => set({ weight: Number(v) })))) : null,
+        nameControls(select(Ls.weight, fontWeights(Ls.font || currentStyle(store.state).titleFont).map((w) => ({ value: w, label: String(w) })), (v) => set({ weight: Number(v) })), 'Grosor de la letra'))) : null,
     Ls.show ? row('Tamaño máximo', numberInput(Ls.size, { min: 3, max: 10, step: 0.1, unit: 'pt' }, (v) => set({ size: v })), { help: 'Si no caben, se hacen más pequeñas solas.' }) : null,
     Ls.show ? row('Color', colorInput(Ls.color, (v) => set({ color: v }))) : null,
     Ls.show ? h('div', { class: 'field inline-toggles' },
       toggle(Ls.durations, (v) => set({ durations: v }), 'Duraciones'),
       toggle(Ls.outline, (v) => set({ outline: v }, true), 'Contorno')) : null,
     Ls.show && Ls.outline ? row('Color del contorno', colorInput(Ls.outlineColor, (v) => set({ outlineColor: v }))) : null);
-}
-
-/** Instrucciones paso a paso para meter la hoja de pegatinas en la impresora. */
-function feedManual() {
-  // Cada paso: [pictograma | null, texto]. Los pictogramas son personas
-  // haciendo cada cosa, para entenderlo de un vistazo.
-  const step = (title, ...items) => [h('h4', { text: title }), h('ol', { class: 'picto-steps' },
-    ...items.map(([pic, t]) => h('li', { class: pic ? 'has-picto' : '' }, pic ? pictogram(pic, t) : null, h('span', { text: t }))))];
-  return h('details', { class: 'label-howto feed-manual' },
-    h('summary', { text: 'Cómo meter la hoja en la impresora (léelo la primera vez)' }),
-    ...step('1. Averigua por qué cara imprime tu impresora (sólo una vez)',
-      ['marcar', 'Coge un folio normal y haz una cruz a lápiz cerca de un borde.'],
-      ['meter', 'Mételo con la cruz hacia arriba y el borde de la cruz entrando primero.'],
-      ['imprimir', 'Imprime la «Hoja de prueba» (abajo).'],
-      [null, 'Si lo impreso sale en la cara de la cruz, tu impresora imprime la cara de arriba: las pegatinas irán hacia arriba. Si sale en la otra cara, imprime la de abajo: las pegatinas irán hacia abajo. La flecha «▲ ARRIBA» sale en el borde que entró primero.']),
-    ...step('2. Comprueba que cae en su sitio',
-      ['contraluz', 'Pon la hoja de prueba encima de la de pegatinas, contra una ventana, con los bordes bien juntos. Los círculos tienen que caer justo encima de las pegatinas.'],
-      [null, 'Si se van unos milímetros, corrígelo en «Calibración de la impresora».']),
-    ...step('3. Imprime',
-      ['arriba', 'Pon la hoja como en el dibujo (la pegatina 1 arriba a la derecha) y escribe «ARRIBA» a lápiz en ese margen.'],
-      ['guias', 'Métela con las pegatinas hacia la cara que imprime y el borde de ARRIBA primero. Ajusta las guías para que no entre torcida.'],
-      ['usadas', 'Al terminar, pulsa «Marcar elegidas como usadas».'],
-      [null, 'Si tu impresora tiene tipo de papel, elige «etiquetas» o «papel grueso».']),
-    ...step('4. Vuelve a usar una hoja empezada',
-      ['pegatinas', 'Métela igual que la primera vez y deja «Normal»: la app ya sabe qué pegatinas quedan y no imprime donde ya no hay.'],
-      [null, 'Sólo si la metes al revés (el borde de ARRIBA entra el último), elige «Girada 180°».']));
-}
-
-export function renderLabelPanel(root) {
-  const L = label();
-  if (selected && !L.texts.some((t) => t.id === selected)) selected = null;
-  panelRoot = root;
-  root.replaceChildren();
-
-  root.appendChild(section('Pegatina del CD',
-    h('p', { class: 'help', text: 'Se edita en la vista previa: pincha un texto para moverlo, girarlo o cambiar su tamaño.' }),
-    h('details', { class: 'label-howto' },
-      h('summary', { text: 'Cómo mover los textos' }),
-      h('ul', {},
-        h('li', { text: 'Rectos: arrástralos. El tirador de abajo a la derecha cambia el tamaño y el de arriba los gira.' }),
-        h('li', { text: 'En curva: arrastra alrededor del disco para girarlos, y hacia dentro o fuera para separarlos del borde.' }),
-        h('li', { text: 'Con teclado: flechas para mover (Mayús, más rápido), + y − o la rueda para el tamaño, doble clic para escribir, Supr para borrar.' })))));
-  root.appendChild(presetsSection());
-  root.appendChild(backgroundSection(L));
-  root.appendChild(textsSection(L));
-  root.appendChild(listSection(L));
-  root.appendChild(centerSection(L));
-
-  // ------------------------------------------------------------ hoja
-  mapHost = h('div', { class: 'label-map-host' });
-  const redrawAll = () => { saveSheet(); drawMap(); refreshLabelPreview(); };
-  const num = (value, opts, fn) => numberInput(value, opts, (v) => { fn(v); redrawAll(); });
-  root.appendChild(section('Hoja de pegatinas',
-    row('Formato', select(sheet.sheetId, LABEL_SHEETS.map((s) => ({ value: s.id, label: s.name })), (v) => {
-      sheet = defaultSheetConfig(v);
-      saveSheet();
-      renderLabelPanel(root);
-      refreshLabelPreview();
-    })),
-    mapHost,
-    h('div', { class: 'toolbar' },
-      button('Todas las libres', () => { sheet.selected = sheet.slots.map((_, i) => i).filter((i) => !(sheet.used || []).includes(i)); saveSheet(); drawMap(); }),
-      button('Ninguna', () => { sheet.selected = []; saveSheet(); drawMap(); }),
-      button('Marcar elegidas como usadas', () => {
-        if (!sheet.selected.length) { toast('Elige primero las pegatinas que ya has impreso.', 'warn'); return; }
-        sheet.used = [...new Set([...(sheet.used || []), ...sheet.selected])].sort();
-        sheet.selected = [];
-        saveSheet();
-        drawMap();
-        toast('Marcadas como usadas: la próxima vez no se imprimirá en ellas.', 'ok');
-      }, { title: 'Después de imprimir, para recordar qué pegatinas de la hoja ya has gastado' }),
-      button('Hoja nueva', () => { sheet.used = []; saveSheet(); drawMap(); }, { title: 'Vuelve a dejar todas las pegatinas libres' })),
-    feedManual(),
-    row('Cómo meterás la hoja en la impresora', select(sheet.rotated ? 'rotated' : 'normal', [
-      { value: 'normal', label: 'Normal: el borde de ARRIBA de la hoja entra primero' },
-      { value: 'rotated', label: 'Girada 180°: el borde de ARRIBA entra el último' },
-    ], (v) => { sheet.rotated = v === 'rotated'; saveSheet(); drawMap(); }), { help: 'Lo de arriba es el borde de la pegatina 1 (como en el dibujo). «Girada» es sólo si le das la vuelta a la hoja: si la metes igual que la primera vez, deja «Normal» aunque esté empezada.' }),
-    h('div', { class: 'field' }, h('span', { class: 'field-label', text: 'Tu impresora…' }), faceHost = h('div', {}),
-      h('small', { class: 'help', text: 'Se averigua una vez (paso 1 del manual). Con esto, el dibujo te dice exactamente cómo meter la hoja.' })),
-    h('div', { class: 'feed-live' }, h('span', { class: 'field-label', text: 'Cómo meter la hoja ahora' }), feedHost = h('div', { class: 'feed-pic' })),
-    h('div', { class: 'field' }, toggle(sheet.marks !== false, (v) => { sheet.marks = v; saveSheet(); }, 'Imprimir la flecha y los números de las pegatinas')),
-    h('details', { class: 'label-measures' },
-      h('summary', { text: 'Medidas de la hoja (por si tu marca es distinta)' }),
-      h('p', { class: 'help', text: 'Mide con una regla tu hoja: el diámetro de la pegatina, el del agujero y dónde está el centro de cada disco (desde el borde izquierdo y desde arriba).' }),
-      row('Diámetro de la pegatina', num(sheet.diameter, { min: 80, max: 125, step: 0.5, unit: 'mm' }, (v) => { sheet.diameter = v; })),
-      row('Diámetro del agujero', num(sheet.hole, { min: 0, max: 46, step: 0.5, unit: 'mm' }, (v) => { sheet.hole = v; })),
-      ...sheet.slots.flatMap((s, i) => [
-        row(`Centro ${i + 1}: desde la izquierda`, num(s.x, { min: 0, max: sheet.page.w, step: 0.5, unit: 'mm' }, (v) => { s.x = v; }), { half: true }),
-        row(`Centro ${i + 1}: desde arriba`, num(s.y, { min: 0, max: sheet.page.h, step: 0.5, unit: 'mm' }, (v) => { s.y = v; }), { half: true }),
-      ])),
-    h('details', { class: 'label-measures' },
-      h('summary', { text: 'Calibración de la impresora' }),
-      h('p', { class: 'help', text: 'Si al imprimir la hoja de prueba todo sale movido unos milímetros, corrígelo aquí (positivo = a la derecha / hacia abajo).' }),
-      row('Mover en horizontal', num(sheet.offsetX, { min: -10, max: 10, step: 0.25, unit: 'mm' }, (v) => { sheet.offsetX = v; }), { half: true }),
-      row('Mover en vertical', num(sheet.offsetY, { min: -10, max: 10, step: 0.25, unit: 'mm' }, (v) => { sheet.offsetY = v; }), { half: true }),
-      row('Sangrado', num(sheet.bleed, { min: 0, max: 3, step: 0.25, unit: 'mm' }, (v) => { sheet.bleed = v; }),
-        { help: 'El diseño se imprime un poco más grande que la pegatina (y el agujero un poco más pequeño) para que no queden bordes blancos si la impresora se desvía.' }))));
-
-  root.appendChild(section('Imprimir pegatinas',
-    h('div', { class: 'print-box' },
-      h('b', { text: '⚠ Imprimir al 100 % / tamaño real' }),
-      h('p', { text: 'La primera vez, imprime la hoja de prueba en papel normal y ponla sobre la hoja de pegatinas a contraluz para comprobar que coinciden.' })),
-    h('div', { class: 'toolbar' },
-      button('Exportar PDF de pegatinas…', () => exportLabelsPdf(false), { class: 'primary' }),
-      button('Hoja de prueba…', () => exportLabelsPdf(true)),
-      button(`PNG de la pegatina (${getPref('dpi')} ppp)…`, exportLabelPng))));
-
-  drawMap();
-  refreshLabelPreview();
 }

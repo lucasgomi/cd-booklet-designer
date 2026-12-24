@@ -1,8 +1,9 @@
-// Pestaña «Imágenes»: fondo de cabecera y stickers PNG.
+// Herramienta «Imágenes»: portada, fondo, fotos y stickers PNG.
 import { store, commit, addAsset } from '../store.js';
-import { h, section, row, button, toggle, numberInput, opacityInput, pickImages, imageSize, toast } from '../ui.js';
+import { h, section, propSection, row, button, toggle, numberInput, opacityInput, pickImages, imageSize, toast } from '../ui.js';
 import { newId } from '../../shared/tracklist.js';
 import { getTemplate } from '../../shared/templates/index.js';
+import { coverSection } from './booklet.js';
 
 let selectedSticker = null;
 export const getSelectedSticker = () => selectedSticker;
@@ -36,7 +37,6 @@ export async function addStickerFiles(files) {
 }
 
 function stickerCard(st, i) {
-  const set = (key, opts = {}) => (v) => commit((s) => { s.images.stickers[i][key] = v; }, { key: `st.${st.id}.${key}`, ...opts });
   const selected = selectedSticker === st.id;
   const card = h('div', { class: `sticker-card${selected ? ' selected' : ''}` },
     h('div', { class: 'sticker-head' },
@@ -54,27 +54,40 @@ function stickerCard(st, i) {
     selectedSticker = st.id;
     commit(() => {}, { rebuild: 'images' });
   });
-  if (selected) {
-    card.appendChild(h('div', { class: 'fields' },
-      row('Posición X', numberInput(+st.x.toFixed(1), { min: -20, max: 260, step: 0.5, unit: 'mm' }, set('x')), { half: true }),
-      row('Posición Y', numberInput(+st.y.toFixed(1), { min: -20, max: 140, step: 0.5, unit: 'mm' }, set('y')), { half: true }),
-      row('Ancho', numberInput(+st.w.toFixed(1), { min: 2, max: 240, step: 0.5, unit: 'mm' }, set('w'))),
-      row('Rotación', numberInput(Math.round(st.rot), { min: -180, max: 180, step: 1, unit: '°' }, set('rot'))),
-      row('Opacidad', opacityInput(st.opacity ?? 1, set('opacity'))),
-      h('div', { class: 'field' }, toggle(st.shadow, set('shadow', { rebuild: 'images' }), 'Sombra')),
-      st.shadow ? row('Desenfoque de la sombra', numberInput(st.shadowBlur ?? 1.2, { min: 0, max: 6, step: 0.1, unit: 'mm' }, set('shadowBlur'))) : null,
-      st.shadow ? row('Intensidad de la sombra', opacityInput(st.shadowOpacity ?? 0.35, set('shadowOpacity'))) : null,
-      h('div', { class: 'field' }, toggle(st.flip, set('flip'), 'Voltear horizontalmente'))));
-  }
   return card;
+}
+
+/** Propiedades del sticker elegido (inspector); null si no hay ninguno. */
+export function stickerSections() {
+  const i = store.state.images.stickers.findIndex((x) => x.id === selectedSticker);
+  if (i < 0) return null;
+  const st = store.state.images.stickers[i];
+  const set = (key, opts = {}) => (v) => commit((s) => { s.images.stickers[i][key] = v; }, { key: `st.${st.id}.${key}`, ...opts });
+  return {
+    title: st.name || `Sticker ${i + 1}`,
+    icon: 'sticker',
+    sections: [
+      propSection('Posición y tamaño', [
+        row('X', numberInput(+st.x.toFixed(1), { min: -20, max: 260, step: 0.5, unit: 'mm' }, set('x')), { half: true }),
+        row('Y', numberInput(+st.y.toFixed(1), { min: -20, max: 140, step: 0.5, unit: 'mm' }, set('y')), { half: true }),
+        row('Ancho', numberInput(+st.w.toFixed(1), { min: 2, max: 240, step: 0.5, unit: 'mm' }, set('w')), { half: true }),
+        row('Giro', numberInput(Math.round(st.rot), { min: -180, max: 180, step: 1, unit: '°' }, set('rot')), { half: true }),
+        h('div', { class: 'field wide' }, toggle(st.flip, set('flip'), 'Voltear en horizontal'))], { icon: 'fit', open: true, id: 'st.pos' }),
+      propSection('Opacidad', [row('Opacidad', opacityInput(st.opacity ?? 1, set('opacity')), { wide: true })], { icon: 'eye', open: true, id: 'st.op' }),
+      propSection('Efectos', [
+        h('div', { class: 'field wide' }, toggle(st.shadow, set('shadow', { rebuild: 'images' }), 'Sombra')),
+        st.shadow ? row('Desenfoque', numberInput(st.shadowBlur ?? 1.2, { min: 0, max: 6, step: 0.1, unit: 'mm' }, set('shadowBlur')), { wide: true }) : null,
+        st.shadow ? row('Intensidad', opacityInput(st.shadowOpacity ?? 0.35, set('shadowOpacity')), { wide: true }) : null], { icon: 'sun', open: true, id: 'st.fx' })],
+    actions: h('div', { class: 'insp-actions' }, button('Quitar sticker', () => commit((s) => { s.images.stickers.splice(i, 1); }, { rebuild: 'images' }), { icon: 'x', class: 'small danger' })),
+  };
 }
 
 export function renderImagesPanel(root) {
   const { state, assets } = store;
   const tplName = getTemplate(state.templateId).id === 'ticket' ? 'Fondo detrás del ticket' : 'Fondo de la cabecera';
-  root.replaceChildren();
+  root.replaceChildren(coverSection());
   root.appendChild(section('Imagen de fondo',
-    h('p', { class: 'help', text: `${tplName}. Se recorta para cubrir el área; el encuadre y el zoom se ajustan en «Diseño».` }),
+    h('p', { class: 'help', text: `${tplName}. Se recorta para cubrir el área; el encuadre y el zoom se ajustan en «Propiedades».` }),
     h('div', { class: 'image-pick' }, thumb(assets[state.images.background]),
       h('div', { class: 'toolbar col' },
         button(state.images.background ? 'Cambiar imagen…' : 'Subir imagen…', async () => {
@@ -90,7 +103,7 @@ export function renderImagesPanel(root) {
 
   root.appendChild(section('Stickers (PNG con transparencia)',
     h('p', { class: 'help', text: 'Colócalos libremente: arrastra para mover, esquina inferior derecha para escalar, círculo superior para rotar. Supr borra el seleccionado; las flechas lo mueven 0,5 mm (con Mayús, 5 mm).' }),
-    h('div', { class: 'toolbar' }, button('Añadir stickers…', addStickers, { class: 'primary', icon: 'plus' })),
+    h('div', { class: 'toolbar' }, button('Añadir stickers…', addStickers, { icon: 'plus' })),
     ...state.images.stickers.map((st, i) => stickerCard(st, i)).reverse()));
 }
 
@@ -119,9 +132,9 @@ function photosSection() {
     });
   }
   return section('Fotos para collages',
-    h('p', { class: 'help', text: 'Las plantillas de «Collage» las reparten solas; en «Diseño» eliges cuántas se ven y cómo. Arrastra para cambiar el orden.' }),
+    h('p', { class: 'help', text: 'Las plantillas de «Collage» las reparten solas; en «Propiedades» eliges cuántas se ven y cómo. Arrastra para cambiar el orden.' }),
     photos.length ? grid : h('div', { class: 'empty', text: 'Todavía no hay fotos. Sube unas cuantas (sirven las del móvil).' }),
     h('div', { class: 'toolbar' },
-      button('Añadir fotos…', add, { class: photos.length ? '' : 'primary', icon: 'images' }),
+      button('Añadir fotos…', add, { icon: 'images' }),
       photos.length ? button('Quitar todas', () => commit((s) => { s.images.photos = []; }, { rebuild: 'images' }), { class: 'danger' }) : null));
 }

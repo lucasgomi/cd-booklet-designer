@@ -13,6 +13,9 @@ import { layoutDiscs, encodeWav, wavNames, m3u, clock, decodeAiff, SONG_TOOLS, C
 import { TITLE_TOOLS, makeTrack, newId } from '../../shared/tracklist.js';
 import { openPlaylistDialog } from '../playlist-dialog.js';
 import { openBurnDialog, burnSupport } from '../burn-dialog.js';
+import { icon } from '../icons.js';
+import { artSlot } from '../art.js';
+import { initPlayer, transport, play, toggle as playPause, playing, currentSong, onPlayer, forgetMissing } from '../player.js';
 
 const AUDIO_RE = /\.(wav|mp3|flac|m4a|aac|ogg|oga|opus|aiff?|webm|weba|mp4)$/i;
 const FIELDS = [['title', 'Título'], ['artist', 'Artista'], ['album', 'Álbum'], ['albumArtist', 'Artista del álbum'], ['year', 'Año'], ['genre', 'Género']];
@@ -30,12 +33,31 @@ let toolsEl = null;
 let detailEl = null;
 let progressEl = null;
 let opts = {};
-let playerUrl = null;
+let playerEl = null;
+let logEl = null;
+let sideTab = 'data'; // derecha: 'data' (datos de lo elegido) o 'log' (registro)
 const mobile = window.matchMedia('(max-width: 820px)');
 
 const byId = () => new Map(S.songs.map((s) => [s.id, s]));
 const selected = () => S.songs.filter((s) => S.sel.has(s.id));
 const common = (songs, k) => { const v = songs.map((s) => s.tags[k]).filter(Boolean); return v.length === songs.length && v.every((x) => x === v[0]) ? v[0] : ''; };
+
+// ------------------------------------------------------------- registro
+
+const LOG = [];
+/** Apunta lo que se ha hecho de verdad (leer, convertir, grabar), con la hora. */
+function log(level, text) {
+  LOG.push({ time: new Date(), level, text });
+  if (LOG.length > 300) LOG.shift();
+  renderLog();
+}
+function renderLog() {
+  if (!logEl) return;
+  logEl.replaceChildren(LOG.length
+    ? h('ol', { class: 'burn-log' }, ...LOG.map((x) => h('li', { class: x.level }, h('time', { text: x.time.toLocaleTimeString('es-ES') }), h('span', { text: x.text }))))
+    : h('p', { class: 'muted', text: 'Aquí se apunta lo que se lee, se convierte y se graba, con la hora y los fallos.' }));
+  logEl.scrollTop = logEl.scrollHeight;
+}
 
 // ------------------------------------------------------------ leer audios
 
@@ -102,6 +124,8 @@ export async function addBurnFiles(list) {
   }));
   refresh();
   const missing = songs.filter((s) => s.duration == null).length;
+  log('ok', `${songs.length} canci${songs.length === 1 ? 'ón leída' : 'ones leídas'}.`);
+  for (const s of songs.filter((x) => x.error || x.duration == null)) log('warn', `${s.name}: no se puede leer su duración.`);
   const other = list.length - audios.length;
   toast([
     `${songs.length} canci${songs.length === 1 ? 'ón añadida' : 'ones añadidas'}.`,
@@ -181,18 +205,27 @@ function markDuplicates() {
   }
 }
 
-function rowEl(s, num, over) {
+function rowEl(s, num, over, end = 0) {
   const sel = S.sel.has(s.id);
   const sub = [s.tags.artist, s.tags.album].filter(Boolean).join(' · ');
-  return h('div', { class: `burn-row${sel ? ' sel' : ''}${over ? ' over' : ''}`, 'data-id': s.id },
+  return h('div', { class: `burn-row${sel ? ' sel' : ''}${over ? ' over' : ''}${currentSong() === s ? ` now${playing() ? ' playing' : ''}` : ''}`, 'data-id': s.id },
     h('span', { class: 'drag', text: '⋮⋮', title: 'Arrastra para cambiar el orden' }),
     h('input', { type: 'checkbox', checked: sel, 'aria-label': `Elegir ${s.tags.title}` }),
-    h('span', { class: 'n', text: String(num) }),
+    playBtn(s, num),
     h('span', { class: 't' }, h('b', { text: s.tags.title || '(sin título)' }), h('small', { text: sub || s.rel })),
     over ? h('em', { class: 'tag bad', text: 'no entra' }) : null,
     s.dup ? h('em', { class: 'tag warn', text: 'repetida', title: 'Hay otra con el mismo título y artista' }) : null,
     s.error ? h('em', { class: 'tag bad', text: 'no se lee' }) : null,
-    h('span', { class: 'd', text: s.duration == null ? (s.loading ? '…' : '?') : clock(s.duration) }));
+    h('span', { class: 'd', text: s.duration == null ? (s.loading ? '…' : '?') : clock(s.duration) }),
+    h('span', { class: 'acc', text: s.duration == null ? '' : clock(end), title: 'Por dónde va el CD al acabar esta canción' }));
+}
+
+/** Número de pista: al pasar por encima o al sonar, es el botón de reproducir. */
+function playBtn(s, num) {
+  const on = currentSong() === s && playing();
+  const b = h('button', { type: 'button', class: 'n', 'aria-label': `${on ? 'Pausar' : 'Oír'} ${s.tags.title || s.name}` }, h('span', { text: String(num) }), icon(on ? 'pause' : 'play', { size: 15 }));
+  b.addEventListener('click', (e) => { e.stopPropagation(); if (currentSong() === s) playPause(); else play(s); });
+  return b;
 }
 
 function renderList() {
@@ -204,9 +237,10 @@ function renderList() {
   listEl.replaceChildren();
   if (!S.songs.length) {
     listEl.append(h('div', { class: 'burn-empty' },
-      h('p', { text: 'Elige la carpeta donde tienes las canciones descargadas: se buscan también en todas sus subcarpetas.' }),
-      button('Elegir carpeta…', pickFolder, { class: 'primary', icon: 'folder' }),
-      h('p', { class: 'muted', text: 'O arrastra aquí carpetas o archivos de audio.' })));
+      artSlot('empty.burn', { fallback: icon('tracks', { size: 44 }), cls: 'burn-empty-art' }),
+      h('b', { text: 'Trae tus canciones' }),
+      h('p', { text: 'Arrastra aquí carpetas o archivos, o elígelos. Se miran también las subcarpetas.' }),
+      h('div', { class: 'btn-row' }, button('Elegir carpeta…', pickFolder, { class: 'primary', icon: 'folder' }), button('Elegir archivos…', pickFiles, { icon: 'plus' }))));
     renderTools(discs);
     return;
   }
@@ -222,10 +256,22 @@ function renderList() {
       h('span', { class: left < 0 ? 'bad' : 'ok', text: left < 0 ? `se pasa ${clock(-left)}` : `quedan ${clock(left)}` }),
       movable ? button('✕', () => { S.breaks.delete(d.items[0].id); refresh(); }, { class: 'icon', title: 'Juntar con el CD anterior' }) : null,
       h('div', { class: 'burn-bar' }, h('i', { style: { width: `${Math.min(100, (d.total / limit) * 100)}%` } }))));
-    d.items.forEach((it, k) => listEl.append(rowEl(map.get(it.id), k + 1, it.over)));
+    d.items.forEach((it, k) => listEl.append(rowEl(map.get(it.id), k + 1, it.over, it.end)));
   });
   listEl.scrollTop = top;
   renderTools(discs);
+}
+
+/** Marca la que suena sin rehacer la lista. */
+function markPlaying() {
+  const map = byId();
+  listEl?.querySelectorAll('.burn-row').forEach((r) => {
+    const s = map.get(r.dataset.id);
+    const now = currentSong() === s;
+    r.classList.toggle('now', now);
+    r.classList.toggle('playing', now && playing());
+    r.querySelector('button.n .ico')?.replaceWith(icon(now && playing() ? 'pause' : 'play', { size: 15 }));
+  });
 }
 
 let listTimer = 0;
@@ -283,7 +329,7 @@ function sortSongs(kind) {
 
 function onListClick(e) {
   const rowNode = e.target.closest('.burn-row');
-  if (!rowNode || e.target.closest('.drag')) return;
+  if (!rowNode || e.target.closest('.drag, button')) return;
   const id = rowNode.dataset.id;
   const ids = S.songs.map((s) => s.id);
   if (e.target.matches('input[type=checkbox]')) {
@@ -309,6 +355,10 @@ function onListKey(e) {
     e.preventDefault();
     S.sel = new Set(S.songs.map((s) => s.id));
     refresh();
+  } else if (e.key === ' ' && !e.target.matches('input, button')) {
+    e.preventDefault();
+    const s = byId().get(S.anchor);
+    if (s && s !== currentSong()) play(s); else playPause();
   } else if ((e.key === 'Delete' || e.key === 'Backspace') && S.sel.size) {
     e.preventDefault();
     removeSelected();
@@ -383,12 +433,27 @@ function onSortEnd(e) {
 
 // --------------------------------------------------------- datos (detalle)
 
+/** Lo que hay en cada CD: pistas, duración, lo que queda y lo que ocupa. */
+function discInfo() {
+  const limit = prefs.limit * 60;
+  return computeDiscs().flatMap((d, i) => {
+    const left = limit - d.total;
+    const info = h('dl', { class: 'burn-info' });
+    const add = (k, v, cls) => info.append(h('dt', { text: k }), h('dd', { text: v, class: cls || null }));
+    add('Pistas', String(d.items.length));
+    add('Duración', `${clock(d.total)} con las pausas`);
+    add(left < 0 ? 'Se pasa' : 'Libre', clock(Math.abs(left)), left < 0 ? 'bad' : 'ok');
+    add('Tamaño en WAV', `${Math.round(d.items.reduce((t, it) => t + it.duration, 0) * CD_RATE * 4 / 1048576)} MB`);
+    return [h('h3', { text: `CD ${i + 1}` }), info];
+  });
+}
+
 function renderDetail() {
   if (!detailEl) return;
-  if (playerUrl) { URL.revokeObjectURL(playerUrl); playerUrl = null; }
   const sel = selected();
   detailEl.replaceChildren();
   if (!sel.length) {
+    if (S.songs.length) detailEl.append(...discInfo());
     detailEl.append(h('h3', { text: 'Datos de la canción' }), h('p', { class: 'muted', text: S.songs.length
       ? 'Pincha una canción para ver y cambiar sus datos. Para elegir varias: Ctrl + clic (de una en una), Mayús + clic (un tramo) o marca sus casillas. Lo que cambies se aplica a todas las elegidas.'
       : 'Aquí verás los datos de la canción que elijas (título, artista, álbum…) y podrás cambiarlos, también de muchas a la vez.' }));
@@ -423,11 +488,11 @@ function renderDetail() {
     tool('Tipo Título', (x) => ({ title: TITLE_TOOLS.title(x.title || '') }), 'Mayúscula al principio de cada palabra'),
     tool('Quitar «feat.»', (x) => ({ title: TITLE_TOOLS.noFeat(x.title || '') })),
     tool('Intercambiar título y artista', SONG_TOOLS.swap),
-    tool('↺ Volver a lo del archivo', 'reset', 'Deshace los cambios de los datos')));
+    tool('Volver a lo del archivo', 'reset', 'Deshace los cambios de los datos')));
 
   detailEl.append(h('h4', { text: 'Orden' }), h('div', { class: 'btn-row wrap' },
-    button('⤒ Al principio', () => move('top')), button('↑ Subir', () => move('up'), { title: 'Alt + ↑' }),
-    button('↓ Bajar', () => move('down'), { title: 'Alt + ↓' }), button('⤓ Al final', () => move('bottom')),
+    button('Al principio', () => move('top'), { icon: 'al-top' }), button('Subir', () => move('up'), { icon: 'up', title: 'Alt + ↑' }),
+    button('Bajar', () => move('down'), { icon: 'down', title: 'Alt + ↓' }), button('Al final', () => move('bottom'), { icon: 'al-bottom' }),
     button('Empezar un CD aquí', () => {
       computeDiscs();
       prefs.auto = false;
@@ -454,8 +519,7 @@ function renderDetail() {
   detailEl.append(h('h4', { text: 'Archivo' }), info);
   if (!many) {
     const s = sel[0];
-    playerUrl = URL.createObjectURL(s.file);
-    detailEl.append(h('audio', { controls: true, preload: 'none', src: playerUrl, class: 'burn-player' }));
+    detailEl.append(h('div', { class: 'btn-row' }, button('Oír la canción', () => play(s), { icon: 'play' })));
     if (s.picture) {
       const url = URL.createObjectURL(s.picture);
       const img = h('img', { class: 'burn-cover', src: url, alt: 'Carátula del archivo' });
@@ -485,17 +549,18 @@ function renderOptions() {
   progressEl = h('div', { class: 'burn-progress', hidden: !S.busy }, h('progress', { max: 1, value: 0 }), h('span', { class: 'muted' }),
     button('Cancelar', () => { S.cancel = true; }));
   const setPref = (k, v) => { prefs[k] = v; savePrefs(); refresh(); renderOptions(); };
-  root.replaceChildren(
+  const top = root.querySelector('.burn-side-body')?.scrollTop || 0;
+  const bodyEl = h('div', { class: 'burn-side-body' }, ...[
     h('div', { hidden: true }, Object.assign(pickInput(true), { id: 'burn-folder-input' }), Object.assign(pickInput(false), { id: 'burn-files-input' })),
-    section('Canciones',
-      h('div', { class: 'btn-row wrap' }, button('Elegir carpeta…', pickFolder, { class: 'primary', icon: 'folder' }), button('Añadir archivos…', pickFiles, { icon: 'plus' })),
-      h('p', { class: 'help', text: 'Busca los audios en la carpeta y en todas sus subcarpetas: MP3, M4A, FLAC, OGG, Opus, WAV… También puedes arrastrar carpetas o archivos a la lista.' }),
-      S.songs.length > 1 ? button('Ordenar como una playlist…', sortByPlaylistDialog, { icon: 'link', title: 'Pega el enlace de una lista de Spotify, Deezer, Tidal o YouTube y ordeno los archivos igual' }) : null,
+    section('Añadir canciones',
+      h('div', { class: 'burn-add' }, button('Carpeta…', pickFolder, { icon: 'folder', title: 'Añade los audios de una carpeta y sus subcarpetas' }), button('Archivos…', pickFiles, { icon: 'plus' })),
+      h('p', { class: 'help', text: 'MP3, M4A, FLAC, OGG, Opus, AIFF o WAV. También puedes arrastrarlos a la lista.' }),
+      S.songs.length > 1 ? button('Ordenar como una playlist…', sortByPlaylistDialog, { icon: 'link', class: 'wide-btn', title: 'Pega el enlace de una lista de Spotify, Deezer, Tidal o YouTube y ordeno los archivos igual' }) : null,
       summaryEl,
       S.songs.length ? button('Vaciar la lista', () => {
         if (!confirm('¿Quitar todas las canciones de la lista? (Los archivos no se borran.)')) return;
         S.songs = []; S.sel.clear(); S.breaks.clear(); refresh(); renderOptions();
-      }) : null),
+      }, { class: 'danger ghost wide-btn' }) : null),
     section('Discos',
       row('Tamaño del CD', select(prefs.limit, [{ value: 80, label: '80 min (700 MB), el normal' }, { value: 74, label: '74 min (650 MB)' }], (v) => setPref('limit', Number(v)))),
       row('Pausa entre canciones', select(prefs.gap, [{ value: 2, label: '2 segundos (lo normal)' }, { value: 0, label: 'Sin pausa' }, { value: 1, label: '1 segundo' }, { value: 3, label: '3 segundos' }], (v) => setPref('gap', Number(v))),
@@ -506,13 +571,16 @@ function renderOptions() {
     section('Guardar en WAV',
       row('Nombre de los archivos', select(prefs.withArtist ? 'artist' : 'title', [{ value: 'title', label: 'Título.wav' }, { value: 'artist', label: 'Artista - Título.wav' }], (v) => setPref('withArtist', v === 'artist'))),
       toggle(prefs.numbered, (v) => setPref('numbered', v), 'Número delante (01 - …)'),
-      h('p', { class: 'help', text: `WAV de CD (44,1 kHz, 16 bits, estéreo) con título, artista, álbum y número de pista dentro.${discs.length > 1 ? ' Una carpeta por CD.' : ''} Cada CD lleva su lista «Lista en orden.m3u8»: en CDBurnerXP elige «Disco de audio» y arrastra esa lista abajo, a las pistas. Entran en este orden.` }),
-      button('Convertir y guardar…', convert, { class: 'primary', icon: 'save', disabled: !S.songs.length || S.busy }),
-      progressEl),
+      h('p', { class: 'help', text: `WAV de CD (44,1 kHz, 16 bits, estéreo) con título, artista, álbum y número de pista dentro.${discs.length > 1 ? ' Una carpeta por CD.' : ''} Cada CD lleva su lista «Lista en orden.m3u8»: en CDBurnerXP elige «Disco de audio» y arrastra esa lista abajo, a las pistas. Entran en este orden.` })),
     nativeSection(discs),
     section('Librito',
       h('p', { class: 'help', text: 'Pasa los títulos y duraciones a «Canciones» para el librito.' }),
-      h('div', { class: 'btn-row wrap' }, ...(S.songs.length ? discs.map((_, i) => button(discs.length > 1 ? `CD ${i + 1} → Canciones` : 'Pasar a «Canciones»', () => toBooklet(i))) : [h('span', { class: 'muted', text: '—' })]))));
+      h('div', { class: 'btn-row wrap' }, ...(S.songs.length ? discs.map((_, i) => button(discs.length > 1 ? `Pasar el CD ${i + 1}` : 'Pasar a «Canciones»', () => toBooklet(i))) : [h('span', { class: 'muted', text: 'Primero, añade canciones.' })])))].filter(Boolean));
+  root.replaceChildren(
+    h('div', { class: 'tool-head' }, h('h2', { text: 'Grabar' }), button('Ayuda', () => opts.help?.(), { class: 'icon ghost icon-only', icon: 'help', title: 'Ayuda' })),
+    bodyEl,
+    h('footer', { class: 'print-foot' }, progressEl, button('Convertir y guardar…', convert, { class: 'primary wide-btn', icon: 'save', title: 'Deja los WAV y las listas listos para el programa de grabación', disabled: !S.songs.length || S.busy })));
+  bodyEl.scrollTop = top;
   renderSummary();
   placeDetail();
 }
@@ -552,16 +620,20 @@ function burnDisc(di) {
     title: `CD ${di + 1}`,
     songs: songs.map((s) => ({ title: s.tags.title || s.name, artist: s.tags.artist, duration: s.duration, file: s.file })),
     decode: async (song) => stereo(await decode(ctx, song.file)),
+    log,
   });
 }
 
 /** En el ordenador los datos van al lado de la lista; en el móvil, con las opciones. */
 function placeDetail() {
   if (!detailEl) return;
-  if (mobile.matches) { if (root && detailEl.parentNode !== root) root.prepend(detailEl); } else if (stage && detailEl.parentNode !== stage) stage.append(detailEl);
+  const side = stage?.querySelector('.burn-info-body');
+  if (mobile.matches) { const b = root?.querySelector('.burn-side-body'); if (b) b.prepend(detailEl); } else if (side && detailEl.parentNode !== side) side.append(detailEl);
 }
 
 function refresh() {
+  forgetMissing();
+  playerEl?.refresh();
   renderList();
   renderDetail();
   renderOptions();
@@ -618,6 +690,7 @@ async function convert() {
   if (!out) return;
   S.busy = true;
   S.cancel = false;
+  log('info', `Convirtiendo ${S.songs.length} canciones a WAV en «${out.name}»…`);
   renderOptions();
   const total = S.songs.length;
   const multi = discs.length > 1;
@@ -644,6 +717,7 @@ async function convert() {
           written += 1;
         } catch (e) {
           errors.push(`${s.name}: ${e.message || 'no se puede leer'}`);
+          log('bad', errors[errors.length - 1]);
         }
         done += 1;
       }
@@ -654,9 +728,11 @@ async function convert() {
     setProgress(total, total, 'Terminando…');
     const all = S.songs;
     await window.api.finishOutput(common(all, 'album') || common(all, 'artist') || 'CD de audio');
+    log('ok', `${written} WAV guardados en «${out.name}», con sus listas .m3u8.`);
     toast(`${written} WAV guardados en ${out.name}${multi ? `, en ${discs.length} carpetas (una por CD)` : ''}.${errors.length ? ` ${errors.length} no se pudieron convertir: ${errors.slice(0, 3).join('; ')}` : ''}`,
       errors.length ? 'warn' : 'ok', 12000);
   } catch (e) {
+    log('bad', e.message === 'cancelado' ? `Conversión cancelada: ${written} WAV guardados.` : `No se pudo guardar: ${e.message}`);
     toast(e.message === 'cancelado' ? `Cancelado: se guardaron ${written}.` : `No se pudo guardar: ${e.message}`, 'warn', 8000);
   } finally {
     S.busy = false;
@@ -695,9 +771,28 @@ export function renderBurnPanel(rootEl, stageEl, options = {}) {
   if (stage !== stageEl) {
     stage = stageEl;
     toolsEl = h('div', { class: 'burn-tools' });
-    listEl = h('div', { class: 'burn-list', tabindex: 0 });
+    listEl = h('div', { class: 'burn-list', tabindex: 0, 'aria-label': 'Canciones' });
     detailEl = h('div', { class: 'burn-detail' });
-    stage.replaceChildren(h('div', { class: 'burn-main' }, toolsEl, listEl), detailEl);
+    logEl = h('div', { class: 'burn-log-body', role: 'log', 'aria-label': 'Registro' });
+    initPlayer({ list: () => S.songs.filter((s) => !s.error), decode: async (file) => stereo(await decode(new OfflineAudioContext(2, 1, CD_RATE), file)) });
+    playerEl = transport();
+    const body = h('div', { class: 'burn-info-body' }, detailEl, logEl);
+    const tabs = h('div', { class: 'insp-tabs', role: 'tablist' });
+    const showSide = (id) => {
+      sideTab = id;
+      detailEl.hidden = id !== 'data' && !mobile.matches;
+      logEl.hidden = id !== 'log';
+      tabs.replaceChildren(...[['data', 'Datos'], ['log', 'Registro']].map(([k, label]) => {
+        const b = h('button', { type: 'button', role: 'tab', class: `insp-tab${k === id ? ' on' : ''}`, 'aria-selected': String(k === id), text: label });
+        b.addEventListener('click', () => showSide(k));
+        return b;
+      }));
+    };
+    showSide(sideTab);
+    renderLog();
+    onPlayer((w) => { if (w === 'song' || w === 'state') markPlaying(); if (w === 'error') toast('No se puede reproducir esa canción.', 'warn'); });
+    stage.replaceChildren(h('div', { class: 'burn-main' }, playerEl, toolsEl, listEl), h('aside', { class: 'burn-info-side' }, tabs, body));
+    listEl.addEventListener('dblclick', (e) => { const r = e.target.closest('.burn-row'); if (r && !e.target.closest('input, button')) play(byId().get(r.dataset.id)); });
     listEl.addEventListener('click', onListClick);
     listEl.addEventListener('keydown', onListKey);
     window.Sortable?.create(listEl, {
@@ -705,7 +800,7 @@ export function renderBurnPanel(rootEl, stageEl, options = {}) {
       // Para que el dedo pueda desplazar la lista sin arrastrar nada sin querer.
       delayOnTouchOnly: true, delay: 120,
     });
-    mobile.addEventListener('change', placeDetail);
+    mobile.addEventListener('change', () => { showSide(sideTab); placeDetail(); });
   }
   renderOptions();
   refresh();

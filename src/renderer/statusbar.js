@@ -3,26 +3,28 @@
 import { store } from './store.js';
 import { t, onLangChange } from './i18n.js';
 import { getPref, onPrefChange } from './prefs.js';
-import { sheetWidth, PANEL_MM } from '../shared/model.js';
-import { getSpread } from './preview.js';
+import { surface } from './surfaces.js';
+import { icon } from './icons.js';
+import { h } from '../shared/dom.js';
 import { totalSeconds, formatTotal, CD_LIMIT_SECONDS } from '../shared/time.js';
 
 const $ = (id) => document.getElementById(id);
-let zoom = 1;
 let warnings = { count: 0, bad: false };
 
 export function updateStatusbar() {
   if (!$('statusbar')) return;
   const s = store.state;
-  $('sb-zoom').textContent = `${t('status.zoom')} ${Math.round(zoom * 100)} %`;
-  $('sb-size').textContent = t('status.size', { w: sheetWidth(s, getSpread()), h: PANEL_MM });
+  const s0 = surface(s);
+  const mm = (v) => String(v).replace('.', ',');
+  $('sb-size').textContent = s0.kind === 'cd' ? '⌀ 117 mm' : t('status.surface', { w: mm(s0.w), h: mm(s0.h) });
   $('sb-dpi').textContent = t('status.dpi', { dpi: getPref('dpi') });
   const total = totalSeconds(s.tracks);
   $('sb-tracks').textContent = t('status.tracks', { n: s.tracks.length, total: formatTotal(total, 'mmss') })
     + (total > CD_LIMIT_SECONDS ? ` · ${t('status.overCd')}` : '');
   $('sb-tracks').classList.toggle('bad', total > CD_LIMIT_SECONDS);
   const w = $('sb-warn');
-  w.textContent = warnings.count ? (warnings.count === 1 ? t('status.warning1') : t('status.warnings', { n: warnings.count })) : t('status.noWarnings');
+  const text = warnings.count ? (warnings.count === 1 ? t('status.warning1') : t('status.warnings', { n: warnings.count })) : t('status.ready');
+  w.replaceChildren(icon(warnings.count ? 'alert' : 'ok', { size: 18 }), h('span', { text }));
   w.className = `sb-warn${warnings.count ? (warnings.bad ? ' bad' : ' warn') : ' ok'}`;
   w.disabled = !warnings.count;
   updateSaveState();
@@ -43,7 +45,6 @@ export function updateSaveState() {
 }
 
 export function initStatusbar(version) {
-  document.addEventListener('cdb-zoom', (e) => { zoom = e.detail.zoom; updateStatusbar(); });
   document.addEventListener('cdb-warnings', (e) => { warnings = e.detail; updateStatusbar(); });
   $('sb-warn')?.addEventListener('click', () => {
     const el = $('warnings');

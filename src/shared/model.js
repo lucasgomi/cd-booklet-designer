@@ -45,6 +45,12 @@ export function defaultState() {
     // coverMode: auto | design | image. pages: 0 (portada + lista en una hoja)
     // o 4/8/12/16 páginas (pages.js); listPage: página de la lista.
     booklet: { enabled: false, coverSide: 'right', coverMode: 'auto', pages: 0, listPage: 2, pageColor: '#ffffff' },
+    // Caja: 'jewel' (normal, con trasera y lomos), 'slim' (fina) o 'none' (sólo el disco).
+    box: 'jewel',
+    // Trasera de caja normal: vacío = lo que diga la plantilla.
+    tray: { spineText: '', spineBg: '', spineInk: '', spineFont: '', spineSize: 7 },
+    // Guías del editor por cara (mm): { cover: { x: [..], y: [..] } }. No se imprimen.
+    guides: {},
     label: defaultLabel(),    // pegatina del disco
     layers: [],               // editor libre: textos, formas, imágenes y QR (layers.js)
     autoFit: true,          // reducir la letra de la lista si no cabe
@@ -60,6 +66,8 @@ export function normalizeState(state) {
   s.disc = { ...base.disc, ...state.disc, show: { ...base.disc.show, ...(state.disc?.show || {}) } };
   s.images = { ...base.images, ...state.images };
   s.booklet = { ...base.booklet, ...state.booklet };
+  s.tray = { ...base.tray, ...state.tray };
+  s.guides = state.guides && typeof state.guides === 'object' ? state.guides : {};
   s.label = normalizeLabel(state.label);
   s.layers = normalizeLayers(state.layers);
   s.userFonts = Array.isArray(state.userFonts) ? state.userFonts.filter((f) => f && f.family && f.asset) : [];
@@ -110,8 +118,8 @@ export function syncGroups(state) {
   return changed;
 }
 
-/** Ancho total de la hoja en mm. */
-export function sheetWidth(state, spread = null) {
+/** Ancho total de la hoja en mm. `face`: una sola cara del librito de una hoja. */
+export function sheetWidth(state, spread = null, face = null) {
   if (isMultipage(state)) return (spread?.length || 1) * PANEL_MM;
-  return state.booklet.enabled ? PANEL_MM * 2 : PANEL_MM;
+  return state.booklet.enabled && !face ? PANEL_MM * 2 : PANEL_MM;
 }

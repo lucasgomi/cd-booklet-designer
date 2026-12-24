@@ -4,6 +4,7 @@
 // poder volver atrás. No sustituye al archivo .cdbook: es una ayuda local.
 import { store, subscribe } from './store.js';
 import { tx } from './idb.js';
+import { FILE_FORMAT, FILE_VERSION } from '../shared/model.js';
 import { loadHtmlToImage } from './font-embed.js';
 
 const MAX_PROJECTS = 40;
@@ -120,6 +121,14 @@ async function saveNow({ forceVersion = false } = {}) {
     const all = await listProjects();
     for (const old of all.slice(MAX_PROJECTS)) await deleteProject(old.id);
   } catch { /* sin IndexedDB (modo privado…): la biblioteca no está disponible */ }
+}
+
+/** Apunta en los recientes un proyecto recién creado que aún no se ha abierto (discos 2, 3…). */
+export async function saveNewProject(state, name) {
+  const id = `p_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  const now = Date.now();
+  const data = JSON.stringify({ format: FILE_FORMAT, version: FILE_VERSION, savedAt: new Date().toISOString(), state, assets: {} });
+  await tx('projects', 'readwrite', (s) => s.put({ id, at: now, data, thumb: null, name, customName: true, path: null, tracks: 0, template: state.templateId, created: now }, id)).catch(() => {});
 }
 
 /** Al guardar el archivo se apunta una versión (aunque no hayan pasado 10 minutos). */

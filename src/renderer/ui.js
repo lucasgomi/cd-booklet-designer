@@ -8,7 +8,39 @@ export function section(title, ...children) {
   return h('section', { class: 'panel-section' }, title ? h('h3', { text: title }) : null, ...children);
 }
 
+// Secciones del inspector que el usuario ha abierto o cerrado (por título).
+const propOpen = new Map();
+/** Sección plegable del inspector, con icono. Recuerda si estaba abierta. */
+export function propSection(title, children, { icon: ic = 'sliders', open = false, id = title } = {}) {
+  const det = h('details', { class: 'insp-sec', open: propOpen.has(id) ? propOpen.get(id) : open },
+    h('summary', {}, icon(ic, { size: 18 }), h('span', { text: title }), icon('chevron', { size: 16, cls: 'insp-chev' })),
+    h('div', { class: 'fields' }, ...children.filter(Boolean)));
+  det.addEventListener('toggle', () => propOpen.set(id, det.open));
+  return det;
+}
+
+/** Grupo de botones con icono del que se elige uno: [[valor, icono, título]]. */
+export function segButtons(value, options, onChange) {
+  return h('div', { class: 'btn-seg', role: 'group' }, ...options.map(([v, ic, title]) => {
+    const b = h('button', { type: 'button', class: `icon${v === value ? ' on' : ''}`, title, 'aria-label': title, 'aria-pressed': String(v === value) }, icon(ic, { size: 18 }));
+    b.addEventListener('click', () => onChange(v));
+    return b;
+  }));
+}
+
+/** Da nombre a los controles que se queden sin él (el segundo de cada pareja, por ejemplo). */
+export function nameControls(node, label) {
+  const all = node?.querySelectorAll ? [node, ...node.querySelectorAll('input, select, textarea')] : [];
+  for (const el of all) {
+    if (!/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName) || el.getAttribute('aria-label') || el.closest('.switch')) continue;
+    const extra = el.classList.contains('hex') ? ' (código)' : el.classList.contains('num') ? ' (número)' : '';
+    el.setAttribute('aria-label', label + extra);
+  }
+  return node;
+}
+
 export function row(label, control, opts = {}) {
+  nameControls(control, label);
   return h('label', { class: `field${opts.half ? ' half' : ''}${opts.wide ? ' wide' : ''}` },
     h('span', { class: 'field-label', text: label }), control,
     opts.help ? h('small', { class: 'help', text: opts.help }) : null);

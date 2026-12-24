@@ -34,14 +34,16 @@ export function prepareTracks(state, style) {
 /**
  * Pinta la hoja completa (lista + portada si es librito).
  * opts: { editor: bool, showSafe: bool, selectedSticker: id, selectedLayer: id,
- *         values: {…} (sustituye los campos), spread: [páginas] (librito de varias páginas) }
+ *         values: {…} (sustituye los campos), spread: [páginas] (librito de varias páginas),
+ *         face: 'cover' | 'list' (librito de una hoja: sólo esa cara; sin él, las dos) }
  */
 export function renderSheet(state, assets, opts = {}) {
   const tpl = getTemplate(state.templateId);
   const style = currentStyle(state);
   const multi = isMultipage(state);
   const spread = multi ? (opts.spread?.length ? opts.spread : [listPage(state)]) : null;
-  const W = sheetWidth(state, spread);
+  const face = !multi && state.booklet.enabled ? opts.face || null : null;
+  const W = sheetWidth(state, spread, face);
   const asset = (id) => (id && assets[id]) || null;
 
   // Dónde va cada cosa (mm desde la izquierda). null = no sale en esta hoja.
@@ -52,6 +54,7 @@ export function renderSheet(state, assets, opts = {}) {
     const coverLeft = state.booklet.enabled && state.booklet.coverSide === 'left';
     listX = coverLeft ? PANEL_MM : 0;
     if (state.booklet.enabled) coverX = coverLeft ? 0 : PANEL_MM;
+    if (face) { listX = face === 'list' ? 0 : null; coverX = face === 'cover' ? 0 : null; }
   } else {
     spread.forEach((page, i) => {
       const x = i * PANEL_MM;

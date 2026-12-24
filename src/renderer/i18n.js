@@ -10,6 +10,8 @@
 // propia clave (así se ve enseguida lo que falta por traducir).
 // El idioma elegido se guarda en este equipo (localStorage «cdb-lang»).
 
+import shell from './i18n-shell.js';
+
 const KEY = 'cdb-lang';
 
 export const LANGS = [
@@ -341,6 +343,8 @@ const ca = {
   'export.fail': 'No s’ha pogut exportar: {msg}',
   'calib.done': 'Full de calibratge preparat. Imprimix-lo al 100 % i mesura els regles.',
 };
+
+for (const [id, dict] of [['es', es], ['en', en], ['ca', ca]]) Object.assign(dict, shell[id]);
 
 export const DICTS = { es, en, ca };
 

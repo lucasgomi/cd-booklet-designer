@@ -1,5 +1,6 @@
-// Pestaña «Plantilla»: galería con miniaturas en vivo (con tus datos) de
-// todas las plantillas y de los estilos incluidos de la actual.
+// Herramienta «Plantillas»: biblioteca visual con miniaturas en vivo (con tus
+// datos). Arriba, buscador, filtros y categorías; debajo, las plantillas y, al
+// final, los estilos de la elegida y las plantillas propias.
 import { store, commit } from '../store.js';
 import { h, section, button, toast } from '../ui.js';
 import { icon } from '../icons.js';
@@ -7,7 +8,7 @@ import { thumbObserver, thumbBox as rawThumbBox, swatchStrip } from '../thumbs.j
 import { describeStyle } from '../../shared/style-library.js';
 import { TEMPLATES, getTemplate, templateCategories } from '../../shared/templates/index.js';
 import { currentStyle } from '../../shared/model.js';
-import { switchTemplate } from './design.js';
+import { switchTemplate, userTemplatesSection } from './design.js';
 
 let observer = null;
 const thumbBox = (templateId, style) => rawThumbBox(templateId, style, observer);
@@ -16,8 +17,17 @@ const thumbBox = (templateId, style) => rawThumbBox(templateId, style, observer)
 const FAV_KEY = 'cdb-favs';
 const favs = new Set((() => { try { return JSON.parse(localStorage.getItem(FAV_KEY) || '[]'); } catch { return []; } })());
 const saveFavs = () => { try { localStorage.setItem(FAV_KEY, JSON.stringify([...favs])); } catch { /* sin almacenamiento */ } };
+// Las últimas que se han usado, también en este equipo.
+const RECENT_KEY = 'cdb-recent-tpl';
+let recent = (() => { try { return JSON.parse(localStorage.getItem(RECENT_KEY) || '[]'); } catch { return []; } })();
+function remember(id) {
+  recent = [id, ...recent.filter((x) => x !== id)].slice(0, 8);
+  try { localStorage.setItem(RECENT_KEY, JSON.stringify(recent)); } catch { /* sin almacenamiento */ }
+}
+export const recentTemplates = () => recent.filter((id) => TEMPLATES.some((t) => t.id === id));
 let query = '';
 let filterCat = '';
+let filtersOpen = false;
 
 function card({ templateId, style, label, sub, active, onClick, title, fav = false, cat = '', swatches = null, isNew = false }) {
   const el = h('div', { class: `gallery-card${active ? ' active' : ''}`, role: 'button', tabindex: 0, title: title || label, 'data-search': `${label} ${title || ''} ${cat}`.toLowerCase() },
@@ -28,11 +38,11 @@ function card({ templateId, style, label, sub, active, onClick, title, fav = fal
   el.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === el) { e.preventDefault(); onClick(); } });
   if (fav) {
     const on = favs.has(templateId);
-    const star = h('button', { type: 'button', class: `fav-btn${on ? ' on' : ''}`, title: on ? 'Quitar de favoritas' : 'Añadir a favoritas', 'aria-pressed': String(on) }, icon('star', { size: 16 }));
+    const star = h('button', { type: 'button', class: `fav-btn${on ? ' on' : ''}`, title: on ? 'Quitar de favoritas' : 'Añadir a favoritas', 'aria-pressed': String(on) }, icon('heart', { size: 16 }));
     star.addEventListener('click', () => {
       if (favs.has(templateId)) favs.delete(templateId); else favs.add(templateId);
       saveFavs();
-      renderGalleryPanel(star.closest('.tab-body') || document.getElementById('tab-gallery'));
+      renderGalleryPanel(document.getElementById('tool-body'));
     });
     el.appendChild(star);
   }
@@ -44,7 +54,7 @@ function applyFilter(root) {
   const q = query.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   let shown = 0;
   for (const sec of root.querySelectorAll('.gallery-cat')) {
-    const catOk = !filterCat || sec.dataset.cat === filterCat;
+    const catOk = filterCat ? sec.dataset.cat === filterCat : !['Favoritas', 'Recientes'].includes(sec.dataset.cat);
     let any = 0;
     for (const c of sec.querySelectorAll('.gallery-card')) {
       const ok = catOk && (!q || c.dataset.search.normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(q));
@@ -52,7 +62,7 @@ function applyFilter(root) {
       if (ok) any += 1;
     }
     sec.hidden = !any;
-    shown += sec.dataset.cat === 'Favoritas' ? 0 : any;
+    shown += any;
   }
   const empty = root.querySelector('.gallery-empty');
   if (empty) empty.hidden = shown > 0;
@@ -63,6 +73,7 @@ function applyPreset(tpl, preset) {
     s.templateId = tpl.id;
     s.styles[tpl.id] = { ...tpl.defaults, ...preset.style };
   }, { rebuild: true });
+  remember(tpl.id);
   toast(`«${tpl.name} · ${preset.name}» aplicado. Ctrl+Z para deshacer.`, 'ok');
 }
 
@@ -77,6 +88,9 @@ function surprise() {
   applyPreset(pick[0], pick[1]);
 }
 
+/** Aplica una plantilla y la apunta en «Recientes». */
+export function useTemplate(id) { remember(id); switchTemplate(id); }
+
 export function renderGalleryPanel(root) {
   observer?.disconnect();
   observer = thumbObserver(root);
@@ -84,66 +98,70 @@ export function renderGalleryPanel(root) {
   const tpl = getTemplate(store.state.templateId);
   const style = currentStyle(store.state);
   const styleJson = JSON.stringify(style);
-  root.replaceChildren();
-
-  // Estilos de la plantilla: unos cuantos aquí (el actual el primero) y el
-  // resto en el explorador, que los enseña en grande con filtros.
   const presets = tpl.presets?.length ? tpl.presets : [{ name: 'Por defecto', style: {} }];
-  const SHOW = 9;
-  const ordered = [...presets].sort((a, b) => {
-    const on = (p) => (JSON.stringify({ ...tpl.defaults, ...p.style }) === styleJson ? 0 : 1);
-    return on(a) - on(b);
-  }).slice(0, SHOW);
   const total = TEMPLATES.reduce((n, t) => n + (t.presets?.length || 1), 0);
   const openExplorer = (scope) => import('../style-explorer.js').then((m) => m.openStyleExplorer({ scope }));
-  root.appendChild(section(`Estilos de «${tpl.name}» · ${presets.length}`,
-    h('div', { class: 'gallery-grid' }, ...ordered.map((p) => {
-      const st = { ...tpl.defaults, ...p.style };
-      return card({
-        templateId: tpl.id, style: st, label: p.name, active: JSON.stringify(st) === styleJson,
-        swatches: describeStyle(tpl, st, p).swatches, isNew: !!p.library,
-        onClick: () => applyPreset(tpl, p), title: `Aplicar «${p.name}»: cambia colores y letras, no tus datos`,
-      });
-    })),
-    h('div', { class: 'toolbar' },
-      presets.length > SHOW ? button(`Ver los ${presets.length} estilos en grande`, () => openExplorer('tpl'), { class: 'primary', icon: 'palette' }) : null,
-      button(`Explorar los ${total} estilos`, () => openExplorer('all'), { icon: 'search', title: 'Todos los estilos de todas las plantillas, con filtros por color y ambiente (Ctrl+E)' }),
-      button('Sorpréndeme', surprise, { icon: 'shuffle', title: 'Plantilla y estilo al azar (Ctrl+Z para volver)' }),
-      button('Ajustar a mano en «Diseño» →', () => document.querySelector('#tabs [data-tab="design"]').click()))));
+  const cats = templateCategories();
+  root.replaceChildren();
 
   // Buscador y categorías.
-  const cats = templateCategories();
-  const search = h('input', { type: 'search', class: 'gallery-search', placeholder: `Buscar entre ${TEMPLATES.length} plantillas…`, value: query, 'aria-label': 'Buscar plantilla' });
+  const search = h('input', { type: 'search', class: 'gallery-search', placeholder: 'Buscar plantillas…', value: query, 'aria-label': 'Buscar plantilla' });
   search.addEventListener('input', () => { query = search.value; applyFilter(root); });
-  const chip = (name, label = name) => {
-    const b = h('button', { type: 'button', class: `chip${filterCat === name ? ' on' : ''}`, text: label, 'aria-pressed': String(filterCat === name) });
-    b.addEventListener('click', () => {
-      filterCat = filterCat === name ? '' : name;
-      for (const x of root.querySelectorAll('.gallery-chips .chip')) { const on = x === b && filterCat === name; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); }
-      root.querySelector('.gallery-chips .chip[data-all]')?.classList.toggle('on', !filterCat);
-      applyFilter(root);
-    });
+  const chips = h('div', { class: 'gallery-chips' });
+  const paintChips = () => { for (const x of chips.children) { const on = x.dataset.cat === filterCat; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); } };
+  const chip = (name, text = name, ic = null) => {
+    const b = h('button', { type: 'button', class: 'chip', 'data-cat': name }, ic ? icon(ic, { size: 14 }) : null, h('span', { text }));
+    b.addEventListener('click', () => { filterCat = filterCat === name ? '' : name; paintChips(); applyFilter(root); root.scrollTop = 0; });
     return b;
   };
-  const all = h('button', { type: 'button', class: `chip${filterCat ? '' : ' on'}`, text: 'Todas', 'data-all': '1' });
-  all.addEventListener('click', () => { filterCat = ''; for (const x of root.querySelectorAll('.gallery-chips .chip')) x.classList.toggle('on', x === all); applyFilter(root); });
+  const favList = TEMPLATES.filter((t) => favs.has(t.id));
+  const recentList = recentTemplates().map(getTemplate);
+  if ((filterCat === 'Favoritas' && !favList.length) || (filterCat === 'Recientes' && !recentList.length)) filterCat = '';
+  chips.append(chip('', 'Todas'), ...(favList.length ? [chip('Favoritas', 'Favoritas', 'heart')] : []), ...(recentList.length ? [chip('Recientes', 'Recientes', 'history')] : []), ...cats.map((c) => chip(c.name)));
+  paintChips();
+  chips.classList.toggle('open', filtersOpen);
+  const filter = h('button', { type: 'button', class: 'icon', title: 'Ver todas las categorías', 'aria-label': 'Ver todas las categorías', 'aria-expanded': String(filtersOpen) }, icon('filter', { size: 18 }));
+  filter.addEventListener('click', () => { filtersOpen = !filtersOpen; chips.classList.toggle('open', filtersOpen); filter.setAttribute('aria-expanded', String(filtersOpen)); });
   root.appendChild(h('div', { class: 'gallery-tools' },
-    h('label', { class: 'gallery-search-wrap' }, icon('search', { size: 16 }), search),
-    h('div', { class: 'gallery-chips' }, all, ...(favs.size ? [chip('Favoritas', '★ Favoritas')] : []), ...cats.map((c) => chip(c.name)))));
+    h('div', { class: 'gallery-row' }, h('label', { class: 'gallery-search-wrap' }, icon('search', { size: 18 }), search), filter), chips));
 
   const tplCard = (t) => {
     // Cada plantilla se ve con el estilo que tenga ya en el proyecto (o el suyo por defecto).
     const st = { ...t.defaults, ...(store.state.styles[t.id] || {}) };
-    return card({ templateId: t.id, style: st, label: t.name, active: t.id === tpl.id, onClick: () => switchTemplate(t.id), title: t.description, fav: true, cat: t.category || 'Clásicas' });
+    return card({ templateId: t.id, style: st, label: t.name, active: t.id === tpl.id, onClick: () => useTemplate(t.id), title: t.description, fav: true, cat: t.category || 'Clásicas' });
   };
-  const favList = TEMPLATES.filter((t) => favs.has(t.id));
-  for (const cat of [...(favList.length ? [{ name: 'Favoritas', templates: favList }] : []), ...cats]) {
-    const sec = section(cat.name === 'Favoritas' ? '★ Favoritas' : `${cat.name} · ${cat.templates.length}`, h('div', { class: 'gallery-grid' }, ...cat.templates.map(tplCard)));
+
+  // Estilos de la plantilla elegida: unos cuantos aquí (el actual el primero) y
+  // el resto en el explorador, que los enseña en grande con filtros.
+  const ordered = [...presets].sort((a, b) => {
+    const on = (p) => (JSON.stringify({ ...tpl.defaults, ...p.style }) === styleJson ? 0 : 1);
+    return on(a) - on(b);
+  }).slice(0, 8);
+  root.appendChild(h('section', { class: 'panel-section style-rail' },
+    h('div', { class: 'sec-head' }, h('h3', { text: `Estilos de «${tpl.name}»` }),
+      button(`Ver los ${presets.length}`, () => openExplorer('tpl'), { class: 'link-btn', title: 'Todos los estilos de esta plantilla, en grande' })),
+    h('div', { class: 'style-row' }, ...ordered.map((p) => {
+      const st = { ...tpl.defaults, ...p.style };
+      return card({
+        templateId: tpl.id, style: st, label: p.name, active: JSON.stringify(st) === styleJson,
+        swatches: describeStyle(tpl, st, p).swatches,
+        onClick: () => applyPreset(tpl, p), title: `Aplicar «${p.name}»: cambia colores y letras, no tus datos`,
+      });
+    })),
+    h('div', { class: 'toolbar' },
+      button(`Explorar ${total} estilos`, () => openExplorer('all'), { icon: 'palette', title: 'Todos los estilos de todas las plantillas, con filtros por color y ambiente (Ctrl+E)' }),
+      button('Sorpréndeme', surprise, { icon: 'shuffle', title: 'Plantilla y estilo al azar (Ctrl+Z para volver)' }))));
+
+  const groups = [
+    ...(favList.length ? [{ name: 'Favoritas', templates: favList }] : []),
+    ...(recentList.length ? [{ name: 'Recientes', templates: recentList }] : []), ...cats];
+  for (const cat of groups) {
+    const sec = section(cat.name, h('div', { class: 'gallery-grid' }, ...cat.templates.map(tplCard)));
     sec.classList.add('gallery-cat');
     sec.dataset.cat = cat.name;
     root.appendChild(sec);
   }
   root.appendChild(h('p', { class: 'empty gallery-empty', hidden: true, text: 'Ninguna plantilla encaja con la búsqueda.' }));
+  root.appendChild(userTemplatesSection());
   applyFilter(root);
-  root.appendChild(h('p', { class: 'help', text: 'Las miniaturas usan tus canciones e imágenes. Cambiar de plantilla no borra los ajustes de las demás: cada una recuerda los suyos.' }));
 }

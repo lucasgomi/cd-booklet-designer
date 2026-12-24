@@ -10,7 +10,7 @@ import { sheetWidth, PANEL_MM } from '../shared/model.js';
 import { isMultipage } from '../shared/pages.js';
 import { fontCss, loadHtmlToImage } from './font-embed.js';
 import { fitScale, fitCols } from './preview.js';
-import { sheetConfig } from './panels/label.js';
+import { sheetConfig } from './printing.js';
 
 const PX_PER_MM = 96 / 25.4;
 const TEX = 1024; // píxeles por lado de cada textura

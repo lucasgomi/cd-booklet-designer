@@ -21,10 +21,11 @@ export function layerId() {
   return `ly_${Date.now().toString(36)}${seq.toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 }
 
-const BASE = { x: 60, y: 60, w: 40, h: 20, rot: 0, opacity: 1, hidden: false, locked: false, panel: 'list', name: '' };
+const BASE = { x: 60, y: 60, w: 40, h: 20, rot: 0, opacity: 1, hidden: false, locked: false, panel: 'list', name: '',
+  shadow: false, shadowColor: '#000000', shadowBlur: 1, shadowX: 0.6, shadowY: 0.8, shadowOpacity: 0.45 };
 
 const DEFAULTS = {
-  text: { w: 70, h: 12, text: '{artista}', font: 'Inter', size: 18, weight: 700, italic: false, color: '#111111', align: 'center', upper: false, spacing: 0, lineHeight: 1.15, bg: '', pad: 0 },
+  text: { w: 70, h: 12, text: '{artista}', font: 'Inter', size: 18, weight: 700, italic: false, color: '#111111', align: 'center', upper: false, spacing: 0, lineHeight: 1.15, bg: '', pad: 0, outline: '', outlineW: 0.3 },
   rect: { w: 50, h: 30, fill: '#2bb3d9', stroke: '', strokeW: 0.5, radius: 0 },
   ellipse: { w: 30, h: 30, fill: '#e2766b', stroke: '', strokeW: 0.5 },
   line: { w: 60, h: 0.6, fill: '#111111' },
@@ -78,7 +79,7 @@ export function layerBox(l) {
  * Imanes al mover: bordes y centros del panel, el margen de seguridad y las
  * demás capas. Devuelve la posición corregida y las guías que hay que pintar.
  */
-export function snapMove(layer, x, y, others, { panelMm = 120, safeMm = 5, threshold = 1.2 } = {}) {
+export function snapMove(layer, x, y, others, { panelMm = 120, safeMm = 5, threshold = 1.2, extra = null } = {}) {
   const halfW = layer.w / 2;
   const halfH = layer.h / 2;
   const targetsX = [0, safeMm, panelMm / 2, panelMm - safeMm, panelMm];
@@ -89,6 +90,8 @@ export function snapMove(layer, x, y, others, { panelMm = 120, safeMm = 5, thres
     targetsX.push(b.left, b.cx, b.right);
     targetsY.push(b.top, b.cy, b.bottom);
   }
+  // Guías puestas por el usuario en ese panel.
+  if (extra) { targetsX.push(...extra.x); targetsY.push(...extra.y); }
   const best = (pos, half, targets) => {
     let found = null;
     for (const t of targets) {
@@ -132,6 +135,13 @@ export function distributeLayers(layers, axis) {
   return Object.fromEntries(sorted.map((l, i) => [l.id, +(first + step * i).toFixed(2)]));
 }
 
+/** Sombra de la capa: en los textos sigue la letra; en lo demás, la silueta. */
+function applyShadow(el, l) {
+  if (!l.shadow) return;
+  const v = `${l.shadowX ?? 0.6}mm ${l.shadowY ?? 0.8}mm ${l.shadowBlur ?? 1}mm ${rgba(l.shadowColor || '#000000', l.shadowOpacity ?? 0.45)}`;
+  if (l.type === 'text' && !l.bg) el.style.textShadow = v; else el.style.filter = `drop-shadow(${v})`;
+}
+
 /** Pinta una capa. ctx: { asset(id), values, editor, selected } */
 export function renderLayer(l, ctx) {
   const wrap = h('div', {
@@ -155,6 +165,7 @@ export function renderLayer(l, ctx) {
       whiteSpace: 'pre-wrap', overflowWrap: 'break-word', background: l.bg || 'transparent', padding: `${l.pad || 0}mm`,
       display: 'flex', flexDirection: 'column', justifyContent: 'center',
     });
+    if (l.outline) { wrap.style.webkitTextStroke = `${(l.outlineW || 0.3) * 2}mm ${l.outline}`; wrap.style.paintOrder = 'stroke fill'; }
     wrap.appendChild(h('span', { text: fillPlaceholders(l.text, ctx.values) }));
   } else if (l.type === 'rect' || l.type === 'ellipse') {
     Object.assign(wrap.style, {
@@ -182,7 +193,10 @@ export function renderLayer(l, ctx) {
     wrap.style.display = 'flex';
     wrap.appendChild(svg);
   }
+  applyShadow(wrap, l);
   if (ctx.editor && ctx.selected && !l.locked) {
+    // Las cuatro esquinas escalan (la de abajo a la derecha es la principal).
+    for (const c of ['tl', 'tr', 'bl']) wrap.appendChild(h('div', { class: `cdb-handle cdb-handle-corner cdb-handle-${c}`, 'data-handle': 'scale' }));
     for (const hd of ['scale', 'width', 'height', 'rotate']) {
       if (hd === 'height' && (l.type === 'text' || l.type === 'line')) continue;
       wrap.appendChild(h('div', { class: `cdb-handle cdb-handle-${hd}`, 'data-handle': hd }));

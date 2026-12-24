@@ -1,0 +1,120 @@
+/* ==========================================================================
+   Disc Studio · tokens del sistema de diseño
+
+   Todo lo que se ve sale de aquí. Los valores de :root son los de «Graphite
+   Studio», el tema inicial; cada tema de themes.css cambia los que necesita.
+   Un componente nuevo sólo usa variables: nunca un color, un radio ni una
+   letra sueltos.
+   ========================================================================== */
+:root {
+  /* ---- Superficies, de atrás hacia delante */
+  --bg: #141518;          /* marco de la app: barra, raíl */
+  --panel: #25262b;       /* paneles y diálogos */
+  --raised: #35363c;      /* controles y tarjetas */
+  --raised-2: #42434a;    /* control con el puntero encima */
+  --sunken: #1b1c20;      /* campos y huecos */
+  --stage: #191a1e;       /* lienzo: neutro, sin texturas */
+  --line: #3a3b42;
+  --line-2: #55565f;
+
+  /* ---- Texto */
+  --text: #f0f0f3;
+  --text-2: #c9cad2;
+  --muted: #a0a1ac;
+
+  /* ---- Acento: selección, foco y lo que está activo */
+  --ink: #b9a2ff;
+  --ink-strong: #cdbcff;
+  --ink-soft: rgba(185, 162, 255, .15);
+  --ink-line: rgba(185, 162, 255, .5);
+  /* Acción principal (Exportar, Grabar…) */
+  --primary-bg: #b9a2ff;
+  --primary-fg: #1b1430;
+  --primary-hover: #cbb9ff;
+  /* Herramienta o espacio de trabajo elegido */
+  --tile-bg: #453a6b;
+  --tile-fg: #f4efff;
+  --tile-ico: #d5c7ff;
+  /* Ficha de filtro elegida */
+  --chip-bg: #b9a2ff;
+  --chip-fg: #1b1430;
+  --check-fg: #1b1430;
+
+  /* ---- Estados */
+  --ok: #6cd097;
+  --ok-soft: rgba(108, 208, 151, .14);
+  --warn: #f0c05a;
+  --warn-soft: rgba(240, 192, 90, .12);
+  --bad: #ff8375;
+  --bad-soft: rgba(255, 131, 117, .13);
+  --star: #ffd35c;
+
+  /* ---- Sombras */
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, .35);
+  --shadow-2: 0 8px 22px rgba(0, 0, 0, .36), 0 1px 3px rgba(0, 0, 0, .3);
+  --shadow-3: 0 24px 64px rgba(0, 0, 0, .55), 0 2px 8px rgba(0, 0, 0, .35);
+  --paper-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 12px 32px rgba(0, 0, 0, .4);
+  --scrim: rgba(8, 8, 10, .66);
+
+  /* ---- Lienzo: reglas, guías y cuadrícula */
+  --ruler-bg: #1b1c20;
+  --ruler-fg: #a0a1ac;
+  --grid-line: rgba(255, 255, 255, .05);
+  --grid-line-major: rgba(255, 255, 255, .11);
+  --guide: #35c6ff;
+  --mat: var(--stage);
+  --mat-grid: transparent;
+  --mat-grid-major: transparent;
+
+  /* ---- Letra */
+  --font-ui: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'DM Sans', 'Inter', system-ui, sans-serif;
+  --font-brand: 'DM Sans', 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', Consolas, monospace;
+  --brand-weight: 700;
+  --brand-size: 21px;
+  --brand-spacing: -.035em;
+  --head-weight: 700;
+  --head-spacing: -.02em;
+  --head-case: none;
+  --fs-xs: 11px;
+  --fs-sm: 12px;
+  --fs-md: 13px;
+  --fs-lg: 15px;
+  --fs-xl: 18px;
+  --fs-2xl: 22px;
+
+  /* ---- Forma */
+  --r-xs: 3px;
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-pill: 999px;
+  --r-tile: 8px;
+  --r-chip: 7px;
+  --stroke-control: 1px;
+
+  /* ---- Medidas */
+  --control-h: 34px;
+  --topbar-h: 58px;
+  --bottombar-h: 50px;
+  --rail-w: 96px;
+  --panel-w: 372px;
+  --insp-w: 328px;
+  --gap: 0px;             /* separación entre bloques (Analog los separa) */
+  --block-r: 0px;         /* radio de cada bloque de la ventana */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+
+  /* ---- Recursos gráficos: los pone art.js cuando el archivo existe */
+  --art-topbar: none;
+  --art-surface: none;
+
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a0a1ac' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  color-scheme: dark;
+}

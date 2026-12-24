@@ -1,0 +1,297 @@
+/* ==========================================================================
+   Temas de Disc Studio
+
+   Los seis comparten maqueta y componentes: aquí sólo hay tokens y, al
+   final, los pocos detalles de forma que hacen reconocible a cada uno.
+   La lista (nombre, descripción, claro u oscuro) está en theme.js. Tras
+   cambiar un color: `npm test` comprueba el contraste de todos.
+   ========================================================================== */
+
+/* ------------------------------------------------------------- Analog
+   Alta fidelidad de los 80 y 90: marrones cálidos, ámbar y bloques
+   separados como los módulos de una cadena de música. */
+:root[data-theme="analog"] {
+  --bg: #211f1b;
+  --panel: #34312b;
+  --raised: #48433a;
+  --raised-2: #575146;
+  --sunken: #282520;
+  --stage: #26231f;
+  --line: #4b463c;
+  --line-2: #6b6455;
+  --text: #ede5d5;
+  --text-2: #d3cab8;
+  --muted: #b3a994;
+  --ink: #eba65d;
+  --ink-strong: #f4bd80;
+  --ink-soft: rgba(235, 166, 93, .15);
+  --ink-line: rgba(235, 166, 93, .52);
+  --primary-bg: #eba65d;
+  --primary-fg: #2a1a08;
+  --primary-hover: #f3b875;
+  --tile-bg: #eba65d;
+  --tile-fg: #2a1a08;
+  --tile-ico: #2a1a08;
+  --chip-bg: #eba65d;
+  --chip-fg: #2a1a08;
+  --check-fg: #2a1a08;
+  --ok: #a9c476;
+  --ok-soft: rgba(169, 196, 118, .15);
+  --warn: #f2c94c;
+  --warn-soft: rgba(242, 201, 76, .12);
+  --bad: #f4917c;
+  --bad-soft: rgba(244, 145, 124, .14);
+  --ruler-bg: #2b2823;
+  --ruler-fg: #b3a994;
+  --guide: #7fd1c7;
+  --font-display: 'Rubik', 'Inter', sans-serif;
+  --font-brand: 'Rubik', 'Inter', sans-serif;
+  --brand-size: 21px;
+  --gap: 8px;
+  --block-r: 12px;
+  --r-md: 9px;
+  --r-tile: 9px;
+  --shadow-1: 0 1px 0 rgba(255, 255, 255, .05) inset, 0 1px 2px rgba(0, 0, 0, .35);
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b3a994' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+/* ---------------------------------------------------------- Acid Disc
+   Rave y techno: negro, lima y letra muy pesada en minúsculas. */
+:root[data-theme="acid"] {
+  --bg: #101010;
+  --panel: #1a1a1a;
+  --raised: #282828;
+  --raised-2: #383838;
+  --sunken: #101010;
+  --stage: #161616;
+  --line: #333333;
+  --line-2: #565656;
+  --text: #f5f5f5;
+  --text-2: #d2d2d2;
+  --muted: #a3a3a3;
+  --ink: #d0fa39;
+  --ink-strong: #dcff5e;
+  --ink-soft: rgba(208, 250, 57, .12);
+  --ink-line: rgba(208, 250, 57, .55);
+  --primary-bg: #d0fa39;
+  --primary-fg: #101010;
+  --primary-hover: #e2ff74;
+  --tile-bg: #d0fa39;
+  --tile-fg: #101010;
+  --tile-ico: #101010;
+  --chip-bg: #d0fa39;
+  --chip-fg: #101010;
+  --check-fg: #101010;
+  --ok: #7ee787;
+  --ok-soft: rgba(126, 231, 135, .13);
+  --warn: #ffc53d;
+  --warn-soft: rgba(255, 197, 61, .12);
+  --bad: #ff7a6b;
+  --bad-soft: rgba(255, 122, 107, .14);
+  --ruler-bg: #161616;
+  --ruler-fg: #a3a3a3;
+  --guide: #ff4fd8;
+  --font-display: 'Archivo Black', 'Inter', sans-serif;
+  --font-brand: 'Archivo Black', 'Inter', sans-serif;
+  --brand-weight: 400;
+  --brand-size: 25px;
+  --brand-spacing: -.06em;
+  --head-weight: 400;
+  --head-spacing: -.035em;
+  --r-xs: 2px;
+  --r-sm: 5px;
+  --r-md: 6px;
+  --r-lg: 8px;
+  --r-tile: 6px;
+  --r-chip: 6px;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f5f5f5' stroke-width='2.4' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+/* ----------------------------------------------------------- Titanium
+   Instrumento industrial: azules fríos, letra estrecha y esquinas secas. */
+:root[data-theme="titanium"] {
+  --bg: #111820;
+  --panel: #202b36;
+  --raised: #2d3b49;
+  --raised-2: #384957;
+  --sunken: #17202a;
+  --stage: #151d26;
+  --line: #34434f;
+  --line-2: #51646f;
+  --text: #dce5ed;
+  --text-2: #bccad6;
+  --muted: #94a6b5;
+  --ink: #68b8f5;
+  --ink-strong: #94cefa;
+  --ink-soft: rgba(104, 184, 245, .15);
+  --ink-line: rgba(104, 184, 245, .5);
+  --primary-bg: #68b8f5;
+  --primary-fg: #08202f;
+  --primary-hover: #8bc9f9;
+  --tile-bg: #27506e;
+  --tile-fg: #eef7ff;
+  --tile-ico: #a9d8fc;
+  --chip-bg: #68b8f5;
+  --chip-fg: #08202f;
+  --check-fg: #08202f;
+  --ok: #69d3a7;
+  --ok-soft: rgba(105, 211, 167, .13);
+  --warn: #f2c063;
+  --warn-soft: rgba(242, 192, 99, .12);
+  --bad: #ff8c80;
+  --bad-soft: rgba(255, 140, 128, .13);
+  --ruler-bg: #17202a;
+  --ruler-fg: #94a6b5;
+  --guide: #ffb454;
+  --font-display: 'Barlow Condensed', 'Inter', sans-serif;
+  --font-brand: 'Barlow Condensed', 'Inter', sans-serif;
+  --brand-size: 24px;
+  --brand-spacing: 0;
+  --head-spacing: .005em;
+  --fs-lg: 17px;
+  --fs-xl: 21px;
+  --fs-2xl: 26px;
+  --r-xs: 2px;
+  --r-sm: 3px;
+  --r-md: 4px;
+  --r-lg: 5px;
+  --r-tile: 4px;
+  --r-chip: 3px;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a6b5' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+/* ------------------------------------------------------ Swiss Edition
+   Editorial suizo: papel, negro y un rojo; sin sombras ni esquinas
+   redondas, y el orden lo dan las líneas. */
+:root[data-theme="swiss"] {
+  --bg: #f5f4f0;
+  --panel: #f5f4f0;
+  --raised: #ffffff;
+  --raised-2: #ecebe5;
+  --sunken: #ffffff;
+  --stage: #e4e2dc;
+  --line: #cfccc3;
+  --line-2: #98958c;
+  --text: #222222;
+  --text-2: #403f3c;
+  --muted: #63615b;
+  --ink: #e63b32;
+  --ink-strong: #b8241c;
+  --ink-soft: rgba(230, 59, 50, .09);
+  --ink-line: rgba(230, 59, 50, .55);
+  --primary-bg: #d42f27;
+  --primary-fg: #ffffff;
+  --primary-hover: #b8241c;
+  --tile-bg: #222222;
+  --tile-fg: #ffffff;
+  --tile-ico: #ffffff;
+  --chip-bg: #222222;
+  --chip-fg: #ffffff;
+  --check-fg: #ffffff;
+  --ok: #1c7a46;
+  --ok-soft: rgba(28, 122, 70, .1);
+  --warn: #8a5a00;
+  --warn-soft: rgba(214, 150, 20, .15);
+  --bad: #b8241c;
+  --bad-soft: rgba(184, 36, 28, .08);
+  --star: #e63b32;
+  --shadow-1: none;
+  --shadow-2: 0 0 0 1px rgba(34, 34, 34, .16), 0 8px 20px rgba(34, 34, 34, .1);
+  --shadow-3: 0 0 0 1px rgba(34, 34, 34, .2), 0 24px 56px rgba(34, 34, 34, .18);
+  --paper-shadow: 0 0 0 1px rgba(34, 34, 34, .1), 0 10px 26px rgba(34, 34, 34, .14);
+  --scrim: rgba(34, 34, 34, .42);
+  --ruler-bg: #f5f4f0;
+  --ruler-fg: #63615b;
+  --grid-line: rgba(34, 34, 34, .06);
+  --grid-line-major: rgba(34, 34, 34, .14);
+  --guide: #0b7bd1;
+  --font-ui: 'Arimo', 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Arimo', 'Helvetica Neue', Arial, sans-serif;
+  --font-brand: 'Arimo', 'Helvetica Neue', Arial, sans-serif;
+  --brand-size: 22px;
+  --brand-spacing: -.055em;
+  --head-spacing: -.035em;
+  --fs-xl: 20px;
+  --fs-2xl: 27px;
+  --r-xs: 0px;
+  --r-sm: 0px;
+  --r-md: 0px;
+  --r-lg: 0px;
+  --r-pill: 0px;
+  --r-tile: 0px;
+  --r-chip: 0px;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23222222' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  color-scheme: light;
+}
+
+/* -------------------------------------------------------------- Pearl
+   Claro y sereno: blancos fríos e índigo. */
+:root[data-theme="pearl"] {
+  --bg: #f7f8fa;
+  --panel: #ffffff;
+  --raised: #eef0f5;
+  --raised-2: #e6e9ef;
+  --sunken: #f7f8fa;
+  --stage: #e6e9ef;
+  --line: #cbd1dc;
+  --line-2: #aeb6c5;
+  --text: #252938;
+  --text-2: #454b60;
+  --muted: #646b80;
+  --ink: #5968d9;
+  --ink-strong: #4350bd;
+  --ink-soft: rgba(89, 104, 217, .1);
+  --ink-line: rgba(89, 104, 217, .5);
+  --primary-bg: #5968d9;
+  --primary-fg: #ffffff;
+  --primary-hover: #4755c4;
+  --tile-bg: #e4e7fb;
+  --tile-fg: #35409c;
+  --tile-ico: #4350bd;
+  --chip-bg: #5968d9;
+  --chip-fg: #ffffff;
+  --check-fg: #ffffff;
+  --ok: #1b7f52;
+  --ok-soft: rgba(27, 127, 82, .1);
+  --warn: #8a5d00;
+  --warn-soft: rgba(214, 150, 20, .13);
+  --bad: #c23a30;
+  --bad-soft: rgba(194, 58, 48, .08);
+  --star: #e0a100;
+  --shadow-1: 0 1px 2px rgba(37, 41, 56, .08);
+  --shadow-2: 0 8px 22px rgba(37, 41, 56, .11), 0 1px 3px rgba(37, 41, 56, .08);
+  --shadow-3: 0 24px 60px rgba(37, 41, 56, .2), 0 2px 8px rgba(37, 41, 56, .1);
+  --paper-shadow: 0 1px 2px rgba(37, 41, 56, .12), 0 12px 30px rgba(37, 41, 56, .15);
+  --scrim: rgba(37, 41, 56, .4);
+  --ruler-bg: #f7f8fa;
+  --ruler-fg: #646b80;
+  --grid-line: rgba(37, 41, 56, .06);
+  --grid-line-major: rgba(37, 41, 56, .13);
+  --guide: #d1368a;
+  --r-sm: 7px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-tile: 10px;
+  --r-chip: 9px;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23646b80' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  color-scheme: light;
+}
+
+/* ------------------------------------------------- detalles de cada uno */
+
+/* Swiss: lo elegido se marca con una línea roja; los bloques, con negra. */
+:root[data-theme="swiss"] .topbar { border-bottom: 2px solid var(--text); }
+:root[data-theme="swiss"] .ws-btn.on { background: transparent; color: var(--text); box-shadow: inset 0 -4px 0 var(--ink); }
+:root[data-theme="swiss"] .ws-btn.on .ico { color: var(--ink); }
+:root[data-theme="swiss"] .tool-head h2 { font-size: 30px; }
+
+/* Titanium: rótulos de aparato, en versales. */
+:root[data-theme="titanium"] .ws-btn,
+:root[data-theme="titanium"] .insp-tab,
+:root[data-theme="titanium"] .insp-sec > summary { font-family: var(--font-display); font-size: 16px; letter-spacing: .02em; }
+
+/* Acid: títulos grandes y apretados. */
+:root[data-theme="acid"] .tool-head h2 { font-size: 27px; }
+
+/* Analog: los bloques llevan un filo de luz arriba, como el frontal de un aparato. */
+:root[data-theme="analog"] .block { background-image: var(--art-surface); background-blend-mode: soft-light; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .055), 0 2px 6px rgba(0, 0, 0, .28); }

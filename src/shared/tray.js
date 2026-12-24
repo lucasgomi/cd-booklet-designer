@@ -10,26 +10,42 @@ import { fillTemplate } from './text.js';
 
 export const TRAY = { w: 151, h: 118, spine: 6.5 };
 
+/** Texto de los lomos: el que se haya escrito (con campos) o «artista · título». */
+function spineTextOf(state, values) {
+  const custom = state.tray?.spineText?.trim();
+  if (custom) return fillTemplate(custom, values);
+  return [values.artista, values.titulo].filter(Boolean).join('  ·  ').toUpperCase();
+}
+
+/** Un lomo de 6,5 × 118 mm. Se lee de arriba abajo (con la caja tumbada, del derecho). */
+export function renderSpine(state) {
+  const style = currentStyle(state);
+  const { bg, ink } = palette(style);
+  const tray = state.tray || {};
+  return h('div', {
+    class: 'cdb-spine',
+    style: {
+      position: 'relative', width: `${TRAY.spine}mm`, height: `${TRAY.h}mm`, background: tray.spineBg || bg, color: tray.spineInk || ink,
+      display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
+    },
+  }, h('div', {
+    text: spineTextOf(state, placeholderValues(state, style)) || ' ',
+    style: { writingMode: 'vertical-rl', fontFamily: fontStack(tray.spineFont || style.titleFont || 'Montserrat'), fontWeight: 700, fontSize: `${Number(tray.spineSize) || 7}pt`, letterSpacing: '0.12em', whiteSpace: 'nowrap', lineHeight: 1 },
+  }));
+}
+
 export function renderTray(state, assets, opts = {}) {
   const tpl = getTemplate(state.templateId);
   const style = currentStyle(state);
   const asset = (id) => (id && assets[id]) || null;
   const values = placeholderValues(state, style);
   const ctx = { state, style, assets, asset, h, tracks: prepareTracks(state, style), values, editor: !!opts.editor, afterMount: [] };
-  const { bg, ink } = palette(style);
   const backW = TRAY.w - 2 * TRAY.spine;
-  const spineText = [values.artista, values.titulo].filter(Boolean).join('  ·  ').toUpperCase() || ' ';
-  // Los lomos se leen de arriba abajo (con la caja tumbada, del derecho).
-  const spine = (left) => h('div', {
-    class: 'cdb-spine',
-    style: {
-      position: 'absolute', left: `${left}mm`, top: 0, width: `${TRAY.spine}mm`, height: `${TRAY.h}mm`, background: bg, color: ink,
-      display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
-    },
-  }, h('div', {
-    text: spineText,
-    style: { writingMode: 'vertical-rl', fontFamily: fontStack(style.titleFont || 'Montserrat'), fontWeight: 700, fontSize: '7pt', letterSpacing: '0.12em', whiteSpace: 'nowrap', lineHeight: 1 },
-  }));
+  const spine = (left) => {
+    const el = renderSpine(state);
+    Object.assign(el.style, { position: 'absolute', left: `${left}mm`, top: 0 });
+    return el;
+  };
   const back = h('div', {
     class: 'cdb-panel cdb-panel-list',
     style: { position: 'absolute', left: `${TRAY.spine}mm`, top: 0, width: `${backW}mm`, height: `${TRAY.h}mm`, overflow: 'hidden' },
@@ -43,9 +59,3 @@ export function renderTray(state, assets, opts = {}) {
   out._afterMount = ctx.afterMount;
   return out;
 }
-
-/** Texto de los lomos, por si se quiere mostrar en la interfaz. */
-export const spineLabel = (state) => {
-  const v = placeholderValues(state, currentStyle(state));
-  return fillTemplate('{artista}[ · {titulo}]', v);
-};

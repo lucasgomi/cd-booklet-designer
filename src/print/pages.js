@@ -1,0 +1,313 @@
+// Montaje de las hojas de impresión a tamaño real (en mm). Lo usan la página
+// de exportación (print.js → PDF) y la vista previa a escala del espacio
+// «Imprimir», así que lo que se ve es exactamente lo que se imprime.
+import { renderSheet, mountSheet, whenReady, scaledState, verticalOverflow, FIT_MIN_SCALE } from '../shared/render.js';
+import { sheetWidth, PANEL_MM } from '../shared/model.js';
+import { isMultipage, imposition, listPage, pageCount } from '../shared/pages.js';
+import { renderLabel, guideSvg, normalizeSheetConfig } from '../shared/disc-label.js';
+import { renderTray, TRAY } from '../shared/tray.js';
+
+export const PAPERS = {
+  a4: { name: 'A4', w: 210, h: 297 },
+  letter: { name: 'Carta (EE. UU.)', w: 215.9, h: 279.4 },
+};
+const MARK_OFFSET = 3;  // mm entre el corte y la marca
+const MARK_LEN = 6;     // mm de largo de cada marca
+const NS = 'http://www.w3.org/2000/svg';
+
+/** Opciones del papel, saneadas: { paper, copies (hojas sueltas por página), marks }. */
+export function printOptions(o = {}) {
+  return { paper: Object.hasOwn(PAPERS, o?.paper) ? o.paper : 'a4', copies: Number(o?.copies) === 2 ? 2 : 1, marks: o?.marks !== false };
+}
+const landscape = (id) => ({ w: PAPERS[id].h, h: PAPERS[id].w });
+
+/** ¿Cabe este tamaño dos veces en la página? (sólo hojas sueltas de 120 × 120 mm) */
+export const canDouble = (state) => !state.booklet?.enabled;
+
+function newPage(root, size) {
+  const page = document.createElement('div');
+  page.className = 'print-page';
+  page.style.cssText = `position:relative;width:${size.w}mm;height:${size.h}mm;overflow:hidden;background:#fff`;
+  root.appendChild(page);
+  return page;
+}
+
+function layer(page, size) {
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${size.w} ${size.h}`);
+  svg.style.cssText = `position:absolute;left:0;top:0;width:${size.w}mm;height:${size.h}mm;pointer-events:none`;
+  page.appendChild(svg);
+  const el = (tag, attrs, text) => {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    if (text != null) n.textContent = text;
+    svg.appendChild(n);
+    return n;
+  };
+  const line = (x1, y1, x2, y2, dash, width = 0.12) => el('line', { x1, y1, x2, y2, stroke: '#000', 'stroke-width': width, ...(dash ? { 'stroke-dasharray': dash } : {}) });
+  return { svg, el, line };
+}
+
+function note(page, text, css) {
+  const n = document.createElement('div');
+  n.className = 'print-note';
+  n.style.cssText = `position:absolute;font:7pt/1.3 Inter,sans-serif;color:#444;${css}`;
+  n.textContent = text;
+  page.appendChild(n);
+  return n;
+}
+
+/** Marcas de corte en las esquinas y de doblez en `folds` (posiciones x). */
+function marks(L, x0, y0, w, hgt, folds = []) {
+  const x1 = x0 + w;
+  const y1 = y0 + hgt;
+  const o = MARK_OFFSET;
+  const e = o + MARK_LEN;
+  for (const [x, y, sx, sy] of [[x0, y0, -1, -1], [x1, y0, 1, -1], [x0, y1, -1, 1], [x1, y1, 1, 1]]) {
+    L.line(x + sx * o, y, x + sx * e, y);
+    L.line(x, y + sy * o, x, y + sy * e);
+  }
+  for (const x of folds) {
+    L.line(x, y0 - o, x, y0 - e, '1 0.8');
+    L.line(x, y1 + o, x, y1 + e, '1 0.8');
+  }
+}
+
+/** Regla de control de 50 mm. */
+function ruler(L, x, y, width = 0.12) {
+  L.line(x, y, x + 50, y, null, width);
+  for (let i = 0; i <= 50; i += 10) L.line(x + i, y - (i % 50 === 0 ? 1.6 : 1), x + i, y, null, width);
+}
+
+// ------------------------------------------------------------- librito
+
+/**
+ * Lista ajustada: misma escala que calculó el editor y, si a este tamaño se
+ * saliera (redondeos distintos), un poco menos. Devuelve el estado final.
+ */
+export async function fittedState(root, state, assets, payload) {
+  let scale = payload.fitScale || 1;
+  const cols = payload.fitCols;
+  if (state.autoFit === false) return scaledState(state, scale, cols);
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:absolute;left:-1000mm;top:0';
+  root.appendChild(probe);
+  const spread = isMultipage(state) ? [listPage(state)] : null;
+  for (;;) {
+    const el = renderSheet(scaledState(state, scale, cols), assets, { editor: false, spread });
+    mountSheet(probe, el);
+    await whenReady(probe);
+    if (!verticalOverflow(el) || scale <= FIT_MIN_SCALE) break;
+    scale = Math.max(FIT_MIN_SCALE, scale - 0.02);
+  }
+  probe.remove();
+  return scaledState(state, scale, cols);
+}
+
+async function bookletPages(root, state, assets, payload, opt) {
+  const size = landscape(opt.paper);
+  const fitted = await fittedState(root, state, assets, payload);
+  const y0 = (size.h - PANEL_MM) / 2;
+  if (isMultipage(state)) {
+    // Una página por cara, ya montada (imposición a caballete).
+    const n = pageCount(state);
+    const W = 2 * PANEL_MM;
+    const x0 = (size.w - W) / 2;
+    return imposition(n).map((face, i) => {
+      const page = newPage(root, size);
+      const sheet = renderSheet(fitted, assets, { editor: false, spread: face.pages });
+      Object.assign(sheet.style, { position: 'absolute', left: `${x0}mm`, top: `${y0}mm` });
+      page.appendChild(sheet);
+      const L = layer(page, size);
+      if (opt.marks) marks(L, x0, y0, W, PANEL_MM, [x0 + W / 2]);
+      if (i === 0) ruler(L, x0, size.h - 9);
+      note(page, `Hoja ${face.sheet} de ${n / 4} · cara ${face.side === 'fuera' ? 'de fuera' : 'de dentro'} (páginas ${face.pages[0]} y ${face.pages[1]}). `
+        + (i === 0 ? 'IMPRIMIR AL 100 %, A DOBLE CARA, GIRANDO POR EL LADO CORTO. La regla debe medir 50 mm. ' : '')
+        + 'Recorta por las marcas, dobla todas las hojas juntas por el centro y grápalas por el pliegue.', `left:${i === 0 ? x0 + 56 : x0}mm;top:${size.h - 11}mm`);
+      page.dataset.label = `Hoja ${face.sheet} · ${face.side === 'fuera' ? 'fuera' : 'dentro'}`;
+      return page;
+    });
+  }
+  const W = sheetWidth(state);
+  const copies = canDouble(state) ? opt.copies : 1;
+  const gap = 20; // sitio para las marcas de corte de las dos copias
+  const x0 = (size.w - W * copies - gap * (copies - 1)) / 2;
+  const page = newPage(root, size);
+  const L = [];
+  for (let c = 0; c < copies; c += 1) {
+    const x = x0 + c * (W + gap);
+    const sheet = renderSheet(fitted, assets, { editor: false });
+    Object.assign(sheet.style, { position: 'absolute', left: `${x}mm`, top: `${y0}mm` });
+    page.appendChild(sheet);
+    L.push(x);
+  }
+  const top = layer(page, size);
+  if (opt.marks) for (const x of L) marks(top, x, y0, W, PANEL_MM, state.booklet.enabled ? [x + W / 2] : []);
+  ruler(top, x0, size.h - 9);
+  note(page, 'IMPRIMIR AL 100 % / TAMAÑO REAL (sin «ajustar a la página»). '
+    + `Hoja ${W} × ${PANEL_MM} mm. ${opt.marks ? `Recorta por las marcas de las esquinas${state.booklet.enabled ? ' y dobla por la marca central' : ''}. ` : ''}La regla de la izquierda debe medir 50 mm.`,
+  `left:${x0 + 56}mm;top:${size.h - 11}mm;right:10mm`);
+  page.dataset.label = state.booklet.enabled ? 'Librito' : 'Hoja interior';
+  return [page];
+}
+
+// ------------------------------------------------------------- trasera
+
+/** Trasera de la caja normal, con marcas de corte y de pliegue de los lomos. */
+async function trayPages(root, state, assets, payload, opt) {
+  const size = landscape(opt.paper);
+  let scale = payload.fitScale || 1;
+  const x0 = (size.w - TRAY.w) / 2;
+  const y0 = (size.h - TRAY.h) / 2;
+  const page = newPage(root, size);
+  const holder = document.createElement('div');
+  holder.style.cssText = `position:absolute;left:${x0}mm;top:${y0}mm`;
+  page.appendChild(holder);
+  const draw = () => mountSheet(holder, renderTray(scaledState(state, scale, payload.fitCols), assets));
+  draw();
+  await whenReady(holder);
+  // La parte de la lista es un poco más baja (118 mm): si no cabe, se reduce.
+  while (state.autoFit !== false && verticalOverflow(holder) && scale > FIT_MIN_SCALE) {
+    scale = Math.max(FIT_MIN_SCALE, scale - 0.02);
+    draw();
+    await whenReady(holder);
+  }
+  const L = layer(page, size);
+  if (opt.marks) marks(L, x0, y0, TRAY.w, TRAY.h, [x0 + TRAY.spine, x0 + TRAY.w - TRAY.spine]);
+  ruler(L, x0, size.h - 9);
+  note(page, `IMPRIMIR AL 100 % / TAMAÑO REAL. Trasera de caja de CD normal (${TRAY.w} × ${TRAY.h} mm). ${opt.marks ? 'Recorta por las marcas de las esquinas y dobla los lomos por las marcas discontinuas. ' : ''}La regla debe medir 50 mm.`,
+    `left:${x0 + 56}mm;top:${size.h - 11}mm;right:10mm`);
+  page.dataset.label = 'Trasera y lomos';
+  return [page];
+}
+
+// ------------------------------------------------------------- pegatinas
+
+/** Hoja de pegatinas (o la hoja de prueba con sólo los contornos). */
+function labelsPage(root, state, assets, cfg, test) {
+  const { w, h: hgt } = cfg.page;
+  const page = newPage(root, cfg.page);
+  const S = cfg.diameter + 2 * cfg.bleed;
+  // Página girada 180°: cada punto de la hoja cae en el lado contrario y todo
+  // se imprime girado (ver docs/rediseno/orientacion-papel.md).
+  const rot = !!cfg.rotated;
+  const toPage = (x, y) => (rot ? { x: w - x, y: hgt - y } : { x, y });
+  const turn = rot ? 'transform:rotate(180deg);' : '';
+  const mark = (x, y, textValue, size = 7) => {
+    const p = toPage(x, y);
+    note(page, textValue, `left:${p.x + cfg.offsetX - 40}mm;top:${p.y + cfg.offsetY - 3}mm;width:80mm;height:6mm;line-height:6mm;text-align:center;font-size:${size}pt;color:#888;${turn}`);
+  };
+  cfg.slots.forEach((slot, i) => {
+    const chosen = cfg.selected.includes(i);
+    const used = (cfg.used || []).includes(i);
+    if (!test && !chosen) return;
+    const p = toPage(slot.x, slot.y);
+    const holder = document.createElement('div');
+    holder.style.cssText = `position:absolute;left:${p.x + cfg.offsetX - S / 2}mm;top:${p.y + cfg.offsetY - S / 2}mm;width:${S}mm;height:${S}mm;${turn}`;
+    page.appendChild(holder);
+    if (test) {
+      holder.style.opacity = used ? '0.35' : '1';
+      holder.appendChild(guideSvg(S, cfg.diameter, cfg.hole, { cross: true }));
+      note(holder, `Pegatina ${i + 1}${used ? ' (usada)' : chosen ? ' (elegida)' : ''}`, `left:0;right:0;top:${S / 2 + cfg.hole / 2 + 3}mm;text-align:center;font-size:10pt`);
+    } else {
+      mountSheet(holder, renderLabel(state, assets, { diameter: cfg.diameter, hole: cfg.hole, bleed: cfg.bleed }));
+    }
+  });
+  // Marcas de orientación: flecha hacia la parte de arriba de la hoja y el
+  // número de cada pegatina dentro de su agujero (zona que se tira).
+  if (cfg.marks !== false || test) mark(w / 2, 4.5, '▲  ARRIBA DE LA HOJA  ▲');
+  if (cfg.marks !== false) cfg.slots.forEach((slot, i) => { if (!(cfg.used || []).includes(i) && cfg.hole >= 12) mark(slot.x, slot.y, String(i + 1), 9); });
+  if (test) {
+    // La nota va en un hueco donde no haya ningún disco (si no, encima, a lo ancho).
+    const top0 = 9;
+    const R = cfg.diameter / 2;
+    const free = (x, y, bw, bh) => cfg.slots.every((sl) => {
+      const p = toPage(sl.x, sl.y);
+      const dx = Math.max(x - p.x, 0, p.x - (x + bw));
+      const dy = Math.max(y - p.y, 0, p.y - (y + bh));
+      return Math.hypot(dx, dy) > R + 1;
+    });
+    const spots = [[8, top0, w - 16], [8, top0, 72], [w - 80, top0, 72], [8, hgt - 40, 72], [w - 80, hgt - 40, 72]];
+    const [nx, ny, nw] = spots.find(([x, y, bw]) => free(x, y, bw, bw > 100 ? 8 : 16)) || spots[0];
+    note(page, 'HOJA DE PRUEBA: imprímela al 100 % en papel normal, ponla encima de la hoja de pegatinas y mírala a contraluz. '
+      + 'Si los círculos no coinciden, corrígelo en la app (Imprimir > Ajuste fino) y repite.', `left:${nx}mm;width:${nw}mm;top:${ny}mm;text-align:${nw > 100 ? 'center' : 'left'}`);
+    ruler(layer(page, cfg.page), 10, hgt - 6, 0.15);
+    note(page, '← mide 50 mm', `left:62mm;top:${hgt - 8.2}mm`);
+  }
+  page.dataset.label = test ? 'Hoja de prueba' : 'Hoja de pegatinas';
+  return [page];
+}
+
+// ------------------------------------------------------------ calibración
+
+/**
+ * Hoja de calibración (vertical): reglas en milímetros, el cuadrado de 120 mm
+ * del librito y el círculo de 117 mm de la pegatina. Si al imprimirla las
+ * medidas no coinciden, la impresora está escalando.
+ */
+function calibrationPage(root) {
+  const size = { w: PAPERS.a4.w, h: PAPERS.a4.h };
+  const { w: W, h: H } = size;
+  const page = newPage(root, size);
+  const { el } = layer(page, size);
+  const font = { 'font-family': 'Inter, sans-serif', fill: '#111' };
+  const text = (x, y, s, t, extra = {}) => el('text', { x, y, 'font-size': s, ...font, ...extra }, t);
+  const mid = { 'text-anchor': 'middle' };
+  text(15, 16, 6, 'Disc Studio · hoja de calibración', { 'font-weight': 700 });
+  text(15, 22, 3.2, 'Imprímela al 100 % / «tamaño real», sin «ajustar a la página». Mide con una regla:');
+  text(15, 26.5, 3.2, 'si la regla de 150 mm no mide 150 mm, la impresora está escalando y los libritos no encajarán en la caja.');
+  const scale = (x, y, len, vertical) => {
+    const L = (a1, a2, sw) => el('line', { ...a1, ...a2, stroke: '#000', 'stroke-width': sw });
+    L({ x1: x, y1: y }, vertical ? { x2: x, y2: y + len } : { x2: x + len, y2: y }, 0.2);
+    for (let i = 0; i <= len; i += 1) {
+      const t = i % 10 === 0 ? 5 : i % 5 === 0 ? 3.2 : 1.8;
+      const sw = i % 10 === 0 ? 0.2 : 0.1;
+      if (vertical) L({ x1: x, y1: y + i }, { x2: x + t, y2: y + i }, sw); else L({ x1: x + i, y1: y }, { x2: x + i, y2: y + t }, sw);
+      if (i % 10 === 0 && (i || !vertical)) text(vertical ? x + 6.5 : x + i, vertical ? y + i + 1 : y + 8.5, 2.6, String(i / 10), vertical ? {} : mid);
+    }
+  };
+  scale(30, 40, 150, false);
+  text(105, 37.5, 3, '150 mm (en centímetros)', mid);
+  scale(15, 60, 200, true);
+  text(17, 57, 3, '200 mm');
+  // Cuadrado de 120 mm (librito) con el círculo de 117 mm y el agujero de 15 mm (pegatina).
+  const sx = 45;
+  const sy = 62;
+  const blue = { fill: 'none', stroke: '#3cb4e6' };
+  el('rect', { x: sx, y: sy, width: 120, height: 120, fill: 'none', stroke: '#000', 'stroke-width': 0.25 });
+  el('circle', { cx: sx + 60, cy: sy + 60, r: 58.5, ...blue, 'stroke-width': 0.3 });
+  el('circle', { cx: sx + 60, cy: sy + 60, r: 7.5, ...blue, 'stroke-width': 0.3 });
+  el('line', { x1: sx + 1.5, y1: sy + 60, x2: sx + 118.5, y2: sy + 60, ...blue, 'stroke-width': 0.15, 'stroke-dasharray': '1 1' });
+  text(sx + 60, sy + 126, 3.2, 'Cuadrado: 120 × 120 mm (librito de CD)', mid);
+  text(sx + 60, sy + 82, 3, 'Círculo: 117 mm · agujero 15 mm (pegatina)', { ...mid, fill: '#1f7fa8' });
+  el('rect', { x: 45, y: 205, width: 50, height: 50, fill: 'none', stroke: '#000', 'stroke-width': 0.25 });
+  text(70, 231, 3.2, '50 × 50 mm', mid);
+  // Margen de 5 mm hasta el borde: si no se ve entero, la impresora no llega.
+  el('rect', { x: 5, y: 5, width: W - 10, height: H - 10, fill: 'none', stroke: '#999', 'stroke-width': 0.15, 'stroke-dasharray': '2 1.5' });
+  ['El recuadro discontinuo está a 5 mm del borde:', 'si no sale entero, tu impresora no llega tan cerca', 'del borde (deja ese margen en tus diseños).'].forEach((t, i) => text(105, 213 + i * 4.5, 3, t));
+  ['Para las pegatinas, usa además la «Hoja de prueba»', 'del espacio Imprimir de la app.'].forEach((t, i) => text(105, 233 + i * 4.5, 3, t));
+  page.dataset.label = 'Hoja de calibración';
+  return [page];
+}
+
+/**
+ * Monta en `root` todas las páginas de un trabajo y devuelve sus elementos.
+ * `payload.mode`: pdf (con `parts`: booklet y/o tray), tray, labels,
+ * labels-test o calibration. `payload.print`: papel, copias y marcas.
+ */
+export async function buildPages(root, payload, state) {
+  const assets = payload.assets || {};
+  const opt = printOptions(payload.print);
+  let pages;
+  if (payload.mode === 'calibration') pages = calibrationPage(root);
+  else if (payload.mode === 'labels' || payload.mode === 'labels-test') {
+    pages = labelsPage(root, state, assets, normalizeSheetConfig(payload.sheet), payload.mode === 'labels-test');
+  } else {
+    const parts = payload.mode === 'tray' ? ['tray'] : (payload.parts?.length ? payload.parts : ['booklet']);
+    pages = [];
+    if (parts.includes('booklet')) pages.push(...await bookletPages(root, state, assets, payload, opt));
+    if (parts.includes('tray')) pages.push(...await trayPages(root, state, assets, payload, opt));
+  }
+  await whenReady(root);
+  return pages;
+}

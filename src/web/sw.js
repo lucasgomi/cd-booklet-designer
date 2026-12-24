@@ -51,7 +51,8 @@ async function networkFirst(request) {
 
 async function cacheFirst(request, name) {
   const cache = await caches.open(name);
-  const hit = await cache.match(request);
+  // Sin mirar lo que va tras «?»: print.html?mode=… es siempre el mismo archivo.
+  const hit = await cache.match(request, { ignoreSearch: name === CACHE });
   if (hit) return hit;
   const res = await fetch(request);
   if (res.ok || res.type === 'opaque') cache.put(request, res.clone());
@@ -65,8 +66,16 @@ self.addEventListener('fetch', (event) => {
   const scope = new URL(self.registration.scope);
   if (url.origin === scope.origin && url.pathname.startsWith(scope.pathname)) {
     const rel = url.pathname.slice(scope.pathname.length);
-    if (request.mode === 'navigate' || rel === '' || rel === 'index.html') { event.respondWith(networkFirst(request)); return; }
+    // Antes que las navegaciones: la página de imprimir se abre en un marco y no
+    // puede acabar guardada como si fuera la portada.
     if (/^v\d+\.\d+\.\d+\//.test(rel)) { event.respondWith(cacheFirst(request, CACHE)); return; }
+    if (rel === '' || rel === 'index.html') { event.respondWith(networkFirst(request)); return; }
+    // Ya guardados al instalar: sin conexión, los de la caché.
+    if (rel === 'boot.js' || rel === 'manifest.webmanifest') {
+      event.respondWith(fetch(request).catch(async () => (await (await caches.open(CACHE)).match(request)) || Response.error()));
+      return;
+    }
+    if (request.mode === 'navigate') event.respondWith(fetch(request).catch(async () => (await (await caches.open(CACHE)).match('./')) || Response.error()));
     return;
   }
   if (FONT_HOSTS.includes(url.hostname)) event.respondWith(cacheFirst(request, EXT));

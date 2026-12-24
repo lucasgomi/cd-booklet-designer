@@ -1,48 +1,68 @@
-// Tema claro u oscuro. Por defecto sigue al sistema; si se cambia a mano,
-// se recuerda en este equipo (localStorage «cdb-theme»).
-import { icon } from './icons.js';
+// Temas de Disc Studio. Los seis comparten maqueta y componentes: un tema es
+// un juego de tokens (styles/themes.css) más su ficha de aquí. La elección se
+// guarda en este equipo (localStorage «cdb-theme»).
+//
+// Para añadir uno: su bloque :root[data-theme="…"] en themes.css y su entrada
+// en THEMES. El selector, los ajustes y la prueba de contraste salen solos.
 import { t, onLangChange } from './i18n.js';
+import { applyThemeArt } from './art.js';
 
 const KEY = 'cdb-theme';
 const media = matchMedia('(prefers-color-scheme: light)');
 
+/** swatches: fondo, panel, control, acento y texto (para la miniatura del selector). */
+export const THEMES = [
+  { id: 'graphite', name: 'Graphite Studio', scheme: 'dark', color: '#141518', swatches: ['#141518', '#25262b', '#35363c', '#b9a2ff', '#f0f0f3'] },
+  { id: 'analog', name: 'Analog', scheme: 'dark', color: '#211f1b', swatches: ['#211f1b', '#34312b', '#575146', '#eba65d', '#ede5d5'] },
+  { id: 'acid', name: 'Acid Disc', scheme: 'dark', color: '#101010', swatches: ['#101010', '#222222', '#383838', '#d0fa39', '#f5f5f5'] },
+  { id: 'titanium', name: 'Titanium', scheme: 'dark', color: '#111820', swatches: ['#111820', '#202b36', '#384957', '#68b8f5', '#dce5ed'] },
+  { id: 'swiss', name: 'Swiss Edition', scheme: 'light', color: '#f5f4f0', swatches: ['#f5f4f0', '#e4e2dc', '#ffffff', '#e63b32', '#222222'] },
+  { id: 'pearl', name: 'Pearl', scheme: 'light', color: '#f7f8fa', swatches: ['#f7f8fa', '#e6e9ef', '#cbd1dc', '#5968d9', '#252938'] },
+];
+export const DEFAULT_THEME = 'graphite';
+// Lo que guardaban las versiones anteriores (sólo claro u oscuro).
+const OLD = { light: 'pearl', dark: 'graphite' };
+const byId = (id) => THEMES.find((x) => x.id === id);
+
 function saved() {
-  try { return localStorage.getItem(KEY); } catch { return null; }
+  let v = null;
+  try { v = localStorage.getItem(KEY); } catch { /* sin almacenamiento */ }
+  v = OLD[v] || v;
+  return v === 'auto' || byId(v) ? v : null;
 }
 
+/** 'auto' (claro u oscuro según el sistema) o el id de un tema. */
+export function themeChoice() { return saved() || DEFAULT_THEME; }
+
+/** Ficha del tema que se está viendo. */
 export function currentTheme() {
-  return saved() || (media.matches ? 'light' : 'dark');
+  const v = themeChoice();
+  return byId(v === 'auto' ? (media.matches ? 'pearl' : 'graphite') : v) || byId(DEFAULT_THEME);
 }
+
+const listeners = new Set();
+export function onThemeChange(fn) { listeners.add(fn); }
 
 function apply() {
   const theme = currentTheme();
-  document.documentElement.dataset.theme = theme;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#E6EBE9' : '#171B1A');
-  // El botón enseña el tema al que se cambia.
-  for (const b of document.querySelectorAll('.theme-btn')) {
-    b.querySelector('svg')?.replaceWith(icon(theme === 'light' ? 'moon' : 'sun', { size: b.classList.contains('icon') ? 20 : 18 }));
-    const text = b.querySelector('.theme-text');
-    if (text) text.textContent = t(theme === 'light' ? 'cmd.themeDark' : 'cmd.themeLight');
-  }
+  const root = document.documentElement;
+  root.dataset.theme = theme.id;
+  root.dataset.scheme = theme.scheme;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme.color);
+  applyThemeArt(theme.id);
+  for (const fn of listeners) fn(theme);
 }
 
 export function initTheme() {
   apply();
-  media.addEventListener('change', () => { if (!saved()) apply(); });
-  onLangChange(apply);
+  media.addEventListener('change', () => { if (saved() === 'auto') apply(); });
+  onLangChange(() => { for (const fn of listeners) fn(currentTheme()); });
 }
-
-/** 'auto' (sigue al sistema), 'light' o 'dark'. */
-export function themeChoice() { return saved() || 'auto'; }
 
 export function setTheme(choice) {
-  try {
-    if (choice === 'auto') localStorage.removeItem(KEY); else localStorage.setItem(KEY, choice);
-  } catch { /* sin almacenamiento */ }
+  try { localStorage.setItem(KEY, choice); } catch { /* sin almacenamiento */ }
   apply();
 }
 
-export function toggleTheme() {
-  try { localStorage.setItem(KEY, currentTheme() === 'light' ? 'dark' : 'light'); } catch { /* sin almacenamiento */ }
-  apply();
-}
+/** Descripción corta de un tema en el idioma actual. */
+export const themeNote = (id) => t(`theme.${id}`);

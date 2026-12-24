@@ -1,8 +1,10 @@
-// Pestaña «Disco»: datos generales con interruptor de visibilidad.
+// Herramienta «Proyecto»: datos del disco (con interruptor de visibilidad),
+// caja y librito, y duración total.
 import { store, commit } from '../store.js';
-import { h, section, textInput, toggle, select } from '../ui.js';
+import { h, section, textInput, toggle, select, nameControls } from '../ui.js';
 import { TOTAL_FORMATS, totalSeconds, formatTotal, CD_LIMIT_SECONDS } from '../../shared/time.js';
 import { PLACEHOLDER_HELP } from '../../shared/text.js';
+import { bookletSection } from './booklet.js';
 
 const FIELDS = [
   { key: 'artist', label: 'Artista', placeholder: 'Nombre del artista', tag: '{artista}' },
@@ -20,8 +22,10 @@ export function renderDiscPanel(root) {
         h('span', { class: 'field-label', text: f.label }),
         h('code', { class: 'tag', text: f.tag, title: 'Úsalo en los textos de la plantilla' }),
         toggle(disc.show[f.key], (v) => commit((s) => { s.disc.show[f.key] = v; }), 'Mostrar')),
-      textInput(disc[f.key], (v) => commit((s) => { s.disc[f.key] = v; }, { key: `disc.${f.key}` }), { placeholder: f.placeholder }))),
+      nameControls(textInput(disc[f.key], (v) => commit((s) => { s.disc[f.key] = v; }, { key: `disc.${f.key}` }), { placeholder: f.placeholder }), f.label))),
     h('p', { class: 'help', text: PLACEHOLDER_HELP })));
+
+  root.appendChild(bookletSection());
 
   const total = totalSeconds(store.state.tracks);
   root.appendChild(section('Duración total',
