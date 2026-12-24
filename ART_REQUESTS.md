@@ -411,7 +411,9 @@ Criterios de aceptación: un título grande en blanco o en negro se lee sobre la
 
 ## Registro
 
-- Primera versión: seis solicitudes redactadas. Ninguna enviada todavía.
+- Primera versión: seis solicitudes redactadas.
+- Las solicitudes 2 a 6, juntas en un solo prompt para ChatGPT, con el orden y la
+  forma de trabajar: `docs/rediseno/prompt-chatgpt.txt`. Entregado al usuario.
 - Marca recibida (símbolo «ds» en PNG transparente y lámina de usos). El símbolo se ha
   vectorizado a partir del PNG; coincide al 99 %. El nombre pasa de «disc studio.» a
   «Disc Studio», como en la lámina, con contornos de DM Sans 800. Pendiente de que
