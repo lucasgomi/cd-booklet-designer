@@ -3,58 +3,14 @@
 import { store, commit } from '../store.js';
 import { h, section, button, toast } from '../ui.js';
 import { icon } from '../icons.js';
-import { renderFitted, mountSheet } from '../../shared/render.js';
+import { thumbObserver, thumbBox as rawThumbBox, swatchStrip } from '../thumbs.js';
+import { describeStyle } from '../../shared/style-library.js';
 import { TEMPLATES, getTemplate, templateCategories } from '../../shared/templates/index.js';
-import { currentStyle, PANEL_MM } from '../../shared/model.js';
+import { currentStyle } from '../../shared/model.js';
 import { switchTemplate } from './design.js';
 
-const PX_PER_MM = 96 / 25.4;
-const CACHE_LIMIT = 120;
-const cache = new Map(); // clave -> nodo ya maquetado (se clona al reutilizar)
 let observer = null;
-
-function dataKey(state) {
-  return JSON.stringify([state.disc, state.tracks, state.images.background, state.images.photos, state.groups, state.colorByGroup, state.customFonts]);
-}
-
-/** Pinta la miniatura dentro de `box` (que ya está en el DOM y visible). */
-function fill(box) {
-  const { templateId } = box.dataset;
-  const style = JSON.parse(box.dataset.style);
-  const key = `${templateId}|${box.dataset.style}|${dataKey(store.state)}`;
-  const scale = box.clientWidth / (PANEL_MM * PX_PER_MM);
-  let inner = cache.get(key);
-  if (inner) {
-    inner = inner.cloneNode(true);
-    inner.style.transform = `scale(${scale})`;
-    box.replaceChildren(inner);
-    return;
-  }
-  const st = {
-    ...store.state,
-    templateId,
-    styles: { ...store.state.styles, [templateId]: style },
-    booklet: { enabled: false, coverSide: 'right' },
-    images: { ...store.state.images, stickers: [] },
-  };
-  inner = h('div', { class: 'thumb-inner', style: { transform: `scale(${scale})` } });
-  box.replaceChildren(inner);
-  try {
-    renderFitted(st, store.assets, { editor: false }, (sheet) => mountSheet(inner, sheet));
-  } catch (err) {
-    box.replaceChildren(h('span', { class: 'muted', text: 'Sin vista previa' }));
-    console.warn(err);
-    return;
-  }
-  cache.set(key, inner.cloneNode(true));
-  if (cache.size > CACHE_LIMIT) cache.delete(cache.keys().next().value);
-}
-
-function thumbBox(templateId, style) {
-  const box = h('div', { class: 'thumb-box', 'data-template-id': templateId, 'data-style': JSON.stringify(style) });
-  observer?.observe(box);
-  return box;
-}
+const thumbBox = (templateId, style) => rawThumbBox(templateId, style, observer);
 
 // Favoritas: se guardan en el equipo (no en el proyecto).
 const FAV_KEY = 'cdb-favs';
@@ -63,10 +19,11 @@ const saveFavs = () => { try { localStorage.setItem(FAV_KEY, JSON.stringify([...
 let query = '';
 let filterCat = '';
 
-function card({ templateId, style, label, sub, active, onClick, title, fav = false, cat = '' }) {
+function card({ templateId, style, label, sub, active, onClick, title, fav = false, cat = '', swatches = null, isNew = false }) {
   const el = h('div', { class: `gallery-card${active ? ' active' : ''}`, role: 'button', tabindex: 0, title: title || label, 'data-search': `${label} ${title || ''} ${cat}`.toLowerCase() },
     thumbBox(templateId, style),
-    h('span', { class: 'gallery-label' }, h('b', { text: label }), sub ? h('small', { text: sub }) : null));
+    h('span', { class: 'gallery-label' }, h('b', { text: label }), sub ? h('small', { text: sub }) : null, swatches ? swatchStrip(swatches) : null));
+  if (isNew) el.appendChild(h('span', { class: 'sx-new', text: 'Nuevo' }));
   el.addEventListener('click', (e) => { if (!e.target.closest('.fav-btn')) onClick(); });
   el.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === el) { e.preventDefault(); onClick(); } });
   if (fav) {
@@ -122,29 +79,36 @@ function surprise() {
 
 export function renderGalleryPanel(root) {
   observer?.disconnect();
-  observer = new IntersectionObserver((entries) => {
-    for (const e of entries) {
-      if (!e.isIntersecting) continue;
-      observer.unobserve(e.target);
-      fill(e.target);
-    }
-  }, { root, rootMargin: '200px' });
+  observer = thumbObserver(root);
 
   const tpl = getTemplate(store.state.templateId);
   const style = currentStyle(store.state);
   const styleJson = JSON.stringify(style);
   root.replaceChildren();
 
-  root.appendChild(section(`Estilos de «${tpl.name}»`,
-    h('div', { class: 'gallery-grid' }, ...(tpl.presets?.length ? tpl.presets : [{ name: 'Por defecto', style: {} }]).map((p) => {
+  // Estilos de la plantilla: unos cuantos aquí (el actual el primero) y el
+  // resto en el explorador, que los enseña en grande con filtros.
+  const presets = tpl.presets?.length ? tpl.presets : [{ name: 'Por defecto', style: {} }];
+  const SHOW = 9;
+  const ordered = [...presets].sort((a, b) => {
+    const on = (p) => (JSON.stringify({ ...tpl.defaults, ...p.style }) === styleJson ? 0 : 1);
+    return on(a) - on(b);
+  }).slice(0, SHOW);
+  const total = TEMPLATES.reduce((n, t) => n + (t.presets?.length || 1), 0);
+  const openExplorer = (scope) => import('../style-explorer.js').then((m) => m.openStyleExplorer({ scope }));
+  root.appendChild(section(`Estilos de «${tpl.name}» · ${presets.length}`,
+    h('div', { class: 'gallery-grid' }, ...ordered.map((p) => {
       const st = { ...tpl.defaults, ...p.style };
       return card({
         templateId: tpl.id, style: st, label: p.name, active: JSON.stringify(st) === styleJson,
+        swatches: describeStyle(tpl, st, p).swatches, isNew: !!p.library,
         onClick: () => applyPreset(tpl, p), title: `Aplicar «${p.name}»: cambia colores y letras, no tus datos`,
       });
     })),
     h('div', { class: 'toolbar' },
-      button('Sorpréndeme', surprise, { class: 'primary', icon: 'shuffle', title: 'Plantilla y estilo al azar (Ctrl+Z para volver)' }),
+      presets.length > SHOW ? button(`Ver los ${presets.length} estilos en grande`, () => openExplorer('tpl'), { class: 'primary', icon: 'palette' }) : null,
+      button(`Explorar los ${total} estilos`, () => openExplorer('all'), { icon: 'search', title: 'Todos los estilos de todas las plantillas, con filtros por color y ambiente (Ctrl+E)' }),
+      button('Sorpréndeme', surprise, { icon: 'shuffle', title: 'Plantilla y estilo al azar (Ctrl+Z para volver)' }),
       button('Ajustar a mano en «Diseño» →', () => document.querySelector('#tabs [data-tab="design"]').click()))));
 
   // Buscador y categorías.

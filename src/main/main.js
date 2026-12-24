@@ -112,6 +112,8 @@ function buildMenu() {
       { label: 'Deshacer', accelerator: 'CmdOrCtrl+Z', click: () => send('undo') },
       { label: 'Rehacer', accelerator: 'CmdOrCtrl+Y', click: () => send('redo') },
       { type: 'separator' },
+      { label: 'Explorar estilos…', accelerator: 'CmdOrCtrl+E', click: () => send('styles') },
+      { type: 'separator' },
       { role: 'cut', label: 'Cortar' },
       { role: 'copy', label: 'Copiar' },
       { role: 'paste', label: 'Pegar' },

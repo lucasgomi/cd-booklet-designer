@@ -154,6 +154,14 @@ Para montarla en local: `npm run build:web` y servir la carpeta `dist-web/`.
 **Plantillas** (pestaña *Plantilla*: galería con miniaturas en vivo hechas
 con tus datos, buscador, filtro por categoría, favoritas ★, estilos de un
 clic y botón «Sorpréndeme»; los ajustes finos están en *Diseño*)
+
+**Estilos**: hay más de 800 (botón *Estilos* de la barra o Ctrl+E). El
+explorador los enseña en grande con tus datos: filtra por ambiente (claros,
+oscuros, vivos, pastel, neón, retro…) y por color, busca por nombre, guarda
+favoritos ★ y, al pasar el ratón (o al tocar en el móvil), ves el estilo en
+grande, con la portada si es librito, y lo puedes comparar con el que tienes.
+Se aplica entero, sólo los colores o sólo las letras, y Ctrl+Z lo deshace.
+
 1. **Cabecera + lista**: cabecera con imagen de fondo, título y línea de
    datos. Debajo, la lista en una columna con filas alternas resaltadas y
    barra vertical opcional.
@@ -603,7 +611,8 @@ español.
 1. Crea `src/shared/templates/mi-plantilla.js` exportando un objeto con:
    - `id`, `name` y `description`;
    - `defaults`: los valores iniciales de sus ajustes;
-   - `presets` (opcional): estilos de un clic, `[{ name, style }]`;
+   - `presets` (opcional): estilos de un clic, `[{ name, style }]`. Además
+     recibe sola unos cuantos de la biblioteca (`src/shared/style-library.js`);
    - `category` (opcional): el grupo en el que aparece en la interfaz;
    - `decorations` (opcional): `[{ key, label }]` con los adornos que se pueden
      ocultar; píntalos con `deco(s, key, elemento)` de `common.js`;

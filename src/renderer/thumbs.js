@@ -1,0 +1,79 @@
+// Miniaturas en vivo de una plantilla con un estilo (con los datos del
+// proyecto). Se pintan sólo al verse (IntersectionObserver) y se guardan en
+// una caché pequeña: las usan la galería y el explorador de estilos.
+import { store } from './store.js';
+import { h } from './ui.js';
+import { renderFitted, mountSheet } from '../shared/render.js';
+import { PANEL_MM } from '../shared/model.js';
+
+const PX_PER_MM = 96 / 25.4;
+const CACHE_LIMIT = 220;
+const cache = new Map(); // clave -> nodo ya maquetado (se clona al reutilizar)
+
+function dataKey(state) {
+  return JSON.stringify([state.disc, state.tracks, state.images.background, state.images.photos, state.groups, state.colorByGroup, state.customFonts, state.userFonts]);
+}
+
+/** Estado del proyecto con otra plantilla y otro estilo (sin librito ni stickers). */
+export function stateWith(templateId, style, { booklet = false } = {}) {
+  const s = store.state;
+  return {
+    ...s,
+    templateId,
+    styles: { ...s.styles, [templateId]: style },
+    booklet: booklet ? { ...s.booklet, pages: 0 } : { ...s.booklet, enabled: false, pages: 0 },
+    images: { ...s.images, stickers: [] },
+    layers: [],
+  };
+}
+
+/** Pinta la miniatura dentro de `box` (que ya está en el DOM y visible). */
+export function fillThumb(box) {
+  const { templateId } = box.dataset;
+  const style = JSON.parse(box.dataset.style);
+  const key = `${templateId}|${box.dataset.style}|${dataKey(store.state)}`;
+  const scale = box.clientWidth / (PANEL_MM * PX_PER_MM);
+  let inner = cache.get(key);
+  if (inner) {
+    inner = inner.cloneNode(true);
+    inner.style.transform = `scale(${scale})`;
+    box.replaceChildren(inner);
+    box.classList.add('ready');
+    return;
+  }
+  inner = h('div', { class: 'thumb-inner', style: { transform: `scale(${scale})` } });
+  box.replaceChildren(inner);
+  try {
+    renderFitted(stateWith(templateId, style), store.assets, { editor: false }, (sheet) => mountSheet(inner, sheet));
+  } catch (err) {
+    box.replaceChildren(h('span', { class: 'muted', text: 'Sin vista previa' }));
+    console.warn(err);
+    return;
+  }
+  box.classList.add('ready');
+  cache.set(key, inner.cloneNode(true));
+  if (cache.size > CACHE_LIMIT) cache.delete(cache.keys().next().value);
+}
+
+/** Observador que pinta cada miniatura al acercarse a la vista. */
+export function thumbObserver(root) {
+  const obs = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      obs.unobserve(e.target);
+      fillThumb(e.target);
+    }
+  }, { root, rootMargin: '300px' });
+  return obs;
+}
+
+export function thumbBox(templateId, style, observer) {
+  const box = h('div', { class: 'thumb-box', 'data-template-id': templateId, 'data-style': JSON.stringify(style) });
+  observer?.observe(box);
+  return box;
+}
+
+/** Tira de muestras de color. */
+export function swatchStrip(colors, cls = 'swatches') {
+  return h('span', { class: cls, 'aria-hidden': 'true' }, ...colors.map((c) => h('i', { style: { background: c } })));
+}

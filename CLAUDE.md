@@ -121,6 +121,15 @@ importantes:
 - **Tipografías propias**: `src/shared/user-fonts.js` (`state.userFonts`,
   lee la tabla `name` y `OS/2`). `font-embed.js` incrusta las fuentes en
   PNG/SVG de la web; `export-svg.js` exporta el SVG.
+- **Estilos**: los `presets` de cada plantilla más los de la biblioteca
+  (`src/shared/style-library.js`: `PALETTES`, `FONT_PAIRS`; los reparte
+  `addLibraryPresets` en `templates/index.js`). Con control de fondo usa
+  `styleFromRoles`; sin él, `tonalStyle` (mismo orden de claro a oscuro) y
+  la prueba `legible`. `describeStyle` da muestras y etiquetas. El
+  explorador es `src/renderer/style-explorer.js` (Ctrl+E, `data-cmd="styles"`);
+  las miniaturas, `src/renderer/thumbs.js` (también las usa la galería).
+  Favoritos en `localStorage` `cdb-style-favs`. Tests en
+  `test/style-library.test.js`.
 - **Trasera de caja normal**: `src/shared/tray.js` (151 × 118 mm, lomos de
   6,5 mm). Pinta la plantilla a ese tamaño; se exporta con el modo `tray`
   de `src/print/print.js`.

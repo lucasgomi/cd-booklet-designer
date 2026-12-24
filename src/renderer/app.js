@@ -381,6 +381,7 @@ async function exportCalibration() {
 const commands = {
   new: (asked = false) => { if (asked === true || confirmDiscard()) { setSelectedSticker(null); selectLayer(null); loadProject(defaultState()); showTab('disc'); } },
   home: () => showHome(),
+  styles: () => import('./style-explorer.js').then((m) => m.openStyleExplorer()),
   open: async () => {
     if (!confirmDiscard()) return;
     const res = await window.api.openProject();
@@ -431,6 +432,7 @@ document.addEventListener('click', (e) => {
 document.addEventListener('keydown', (e) => {
   if (!(e.ctrlKey || e.metaKey) || e.target.closest('input, textarea')) return;
   const k = e.key.toLowerCase();
+  if (k === 'e' && !e.shiftKey && !e.altKey) { e.preventDefault(); commands.styles(); return; }
   if (k === 'z' && !e.shiftKey) { e.preventDefault(); undo(); } else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); redo(); }
 });
 

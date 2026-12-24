@@ -26,8 +26,9 @@ Qué había antes de empezar Disc Studio:
 | Electron (Windows, NSIS y portable) con actualización automática | ✅ | `src/main`, `build.yml` |
 | Versión web en GitHub Pages, carpeta por versión | ✅ | `scripts/build-web.js` |
 | Diseño para móvil | ✅ | bloque `@media (max-width: 820px)` de `app.css` |
-| 95 plantillas editables (HTML/CSS, medidas en mm) con estilos de un clic | ✅ | `src/shared/templates` |
+| 95 plantillas editables (HTML/CSS, medidas en mm) con estilos de un clic | ✅ | `src/shared/templates`. 817 estilos: 344 hechos a mano y 473 de la biblioteca (`src/shared/style-library.js`: 78 paletas con nombre y 16 parejas de letras, repartidas por plantilla con el contraste comprobado). |
 | Galería con buscador, categorías y favoritas | ✅ | `panels/gallery.js` |
+| Explorador de estilos | ✅ | `src/renderer/style-explorer.js` (Ctrl+E): todos los estilos en grande, filtros por ambiente y color con recuento, buscador, favoritos, vista previa grande al pasar el ratón, comparar con el actual, aplicar todo / sólo colores / sólo letras, teclado y versión móvil. |
 | Guardar ajustes como plantilla propia (archivo) | ✅ | `panels/design.js` |
 | Librito de 2 caras (portada + lista, 240 × 120 mm) | ✅ | `panels/booklet.js` |
 | Trasera de caja normal con lomos (151 × 118 mm) | ✅ | `src/shared/tray.js` |
@@ -160,6 +161,8 @@ Qué había antes de empezar Disc Studio:
 
 ## Registro
 
+- **Sin publicar**: 473 estilos nuevos y explorador de estilos; arreglos de
+  la barra superior y de la de la vista previa entre 821 y 1720 px de ancho.
 - **Sin publicar (siguiente versión)**: editor libre con capas e inspector,
   pantalla de inicio con proyectos recientes y versiones, tipografías propias,
   exportar SVG, vista previa 3D, librito de 4 a 16 páginas con imposición,

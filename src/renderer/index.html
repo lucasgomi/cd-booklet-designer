@@ -36,6 +36,7 @@
     <label class="tpl-pick"><span class="tpl-label" data-i18n="cmd.template">Plantilla</span>
       <select id="template-select" data-i18n-aria="cmd.template" aria-label="Plantilla"></select>
     </label>
+    <button data-cmd="styles" class="ghost styles-btn" data-i18n-title="cmd.styles.title" title="Explorar todos los estilos (Ctrl+E)"><i data-icon="palette" data-size="18"></i><span data-i18n="cmd.styles">Estilos</span></button>
     <div class="spacer"></div>
     <div class="print-note desk-only" data-i18n-title="cmd.printNote.title" title="Al imprimir el PDF, elige «Tamaño real» o «100 %». No uses «Ajustar a la página».">
       <i data-icon="print" data-size="16"></i><span data-i18n="cmd.printNote">Imprime al 100 %</span>
@@ -55,6 +56,7 @@
   <!-- Móvil: lo que en el ordenador va en la barra superior. -->
   <div class="mobile-menu" id="mobile-menu" role="menu" hidden>
     <button data-cmd="home"><i data-icon="home" data-size="18"></i><span data-i18n="cmd.home.title">Proyectos recientes y versiones</span></button>
+    <button data-cmd="styles"><i data-icon="palette" data-size="18"></i><span data-i18n="cmd.styles.title">Explorar todos los estilos</span></button>
     <button data-cmd="new"><i data-icon="new" data-size="18"></i><span data-i18n="cmd.newProject">Nuevo proyecto</span></button>
     <button data-cmd="open"><i data-icon="open" data-size="18"></i><span data-i18n="cmd.open">Abrir…</span></button>
     <button data-cmd="save"><i data-icon="save" data-size="18"></i><span data-i18n="cmd.save">Guardar</span></button>
@@ -93,7 +95,7 @@
           <button data-cmd="zoom-fit" class="ghost" data-i18n-title="cmd.fit.title" title="Ajustar a la ventana"><i data-icon="fit" data-size="18"></i><span data-i18n="cmd.fit">Ajustar</span></button>
           <button data-cmd="view-3d" class="ghost" title="Caja, disco y librito en 3D"><i data-icon="cube" data-size="18"></i><span data-i18n="cmd.3d">Ver en 3D</span></button>
         </div>
-        <label class="check"><input type="checkbox" id="show-safe" checked> <span data-i18n="stage.safe">Margen de seguridad</span> <span class="muted" data-i18n="stage.safeNote">(5 mm, no se imprime)</span></label>
+        <label class="check" data-i18n-title="stage.safe" title="Margen de seguridad"><input type="checkbox" id="show-safe" checked> <span data-i18n="stage.safe">Margen de seguridad</span> <span class="muted" data-i18n="stage.safeNote">(5 mm, no se imprime)</span></label>
         <span id="size-label" class="size-label"></span>
         <span class="label-only" data-i18n="stage.labelHint">Pincha un texto para moverlo, girarlo o cambiar su tamaño</span>
         <span class="burn-only" data-i18n="stage.burnHint">Ctrl + clic o Mayús + clic para elegir varias · arrastra ⋮⋮ para ordenar</span>

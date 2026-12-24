@@ -144,6 +144,25 @@ export async function runSmoke({ commands, showTab, exportLabelsPdf, exportLabel
   report.steps.push({ name: 'export-svg', ok: !!(await commands['export-svg']()) });
   selectLayer(null);
   for (let i = 0; i < 4; i += 1) undo();
+  // Explorador de estilos: todas las plantillas, filtro «oscuros» y azul, aplicar el primero.
+  await step('07-explorador-estilos', async () => {
+    const { openStyleExplorer } = await import('./style-explorer.js');
+    openStyleExplorer({ scope: 'all' });
+    await wait(400);
+    document.querySelector('.sx-dlg [data-mood="oscuro"]').click();
+    document.querySelector('.sx-dlg .sx-hue[aria-label="Azul"]').click();
+    await wait(1200);
+    const n = Number(document.querySelector('.sx-count').textContent.match(/\d+/)?.[0]);
+    report.estilosFiltrados = n;
+    if (!n) throw new Error('el filtro no deja ningún estilo');
+    const card = document.querySelector('.sx-dlg .sx-card');
+    card.click();
+    await wait(400);
+    document.querySelector('.sx-p-actions .primary').click();
+    await wait(400);
+  });
+  document.querySelector('dialog.sx-dlg')?.close();
+  undo();
   // Vista 3D: se abre, prueba las cuatro vistas y se cierra (si hay WebGL).
   await step('07-vista-3d', async () => {
     const { open3d, webglAvailable } = await import('./preview3d.js');
@@ -334,6 +353,15 @@ export async function runSmoke({ commands, showTab, exportLabelsPdf, exportLabel
     await wait(500);
     report[`overflow-${id}-preset`] = lastAnalysis;
     await exp('png', `plantilla-${id}-${preset.name}`);
+    // Uno de los estilos de la biblioteca (paletas y parejas de letras).
+    const extra = tpl.presets.filter((p) => p.library);
+    if (extra.length) {
+      const pick = extra[extra.length - 1];
+      commit((s) => { s.styles[id] = { ...tpl.defaults, ...pick.style }; }, { rebuild: 'design' });
+      await wait(400);
+      report[`overflow-${id}-biblioteca`] = lastAnalysis;
+      await exp('png', `plantilla-${id}-estilo-${pick.name.replace(/[^a-z0-9áéíóúñ]+/gi, '-')}`);
+    }
     // Librito completo: la portada que diseña la plantilla (o la genérica).
     if (tpl.renderCover || ['header-list', 'synthwave'].includes(id)) { // eslint-disable-line
       commit((s) => { s.booklet = { ...s.booklet, enabled: true, coverMode: 'design' }; }, { rebuild: true });
