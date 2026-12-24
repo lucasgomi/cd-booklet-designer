@@ -3,30 +3,14 @@
 // la pestaña o se recarga el móvil sin guardar. Funciona igual en escritorio y web.
 import { store, subscribe } from './store.js';
 
-const DB = 'cdbook';
+import { tx as dbTx } from './idb.js';
+
 const STORE = 'autosave';
 const KEEP = 3;      // copias de sesiones anteriores que se conservan
 const DELAY = 1500;  // ms sin cambios antes de guardar
 const session = String(Date.now());
 
-function open() {
-  return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB, 1);
-    req.onupgradeneeded = () => req.result.createObjectStore(STORE);
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
-  });
-}
-
-async function tx(mode, fn) {
-  const db = await open();
-  return new Promise((resolve, reject) => {
-    const t = db.transaction(STORE, mode);
-    const out = fn(t.objectStore(STORE));
-    t.oncomplete = () => { db.close(); resolve(out?.result ?? out); };
-    t.onerror = () => { db.close(); reject(t.error); };
-  });
-}
+const tx = (mode, fn) => dbTx(STORE, mode, fn);
 
 /** Copias de sesiones anteriores con cambios sin guardar, la más reciente primero. */
 export async function pendingRecoveries() {

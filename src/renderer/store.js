@@ -9,6 +9,7 @@ export const store = {
   assets: {},          // id -> data URL
   filePath: null,
   dirty: false,
+  projectId: null,     // id en la biblioteca de proyectos recientes (library.js)
 };
 
 const listeners = new Set();
@@ -79,7 +80,8 @@ export function redo() {
 }
 
 /** Carga un proyecto entero (nuevo, abierto o ejemplo). */
-export function loadProject(state, assets = {}, filePath = null) {
+export function loadProject(state, assets = {}, filePath = null, projectId = null) {
+  store.projectId = projectId || `p_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
   store.state = normalizeState(state);
   store.assets = { ...assets };
   store.filePath = filePath;

@@ -1,6 +1,8 @@
 // Punto de entrada de la interfaz: une estado, paneles, vista previa y menús.
 import { store, subscribe, commit, undo, redo, loadProject, markSaved, markDirty, usedAssets } from './store.js';
 import { startAutosave, pendingRecoveries, forget } from './autosave.js';
+import { startLibrary, versionOnSave, listProjects } from './library.js';
+import { openHome } from './home.js';
 import { defaultState, normalizeState, FILE_FORMAT, FILE_VERSION } from '../shared/model.js';
 import { templateCategories } from '../shared/templates/index.js';
 import { loadCustomFonts } from '../shared/fonts.js';
@@ -244,8 +246,44 @@ async function openFromData(data, path) {
   const state = normalizeState(parsed.state);
   await loadCustomFonts(state.customFonts);
   setSelectedSticker(null);
-  loadProject(state, parsed.assets || {}, path);
+  // Si ya estaba en los recientes, sigue siendo el mismo proyecto (con sus versiones).
+  const known = (await listProjects()).find((p) => p.path && p.path === path);
+  loadProject(state, parsed.assets || {}, path, known?.id);
   toast(`Abierto ${path.split(/[\\/]/).pop()}`, 'ok');
+}
+
+/** Abre un proyecto de los recientes, o una versión anterior suya. */
+async function openStored(entry, version = null) {
+  try {
+    const parsed = JSON.parse((version || entry).data);
+    const state = normalizeState(parsed.state);
+    await loadCustomFonts(state.customFonts);
+    setSelectedSticker(null);
+    selectLayer(null);
+    loadProject(state, parsed.assets || {}, entry.path || null, entry.id);
+    if (version || !entry.path) markDirty();
+    toast(version ? 'Versión restaurada. Guárdala para quedarte con ella.' : `Abierto «${entry.name}»`, 'ok', 5000);
+    return true;
+  } catch {
+    toast('No se pudo abrir ese proyecto.', 'bad');
+    return false;
+  }
+}
+
+function showHome() {
+  return openHome({
+    newProject: () => { if (!confirmDiscard()) return false; commands.new(true); return true; },
+    openFile: async () => {
+      if (!confirmDiscard()) return false;
+      const res = await window.api.openProject();
+      if (!res) return false;
+      await openFromData(res.data, res.path);
+      return true;
+    },
+    example: () => { if (!confirmDiscard()) return false; commands.example(true); return true; },
+    openEntry: (p) => (p.id === store.projectId || confirmDiscard() ? openStored(p) : false),
+    restore: (p, v) => (confirmDiscard() ? openStored(p, v) : false),
+  });
 }
 
 function confirmDiscard() {
@@ -256,6 +294,7 @@ async function save(saveAs = false) {
   const path = await window.api.saveProject({ path: store.filePath, data: serialize(), suggestedName: suggestedName(), saveAs });
   if (!path) return false;
   markSaved(path);
+  versionOnSave();
   toast('Proyecto guardado.', 'ok');
   return true;
 }
@@ -323,7 +362,8 @@ async function exportCalibration() {
 }
 
 const commands = {
-  new: () => { if (confirmDiscard()) { setSelectedSticker(null); loadProject(defaultState()); showTab('disc'); } },
+  new: (asked = false) => { if (asked === true || confirmDiscard()) { setSelectedSticker(null); selectLayer(null); loadProject(defaultState()); showTab('disc'); } },
+  home: () => showHome(),
   open: async () => {
     if (!confirmDiscard()) return;
     const res = await window.api.openProject();
@@ -332,7 +372,7 @@ const commands = {
   save: () => save(false),
   'save-as': () => save(true),
   'save-and-close': async () => { if (await save(false)) window.api.closeNow(); },
-  example: () => { if (confirmDiscard()) { const ex = exampleProject(); setSelectedSticker(null); loadProject(ex.state, ex.assets); } },
+  example: (asked = false) => { if (asked === true || confirmDiscard()) { const ex = exampleProject(); setSelectedSticker(null); selectLayer(null); loadProject(ex.state, ex.assets); } },
   'export-pdf': exportPdf,
   'export-png': () => exportPng('png'),
   'export-jpg': () => exportPng('jpg'),
@@ -556,7 +596,10 @@ async function start() {
   const smoke = await window.api.smokeDir();
   if (!smoke) {
     startAutosave(serialize, suggestedName);
+    startLibrary(serialize, suggestedName);
     offerRecovery();
+    // Pantalla de inicio con los recientes (si los hay y no se ha abierto un archivo).
+    if (!initial && getPref('showHome') !== false && (await listProjects()).length) showHome();
   }
   if (smoke) {
     const { runSmoke } = await import('./smoke.js');

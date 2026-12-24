@@ -75,6 +75,7 @@ function buildMenu() {
     { label: 'Archivo', submenu: [
       { label: 'Nuevo proyecto', accelerator: 'CmdOrCtrl+N', click: () => send('new') },
       { label: 'Abrir proyecto…', accelerator: 'CmdOrCtrl+O', click: () => send('open') },
+      { label: 'Proyectos recientes y versiones…', accelerator: 'CmdOrCtrl+Shift+O', click: () => send('home') },
       { label: 'Guardar', accelerator: 'CmdOrCtrl+S', click: () => send('save') },
       { label: 'Guardar como…', accelerator: 'CmdOrCtrl+Shift+S', click: () => send('save-as') },
       { type: 'separator' },
