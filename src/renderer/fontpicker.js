@@ -1,7 +1,10 @@
 // Selector de tipografías: todo Google Fonts con buscador, filtros por tipo
 // y estilo, y vista previa con tu propio texto.
-import { store } from './store.js';
-import { h } from './ui.js';
+import { store, commit, addAsset } from './store.js';
+import { h, toast } from './ui.js';
+import { icon } from './icons.js';
+import { newId } from '../shared/tracklist.js';
+import { inspectFont, applyUserFonts, isUserFont, USER_FONT_ACCEPT, FORMAT_MIME } from '../shared/user-fonts.js';
 import { googleCatalog, FONT_CATEGORIES, FONT_TAGS, FONT_SOURCES, loadPreviewFont, previewFamily, loadCustomFonts, isBundled } from '../shared/fonts.js';
 
 const PAGE = 48;
@@ -39,13 +42,14 @@ function build() {
   const tags = h('div', { class: 'fp-chips' });
   const sources = h('div', { class: 'fp-chips' });
   const grid = h('div', { class: 'fp-grid' });
+  const mine = h('div', { class: 'fp-mine' });
   const count = h('span', { class: 'muted' });
   const close = h('button', { type: 'button', text: 'Cancelar' });
   dlg.append(
     h('div', { class: 'fp-head' },
       h('h2', { text: 'Elegir tipografía' }), count, h('div', { class: 'spacer' }), close),
     h('div', { class: 'fp-tools' }, search, sample, size, sort),
-    cats, tags, sources,
+    mine, cats, tags, sources,
     h('p', { class: 'help fp-note', text: 'Todas son libres para uso personal y comercial. Las marcadas «incluida» funcionan sin internet; el resto se descarga (de Google Fonts, Fontshare o Fontsource) la primera vez que la eliges.' }),
     grid);
   document.body.appendChild(dlg);
@@ -62,7 +66,7 @@ function build() {
   dlg.addEventListener('close', () => { const r = resolveFn; resolveFn = null; r?.(dlg.returnValue || null); });
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
   grid.style.setProperty('--fp-size', '30px');
-  ui = { search, sample, size, sort, cats, tags, sources, grid, count };
+  ui = { search, sample, size, sort, cats, tags, sources, grid, count, mine };
 }
 
 function matches() {
@@ -103,8 +107,72 @@ function card(f, text) {
   return el;
 }
 
+/** Sube tipografías del equipo y las guarda dentro del proyecto. */
+async function uploadFonts() {
+  const input = h('input', { type: 'file', accept: USER_FONT_ACCEPT, multiple: true });
+  const files = await new Promise((resolve) => {
+    input.addEventListener('change', () => resolve([...input.files]));
+    input.addEventListener('cancel', () => resolve([]));
+    input.click();
+  });
+  const added = [];
+  const warnings = [];
+  for (const file of files) {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const info = inspectFont(bytes, file.name);
+    if (!info.format) { warnings.push(`«${file.name}» no es una tipografía TTF, OTF, WOFF ni WOFF2.`); continue; }
+    if (info.restricted) warnings.push(`La licencia de «${info.family}» no permite incrustarla en documentos: comprueba que puedes usarla antes de imprimir o compartir el proyecto.`);
+    const url = await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(new Blob([bytes], { type: FORMAT_MIME[info.format] })); });
+    const id = newId('font');
+    addAsset(id, url);
+    added.push({ family: info.family, weight: info.weight, style: info.style, format: info.format, asset: id, file: file.name });
+  }
+  if (added.length) {
+    commit((s) => {
+      s.userFonts = [...(s.userFonts || []).filter((f) => !added.some((a) => a.family === f.family && a.weight === f.weight && a.style === f.style)), ...added];
+    }, { rebuild: 'fonts' });
+    await applyUserFonts(store.state.userFonts, store.assets);
+    toast(`${added.length === 1 ? `«${added[0].family}» añadida` : `${added.length} tipografías añadidas`}: va dentro del proyecto.`, 'ok', 5000);
+  }
+  if (warnings.length) toast(warnings.join(' '), 'warn', 9000);
+  render();
+}
+
+/** Familias propias del proyecto con sus grosores. */
+function userFamilies() {
+  const map = new Map();
+  for (const f of store.state.userFonts || []) {
+    if (!map.has(f.family)) map.set(f.family, []);
+    map.get(f.family).push(f);
+  }
+  return [...map.entries()];
+}
+
+function renderMine() {
+  const fams = userFamilies();
+  const upload = h('button', { type: 'button', class: 'with-icon small' }, icon('plus', { size: 16 }), h('span', { text: 'Subir tipografía (TTF, OTF, WOFF, WOFF2)…' }));
+  upload.addEventListener('click', uploadFonts);
+  const items = fams.map(([family, faces]) => {
+    const b = h('button', { type: 'button', class: `chip fp-own${family === filters.current ? ' on' : ''}`, title: `${family} · ${faces.map((f) => `${f.weight}${f.style === 'italic' ? ' cursiva' : ''}`).join(', ')}` },
+      h('span', { text: family, style: { fontFamily: `'${family}'` } }));
+    b.addEventListener('click', () => { dlg.returnValue = family; dlg.close(family); });
+    const del = h('button', { type: 'button', class: 'icon ghost', title: `Quitar «${family}» del proyecto`, 'aria-label': `Quitar ${family}` }, icon('x', { size: 15 }));
+    del.addEventListener('click', () => {
+      if (!confirm(`¿Quitar «${family}» del proyecto? Los textos que la usen pasarán a la tipografía por defecto.`)) return;
+      commit((s) => { s.userFonts = (s.userFonts || []).filter((f) => f.family !== family); }, { rebuild: 'fonts' });
+      render();
+    });
+    return h('span', { class: 'fp-own-wrap' }, b, del);
+  });
+  ui.mine.replaceChildren(
+    h('span', { class: 'muted fp-label', text: 'Tus tipografías:' }),
+    ...items, upload,
+    fams.length ? null : h('small', { class: 'muted', text: 'Se guardan dentro del proyecto, así se ven igual en otro equipo.' }));
+}
+
 function render() {
   const { grid, cats, tags, sources, count, sample } = ui;
+  renderMine();
   sources.replaceChildren(
     h('span', { class: 'muted fp-label', text: 'Origen:' }),
     ...FONT_SOURCES.map((x) => chip(x.label, filters.src === x.id, () => { filters.src = filters.src === x.id ? '' : x.id; render(); })));
@@ -167,7 +235,7 @@ export async function openFontPicker(current = '') {
   dlg.showModal();
   ui.search.focus();
   const family = await new Promise((r) => { resolveFn = r; });
-  if (family && !isBundled(family)) await loadCustomFonts([family]);
+  if (family && !isBundled(family) && !isUserFont(family)) await loadCustomFonts([family]);
   return family || null;
 }
 

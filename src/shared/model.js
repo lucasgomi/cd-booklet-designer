@@ -46,6 +46,7 @@ export function defaultState() {
     layers: [],               // editor libre: textos, formas, imágenes y QR (layers.js)
     autoFit: true,          // reducir la letra de la lista si no cabe
     customFonts: [],          // familias de Google Fonts cargadas en línea
+    userFonts: [],            // tipografías subidas: { family, weight, style, format, asset, file }
   };
 }
 
@@ -58,6 +59,7 @@ export function normalizeState(state) {
   s.booklet = { ...base.booklet, ...state.booklet };
   s.label = normalizeLabel(state.label);
   s.layers = normalizeLayers(state.layers);
+  s.userFonts = Array.isArray(state.userFonts) ? state.userFonts.filter((f) => f && f.family && f.asset) : [];
   s.styles = { ...(state.styles || {}) };
   if (!getTemplate(s.templateId)) s.templateId = base.templateId;
   for (const tpl of TEMPLATES) {

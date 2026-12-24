@@ -127,8 +127,23 @@ export async function runSmoke({ commands, showTab, exportLabelsPdf, exportLabel
   });
   await exp('png', 'capas');
   await exp('pdf', 'capas');
+  // Tipografía subida por el usuario (un archivo incluido con otro nombre) y SVG.
+  await step('07-fuente-propia', async () => {
+    const url = await fetch(new URL('../vendor/fonts/anton-latin-400-normal.woff2', import.meta.url)).then((r) => r.blob())
+      .then((b) => new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(b); }));
+    addAsset('font_smoke', url);
+    commit((s) => {
+      s.userFonts = [{ family: 'Letra Subida', weight: 400, style: 'normal', format: 'woff2', asset: 'font_smoke', file: 'subida.woff2' }];
+      const l = s.layers.find((x) => x.type === 'text');
+      if (l) l.font = 'Letra Subida';
+    }, { rebuild: 'fonts' });
+    await wait(600);
+    if (!document.fonts.check("12px 'Letra Subida'")) throw new Error('no carga la tipografía subida');
+  });
+  await exp('png', 'fuente-propia');
+  report.steps.push({ name: 'export-svg', ok: !!(await commands['export-svg']()) });
   selectLayer(null);
-  for (let i = 0; i < 3; i += 1) undo();
+  for (let i = 0; i < 4; i += 1) undo();
   // Colores de la portada: sacar y aplicar.
   await step('07-colores-portada', async () => {
     showTab('design');

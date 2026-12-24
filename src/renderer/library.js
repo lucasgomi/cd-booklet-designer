@@ -4,6 +4,7 @@
 // poder volver atrás. No sustituye al archivo .cdbook: es una ayuda local.
 import { store, subscribe } from './store.js';
 import { tx } from './idb.js';
+import { loadHtmlToImage } from './font-embed.js';
 
 const MAX_PROJECTS = 40;
 const MAX_VERSIONS = 15;
@@ -66,15 +67,7 @@ async function thumbnail() {
   const sheet = document.querySelector('#sheet-host .cdb-sheet');
   if (!sheet || document.hidden) return null;
   try {
-    if (!window.htmlToImage) {
-      await new Promise((resolve, reject) => {
-        const s = document.createElement('script');
-        s.src = new URL('../vendor/html-to-image.js', import.meta.url).href;
-        s.onload = resolve;
-        s.onerror = reject;
-        document.head.appendChild(s);
-      });
-    }
+    await loadHtmlToImage();
     const w = sheet.offsetWidth;
     const h = sheet.offsetHeight;
     const ratio = 240 / Math.max(w, h);

@@ -84,6 +84,7 @@ function buildMenu() {
       { label: 'Exportar PDF (A4, tamaño real)…', accelerator: 'CmdOrCtrl+P', click: () => send('export-pdf') },
       { label: 'Exportar PNG…', accelerator: 'CmdOrCtrl+Shift+P', click: () => send('export-png') },
       { label: 'Exportar JPEG…', click: () => send('export-jpg') },
+      { label: 'Exportar SVG…', click: () => send('export-svg') },
       { label: 'Exportar pegatinas del CD (PDF)…', click: () => send('export-labels') },
       { label: 'Exportar trasera de caja normal (PDF)…', click: () => send('export-tray') },
       { label: 'Hoja de calibración de la impresora (PDF)…', click: () => send('calibration') },

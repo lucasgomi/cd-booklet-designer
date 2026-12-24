@@ -733,6 +733,9 @@ dialog.about h3 { font-size: var(--fs-md); color: var(--text-2); margin: var(--s
 .fp-tools input[type=range] { width: 110px; }
 .fp-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px var(--s4); align-items: center; }
 .fp-label { font-size: var(--fs-sm); margin-right: 2px; }
+.fp-mine { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px var(--s4) 4px; align-items: center; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.fp-own-wrap { display: inline-flex; align-items: center; }
+.fp-own span { font-size: 15px; }
 .fp-note { padding: 0 var(--s4); margin: 4px 0 8px; }
 .fp-grid { flex: 1; overflow-y: auto; padding: 4px var(--s4) var(--s4); display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); grid-auto-rows: max-content; gap: 10px; align-content: start; }
 .fp-card { display: flex; flex-direction: column; align-items: stretch; gap: 6px; text-align: left; padding: 12px 14px; border-radius: var(--r-md); min-height: 104px; height: auto; background: var(--panel); border: 1px solid var(--line); cursor: pointer; transition: border-color .12s; }

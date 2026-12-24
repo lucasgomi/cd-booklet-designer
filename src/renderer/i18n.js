@@ -43,6 +43,7 @@ const es = {
   'cmd.exportPdfMobile': 'Exportar PDF (imprimir al 100 %)',
   'cmd.exportPngMobile': 'Exportar PNG',
   'cmd.exportJpg': 'Exportar JPEG',
+  'cmd.exportSvg': 'Exportar SVG',
   'cmd.exportLabels': 'Pegatinas del CD (PDF)',
   'cmd.exportTray': 'Trasera de caja normal (PDF)',
   'cmd.calibration': 'Hoja de calibración (PDF)',
@@ -119,6 +120,7 @@ const es = {
   'export.pngDone': 'PNG guardado ({w} × {h} px, {dpi} ppp).',
   'export.jpg': 'Generando JPEG a {dpi} ppp…',
   'export.jpgDone': 'JPEG guardado ({w} × {h} px, {dpi} ppp).',
+  'export.svgDone': 'SVG guardado. Para la imprenta usa el PDF: los programas de dibujo no leen bien el texto de este SVG.',
   'export.fail': 'No se pudo exportar: {msg}',
   'calib.done': 'Hoja de calibración lista. Imprímela al 100 % y mide las reglas.',
 };
@@ -147,6 +149,7 @@ const en = {
   'cmd.exportPdfMobile': 'Export PDF (print at 100 %)',
   'cmd.exportPngMobile': 'Export PNG',
   'cmd.exportJpg': 'Export JPEG',
+  'cmd.exportSvg': 'Export SVG',
   'cmd.exportLabels': 'Disc labels (PDF)',
   'cmd.exportTray': 'Jewel case back (PDF)',
   'cmd.calibration': 'Calibration sheet (PDF)',
@@ -222,6 +225,7 @@ const en = {
   'export.pngDone': 'PNG saved ({w} × {h} px, {dpi} dpi).',
   'export.jpg': 'Creating JPEG at {dpi} dpi…',
   'export.jpgDone': 'JPEG saved ({w} × {h} px, {dpi} dpi).',
+  'export.svgDone': 'SVG saved. For printing use the PDF: drawing programs do not read the text in this SVG well.',
   'export.fail': 'Could not export: {msg}',
   'calib.done': 'Calibration sheet ready. Print it at 100 % and measure the rulers.',
 };
@@ -250,6 +254,7 @@ const ca = {
   'cmd.exportPdfMobile': 'Exporta PDF (imprimix al 100 %)',
   'cmd.exportPngMobile': 'Exporta PNG',
   'cmd.exportJpg': 'Exporta JPEG',
+  'cmd.exportSvg': 'Exporta SVG',
   'cmd.exportLabels': 'Etiquetes del CD (PDF)',
   'cmd.exportTray': 'Contraportada de caixa normal (PDF)',
   'cmd.calibration': 'Full de calibratge (PDF)',
@@ -323,6 +328,7 @@ const ca = {
   'export.pngDone': 'PNG guardat ({w} × {h} px, {dpi} ppp).',
   'export.jpg': 'Generant JPEG a {dpi} ppp…',
   'export.jpgDone': 'JPEG guardat ({w} × {h} px, {dpi} ppp).',
+  'export.svgDone': 'SVG guardat. Per a la impremta usa el PDF: els programes de dibuix no lligen bé el text d’este SVG.',
   'export.fail': 'No s’ha pogut exportar: {msg}',
   'calib.done': 'Full de calibratge preparat. Imprimix-lo al 100 % i mesura els regles.',
 };

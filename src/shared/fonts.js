@@ -2,6 +2,7 @@
 // se descargan al elegirlas de Google Fonts, Fontshare o Fontsource.
 import { BUNDLED_FONTS } from '../vendor/fonts.js';
 import { GOOGLE_FONTS_RAW } from './google-fonts.js';
+import { isUserFont } from './user-fonts.js';
 
 export { BUNDLED_FONTS };
 
@@ -89,7 +90,7 @@ export function isBundled(family) {
 
 /** Añade la familia al proyecto si hay que descargarla (devuelve la lista nueva). */
 export function withCustomFont(customFonts = [], family) {
-  if (!family || isBundled(family) || customFonts.includes(family)) return customFonts;
+  if (!family || isBundled(family) || isUserFont(family) || customFonts.includes(family)) return customFonts;
   return [...customFonts, family];
 }
 
@@ -132,7 +133,7 @@ export function googleFontsUrl(family) {
 export async function loadCustomFonts(families = []) {
   const jobs = [];
   for (const family of families) {
-    if (loaded.has(family)) continue;
+    if (loaded.has(family) || isUserFont(family)) continue;
     loaded.add(family);
     jobs.push(fetchFontCss(family).then((css) => {
       const style = document.createElement('style');

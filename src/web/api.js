@@ -3,7 +3,8 @@
 import { renderSheet, mountSheet, whenReady, scaledState } from '../shared/render.js';
 import { renderLabel, normalizeSheetConfig } from '../shared/disc-label.js';
 import { normalizeState, sheetWidth, PANEL_MM } from '../shared/model.js';
-import { fetchFontCss, loadCustomFonts } from '../shared/fonts.js';
+import { loadCustomFonts } from '../shared/fonts.js';
+import { fontCss } from '../renderer/font-embed.js';
 import { zipParts } from '../shared/zip.js';
 import { jpegWithDpi } from '../shared/image-dpi.js';
 import { fetchPlaylist, detectService, SERVICE_NAMES } from '../shared/playlist.js';
@@ -180,61 +181,6 @@ function loadHtmlToImage() {
     document.head.appendChild(s);
   });
   return htmlToImage;
-}
-
-const toDataUrl = (blob) => new Promise((resolve) => { const r = new FileReader(); r.onload = () => resolve(r.result); r.readAsDataURL(blob); });
-
-/** @font-face de lo que se usa (familia, grosor y estilo), con los archivos incrustados. */
-async function fontCss(root, customFonts) {
-  const used = new Map(); // familia -> Set('400 normal')
-  const add = (stack, weight, style) => {
-    for (const f of String(stack || '').split(',')) {
-      const fam = f.trim().replace(/^['"]|['"]$/g, '');
-      if (!used.has(fam)) used.set(fam, new Set());
-      used.get(fam).add(`${weight} ${style === 'italic' ? 'italic' : 'normal'}`);
-    }
-  };
-  for (const el of [root, ...root.querySelectorAll('*')]) {
-    const cs = getComputedStyle(el);
-    add(cs.fontFamily, cs.fontWeight, cs.fontStyle);
-  }
-  // Las incluidas (rutas relativas a su CSS) y las descargadas (ya absolutas).
-  const local = new URL('../vendor/fonts/fonts.css', import.meta.url).href;
-  const sheets = [{ url: local, text: await fetch(local).then((r) => r.text()).catch(() => '') }];
-  for (const f of customFonts || []) if (used.has(f)) sheets.push({ url: local, text: await fetchFontCss(f).catch(() => '') });
-  const faces = [];
-  for (const { url, text } of sheets) {
-    for (const block of text.match(/@font-face\s*{[^}]*}/g) || []) {
-      const family = /font-family:\s*['"]?([^;'"]+)['"]?;/.exec(block)?.[1];
-      if (!family || !used.has(family)) continue;
-      const range = /unicode-range:\s*([^;]+);/.exec(block)?.[1];
-      // Sólo latín (las que no indican rango, o las que cubren U+0000-00FF / U+0100…).
-      if (range && !/U\+0000-00FF|U\+0100/i.test(range)) continue;
-      const src = /url\(['"]?([^)'"]+)['"]?\)/.exec(block)?.[1];
-      if (!src) continue;
-      const weight = Number(/font-weight:\s*(\d+)/.exec(block)?.[1] || 400);
-      const style = /font-style:\s*italic/.test(block) ? 'italic' : 'normal';
-      faces.push({ family, weight, style, block, src: new URL(src, url).href });
-    }
-  }
-  // Para cada grosor usado, el más cercano que exista de esa familia.
-  const wanted = new Set();
-  for (const [family, combos] of used) {
-    for (const combo of combos) {
-      const [w, style] = combo.split(' ');
-      const options = faces.filter((f) => f.family === family && f.style === style);
-      const pool = options.length ? options : faces.filter((f) => f.family === family);
-      if (!pool.length) continue;
-      const best = pool.reduce((a, b) => (Math.abs(b.weight - w) < Math.abs(a.weight - w) ? b : a)).weight;
-      for (const f of pool) if (f.weight === best) wanted.add(f);
-    }
-  }
-  let css = '';
-  for (const f of wanted) {
-    const data = await fetch(f.src).then((r) => r.blob()).then(toDataUrl).catch(() => null);
-    if (data) css += f.block.replace(/url\([^)]+\)/, `url(${data})`) + '\n';
-  }
-  return css;
 }
 
 /** Pinta `el` fuera de la vista y lo convierte en PNG o JPEG a la resolución pedida. */

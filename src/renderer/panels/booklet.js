@@ -6,7 +6,7 @@ import { newId } from '../../shared/tracklist.js';
 import { renderTray, TRAY } from '../../shared/tray.js';
 import { mountSheet } from '../../shared/render.js';
 
-export function renderBookletPanel(root, { exportPdf, exportPng, exportTray }) {
+export function renderBookletPanel(root, { exportPdf, exportPng, exportTray, exportSvg }) {
   const { state, assets } = store;
   const b = state.booklet;
   root.replaceChildren();
@@ -48,10 +48,12 @@ export function renderBookletPanel(root, { exportPdf, exportPng, exportTray }) {
     h('div', { class: 'toolbar' },
       button('Exportar PDF (A4 apaisado)…', exportPdf, { class: 'primary' }),
       button(`Exportar PNG (${getPref('dpi')} ppp)…`, () => exportPng('png')),
-      button(`Exportar JPEG (${getPref('dpi')} ppp)…`, () => exportPng('jpg'))),
+      button(`Exportar JPEG (${getPref('dpi')} ppp)…`, () => exportPng('jpg')),
+      button('Exportar SVG…', () => exportSvg())),
     h('ul', { class: 'help list' },
       h('li', { text: 'PDF: hoja A4 apaisada a tamaño real con marcas de corte en las esquinas' + (b.enabled ? ' y marca de doblez en el centro.' : '.') }),
       h('li', { text: `PNG y JPEG: sólo la hoja, ${Math.round((b.enabled ? 240 : 120) / 25.4 * getPref('dpi'))} × ${Math.round(120 / 25.4 * getPref('dpi'))} píxeles (${getPref('dpi')} ppp; se cambia en Ajustes).` }),
+      h('li', { text: 'SVG: la hoja a tamaño real (mm) con imágenes y tipografías dentro; se ve igual en cualquier navegador. Inkscape o Illustrator no leen bien su texto: para imprimir, usa el PDF.' }),
       h('li', { text: 'El margen de seguridad y las guías del editor no se imprimen.' }))));
 
   // Trasera para la caja de CD normal (la de plástico grueso, con lomos).

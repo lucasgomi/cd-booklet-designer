@@ -3,6 +3,7 @@
 import { renderSheet, mountSheet, whenReady, scaledState, verticalOverflow, FIT_MIN_SCALE } from '../shared/render.js';
 import { normalizeState, sheetWidth, PANEL_MM } from '../shared/model.js';
 import { loadCustomFonts } from '../shared/fonts.js';
+import { applyUserFonts } from '../shared/user-fonts.js';
 import { renderLabel, guideSvg, normalizeSheetConfig } from '../shared/disc-label.js';
 import { renderTray, TRAY } from '../shared/tray.js';
 
@@ -268,6 +269,7 @@ async function main() {
   }
   try {
     const state = normalizeState(payload.state);
+    await applyUserFonts(state.userFonts, payload.assets || {});
     await loadCustomFonts(state.customFonts);
     if (payload.mode === 'tray') {
       await trayPage(state, payload.assets || {}, payload);

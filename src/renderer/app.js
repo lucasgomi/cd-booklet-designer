@@ -6,6 +6,7 @@ import { openHome } from './home.js';
 import { defaultState, normalizeState, FILE_FORMAT, FILE_VERSION } from '../shared/model.js';
 import { templateCategories } from '../shared/templates/index.js';
 import { loadCustomFonts } from '../shared/fonts.js';
+import { applyUserFonts } from '../shared/user-fonts.js';
 import { renderDiscPanel } from './panels/disc.js';
 import { renderTracksPanel, updateTracksSummary, setupPasteDialog, importCueResult, importAudioFiles } from './panels/tracks.js';
 import { renderDesignPanel, refreshUserTemplates, switchTemplate } from './panels/design.js';
@@ -100,7 +101,7 @@ const panels = {
   design: () => renderDesignPanel($('tab-design')),
   images: () => renderImagesPanel($('tab-images')),
   layers: () => renderLayersPanel($('tab-layers')),
-  booklet: () => renderBookletPanel($('tab-booklet'), { exportPdf, exportPng, exportTray }),
+  booklet: () => renderBookletPanel($('tab-booklet'), { exportPdf, exportPng, exportTray, exportSvg }),
   label: () => renderLabelPanel($('tab-label')),
   burn: () => renderBurnPanel($('tab-burn'), $('burn-stage'), { showTab: (n) => showTab(n) }),
 };
@@ -153,6 +154,7 @@ onLangChange(() => {
 subscribe(({ rebuild: which, title }) => {
   if (title) updateTitle();
   if (which === true && pruneSelection()) renderInspectors();
+  if (which === true || which === 'fonts') applyUserFonts(store.state.userFonts, store.assets);
   if (which) rebuild(which);
   if (which === true || which === 'tracks' || which === 'disc') markTrackRows();
   if (which === true) $('template-select').value = store.state.templateId;
@@ -348,6 +350,21 @@ async function exportPng(format = 'png') {
   }
 }
 
+async function exportSvg() {
+  toast('Generando SVG…', 'info', 20000);
+  try {
+    const { buildSvg } = await import('./export-svg.js');
+    const data = await buildSvg(store.state, usedAssets(), { fitScale, fitCols });
+    const path = await window.api.saveTextFile({ data, suggestedName: suggestedName(), extension: 'svg', mime: 'image/svg+xml', filterName: 'Imagen SVG' });
+    if (!path) { toast('Exportación cancelada.'); return null; }
+    toast(t('export.svgDone'), 'ok', 8000);
+    return { path, bytes: data.length };
+  } catch (err) {
+    toast(t('export.fail', { msg: err.message }), 'bad', 8000);
+    return null;
+  }
+}
+
 async function exportCalibration() {
   try {
     const res = await window.api.exportCalibration();
@@ -376,6 +393,7 @@ const commands = {
   'export-pdf': exportPdf,
   'export-png': () => exportPng('png'),
   'export-jpg': () => exportPng('jpg'),
+  'export-svg': exportSvg,
   calibration: exportCalibration,
   settings: openSettings,
   'export-tray': exportTray,
