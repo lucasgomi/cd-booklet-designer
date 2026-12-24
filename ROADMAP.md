@@ -60,18 +60,18 @@ Qué había antes de empezar Disc Studio:
 | Barra de estado inferior (zoom, medidas, resolución, estado, avisos) | ✅ | Escritorio. En el móvil se oculta. |
 | Nombre del proyecto e indicador de guardado en la barra superior | ✅ | |
 | Diálogo de ajustes (tema, idioma, resolución de exportación) | ✅ | |
-| Rediseño completo como espacio de trabajo con inspector a la derecha | ⬜ | Va con el editor libre (fase 2): sin elementos libres, el inspector no tiene qué mostrar. |
-| Modo básico / avanzado | ⬜ | Tiene sentido cuando exista el editor libre. |
+| Rediseño completo como espacio de trabajo con inspector a la derecha | 🟡 | El inspector de capas va a la derecha de la vista previa (`#inspector`); en el móvil, dentro de «Capas». Las demás pestañas siguen en el panel lateral. |
+| Modo básico / avanzado | 🟡 | Interruptor en «Capas» (`prefs.editorMode`): el avanzado enseña más opciones en el inspector. El resto de paneles aún no lo usa. |
 
 ## Fase 2: editor profesional
 
 | Tarea | Estado | Notas |
 |---|---|---|
-| Editor libre con capas (texto, formas, imágenes, QR…) | ⬜ | Arquitectura prevista: capa `state.layers[panel]` encima de la plantilla, pintada en `render.js` igual que los stickers (que ya son elementos libres con mover/girar/escalar). Sin dependencias nuevas. |
-| Inspector contextual | ⬜ | |
-| Alineación, distribución, guías magnéticas | ⬜ | |
+| Editor libre con capas (texto, formas, imágenes, QR…) | ✅ | `src/shared/layers.js` (modelo y dibujo, tests en `test/layers.test.js`) y `panels/layers.js`: texto con campos (`{artista}`…), rectángulo, círculo, línea, imagen y QR; mover, escalar, cambiar ancho y alto y girar con ratón o dedo; ocultar, bloquear, duplicar, ordenar y atajos de teclado. Van en cualquier página del librito y salen en PDF, PNG y SVG. |
+| Inspector contextual | ✅ | El de la capa elegida (o de varias). |
+| Alineación, distribución, guías magnéticas | ✅ | Imanes con el centro, los bordes, el margen de seguridad y las demás capas (Alt los quita); giro a 90° (Mayús, 15°). |
 | Convertir una plantilla en objetos editables | ⬜ | Las plantillas son HTML generado; habría que exponer sus bloques como capas. |
-| Importar fuentes TTF/OTF/WOFF/WOFF2 | ⬜ | |
+| Importar fuentes TTF/OTF/WOFF/WOFF2 | ✅ | «Tus tipografías» en el selector (`src/shared/user-fonts.js`): lee el nombre, el grosor y la licencia (avisa si no deja incrustarla) y la guarda en el proyecto. |
 | Biblioteca de recursos (formas, iconos, texturas) | ⬜ | |
 | Identidad visual automática: colores de la portada | ✅ | `src/shared/palette.js` (k-medias local, sin servicios externos) y sección «Colores de la portada» en *Diseño*. |
 | Paletas complementaria, análoga y monocroma | ✅ | |
@@ -83,8 +83,8 @@ Qué había antes de empezar Disc Studio:
 
 | Tarea | Estado | Notas |
 |---|---|---|
-| Vista previa 3D | ⬜ | Plan: Three.js cargado sólo al abrirla, texturas sacadas de los PNG que ya se exportan. |
-| Libretos multipágina con imposición | 🟡 | Existe el de 2 caras. Falta el de 4/8/12/16 páginas. |
+| Vista previa 3D | ✅ | «Ver en 3D» (`src/renderer/preview3d.js`): caja slim cerrada y abierta, disco con su pegatina y librito abierto, con texturas sacadas del diseño. Three.js se carga sólo al abrirla; sin WebGL se avisa. |
+| Libretos multipágina con imposición | ✅ | 4, 8, 12 o 16 páginas (`src/shared/pages.js`, tests en `test/pages.test.js`): la lista en la página que se elija, páginas libres con capas y PDF ya montado a caballete para imprimir a doble cara. |
 | Formatos: jewel, slim, digipak, OBI, DVD… | 🟡 | Hay librito slim/jewel (120 × 120) y trasera de jewel. |
 | Plantillas nuevas | 🟡 | 95 plantillas. Faltan las de la lista nueva (OBI, Frutiger Aero, Ruta del Bakalao…). |
 | Colecciones multidisco | 🟡 | «Grabar» ya reparte en varios CDs y pasa cada uno a «Canciones». Falta que un proyecto guarde varios discos. |
@@ -96,7 +96,7 @@ Qué había antes de empezar Disc Studio:
 | PDF directo | 🟡 | Escritorio: sí (`printToPDF`, vectorial). Web: diálogo de imprimir del navegador (también vectorial). |
 | PNG a 150, 300 o 600 ppp | ✅ | Se elige en Ajustes; la resolución va dentro del archivo (pHYs). Probado en escritorio (5669 × 2835 px a 600 ppp) y en web. |
 | JPEG | ✅ | Misma resolución que el PNG, con la densidad en el bloque JFIF y calidad ajustable. |
-| SVG | ⬜ | |
+| SVG | ✅ | `export-svg.js`: la hoja a tamaño real en mm, con imágenes y tipografías dentro. Va con `foreignObject`: se ve bien en los navegadores, pero Inkscape e Illustrator no leen bien su texto (para la imprenta, el PDF). |
 | Hoja de calibración con reglas | ✅ | «Hoja de calibración (PDF)» (menú *Archivo* y «⋯»): reglas de 150 y 200 mm, cuadrado de 120 mm, círculo de 117 mm con agujero de 15 mm, cuadrado de 50 mm y recuadro a 5 mm del borde. Probada: el PDF sale en A4 a tamaño real. |
 | Marcas de corte y plegado | ✅ | Ya existían en el PDF. |
 | Inspector de calidad | 🟡 | Avisos de títulos que no caben, lista que no cabe, duración > 80 min, imágenes de baja resolución (nuevo). Faltan textos pequeños y elementos fuera del área. |
@@ -148,9 +148,9 @@ Qué había antes de empezar Disc Studio:
 
 | Área | Estado | Notas |
 |---|---|---|
-| Pantalla de inicio con proyectos recientes y miniaturas | ⬜ | El autoguardado (IndexedDB) ya guarda cada sesión; falta la pantalla y renombrar/duplicar/borrar. |
+| Pantalla de inicio con proyectos recientes y miniaturas | ✅ | `home.js` y `library.js` (IndexedDB, `idb.js`): nuevo, abrir, ejemplo; recientes con miniatura, buscar, renombrar, duplicar y borrar. |
 | Recuperación tras cierres inesperados | ✅ | `autosave.js`. |
-| Historial de versiones y copias de seguridad | ⬜ | |
+| Historial de versiones y copias de seguridad | ✅ | Una versión cada 10 minutos de trabajo y otra al guardar (hasta 15 por proyecto), y se restaura desde la pantalla de inicio. Se quedan en el navegador o en el equipo, nunca se suben. |
 | Importar fuentes TTF/OTF/WOFF/WOFF2 propias | ⬜ | |
 | Ajustes de imagen no destructivos (brillo, contraste…) | 🟡 | Las plantillas «Con foto» tienen filtros (B/N, sepia, saturado…). Falta un panel general. |
 | Accesibilidad: foco visible, etiquetas, teclado | 🟡 | Foco visible y etiquetas `aria` en la barra, las pestañas y los diálogos nuevos. Falta una revisión completa con lector de pantalla. |
@@ -160,6 +160,13 @@ Qué había antes de empezar Disc Studio:
 
 ## Registro
 
+- **Sin publicar (siguiente versión)**: editor libre con capas e inspector,
+  pantalla de inicio con proyectos recientes y versiones, tipografías propias,
+  exportar SVG, vista previa 3D, librito de 4 a 16 páginas con imposición,
+  búsqueda en MusicBrainz con portada de Cover Art Archive, y grabación
+  directa en Windows. Pruebas: `npm test` (83), `npm run smoke` y la web con
+  Playwright en ordenador e iPhone emulado (capas, inicio, tipografía, 3D,
+  librito de 8 páginas con su PDF), sin errores y sin scroll horizontal.
 - **Grabación directa** (sin publicar): pestaña «Grabar» en la app de
   Windows, con IMAPI2 (Track-At-Once). Pruebas: `test/disc-burn.test.js`,
   `npm run smoke` (fuera de Windows los botones salen desactivados) y la

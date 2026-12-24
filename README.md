@@ -9,10 +9,22 @@
 Antes se llamaba **CD Booklet Designer**. Sirve para diseñar, imprimir y
 grabar tus propios CDs:
 
-- el librito de las cajas de CD (**120 × 120 mm**, o **240 × 120 mm** doblado
-  con la portada al lado) y la trasera de la caja normal con sus lomos;
+- el librito de las cajas de CD (**120 × 120 mm**, **240 × 120 mm** doblado
+  con la portada al lado, o de **4 a 16 páginas** grapado por el centro) y
+  la trasera de la caja normal con sus lomos;
 - la pegatina del disco, en hojas de etiquetas;
 - el CD de audio: convierte tus canciones a WAV de CD y las reparte en discos.
+
+Además de las plantillas tiene:
+
+- **Capas**: textos (también con los datos del disco, como `{artista}`),
+  formas, imágenes y códigos QR que se mueven, giran y escalan encima del
+  diseño, con imanes de alineación y un inspector con sus opciones.
+- **Vista en 3D** de la caja slim cerrada y abierta, el disco y el librito.
+- **Pantalla de inicio** con tus proyectos recientes, y versiones para
+  volver atrás (se guardan en tu equipo).
+- **Tus tipografías**: sube un TTF, OTF, WOFF o WOFF2 y va dentro del proyecto.
+- Exportar en **PDF, PNG, JPEG y SVG**.
 
 Funciona como un editor de plantillas: rellenas los campos, subes imágenes y
 eliges colores, y ves el resultado en vivo. Lo que ves en la vista previa es

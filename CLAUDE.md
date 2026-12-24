@@ -104,6 +104,23 @@ importantes:
   con `make()`. Las escenas (carretera, luna, hongo, naíf, alambrada y
   árbol) están en `templates/transgresivo-kit.js` como SVG. La pegatina las
   reutiliza con el fondo `scene`.
+- **Editor libre (capas)**: modelo y dibujo en `src/shared/layers.js`
+  (`state.layers`; centro x, y en mm respecto a su página `panel`: `list`,
+  `cover` o `pN` en el librito de varias páginas). Pestaña e inspector en
+  `src/renderer/panels/layers.js`; arrastres, imanes y teclado en
+  `preview.js`. Se pintan en `renderSheet` encima de la plantilla.
+- **Librito de varias páginas**: `src/shared/pages.js` (4/8/12/16 páginas,
+  `booklet.pages` = 0 es la hoja de siempre). `renderSheet(…, { spread })`
+  pinta cualquier pliego; la vista previa elige pliego en `#spread-nav` y
+  el PDF lo monta a caballete con `imposition()` (`imposedPages` en
+  `print.js`). El ajuste de la lista se mide siempre en su página.
+- **Vista 3D**: `src/renderer/preview3d.js` (Three.js en `src/vendor`,
+  cargado sólo al abrirla; texturas con html-to-image).
+- **Pantalla de inicio y versiones**: `home.js`, `library.js` e `idb.js`
+  (IndexedDB `cdbook`: autosave, projects, versions).
+- **Tipografías propias**: `src/shared/user-fonts.js` (`state.userFonts`,
+  lee la tabla `name` y `OS/2`). `font-embed.js` incrusta las fuentes en
+  PNG/SVG de la web; `export-svg.js` exporta el SVG.
 - **Trasera de caja normal**: `src/shared/tray.js` (151 × 118 mm, lomos de
   6,5 mm). Pinta la plantilla a ese tamaño; se exporta con el modo `tray`
   de `src/print/print.js`.

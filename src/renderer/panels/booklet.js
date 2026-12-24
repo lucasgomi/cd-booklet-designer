@@ -12,8 +12,10 @@ export function renderBookletPanel(root, { exportPdf, exportPng, exportTray, exp
   const b = state.booklet;
   root.replaceChildren();
   root.appendChild(section('Modo librito',
-    h('div', { class: 'field' }, toggle(b.enabled, (v) => commit((s) => { s.booklet.enabled = v; }, { rebuild: 'booklet' }), 'Montar portada + lista en una hoja de 240 × 120 mm')),
-    h('p', { class: 'help', text: b.enabled
+    h('div', { class: 'field' }, toggle(b.enabled, (v) => commit((s) => { s.booklet.enabled = v; }, { rebuild: 'booklet' }), 'Librito: portada + lista (y más páginas si quieres)')),
+    h('p', { class: 'help', text: isMultipage(state)
+      ? `${b.pages} páginas: ${b.pages / 4} ${b.pages === 4 ? 'hoja' : 'hojas'} A4 a doble cara que se doblan juntas y se grapan por el centro.`
+      : b.enabled
       ? 'La hoja se imprime por una cara y se dobla por la mitad con lo impreso hacia fuera.'
       : 'Sin modo librito se imprime sólo la lista (120 × 120 mm).' }),
     b.enabled ? row('Páginas', select(String(b.pages || 0), [
