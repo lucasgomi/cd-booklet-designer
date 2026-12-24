@@ -3,13 +3,13 @@
 // pegatinas, paso a paso, está en sticker-assistant.js.
 import { h, section, propSection, row, select, toggle, button, numberInput, toast, prompt } from '../ui.js';
 import { icon } from '../icons.js';
-import { store } from '../store.js';
+import { store, commit } from '../store.js';
 import { getPref, setPref } from '../prefs.js';
 import { artSlot } from '../art.js';
 import { pictogram } from '../pictograms.js';
 import { hasTray } from '../surfaces.js';
 import { setWorkspace } from '../workspace.js';
-import { PAPERS, BLEEDS, printOptions, canDouble } from '../../print/pages.js';
+import { PAPERS, BLEEDS, printOptions, canDouble, canPair } from '../../print/pages.js';
 import { isMultipage, pageCount } from '../../shared/pages.js';
 import { LABEL_SHEETS } from '../../shared/disc-label.js';
 import { isCalibrated } from '../../shared/printers.js';
@@ -34,14 +34,39 @@ export function initPrint(a) {
 const options = () => printOptions(getPref('print'));
 // Sobre lo guardado, no sobre lo saneado: quitar las marcas no debe borrar el sangrado elegido.
 const setOption = (patch) => { setPref('print', { ...getPref('print'), ...patch }); paintOptions(); show(); };
+/**
+ * Formas de repartir las carátulas en el papel, la primera por defecto:
+ *   fold    portada e interior juntos en un folio, que se dobla
+ *   pair    portada (o interior) y trasera juntas en un folio, de pie
+ *   single  sólo el interior
+ * El librito de varias páginas tiene la suya propia, sin elección.
+ */
+function layouts(state = store.state) {
+  if (isMultipage(state)) return [];
+  const cover = state.booklet.enabled;
+  return [
+    cover ? { id: 'fold', title: 'Portada e interior juntos', text: 'Un folio, se dobla por la mitad' } : null,
+    canPair(state) ? { id: 'pair', title: cover ? 'Portada y trasera juntas' : 'Interior y trasera juntos', text: cover ? 'Un folio, sin el interior' : 'Un folio con las dos piezas' } : null,
+    cover ? null : { id: 'single', title: 'Sólo el interior', text: '120 × 120 mm' },
+  ].filter(Boolean);
+}
+function layout() {
+  const all = layouts();
+  return (all.find((l) => l.id === getPref('print')?.layout) || all[0])?.id || 'multi';
+}
+/** Lo que lleva el PDF de las carátulas. Lo usan esta pantalla y el menú Exportar. */
+export function printParts() {
+  if (layout() === 'pair') return ['pair'];
+  return withTray && hasTray() ? ['booklet', 'tray'] : ['booklet'];
+}
 const paperName = () => PAPERS[options().paper].name;
 
 function items() {
   const { state } = store;
   const multi = isMultipage(state);
   return [
-    { id: 'booklet', icon: 'booklet', title: multi ? `Librito de ${pageCount(state)} páginas` : state.booklet.enabled ? 'Librito con portada' : 'Hoja interior', size: state.booklet.enabled ? '240 × 120 mm, se dobla' : '120 × 120 mm' },
-    hasTray() ? { id: 'tray', icon: 'tray', title: 'Trasera y lomos', size: '151 × 118 mm, se dobla' } : null,
+    { id: 'booklet', icon: 'booklet', title: multi ? `Librito de ${pageCount(state)} páginas` : 'Carátulas', size: multi ? 'A doble cara, se dobla' : layouts().find((l) => l.id === layout()).title },
+    hasTray() ? { id: 'tray', icon: 'tray', title: 'Sólo la trasera', size: '151 × 118 mm, con lomos' } : null,
     { id: 'label', icon: 'disc', title: 'Pegatina del CD', size: `Ø ${sheetConfig().diameter} mm, hoja adhesiva` },
     { id: 'calibration', icon: 'ruler', title: 'Hoja de calibración', size: 'Comprueba la escala' },
   ].filter(Boolean);
@@ -52,7 +77,7 @@ function job() {
   if (item === 'calibration') return { mode: 'calibration' };
   // La hoja de pegatinas se enseña como la tienes delante: sin giro ni ajuste.
   if (item === 'label') return { ...labelPayload(), mode: 'labels', sheet: { ...sheetConfig(), rotated: false, offsetX: 0, offsetY: 0 } };
-  const parts = item === 'tray' ? ['tray'] : withTray && hasTray() ? ['booklet', 'tray'] : ['booklet'];
+  const parts = item === 'tray' ? ['tray'] : printParts();
   return { ...actions.payload(), mode: 'pdf', parts, print: options() };
 }
 
@@ -64,7 +89,7 @@ async function show() {
   const p = pages[0].style;
   const mm = (v) => parseFloat(v).toLocaleString('es-ES', { maximumFractionDigits: 1 });
   ui.paper.textContent = item === 'label' ? `${LABEL_SHEETS.find((s) => s.id === sheetConfig().sheetId)?.name || 'Hoja de pegatinas'} · ${mm(p.width)} × ${mm(p.height)} mm`
-    : `${item === 'calibration' ? 'A4 vertical' : `${paperName()} apaisado`} · ${mm(p.width)} × ${mm(p.height)} mm${pages.length > 1 ? ` · ${pages.length} páginas` : ''}`;
+    : `${item === 'calibration' ? 'A4 vertical' : `${paperName()} ${parseFloat(p.width) > parseFloat(p.height) ? 'apaisado' : 'vertical'}`} · ${mm(p.width)} × ${mm(p.height)} mm${pages.length > 1 ? ` · ${pages.length} páginas` : ''}`;
   ui.checks.replaceChildren(checkList(await checksFor(item, pages)));
 }
 
@@ -73,6 +98,9 @@ async function show() {
 const ASSEMBLY = {
   booklet: () => {
     const { state } = store;
+    if (layout() === 'pair') {
+      return [['print.case-assembly'], ['Recorta las dos piezas por las marcas de las esquinas.', `Mete ${state.booklet.enabled ? 'la portada' : 'el interior'} bajo las pestañas de la tapa.`, 'Dobla los dos lomos de la trasera **hacia atrás**.', 'Suelta la bandeja del disco, pon la trasera con lo impreso hacia fuera y vuelve a encajarla.']];
+    }
     const multi = isMultipage(state);
     return [state.booklet.enabled ? ['print.fold-booklet'] : ['print.case-assembly'], multi
       ? ['Imprime a doble cara, girando por el **lado corto**.', 'Recorta cada hoja por las marcas de las esquinas.', 'Ponlas una dentro de otra, dobla por el centro y grapa el pliegue.', 'Mete el librito bajo las pestañas de la tapa.']
@@ -93,6 +121,44 @@ function assembly() {
     h('ol', { class: 'feed-steps' }, ...steps.map((t) => h('li', {}, h('span', {}, ...richText(t))))));
 }
 
+/** Dibujo pequeño de cómo queda el papel: folio, piezas y línea de doblez. */
+function layoutPic(id) {
+  const cover = store.state.booklet.enabled;
+  const wide = id !== 'pair';
+  const [w, hh] = wide ? [44, 31] : [31, 44];
+  const box = (x, y, bw, bh, on) => `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" class="${on ? 'on' : ''}"/>`;
+  const inside = id === 'fold' ? `${box(4.2, 6.6, 17.8, 17.8)}${box(22, 6.6, 17.8, 17.8, true)}<path d="M22 3v4M22 24v4"/>`
+    : id === 'pair' ? `${box(6.6, 2.4, 17.8, 17.8, cover)}${box(4.3, 22.4, 22.4, 17.5)}` : box(13.1, 6.6, 17.8, 17.8);
+  const s = h('span', { class: 'layout-pic', 'aria-hidden': 'true' });
+  s.innerHTML = `<svg viewBox="0 0 ${w} ${hh}" width="${w}" height="${hh}"><rect class="page" x=".5" y=".5" width="${w - 1}" height="${hh - 1}"/>${inside}</svg>`;
+  return s;
+}
+
+/** «En qué folio va cada carátula». */
+function layoutPicker() {
+  const { state } = store;
+  const all = layouts();
+  const now = layout();
+  const pick = (id) => { setPref('print', { ...getPref('print'), layout: id }); paintAll(); };
+  const out = [];
+  if (all.length > 1) {
+    out.push(h('div', { class: 'layouts', role: 'radiogroup', 'aria-label': 'Cómo se reparten las carátulas' }, ...all.map((l) => {
+      const b = h('button', { type: 'button', role: 'radio', class: `layout-btn${l.id === now ? ' on' : ''}`, 'aria-checked': String(l.id === now), 'data-layout': l.id },
+        layoutPic(l.id), h('span', {}, h('b', { text: l.title }), h('small', { text: l.text })));
+      b.addEventListener('click', () => pick(l.id));
+      return b;
+    })));
+  }
+  if (now !== 'pair' && hasTray()) {
+    out.push(toggle(withTray, (v) => { withTray = v; paintAll(); }, 'Añadir la trasera en otro folio'));
+    if (now === 'fold') out.push(h('p', { class: 'help', text: 'La trasera no cabe en el mismo: abiertos, la portada y el interior ocupan casi todo el folio.' }));
+  }
+  if (!state.booklet.enabled) {
+    out.push(button('Añadir la portada', () => { commit((s) => { s.booklet.enabled = true; }, { rebuild: true }); pick('fold'); }, { icon: 'plus', class: 'wide-btn', title: 'Portada e interior salen juntos en un folio, que se dobla' }));
+  }
+  return out;
+}
+
 function paintItems() {
   const all = items();
   if (!all.some((i) => i.id === item)) item = 'booklet';
@@ -102,7 +168,7 @@ function paintItems() {
     b.addEventListener('click', () => { item = i.id; paintAll(); });
     return b;
   }));
-  ui.extra.replaceChildren(...(item === 'booklet' && hasTray() ? [toggle(withTray, (v) => { withTray = v; show(); }, 'Añadir la trasera al mismo PDF')] : []));
+  ui.extra.replaceChildren(...(item === 'booklet' ? layoutPicker() : []));
   ui.assembly.replaceChildren(assembly());
 }
 
@@ -117,7 +183,7 @@ function paperOptions() {
   const o = options();
   return [section('Papel',
     row('Tamaño', select(o.paper, Object.entries(PAPERS).map(([value, p]) => ({ value, label: `${p.name} (${p.w} × ${p.h} mm)` })), (v) => setOption({ paper: v }))),
-    item === 'booklet' && canDouble(store.state)
+    item === 'booklet' && layout() === 'single' && canDouble(store.state)
       ? row('Copias por hoja', select(String(o.copies), [{ value: '1', label: 'Una, centrada' }, { value: '2', label: 'Dos, para aprovechar el papel' }], (v) => setOption({ copies: Number(v) }))) : null,
     h('div', { class: 'field' }, toggle(o.marks, (v) => setOption({ marks: v }), 'Marcas de corte y de doblez')),
     o.marks
@@ -202,7 +268,7 @@ function paintAll() { paintItems(); paintOptions(); show(); }
 
 function build(root) {
   const view = h('div', { class: 'print-view', tabindex: 0, 'aria-label': 'Vista previa de la hoja, a escala' });
-  ui = { items: h('div', { class: 'print-items' }), extra: h('div', { class: 'field' }), assembly: h('div', {}), options: h('div', { class: 'print-options' }), foot: h('footer', { class: 'print-foot' }), paper: h('span', { class: 'print-paper' }), checks: h('div', {}), pct: h('span', { class: 'print-pct' }) };
+  ui = { items: h('div', { class: 'print-items' }), extra: h('div', { class: 'print-extra' }), assembly: h('div', {}), options: h('div', { class: 'print-options' }), foot: h('footer', { class: 'print-foot' }), paper: h('span', { class: 'print-paper' }), checks: h('div', {}), pct: h('span', { class: 'print-pct' }) };
   let fit = true;
   const zoomBtn = button('Tamaño real', () => { fit = !fit; ui.view.setZoom(fit ? 'fit' : 1); zoomBtn.lastChild.textContent = fit ? 'Tamaño real' : 'Ajustar'; }, { icon: 'expand', class: 'ghost' });
   root.replaceChildren(

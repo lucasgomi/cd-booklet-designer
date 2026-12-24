@@ -22,7 +22,7 @@ function summaryContent() {
   return [
     h('span', { text: `${tracks.length} pistas` }),
     h('span', { class: over ? 'bad' : '', text: `Total ${formatTotal(total, 'mmss')} (${formatTotal(total, disc.totalFormat)})` }),
-    over ? h('span', { class: 'bad', text: '⚠ Supera los 80 min de un CD' }) : null,
+    over ? h('span', { class: 'bad', text: 'Supera los 80 min de un CD' }) : null,
     missing ? h('span', { class: 'warn', text: `${missing} sin duración` }) : null,
   ];
 }

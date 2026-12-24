@@ -185,6 +185,10 @@ Qué había antes de empezar Disc Studio:
 
 ## Registro
 
+- **Sin publicar**: Imprimir junta dos carátulas en un folio (portada o interior
+  con la trasera) y deja elegir el reparto. Móvil: los avisos son un icono que
+  abre la lista, y las plantillas van a tres columnas con una sola fila de
+  controles. Grabar: una lista de Tidal, Spotify… da también títulos y artistas.
 - **v3.0.0**: logotipo nuevo.
 - **v3.0.0**: sangrado en el librito y la trasera; la cuadrícula de
   «Synthwave» y «Rave» vuelve a verse y la barra lateral de «Cabecera + lista»

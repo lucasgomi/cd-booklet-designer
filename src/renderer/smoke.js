@@ -245,6 +245,16 @@ export async function runSmoke({ commands, showTab, exportPdf, exportLabelsPdf, 
   await step('07a2-imprimir-librito', async () => { const n = await printView('booklet'); if (n !== 2) throw new Error(`se esperaban 2 páginas y hay ${n}`); });
   report.steps.push({ name: 'export-pdf-conjunto', ok: !!(await exportPdf({ parts: ['booklet', 'tray'], suggestedName: 'conjunto' })) });
   report.steps.push({ name: 'export-pdf-carta-2', ok: !!(await window.api.exportPdf({ state: { ...store.state, booklet: { ...store.state.booklet, enabled: false } }, assets: usedAssets(), suggestedName: 'carta-2', fitScale, fitCols, print: { paper: 'letter', copies: 2, marks: true } })) });
+  // Portada (o interior) y trasera juntas en un folio de pie.
+  await step('07a2b-imprimir-juntas', async () => {
+    await printView('booklet');
+    document.querySelector('[data-layout="pair"]').click();
+    await wait(900);
+    const pages = document.querySelectorAll('#print-stage .print-page');
+    if (pages.length !== 1 || !pages[0].querySelector('.cdb-spine')) throw new Error('la portada y la trasera no salen en el mismo folio');
+  });
+  report.steps.push({ name: 'export-pdf-juntas', ok: !!(await exportPdf({ parts: ['pair'], suggestedName: 'juntas' })) });
+  document.querySelector('[data-layout]').click();
   await step('07a3-imprimir-calibracion', () => printView('calibration'));
   // Pegatina: hoja de 3 nueva, eligiendo la 2 y la 3 sobre la hoja a escala.
   const { sheetConfig, chooseSheet, setSheet, setPrinter, markPrinted, labelPayload } = await import('./printing.js');

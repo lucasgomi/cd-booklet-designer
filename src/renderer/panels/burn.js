@@ -301,14 +301,21 @@ function renderTools(discs = computeDiscs()) {
 
 /** Ordena los archivos como una lista pública (o pegada), por parecido del nombre. */
 export function sortByPlaylistDialog() {
+  if (!S.songs.length) {
+    toast('Añade primero tus archivos de audio. La lista da el orden y los nombres, no la música.', 'warn', 6000);
+    return;
+  }
   const items = S.songs.map((s) => ({ title: s.tags.title || s.name, artist: s.tags.artist || '', duration: s.duration, file: s.rel, song: s }));
   openPlaylistDialog({
-    items, itemLabel: 'archivos', canReplace: false,
-    onApply: ({ result }) => {
+    items, itemLabel: 'archivos', canReplace: false, fillTags: true,
+    onApply: ({ result, fillTags }) => {
+      // Sólo donde el parecido es claro: un título equivocado sería peor que el del archivo.
+      const sure = fillTags ? result.pairs.filter((p) => p.score > 0.6) : [];
+      for (const { item, entry } of sure) Object.assign(item.song.tags, { title: entry.title || item.song.tags.title, artist: entry.artist || item.song.tags.artist });
       S.songs = [...result.pairs.map((p) => p.item.song), ...result.unmatchedItems.map((i) => i.song)];
       refresh();
       const miss = result.unmatchedEntries.length;
-      toast(`Ordenadas ${result.pairs.length} canciones como en la lista.${miss ? ` Faltan ${miss} de la lista.` : ''}`, 'ok', 6000);
+      toast(`Ordenadas ${result.pairs.length} canciones como en la lista${sure.length ? `, ${sure.length} con sus títulos y artistas` : ''}.${miss ? ` Faltan ${miss} de la lista.` : ''}`, 'ok', 6000);
     },
   });
 }
@@ -555,7 +562,7 @@ function renderOptions() {
     section('Añadir canciones',
       h('div', { class: 'burn-add' }, button('Carpeta…', pickFolder, { icon: 'folder', title: 'Añade los audios de una carpeta y sus subcarpetas' }), button('Archivos…', pickFiles, { icon: 'plus' })),
       h('p', { class: 'help', text: 'MP3, M4A, FLAC, OGG, Opus, AIFF o WAV. También puedes arrastrarlos a la lista.' }),
-      S.songs.length > 1 ? button('Ordenar como una playlist…', sortByPlaylistDialog, { icon: 'link', class: 'wide-btn', title: 'Pega el enlace de una lista de Spotify, Deezer, Tidal o YouTube y ordeno los archivos igual' }) : null,
+      button('Orden y títulos de Tidal, Spotify…', sortByPlaylistDialog, { icon: 'link', class: 'wide-btn', title: 'Pega el enlace de una lista de Tidal, Spotify, Deezer o YouTube: tus archivos se ordenan igual y toman sus títulos y artistas' }),
       summaryEl,
       S.songs.length ? button('Vaciar la lista', () => {
         if (!confirm('¿Quitar todas las canciones de la lista? (Los archivos no se borran.)')) return;

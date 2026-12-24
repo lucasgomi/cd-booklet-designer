@@ -35,5 +35,5 @@ export function renderDiscPanel(root) {
     h('label', { class: 'field' }, h('span', { class: 'field-label', text: 'Formato del total ({total})' }),
       select(disc.totalFormat, TOTAL_FORMATS.map((f) => ({ value: f.id, label: `${formatTotal(total || 4566, f.id)}` })),
         (v) => commit((s) => { s.disc.totalFormat = v; }, { rebuild: 'disc' }))),
-    total > CD_LIMIT_SECONDS ? h('p', { class: 'alert bad', text: `⚠ El total (${formatTotal(total, 'mmss')}) supera los 80 minutos de un CD.` }) : null));
+    total > CD_LIMIT_SECONDS ? h('p', { class: 'alert bad', text: `El total (${formatTotal(total, 'mmss')}) supera los 80 minutos de un CD.` }) : null));
 }

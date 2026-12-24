@@ -14,7 +14,7 @@ import { exportLabelsPdf, exportLabelPng } from './printing.js';
 import { initPreview, schedule, fit, zoomIn, zoomOut, zoomReal, toggleSafe, markTrackRows, fitScale, fitCols, getSpread } from './preview.js';
 import { renderBurn, addBurnDrop } from './spaces/burn.js';
 import { railPlayer } from './player.js';
-import { initPrint, renderPrint, openStickerAssistant } from './spaces/print.js';
+import { initPrint, renderPrint, printParts, openStickerAssistant } from './spaces/print.js';
 import { getSelectedLayer, onLayerSelection, selectLayer, pruneSelection } from './panels/layers.js';
 import { initWorkspace, setWorkspace, currentWorkspace, setTool, currentTool, togglePanel, bindMenu, isMobile } from './workspace.js';
 import { initTools, renderTool } from './tools.js';
@@ -22,6 +22,7 @@ import { renderInspector, showProperties } from './inspector.js';
 import { surface, setSurface, onSurfaceChange } from './surfaces.js';
 import { clearGuides, redrawRulers } from './canvas-tools.js';
 import { refreshStrip } from './strip.js';
+import { initWarnings } from './warnings.js';
 import { exampleProject } from './example.js';
 import { toast } from './ui.js';
 import { openAbout } from './about.js';
@@ -324,6 +325,7 @@ async function exportCalibration() {
   }
 }
 
+initWarnings();
 initPrint({ payload: exportPayload, exportPdf, exportTray, exportCalibration, help: () => openHelp('print') });
 
 const commands = {
@@ -349,7 +351,7 @@ const commands = {
   'save-as': () => save(true),
   'save-and-close': async () => { if (await save(false)) window.api.closeNow(); },
   example: (asked = false) => { if (asked === true || confirmDiscard()) { const ex = exampleProject(); setSelectedSticker(null); selectLayer(null); loadProject(ex.state, ex.assets); setWorkspace('design'); } },
-  'export-pdf': () => exportPdf(),
+  'export-pdf': () => exportPdf({ parts: printParts() }),
   'export-png': () => exportPng('png'),
   'export-jpg': () => exportPng('jpg'),
   'export-svg': exportSvg,

@@ -19,7 +19,7 @@ const HELP = {
   fonts: ['Tipografías', ['Pulsa una letra para abrir el catálogo, con filtros y vista previa.', 'Puedes añadir las tuyas desde un archivo; viajan dentro del proyecto.']],
   props: ['Propiedades', ['Lo que se puede cambiar de lo que tienes elegido. Sin nada elegido, los ajustes de la plantilla.']],
   home: ['Inicio', ['Aquí están tus proyectos recientes con sus versiones anteriores.', 'Se guardan solos en este equipo. Para llevártelos, usa «Guardar».']],
-  print: ['Imprimir', ['Elige qué imprimir y míralo colocado en el papel, a escala.', 'La primera vez, calibra la impresora con un folio: sólo se hace una vez.', 'Imprime siempre al 100 % o «tamaño real».']],
+  print: ['Imprimir', ['Elige qué imprimir y míralo colocado en el papel, a escala.', 'En «Carátulas» eliges qué va junto en el mismo folio: portada e interior, o portada y trasera.', 'La primera vez, calibra la impresora con un folio: sólo se hace una vez.', 'Imprime siempre al 100 % o «tamaño real».']],
   burn: ['Grabar', ['Arrastra tus canciones o carpetas. La app las reparte en CDs si no caben en uno.', 'En Windows se graba desde aquí. En la web se preparan los archivos para el programa de grabación.']],
 };
 const CANVAS = [['Mover la vista', 'Espacio + arrastrar'], ['Acercar o alejar', 'Ctrl + rueda'], ['Mover lo elegido', 'Flechas (Mayús, más)'], ['Mover sin imanes', 'Alt al arrastrar'], ['Borrar', 'Supr'], ['Duplicar', 'Ctrl + D'], ['Poner una guía', 'Arrastra desde la regla']];

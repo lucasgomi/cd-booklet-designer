@@ -333,7 +333,7 @@ dialog.settings-dlg { width: min(560px, 94vw); max-height: 90vh; overflow: auto;
 .design-head > div { display: flex; flex-direction: column; gap: 2px; }
 .design-head b { font: 600 var(--fs-xl)/1.2 var(--font-display); letter-spacing: -.015em; }
 .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(100px, 40%), 1fr)); gap: var(--s4) var(--s3); }
-.gallery-tools { position: sticky; top: 0; z-index: 3; background: var(--panel); padding: 2px 0 var(--s3); display: flex; flex-direction: column; gap: var(--s3); }
+.gallery-tools { position: sticky; top: 0; z-index: 4; background: var(--panel); margin: 0 calc(var(--s4) * -1); padding: 2px var(--s4) var(--s3); display: flex; flex-direction: column; gap: var(--s3); }
 .gallery-row { display: flex; gap: var(--s2); }
 .gallery-row .icon { min-width: 42px; min-height: 42px; }
 .gallery-search-wrap { position: relative; display: block; flex: 1; }

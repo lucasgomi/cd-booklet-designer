@@ -1,4 +1,5 @@
 // Vista previa en vivo, zoom, edición de stickers con el ratón y avisos.
+import { icon } from './icons.js';
 import { store, commit } from './store.js';
 import { t } from './i18n.js';
 import { renderFitted, renderSheet, scaledState, mountSheet, analyzeSheet, FIT_MIN_SCALE, h } from '../shared/render.js';
@@ -439,7 +440,7 @@ function lowResWarnings(state, sheet) {
     }
     if (!Number.isFinite(worst)) continue;
     const dpi = Math.round(worst);
-    if (dpi < 150) out.push({ bad: true, text: `⚠ ${name} (${size.w} × ${size.h} px) sale a ${dpi} ppp al imprimirla: se verá pixelada. Usa una más grande o con menos zoom.` });
+    if (dpi < 150) out.push({ bad: true, text: `${name} (${size.w} × ${size.h} px) sale a ${dpi} ppp al imprimirla: se verá pixelada. Usa una más grande o con menos zoom.` });
     else if (dpi < 220) out.push({ bad: false, text: `${name} sale a ${dpi} ppp al imprimirla. Se verá bien, pero con más resolución quedaría más nítida.` });
   }
   return out;
@@ -448,21 +449,23 @@ function lowResWarnings(state, sheet) {
 function renderWarnings() {
   const { state } = store;
   const items = [];
+  // Nivel: bad (saldrá mal), warn (conviene mirarlo) o info.
+  const warning = (level, ...content) => h('div', { class: `warning ${level}`, 'data-level': level }, icon(level === 'info' ? 'info' : 'alert', { size: 16 }), h('div', {}, ...content));
   const total = totalSeconds(state.tracks);
   if (total > CD_LIMIT_SECONDS) {
-    items.push(h('div', { class: 'warning bad' }, `⚠ El total (${formatTotal(total, 'mmss')}) supera los 80 minutos de un CD-R.`));
+    items.push(warning('bad', `El total (${formatTotal(total, 'mmss')}) supera los 80 minutos de un CD-R.`));
   }
   const missing = state.tracks.filter((t) => t.duration == null).length;
-  if (missing) items.push(h('div', { class: 'warning' }, `${missing} ${missing === 1 ? 'canción no tiene' : 'canciones no tienen'} duración.`));
+  if (missing) items.push(warning('warn', `${missing} ${missing === 1 ? 'canción no tiene' : 'canciones no tienen'} duración.`));
   if (lastAnalysis.vertical) {
-    items.push(h('div', { class: 'warning bad' }, state.autoFit === false
-      ? '⚠ La lista no cabe en la página: activa «Ajustar la letra si no cabe» (Propiedades), o reduce el tamaño de letra, la altura de fila o los márgenes.'
-      : `⚠ No caben ${state.tracks.length} canciones ni con la letra al ${Math.round(FIT_MIN_SCALE * 100)} %: prueba una plantilla de dos o tres columnas (Dos columnas, Periódico, Ticket…), reduce márgenes o reparte el disco en dos libritos.`));
+    items.push(warning('bad', state.autoFit === false
+      ? 'La lista no cabe en la página: activa «Ajustar la letra si no cabe» (Propiedades), o reduce el tamaño de letra, la altura de fila o los márgenes.'
+      : `No caben ${state.tracks.length} canciones ni con la letra al ${Math.round(FIT_MIN_SCALE * 100)} %: prueba una plantilla de dos o tres columnas (Dos columnas, Periódico, Ticket…), reduce márgenes o reparte el disco en dos libritos.`));
   } else if (fitScale < 1 || fitCols > 1 && currentStyle(state).columns === 'auto') {
     const parts = [];
     if (fitCols > 1 && currentStyle(state).columns === 'auto') parts.push('la lista se ha repartido en dos columnas');
     if (fitScale < 1) parts.push(`la letra de la lista se ha reducido al ${Math.round(fitScale * 100)} % (igual en todas las filas)`);
-    items.push(h('div', { class: 'warning info' }, `ℹ Para que quepan las ${state.tracks.length} canciones, ${parts.join(' y ')}. Se puede cambiar en «Propiedades».`));
+    items.push(warning('info', `Para que quepan las ${state.tracks.length} canciones, ${parts.join(' y ')}. Se puede cambiar en «Propiedades».`));
   }
   const style = currentStyle(state);
   for (const o of lastAnalysis.overflow) {
@@ -472,7 +475,7 @@ function renderWarnings() {
     msg.firstChild.addEventListener('click', (e) => { e.preventDefault(); onEditTrack(o.index); });
     if (o.suggestion) {
       msg.append('Propuesta: ', h('b', { text: `«${o.suggestion}»` }));
-      items.push(h('div', { class: 'warning' }, msg, button('Usar abreviatura', () => {
+      items.push(warning('warn', msg, button('Usar abreviatura', () => {
         commit((s) => {
           s.tracks[o.index].shortTitle = o.suggestion;
           s.styles[s.templateId] = { ...currentStyle(s), useShortTitles: true };
@@ -480,11 +483,11 @@ function renderWarnings() {
       }, { class: 'small' })));
     } else {
       msg.append(style.useShortTitles && t.shortTitle ? 'La versión abreviada tampoco cabe.' : 'Escribe una versión abreviada en «Canciones».');
-      items.push(h('div', { class: 'warning' }, msg));
+      items.push(warning('warn', msg));
     }
   }
   if (lastAnalysis.overflow.length > 1 && lastAnalysis.overflow.some((o) => o.suggestion)) {
-    items.unshift(h('div', { class: 'warning' }, `${lastAnalysis.overflow.length} títulos no caben. `, button('Usar todas las abreviaturas propuestas', () => {
+    items.unshift(warning('warn', `${lastAnalysis.overflow.length} títulos no caben. `, button('Usar todas las abreviaturas propuestas', () => {
       commit((s) => {
         for (const o of lastAnalysis.overflow) if (o.suggestion && s.tracks[o.index]) s.tracks[o.index].shortTitle = o.suggestion;
         s.styles[s.templateId] = { ...currentStyle(s), useShortTitles: true };
@@ -492,10 +495,11 @@ function renderWarnings() {
     }, { class: 'small primary' })));
   }
   // Imágenes con poca resolución para el tamaño al que se imprimen.
-  for (const w of lowResWarnings(state, host)) items.push(h('div', { class: `warning${w.bad ? ' bad' : ''}` }, w.text));
+  for (const w of lowResWarnings(state, host)) items.push(warning(w.bad ? 'bad' : 'warn', w.text));
   warningsEl.replaceChildren(...items);
   warningsEl.hidden = !items.length;
-  document.dispatchEvent(new CustomEvent('cdb-warnings', { detail: { count: items.length, bad: items.some((i) => i.classList.contains('bad')) } }));
+  const level = ['bad', 'warn', 'info'].find((l) => items.some((i) => i.dataset.level === l)) || 'ok';
+  document.dispatchEvent(new CustomEvent('cdb-warnings', { detail: { count: items.length, level } }));
   markTrackRows();
 }
 

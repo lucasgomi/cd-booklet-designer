@@ -9,7 +9,7 @@ import { h } from '../shared/dom.js';
 import { totalSeconds, formatTotal, CD_LIMIT_SECONDS } from '../shared/time.js';
 
 const $ = (id) => document.getElementById(id);
-let warnings = { count: 0, bad: false };
+let warnings = { count: 0, level: 'ok' };
 
 export function updateStatusbar() {
   if (!$('statusbar')) return;
@@ -24,8 +24,8 @@ export function updateStatusbar() {
   $('sb-tracks').classList.toggle('bad', total > CD_LIMIT_SECONDS);
   const w = $('sb-warn');
   const text = warnings.count ? (warnings.count === 1 ? t('status.warning1') : t('status.warnings', { n: warnings.count })) : t('status.ready');
-  w.replaceChildren(icon(warnings.count ? 'alert' : 'ok', { size: 18 }), h('span', { text }));
-  w.className = `sb-warn${warnings.count ? (warnings.bad ? ' bad' : ' warn') : ' ok'}`;
+  w.replaceChildren(icon({ ok: 'ok', info: 'info' }[warnings.level] || 'alert', { size: 18 }), h('span', { text }));
+  w.className = `sb-warn ${warnings.level}`;
   w.disabled = !warnings.count;
   updateSaveState();
 }

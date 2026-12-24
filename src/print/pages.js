@@ -31,6 +31,13 @@ const landscape = (id) => ({ w: PAPERS[id].h, h: PAPERS[id].w });
 /** ¿Cabe este tamaño dos veces en la página? (sólo hojas sueltas de 120 × 120 mm) */
 export const canDouble = (state) => !state.booklet?.enabled;
 
+/**
+ * ¿Caben una carátula suelta (120 × 120) y la trasera (151 × 118) en el mismo
+ * folio? De pie sobran 39 mm, pero el librito abierto (240 mm) no cabe con nada
+ * más, y el de varias páginas va a doble cara.
+ */
+export const canPair = (state) => (state.box || 'jewel') === 'jewel' && !isMultipage(state);
+
 function newPage(root, size) {
   const page = document.createElement('div');
   page.className = 'print-page';
@@ -212,12 +219,8 @@ async function bookletPages(root, state, assets, payload, opt) {
 // ------------------------------------------------------------- trasera
 
 /** Trasera de la caja normal, con marcas de corte y de pliegue de los lomos. */
-async function trayPages(root, state, assets, payload, opt) {
-  const size = landscape(opt.paper);
+async function placeTray(page, x0, y0, state, assets, payload, opt) {
   let scale = payload.fitScale || 1;
-  const x0 = (size.w - TRAY.w) / 2;
-  const y0 = (size.h - TRAY.h) / 2;
-  const page = newPage(root, size);
   const holder = document.createElement('div');
   holder.style.cssText = `position:absolute;left:${x0}mm;top:${y0}mm`;
   page.appendChild(holder);
@@ -231,12 +234,49 @@ async function trayPages(root, state, assets, payload, opt) {
     await whenReady(holder);
   }
   addBleed(page, holder.firstElementChild, x0, y0, TRAY.w, TRAY.h, opt.bleed);
+}
+const trayFolds = (x0) => [x0 + TRAY.spine, x0 + TRAY.w - TRAY.spine];
+
+async function trayPages(root, state, assets, payload, opt) {
+  const size = landscape(opt.paper);
+  const x0 = (size.w - TRAY.w) / 2;
+  const y0 = (size.h - TRAY.h) / 2;
+  const page = newPage(root, size);
+  await placeTray(page, x0, y0, state, assets, payload, opt);
   const L = layer(page, size);
-  if (opt.marks) marks(L, x0, y0, TRAY.w, TRAY.h, [x0 + TRAY.spine, x0 + TRAY.w - TRAY.spine]);
+  if (opt.marks) marks(L, x0, y0, TRAY.w, TRAY.h, trayFolds(x0));
   ruler(L, x0, size.h - 9);
   note(page, `IMPRIMIR AL 100 % / TAMAÑO REAL. Trasera de caja de CD normal (${TRAY.w} × ${TRAY.h} mm). ${opt.marks ? 'Recorta por las marcas de las esquinas y dobla los lomos por las marcas discontinuas. ' : ''}La regla debe medir 50 mm.`,
     `left:${x0 + 56}mm;top:${size.h - 11}mm;right:10mm`);
   page.dataset.label = 'Trasera y lomos';
+  return [page];
+}
+
+// ----------------------------------------------- dos carátulas en un folio
+
+/** Un folio de pie con la carátula de delante (la portada o, si no hay, el interior) y la trasera debajo. */
+async function pairPage(root, state, assets, payload, opt) {
+  const size = { w: PAPERS[opt.paper].w, h: PAPERS[opt.paper].h };
+  const page = newPage(root, size);
+  const cover = state.booklet.enabled;
+  const top = 14;
+  const gap = 14; // las marcas de una y otra caen a distinta altura de x: no se tocan
+  const xa = (size.w - PANEL_MM) / 2;
+  const xb = (size.w - TRAY.w) / 2;
+  const yb = top + PANEL_MM + gap;
+  const fitted = await fittedState(root, state, assets, payload);
+  const sheet = renderSheet(fitted, assets, { editor: false, face: cover ? 'cover' : null });
+  await placeSheet(page, sheet, xa, top);
+  addBleed(page, sheet, xa, top, PANEL_MM, PANEL_MM, opt.bleed);
+  await placeTray(page, xb, yb, state, assets, payload, opt);
+  const L = layer(page, size);
+  if (opt.marks) {
+    marks(L, xa, top, PANEL_MM, PANEL_MM);
+    marks(L, xb, yb, TRAY.w, TRAY.h, trayFolds(xb));
+  }
+  ruler(L, xa, size.h - 6);
+  note(page, 'IMPRIMIR AL 100 % / TAMAÑO REAL. La regla debe medir 50 mm.', `left:${xa + 54}mm;top:${size.h - 8.5}mm;width:78mm`);
+  page.dataset.label = `${cover ? 'Portada' : 'Interior'} y trasera`;
   return [page];
 }
 
@@ -351,12 +391,13 @@ function calibrationPage(root) {
 
 /**
  * Monta en `root` todas las páginas de un trabajo y devuelve sus elementos.
- * `payload.mode`: pdf (con `parts`: booklet y/o tray), tray, labels,
+ * `payload.mode`: pdf (con `parts`: booklet y/o tray, o pair), tray, labels,
  * labels-test o calibration. `payload.print`: papel, copias y marcas.
  */
 export async function buildPages(root, payload, state) {
   const assets = payload.assets || {};
   const opt = printOptions(payload.print);
+  const finish = async (list) => { await whenReady(root); return list; };
   let pages;
   if (payload.mode === 'calibration') pages = calibrationPage(root);
   else if (payload.mode === 'labels' || payload.mode === 'labels-test') {
@@ -364,9 +405,9 @@ export async function buildPages(root, payload, state) {
   } else {
     const parts = payload.mode === 'tray' ? ['tray'] : (payload.parts?.length ? payload.parts : ['booklet']);
     pages = [];
-    if (parts.includes('booklet')) pages.push(...await bookletPages(root, state, assets, payload, opt));
+    if (parts.includes('pair') && canPair(state)) return finish(await pairPage(root, state, assets, payload, opt));
+    if (parts.includes('booklet') || parts.includes('pair')) pages.push(...await bookletPages(root, state, assets, payload, opt));
     if (parts.includes('tray')) pages.push(...await trayPages(root, state, assets, payload, opt));
   }
-  await whenReady(root);
-  return pages;
+  return finish(pages);
 }

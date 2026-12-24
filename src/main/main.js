@@ -202,7 +202,7 @@ async function exportPdf(payload, filePath) {
   const win = await renderJob({ ...payload, mode: payload.mode === 'tray' ? 'tray' : 'pdf' });
   try {
     const pdf = await win.webContents.printToPDF({
-      landscape: true,
+      landscape: !payload.parts?.includes('pair'),
       pageSize: 'A4',
       printBackground: true,
       preferCSSPageSize: true,

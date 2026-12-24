@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { printOptions, canDouble, PAPERS } from '../src/print/pages.js';
+import { printOptions, canDouble, canPair, PAPERS } from '../src/print/pages.js';
 import { RESOURCES } from '../src/renderer/assets/manifest.js';
 
 test('opciones de papel: valores raros vuelven a lo normal', () => {
@@ -24,4 +24,13 @@ test('recursos gráficos: identificadores únicos y todos pedidos en ART_REQUEST
     if (!r.ready) continue;
     for (const f of [r.file, r.still].filter(Boolean)) readFileSync(new URL(`../src/renderer/assets/${f}`, import.meta.url));
   }
+});
+
+test('dos carátulas en un folio: sólo con caja normal y sin librito de varias páginas', () => {
+  assert.equal(canPair({ booklet: { enabled: false } }), true);
+  assert.equal(canPair({ box: 'jewel', booklet: { enabled: true, pages: 0 } }), true);
+  assert.equal(canPair({ box: 'slim', booklet: { enabled: true, pages: 0 } }), false);
+  assert.equal(canPair({ box: 'jewel', booklet: { enabled: true, pages: 8 } }), false);
+  // 14 de margen + 120 + 14 + 118 de trasera + 9 de marcas, de pie en cualquiera de los papeles.
+  for (const p of Object.values(PAPERS)) assert.ok(14 + 120 + 14 + 118 + 9 < p.h && 151 + 2 * 9 < p.w);
 });

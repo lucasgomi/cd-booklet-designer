@@ -8,6 +8,7 @@ import { thumbObserver, thumbBox as rawThumbBox, swatchStrip } from '../thumbs.j
 import { describeStyle } from '../../shared/style-library.js';
 import { TEMPLATES, getTemplate, templateCategories } from '../../shared/templates/index.js';
 import { currentStyle } from '../../shared/model.js';
+import { isMobile } from '../workspace.js';
 import { switchTemplate, userTemplatesSection } from './design.js';
 
 let observer = null;
@@ -28,6 +29,8 @@ export const recentTemplates = () => recent.filter((id) => TEMPLATES.some((t) =>
 let query = '';
 let filterCat = '';
 let filtersOpen = false;
+// En el móvil los estilos no van encima de las plantillas: son una ficha más.
+const STYLES = 'Estilos';
 
 function card({ templateId, style, label, sub, active, onClick, title, fav = false, cat = '', swatches = null, isNew = false }) {
   const el = h('div', { class: `gallery-card${active ? ' active' : ''}`, role: 'button', tabindex: 0, title: title || label, 'data-search': `${label} ${title || ''} ${cat}`.toLowerCase() },
@@ -64,8 +67,10 @@ function applyFilter(root) {
     sec.hidden = !any;
     shown += any;
   }
+  const styles = filterCat === STYLES;
+  root.classList.toggle('show-styles', styles);
   const empty = root.querySelector('.gallery-empty');
-  if (empty) empty.hidden = shown > 0;
+  if (empty) empty.hidden = styles || shown > 0;
 }
 
 function applyPreset(tpl, preset) {
@@ -106,7 +111,7 @@ export function renderGalleryPanel(root) {
 
   // Buscador y categorías.
   const search = h('input', { type: 'search', class: 'gallery-search', placeholder: 'Buscar plantillas…', value: query, 'aria-label': 'Buscar plantilla' });
-  search.addEventListener('input', () => { query = search.value; applyFilter(root); });
+  search.addEventListener('input', () => { query = search.value; if (filterCat === STYLES) { filterCat = ''; paintChips(); } applyFilter(root); root.scrollTop = 0; });
   const chips = h('div', { class: 'gallery-chips' });
   const paintChips = () => { for (const x of chips.children) { const on = x.dataset.cat === filterCat; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); } };
   const chip = (name, text = name, ic = null) => {
@@ -116,8 +121,11 @@ export function renderGalleryPanel(root) {
   };
   const favList = TEMPLATES.filter((t) => favs.has(t.id));
   const recentList = recentTemplates().map(getTemplate);
+  if (filterCat === STYLES && !isMobile()) filterCat = '';
   if ((filterCat === 'Favoritas' && !favList.length) || (filterCat === 'Recientes' && !recentList.length)) filterCat = '';
-  chips.append(chip('', 'Todas'), ...(favList.length ? [chip('Favoritas', 'Favoritas', 'heart')] : []), ...(recentList.length ? [chip('Recientes', 'Recientes', 'history')] : []), ...cats.map((c) => chip(c.name)));
+  const stylesChip = chip(STYLES, STYLES, 'palette');
+  stylesChip.classList.add('mobile-only');
+  chips.append(chip('', 'Todas'), stylesChip, ...(favList.length ? [chip('Favoritas', 'Favoritas', 'heart')] : []), ...(recentList.length ? [chip('Recientes', 'Recientes', 'history')] : []), ...cats.map((c) => chip(c.name)));
   paintChips();
   chips.classList.toggle('open', filtersOpen);
   const filter = h('button', { type: 'button', class: 'icon', title: 'Ver todas las categorías', 'aria-label': 'Ver todas las categorías', 'aria-expanded': String(filtersOpen) }, icon('filter', { size: 18 }));

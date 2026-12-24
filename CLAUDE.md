@@ -107,6 +107,10 @@ importantes:
   `printing.js` guarda la hoja de pegatinas y los perfiles de impresora
   (`src/shared/printers.js`). Antes de tocar la orientación lee
   `docs/rediseno/orientacion-papel.md`: girar no es voltear.
+  El reparto en folios (`layouts()` en `spaces/print.js`, parte `pair` en
+  `pages.js`): `fold`, `pair` (carátula y trasera en un A4 de pie) o `single`.
+- **Avisos** (`renderWarnings` en `preview.js`): niveles `bad`, `warn` e `info`. En
+  el ordenador, lista bajo el lienzo; en el móvil, icono y diálogo (`warnings.js`).
 - **Reproductor** (`player.js`): uno para toda la app. La onda sale del audio
   decodificado y los medidores, de `AnalyserNode`; nada se simula.
 - **Ayuda, bienvenida y asistente de proyecto**: `help.js` y `wizard.js`.

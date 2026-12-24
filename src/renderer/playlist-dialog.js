@@ -33,10 +33,12 @@ export async function savePlaylistFile(pl, kind) {
  *  - items: [{ title, artist?, duration? }] lo que ya hay (canciones o archivos)
  *  - itemLabel: 'canciones' | 'archivos'
  *  - canReplace: se puede sustituir la lista entera por la importada
- *  - onApply({ playlist, result, mode: 'sort' | 'replace', setDisc }) → aplica
+ *  - fillTags: ofrece copiar también el título y el artista a lo que encaje
+ *  - onApply({ playlist, result, mode: 'sort' | 'replace', setDisc, fillTags }) → aplica
  */
 export function openPlaylistDialog(opts) {
   const { items = [], itemLabel = 'canciones', canReplace = true, onApply } = opts;
+  let fillTags = !!opts.fillTags;
   let playlist = null;
   let mode = items.length ? 'sort' : 'replace';
   let setDisc = true;
@@ -129,6 +131,7 @@ export function openPlaylistDialog(opts) {
       modes,
       h('ol', { class: `pl-list${mode === 'sort' ? ' with-match' : ''}` }, ...rows),
       extra,
+      opts.fillTags && m.pairs.length ? toggle(fillTags, (v) => { fillTags = v; }, 'Poner también los títulos y artistas de la lista') : null,
       canReplace && playlist.name ? toggle(setDisc, (v) => { setDisc = v; }, `Poner «${playlist.name}» como título del disco`) : null,
       h('div', { class: 'pl-files' }, h('span', { class: 'muted', text: 'Guardar la lista:' }),
         button('.m3u8', () => savePlaylistFile(playlist, 'm3u8'), { class: 'small', title: 'Lista de reproducción (VLC, Winamp, CDBurnerXP…)' }),
@@ -141,7 +144,7 @@ export function openPlaylistDialog(opts) {
 
   function apply() {
     if (!playlist) return;
-    onApply({ playlist, result: result._match, mode, setDisc });
+    onApply({ playlist, result: result._match, mode, setDisc, fillTags });
     dlg.close();
   }
 
