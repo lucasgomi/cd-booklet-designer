@@ -13,11 +13,18 @@ export const PAPERS = {
 };
 const MARK_OFFSET = 3;  // mm entre el corte y la marca
 const MARK_LEN = 6;     // mm de largo de cada marca
+/** Sangrado del librito y la trasera (mm): no pasa de MARK_OFFSET, para no tapar las marcas. */
+export const BLEEDS = [0, 2, 3];
 const NS = 'http://www.w3.org/2000/svg';
 
-/** Opciones del papel, saneadas: { paper, copies (hojas sueltas por página), marks }. */
+/**
+ * Opciones del papel, saneadas: { paper, copies (hojas sueltas por página),
+ * marks, bleed (mm) }. Sin marcas no hay sangrado: no se sabría por dónde cortar.
+ */
 export function printOptions(o = {}) {
-  return { paper: Object.hasOwn(PAPERS, o?.paper) ? o.paper : 'a4', copies: Number(o?.copies) === 2 ? 2 : 1, marks: o?.marks !== false };
+  const marks = o?.marks !== false;
+  const bleed = BLEEDS.includes(Number(o?.bleed ?? 3)) ? Number(o?.bleed ?? 3) : 3;
+  return { paper: Object.hasOwn(PAPERS, o?.paper) ? o.paper : 'a4', copies: Number(o?.copies) === 2 ? 2 : 1, marks, bleed: marks ? bleed : 0 };
 }
 const landscape = (id) => ({ w: PAPERS[id].h, h: PAPERS[id].w });
 
@@ -79,6 +86,55 @@ function ruler(L, x, y, width = 0.12) {
   for (let i = 0; i <= 50; i += 10) L.line(x + i, y - (i % 50 === 0 ? 1.6 : 1), x + i, y, null, width);
 }
 
+/** Pone la hoja en la página y ejecuta sus ajustes de después de montarla (como el editor). */
+async function placeSheet(page, sheet, x, y) {
+  Object.assign(sheet.style, { position: 'absolute', left: `${x}mm`, top: `${y}mm` });
+  page.appendChild(sheet);
+  await whenReady(sheet);
+  for (const fn of sheet._afterMount || []) fn();
+}
+
+/**
+ * Sangrado: el diseño sigue `b` mm más allá del corte, reflejado como en un
+ * espejo. Así, si la tijera se va un poco, no queda un filo blanco, y vale
+ * para cualquier plantilla sin tocarla. Son copias de `piece` (ya terminada)
+ * recortadas por fuera de cada lado y de cada esquina.
+ */
+function addBleed(page, piece, x0, y0, w, hgt, b) {
+  if (!b) return;
+  // El navegador redondea los filos a píxeles enteros (0,26 mm) y dejaría un hilo
+  // blanco en el corte. Por eso se empalma `c` mm hacia dentro, donde todo es
+  // macizo; con la copia metida el doble, los dos lados enseñan ahí lo mismo.
+  const c = 0.3;
+  const o = 2 * c;
+  // El blanco que lleva debajo asomaría un punto en ese filo; la página ya es blanca.
+  piece.style.background = 'transparent';
+  const cover = piece.querySelector('.cdb-panel-cover');
+  if (cover && !cover.querySelector(':scope > img')) cover.style.background = 'transparent';
+  for (const sy of [-1, 0, 1]) {
+    for (const sx of [-1, 0, 1]) {
+      if (!sx && !sy) continue;
+      const box = document.createElement('div');
+      box.className = 'print-bleed';
+      box.setAttribute('aria-hidden', 'true');
+      const left = sx < 0 ? -b : sx > 0 ? w - o : 0;
+      const top = sy < 0 ? -b : sy > 0 ? hgt - o : 0;
+      box.style.cssText = `position:absolute;overflow:hidden;left:${x0 + left}mm;top:${y0 + top}mm;width:${sx ? b + o : w}mm;height:${sy ? b + o : hgt}mm`;
+      const copy = piece.cloneNode(true);
+      // Los lomos son tan estrechos que se colarían sus letras del revés: ahí, sólo el fondo.
+      for (const t of copy.querySelectorAll('.cdb-spine > *')) t.remove();
+      // Reflejada sobre su propio borde: el filo de la copia toca el del diseño.
+      Object.assign(copy.style, {
+        position: 'absolute', transformOrigin: '50% 50%', transform: `scale(${sx ? -1 : 1}, ${sy ? -1 : 1})`,
+        left: `${sx < 0 ? b + o - w : 0}mm`, top: `${sy < 0 ? b + o - hgt : 0}mm`,
+      });
+      box.appendChild(copy);
+      page.insertBefore(box, page.firstChild);
+    }
+  }
+  piece.style.clipPath = `inset(${c}mm)`;
+}
+
 // ------------------------------------------------------------- librito
 
 /**
@@ -113,11 +169,12 @@ async function bookletPages(root, state, assets, payload, opt) {
     const n = pageCount(state);
     const W = 2 * PANEL_MM;
     const x0 = (size.w - W) / 2;
-    return imposition(n).map((face, i) => {
+    const faces = [];
+    for (const [i, face] of imposition(n).entries()) {
       const page = newPage(root, size);
       const sheet = renderSheet(fitted, assets, { editor: false, spread: face.pages });
-      Object.assign(sheet.style, { position: 'absolute', left: `${x0}mm`, top: `${y0}mm` });
-      page.appendChild(sheet);
+      await placeSheet(page, sheet, x0, y0);
+      addBleed(page, sheet, x0, y0, W, PANEL_MM, opt.bleed);
       const L = layer(page, size);
       if (opt.marks) marks(L, x0, y0, W, PANEL_MM, [x0 + W / 2]);
       if (i === 0) ruler(L, x0, size.h - 9);
@@ -125,8 +182,9 @@ async function bookletPages(root, state, assets, payload, opt) {
         + (i === 0 ? 'IMPRIMIR AL 100 %, A DOBLE CARA, GIRANDO POR EL LADO CORTO. La regla debe medir 50 mm. ' : '')
         + 'Recorta por las marcas, dobla todas las hojas juntas por el centro y grápalas por el pliegue.', `left:${i === 0 ? x0 + 56 : x0}mm;top:${size.h - 11}mm`);
       page.dataset.label = `Hoja ${face.sheet} · ${face.side === 'fuera' ? 'fuera' : 'dentro'}`;
-      return page;
-    });
+      faces.push(page);
+    }
+    return faces;
   }
   const W = sheetWidth(state);
   const copies = canDouble(state) ? opt.copies : 1;
@@ -137,8 +195,8 @@ async function bookletPages(root, state, assets, payload, opt) {
   for (let c = 0; c < copies; c += 1) {
     const x = x0 + c * (W + gap);
     const sheet = renderSheet(fitted, assets, { editor: false });
-    Object.assign(sheet.style, { position: 'absolute', left: `${x}mm`, top: `${y0}mm` });
-    page.appendChild(sheet);
+    await placeSheet(page, sheet, x, y0);
+    addBleed(page, sheet, x, y0, W, PANEL_MM, opt.bleed);
     L.push(x);
   }
   const top = layer(page, size);
@@ -172,6 +230,7 @@ async function trayPages(root, state, assets, payload, opt) {
     draw();
     await whenReady(holder);
   }
+  addBleed(page, holder.firstElementChild, x0, y0, TRAY.w, TRAY.h, opt.bleed);
   const L = layer(page, size);
   if (opt.marks) marks(L, x0, y0, TRAY.w, TRAY.h, [x0 + TRAY.spine, x0 + TRAY.w - TRAY.spine]);
   ruler(L, x0, size.h - 9);

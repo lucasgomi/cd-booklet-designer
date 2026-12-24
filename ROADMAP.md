@@ -35,7 +35,7 @@ Antes y después, y dónde ha ido cada función:
 | Bienvenida y ayuda por herramienta | ✅ | `help.js`. |
 | Marca, ilustraciones y fotogramas | ⬜ | Encargados en `ART_REQUESTS.md`. Mientras, provisionales con su identificador. |
 | Colecciones de plantillas con arte pintado | ⬜ | Solicitud 6 de `ART_REQUESTS.md`. |
-| Sangrado (margen de corte) en librito y trasera | ⬜ | La pegatina sí lo tiene. Las plantillas pintan hasta el filo, no más allá. |
+| Sangrado (margen de corte) en librito y trasera | ✅ | 3 mm por defecto (0, 2 o 3 en *Imprimir → Papel*): `addBleed()` en `src/print/pages.js` refleja el borde del diseño. Sólo con marcas de corte. |
 | Textos de los paneles en inglés y valenciano | ⬜ | Traducido el armazón. |
 
 ---
@@ -184,6 +184,9 @@ Qué había antes de empezar Disc Studio:
 
 ## Registro
 
+- **Sin publicar**: sangrado en el librito y la trasera; la cuadrícula de
+  «Synthwave» y «Rave» vuelve a verse y la barra lateral de «Cabecera + lista»
+  sale en el PDF igual que en pantalla con listas cortas.
 - **Sin publicar**: rediseño integral de la interfaz (temas, cuatro espacios,
   partes del disco, Imprimir con asistente de pegatinas, Grabar con reproductor
   y medidores). Web: imprimir ya no estropea el uso sin conexión, y

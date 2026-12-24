@@ -80,7 +80,7 @@ export default {
         mask: 'linear-gradient(#000 0 45%, transparent 45% 49%, #000 49% 58%, transparent 58% 62%, #000 62% 69%, transparent 69% 74%, #000 74% 79%, transparent 79% 85%, #000 85% 88%, transparent 88%)',
       },
     });
-    const floor = h('div', { style: { position: 'absolute', left: 0, right: 0, top: `${horizon}mm`, bottom: 0, background: s.floorColor, overflow: 'hidden', perspective: '30mm' } },
+    const floor = h('div', { style: { position: 'absolute', left: 0, right: 0, top: `${horizon}mm`, bottom: 0, background: s.floorColor, overflow: 'hidden', perspective: '30mm', perspectiveOrigin: '50% 0' } },
       deco(s, 'decoGrid', () => h('div', {
         style: {
           position: 'absolute', left: '-60mm', right: '-60mm', top: '-4mm', height: '160mm', transformOrigin: '50% 0', transform: 'rotateX(62deg)',

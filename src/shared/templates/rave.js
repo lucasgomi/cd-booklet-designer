@@ -4,7 +4,7 @@ import { h, fontStack, rgba } from '../dom.js';
 import { deco } from './common.js';
 import { trackColumns, text, fill, layer, standardControls, COMMON_DEFAULTS } from './kit.js';
 
-const grid = (s, top) => h('div', { style: { position: 'absolute', left: 0, right: 0, top, bottom: 0, overflow: 'hidden', perspective: '30mm' } },
+const grid = (s, top) => h('div', { style: { position: 'absolute', left: 0, right: 0, top, bottom: 0, overflow: 'hidden', perspective: '30mm', perspectiveOrigin: '50% 0' } },
   h('div', { style: { position: 'absolute', left: '-60mm', right: '-60mm', top: 0, height: '150mm', transformOrigin: '50% 0', transform: 'rotateX(65deg)', backgroundImage: `linear-gradient(${s.acid} 0.3mm, transparent 0.3mm), linear-gradient(90deg, ${s.acid} 0.3mm, transparent 0.3mm)`, backgroundSize: '9mm 9mm', opacity: 0.55 } }));
 
 export default {

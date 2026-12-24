@@ -414,6 +414,8 @@ discos. También se pueden exportar e importar como archivo
   ves la hoja a escala, tal como va a salir.
 - Papel A4 o Carta, una o dos copias por hoja si la hoja va suelta, marcas de
   corte y la trasera en el mismo PDF que el librito.
+- **Sangrado** de 3 mm: el diseño sigue más allá del corte, para que no quede un
+  filo blanco si la tijera se desvía.
 - Comprueba lo que puede salir mal (títulos cortados, fotos pequeñas, una
   impresora sin calibrar…) y explica cómo se monta.
 

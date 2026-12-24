@@ -102,7 +102,8 @@ importantes:
   `sheetMotion` (voltear y girar la hoja, con los datos reales). Siempre con
   pausa, repetir y versión quieta.
 - **Imprimir**: `src/print/pages.js` monta las páginas en mm y lo usan la vista
-  previa (`print-parts.js`) y el PDF (`print.js`), así que son iguales.
+  previa (`print-parts.js`) y el PDF (`print.js`), así que son iguales. El
+  sangrado del librito y la trasera es el propio diseño reflejado (`addBleed`).
   `printing.js` guarda la hoja de pegatinas y los perfiles de impresora
   (`src/shared/printers.js`). Antes de tocar la orientación lee
   `docs/rediseno/orientacion-papel.md`: girar no es voltear.

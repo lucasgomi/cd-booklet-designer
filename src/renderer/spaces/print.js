@@ -9,7 +9,7 @@ import { artSlot } from '../art.js';
 import { pictogram } from '../pictograms.js';
 import { hasTray } from '../surfaces.js';
 import { setWorkspace } from '../workspace.js';
-import { PAPERS, printOptions, canDouble } from '../../print/pages.js';
+import { PAPERS, BLEEDS, printOptions, canDouble } from '../../print/pages.js';
 import { isMultipage, pageCount } from '../../shared/pages.js';
 import { LABEL_SHEETS } from '../../shared/disc-label.js';
 import { isCalibrated } from '../../shared/printers.js';
@@ -32,7 +32,8 @@ export function initPrint(a) {
 }
 
 const options = () => printOptions(getPref('print'));
-const setOption = (patch) => { setPref('print', { ...options(), ...patch }); paintOptions(); show(); };
+// Sobre lo guardado, no sobre lo saneado: quitar las marcas no debe borrar el sangrado elegido.
+const setOption = (patch) => { setPref('print', { ...getPref('print'), ...patch }); paintOptions(); show(); };
 const paperName = () => PAPERS[options().paper].name;
 
 function items() {
@@ -118,7 +119,11 @@ function paperOptions() {
     row('Tamaño', select(o.paper, Object.entries(PAPERS).map(([value, p]) => ({ value, label: `${p.name} (${p.w} × ${p.h} mm)` })), (v) => setOption({ paper: v }))),
     item === 'booklet' && canDouble(store.state)
       ? row('Copias por hoja', select(String(o.copies), [{ value: '1', label: 'Una, centrada' }, { value: '2', label: 'Dos, para aprovechar el papel' }], (v) => setOption({ copies: Number(v) }))) : null,
-    h('div', { class: 'field' }, toggle(o.marks, (v) => setOption({ marks: v }), 'Marcas de corte y de doblez')))];
+    h('div', { class: 'field' }, toggle(o.marks, (v) => setOption({ marks: v }), 'Marcas de corte y de doblez')),
+    o.marks
+      ? row('Sangrado', select(String(o.bleed), BLEEDS.map((b) => ({ value: String(b), label: b ? `${b} mm` : 'Sin sangrado' })), (v) => setOption({ bleed: Number(v) })),
+        { help: 'El diseño sigue un poco más allá del corte. Si cortas algo desviado, no queda un filo blanco.' })
+      : h('p', { class: 'help', text: 'Sin marcas de corte no se añade sangrado: no se vería por dónde cortar.' }))];
 }
 
 function printerSection() {

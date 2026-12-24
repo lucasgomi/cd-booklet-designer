@@ -5,9 +5,12 @@ import { printOptions, canDouble, PAPERS } from '../src/print/pages.js';
 import { RESOURCES } from '../src/renderer/assets/manifest.js';
 
 test('opciones de papel: valores raros vuelven a lo normal', () => {
-  assert.deepEqual(printOptions(), { paper: 'a4', copies: 1, marks: true });
-  assert.deepEqual(printOptions({ paper: 'letter', copies: '2', marks: false }), { paper: 'letter', copies: 2, marks: false });
-  assert.deepEqual(printOptions({ paper: 'constructor', copies: 7 }), { paper: 'a4', copies: 1, marks: true });
+  assert.deepEqual(printOptions(), { paper: 'a4', copies: 1, marks: true, bleed: 3 });
+  // Sin marcas de corte no hay sangrado.
+  assert.deepEqual(printOptions({ paper: 'letter', copies: '2', marks: false, bleed: 2 }), { paper: 'letter', copies: 2, marks: false, bleed: 0 });
+  assert.equal(printOptions({ bleed: '0' }).bleed, 0);
+  assert.equal(printOptions({ bleed: 40 }).bleed, 3);
+  assert.deepEqual(printOptions({ paper: 'constructor', copies: 7 }), { paper: 'a4', copies: 1, marks: true, bleed: 3 });
   assert.equal(PAPERS.a4.w, 210);
   assert.equal(canDouble({ booklet: { enabled: true } }), false);
 });
