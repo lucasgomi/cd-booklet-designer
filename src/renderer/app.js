@@ -14,7 +14,7 @@ import { renderImagesPanel, setSelectedSticker, addStickerFiles } from './panels
 import { renderBookletPanel } from './panels/booklet.js';
 import { renderGalleryPanel } from './panels/gallery.js';
 import { renderLabelPanel, refreshLabelPreview, exportLabelsPdf, exportLabelPng } from './panels/label.js';
-import { initPreview, schedule, fit, zoomIn, zoomOut, toggleSafe, markTrackRows, fitScale, fitCols } from './preview.js';
+import { initPreview, schedule, fit, zoomIn, zoomOut, toggleSafe, markTrackRows, fitScale, fitCols, getSpread } from './preview.js';
 import { renderBurnPanel, addBurnDrop } from './panels/burn.js';
 import * as layersApi from './panels/layers.js';
 import { renderLayersPanel, renderInspectors, onLayerSelection, selectLayer, pruneSelection } from './panels/layers.js';
@@ -302,7 +302,7 @@ async function save(saveAs = false) {
 }
 
 function exportPayload() {
-  return { state: store.state, assets: usedAssets(), suggestedName: suggestedName(), fitScale, fitCols };
+  return { state: store.state, assets: usedAssets(), suggestedName: suggestedName(), fitScale, fitCols, spread: getSpread() };
 }
 
 async function exportPdf() {
@@ -354,7 +354,7 @@ async function exportSvg() {
   toast('Generando SVG…', 'info', 20000);
   try {
     const { buildSvg } = await import('./export-svg.js');
-    const data = await buildSvg(store.state, usedAssets(), { fitScale, fitCols });
+    const data = await buildSvg(store.state, usedAssets(), { fitScale, fitCols, spread: getSpread() });
     const path = await window.api.saveTextFile({ data, suggestedName: suggestedName(), extension: 'svg', mime: 'image/svg+xml', filterName: 'Imagen SVG' });
     if (!path) { toast('Exportación cancelada.'); return null; }
     toast(t('export.svgDone'), 'ok', 8000);

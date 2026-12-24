@@ -1,7 +1,8 @@
 // Vista previa en vivo, zoom, edición de stickers con el ratón y avisos.
 import { store, commit } from './store.js';
 import { t } from './i18n.js';
-import { renderFitted, mountSheet, analyzeSheet, FIT_MIN_SCALE, h } from '../shared/render.js';
+import { renderFitted, renderSheet, scaledState, mountSheet, analyzeSheet, FIT_MIN_SCALE, h } from '../shared/render.js';
+import { isMultipage, spreads, spreadLabel, listPage, pageForPanel } from '../shared/pages.js';
 import { sheetWidth, PANEL_MM, currentStyle } from '../shared/model.js';
 import { totalSeconds, formatTotal, CD_LIMIT_SECONDS } from '../shared/time.js';
 import { getSelectedSticker, setSelectedSticker } from './panels/images.js';
@@ -32,7 +33,43 @@ export let fitScale = 1;
 /** Columnas decididas por el ajuste automático (undefined = las de la plantilla). */
 export let fitCols;
 
+// ------------------------------------------------ librito de varias páginas
+
+let spreadIdx = null; // pliego que se ve (null = el de la lista)
+let fitHost = null;   // hoja oculta donde se calcula el ajuste de la lista
+
+/** Páginas del pliego que se ve, o null si el librito es de una sola hoja. */
+export function getSpread() {
+  const { state } = store;
+  if (!isMultipage(state)) return null;
+  const all = spreads(state);
+  if (spreadIdx === null || spreadIdx >= all.length) spreadIdx = Math.max(0, all.findIndex((sp) => sp.includes(listPage(state))));
+  return all[spreadIdx];
+}
+
+/** Lleva la vista al pliego donde está esa página. */
+export function showPage(page) {
+  if (!isMultipage(store.state) || !page) return;
+  const i = spreads(store.state).findIndex((sp) => sp.includes(page));
+  if (i >= 0 && i !== spreadIdx) { spreadIdx = i; autoFit = true; schedule(); }
+}
+
+function renderSpreadNav() {
+  const nav = document.getElementById('spread-nav');
+  if (!nav) return;
+  const { state } = store;
+  if (!isMultipage(state)) { nav.hidden = true; nav.replaceChildren(); return; }
+  nav.hidden = false;
+  const current = getSpread();
+  nav.replaceChildren(...spreads(state).map((sp, i) => {
+    const b = h('button', { type: 'button', class: `spread-btn${sp === current ? ' on' : ''}`, text: spreadLabel(state, sp), 'aria-pressed': String(sp === current), title: sp.length > 1 ? `Páginas ${sp[0]} y ${sp[1]}` : `Página ${sp[0]}` });
+    b.addEventListener('click', () => { spreadIdx = i; autoFit = true; selectLayer(null); schedule(); });
+    return b;
+  }));
+}
+
 export function initPreview({ selectionChanged, editTrack }) {
+  document.addEventListener('cdb-show-panel', (e) => showPage(pageForPanel(store.state, e.detail?.panel)));
   onSelectionChange = selectionChanged;
   onEditTrack = editTrack || onEditTrack;
   safeToggle.addEventListener('change', () => schedule());
@@ -70,14 +107,32 @@ function render() {
   const { state, assets } = store;
   const many = getSelectedLayers();
   const opts = { editor: true, showSafe: safeToggle.checked, selectedSticker: getSelectedSticker(), selectedLayer: many.length === 1 ? many[0] : null };
-  const fitted = renderFitted(state, assets, opts, (s) => mountSheet(host, s));
+  const spread = getSpread();
+  let fitted;
+  if (spread && !spread.includes(listPage(state))) {
+    // La lista no está en este pliego: el ajuste se calcula aparte (para que
+    // el PDF salga igual) y se pinta el pliego con esa escala.
+    if (!fitHost) {
+      fitHost = document.createElement('div');
+      fitHost.style.cssText = 'position:fixed;left:-30000px;top:0;visibility:hidden';
+      document.body.appendChild(fitHost);
+    }
+    const f = renderFitted(state, assets, { editor: false, spread: [listPage(state)] }, (s) => mountSheet(fitHost, s));
+    const sheet = renderSheet(scaledState(state, f.scale, f.cols), assets, { ...opts, spread });
+    mountSheet(host, sheet);
+    fitHost.replaceChildren();
+    fitted = { ...f, sheet };
+  } else {
+    fitted = renderFitted(state, assets, { ...opts, spread }, (s) => mountSheet(host, s));
+  }
   const { sheet } = fitted;
+  renderSpreadNav();
   // Varias capas elegidas: se marcan todas (sin tiradores).
   if (many.length > 1) for (const id of many) host.querySelector(`[data-layer-id="${id}"]`)?.classList.add('selected', 'multi');
   fitScale = fitted.scale;
   fitCols = fitted.cols;
-  const W = sheetWidth(state);
-  sizeLabel.textContent = t(state.booklet.enabled ? 'stage.sizeBooklet' : 'stage.size', { w: W, h: PANEL_MM });
+  const W = sheetWidth(state, spread);
+  sizeLabel.textContent = t(W > PANEL_MM ? 'stage.sizeBooklet' : 'stage.size', { w: W, h: PANEL_MM });
   if (W !== lastWidth) { lastWidth = W; autoFit = true; }
   if (autoFit) fit(); else applyZoom();
   lastAnalysis = analyzeSheet(sheet);
@@ -85,7 +140,7 @@ function render() {
 }
 
 function applyZoom() {
-  const W = sheetWidth(store.state) * PX_PER_MM;
+  const W = sheetWidth(store.state, getSpread()) * PX_PER_MM;
   const H = PANEL_MM * PX_PER_MM;
   host.style.transform = `scale(${zoom})`;
   frame.style.width = `${W * zoom}px`;
@@ -97,7 +152,7 @@ function applyZoom() {
 }
 
 export function fit() {
-  const W = sheetWidth(store.state) * PX_PER_MM;
+  const W = sheetWidth(store.state, getSpread()) * PX_PER_MM;
   const H = PANEL_MM * PX_PER_MM;
   // Margen alrededor de la hoja: el relleno del lienzo (arriba deja sitio a la barra de zoom).
   const cs = getComputedStyle(canvas);

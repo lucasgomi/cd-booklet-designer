@@ -7,6 +7,7 @@ import { abbreviationCandidates } from './text.js';
 import { h, rgba } from './dom.js';
 import { genericCover } from './templates/kit.js';
 import { renderLayerGroup } from './layers.js';
+import { isMultipage, listPage } from './pages.js';
 
 export { h, rgba, fontStack } from './dom.js';
 
@@ -32,15 +33,33 @@ export function prepareTracks(state, style) {
 
 /**
  * Pinta la hoja completa (lista + portada si es librito).
- * opts: { editor: bool, showSafe: bool, selectedSticker: id, values: {…} (sustituye los campos) }
+ * opts: { editor: bool, showSafe: bool, selectedSticker: id, selectedLayer: id,
+ *         values: {…} (sustituye los campos), spread: [páginas] (librito de varias páginas) }
  */
 export function renderSheet(state, assets, opts = {}) {
   const tpl = getTemplate(state.templateId);
   const style = currentStyle(state);
-  const W = sheetWidth(state);
+  const multi = isMultipage(state);
+  const spread = multi ? (opts.spread?.length ? opts.spread : [listPage(state)]) : null;
+  const W = sheetWidth(state, spread);
   const asset = (id) => (id && assets[id]) || null;
-  const coverLeft = state.booklet.enabled && state.booklet.coverSide === 'left';
-  const listX = coverLeft ? PANEL_MM : 0;
+
+  // Dónde va cada cosa (mm desde la izquierda). null = no sale en esta hoja.
+  let listX = null;
+  let coverX = null;
+  const extra = []; // páginas libres del librito: { page, x }
+  if (!multi) {
+    const coverLeft = state.booklet.enabled && state.booklet.coverSide === 'left';
+    listX = coverLeft ? PANEL_MM : 0;
+    if (state.booklet.enabled) coverX = coverLeft ? 0 : PANEL_MM;
+  } else {
+    spread.forEach((page, i) => {
+      const x = i * PANEL_MM;
+      if (page === 1) coverX = x;
+      else if (page === listPage(state)) listX = x;
+      else extra.push({ page, x });
+    });
+  }
 
   const sheet = h('div', {
     class: 'cdb-sheet',
@@ -54,13 +73,12 @@ export function renderSheet(state, assets, opts = {}) {
     editor: !!opts.editor,
     afterMount: [], // ajustes que necesitan medir el DOM ya montado
   };
-  const listPanel = h('div', {
-    class: 'cdb-panel cdb-panel-list',
-    style: { position: 'absolute', left: `${listX}mm`, top: 0, width: `${PANEL_MM}mm`, height: `${PANEL_MM}mm`, overflow: 'hidden' },
-  }, tpl.render(ctx));
-  sheet.appendChild(listPanel);
+  const panelBox = (x) => ({ position: 'absolute', left: `${x}mm`, top: 0, width: `${PANEL_MM}mm`, height: `${PANEL_MM}mm`, overflow: 'hidden' });
+  if (listX !== null) {
+    sheet.appendChild(h('div', { class: 'cdb-panel cdb-panel-list', style: panelBox(listX) }, tpl.render(ctx)));
+  }
 
-  if (state.booklet.enabled) {
+  if (coverX !== null) {
     // Portada: tu imagen, o la que diseña la plantilla (todas tienen una:
     // las que no la diseñan usan una portada tipográfica con sus colores).
     const coverUrl = asset(state.images.cover);
@@ -68,10 +86,7 @@ export function renderSheet(state, assets, opts = {}) {
     const useImage = mode === 'image' || (mode === 'auto' && coverUrl);
     const cover = h('div', {
       class: 'cdb-panel cdb-panel-cover',
-      style: {
-        position: 'absolute', left: `${coverLeft ? 0 : PANEL_MM}mm`, top: 0, width: `${PANEL_MM}mm`, height: `${PANEL_MM}mm`,
-        overflow: 'hidden', background: useImage && coverUrl ? '#000' : (opts.editor ? '#e9e6df' : '#fff'),
-      },
+      style: { ...panelBox(coverX), background: useImage && coverUrl ? '#000' : (opts.editor ? '#e9e6df' : '#fff') },
     });
     if (useImage && coverUrl) {
       cover.appendChild(h('img', { src: coverUrl, style: { width: '100%', height: '100%', objectFit: 'cover', display: 'block' } }));
@@ -83,14 +98,24 @@ export function renderSheet(state, assets, opts = {}) {
     sheet.appendChild(cover);
   }
 
+  // Páginas libres (librito de varias páginas): fondo y lo que se ponga con capas.
+  for (const { page, x } of extra) {
+    const blank = h('div', { class: 'cdb-panel cdb-panel-page', 'data-page': page, style: { ...panelBox(x), background: state.booklet.pageColor || '#ffffff' } });
+    const hasLayers = state.layers?.some((l) => l.panel === `p${page}` && !l.hidden);
+    if (opts.editor && !hasLayers) blank.appendChild(h('div', { class: 'cdb-cover-placeholder', text: `Página ${page} — añade textos o fotos en «Capas»` }));
+    sheet.appendChild(blank);
+  }
+
   // Capas del editor libre, encima de la plantilla y de la portada.
   if (state.layers?.length) {
     const common = { editor: !!opts.editor, selected: opts.selectedLayer, asset, values: ctx.values };
-    sheet.appendChild(renderLayerGroup(state.layers, 'list', { ...common, left: listX }));
-    if (state.booklet.enabled) sheet.appendChild(renderLayerGroup(state.layers, 'cover', { ...common, left: coverLeft ? 0 : PANEL_MM }));
+    if (listX !== null) sheet.appendChild(renderLayerGroup(state.layers, 'list', { ...common, left: listX }));
+    if (coverX !== null) sheet.appendChild(renderLayerGroup(state.layers, 'cover', { ...common, left: coverX }));
+    for (const { page, x } of extra) sheet.appendChild(renderLayerGroup(state.layers, `p${page}`, { ...common, left: x }));
   }
 
   // Stickers: coordenadas en mm relativas al panel de la lista (centro).
+  if (listX !== null) {
   const layer = h('div', {
     class: 'cdb-stickers',
     style: { position: 'absolute', left: `${listX}mm`, top: 0, width: `${PANEL_MM}mm`, height: `${PANEL_MM}mm`, pointerEvents: 'none' },
@@ -120,10 +145,11 @@ export function renderSheet(state, assets, opts = {}) {
     layer.appendChild(el);
   }
   sheet.appendChild(layer);
+  }
 
   // Ayudas visibles sólo en el editor.
   if (opts.editor) {
-    const panels = state.booklet.enabled ? [0, PANEL_MM] : [0];
+    const panels = W > PANEL_MM ? [0, PANEL_MM] : [0];
     if (opts.showSafe !== false) {
       for (const x of panels) {
         sheet.appendChild(h('div', {
@@ -135,7 +161,7 @@ export function renderSheet(state, assets, opts = {}) {
         }));
       }
     }
-    if (state.booklet.enabled) {
+    if (W > PANEL_MM) {
       sheet.appendChild(h('div', { class: 'cdb-fold', style: { position: 'absolute', left: `${PANEL_MM}mm`, top: 0, height: '100%' } }));
     }
   }

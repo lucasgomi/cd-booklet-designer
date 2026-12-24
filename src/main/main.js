@@ -256,7 +256,10 @@ async function exportLabelPng(payload, filePath) {
 
 async function exportPng(payload, filePath) {
   const dpi = payload.dpi || PNG_DPI;
-  const widthMm = payload.state.booklet.enabled ? PANEL_MM * 2 : PANEL_MM;
+  const pages = Number(payload.state.booklet?.pages);
+  const widthMm = payload.state.booklet.enabled && [4, 8, 12, 16].includes(pages)
+    ? PANEL_MM * Math.max(1, payload.spread?.length || 1) // un pliego del librito de varias páginas
+    : payload.state.booklet.enabled ? PANEL_MM * 2 : PANEL_MM;
   const width = Math.round(widthMm * (dpi / 25.4));
   const height = Math.round(PANEL_MM * (dpi / 25.4));
   const win = await renderJob({ ...payload, mode: 'png', dpi }, { offscreen: true, width, height });

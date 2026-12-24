@@ -11,6 +11,9 @@
     @page { size: 297mm 210mm; margin: 0; }
     body.png { overflow: hidden; }
     body.labels { position: relative; overflow: hidden; }
+    body.pdf-multi { width: 297mm; }
+    .pdf-page { position: relative; width: 297mm; height: 210mm; overflow: hidden; break-after: page; }
+    .pdf-page:last-child { break-after: auto; }
     .note { position: absolute; font: 7pt/1.3 'Inter', sans-serif; color: #444; }
   </style>
   <script src="../web/print-bridge.js"></script>

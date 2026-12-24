@@ -7,6 +7,7 @@ import { icon } from './icons.js';
 import { renderSheet, mountSheet, whenReady, scaledState } from '../shared/render.js';
 import { renderLabel } from '../shared/disc-label.js';
 import { sheetWidth, PANEL_MM } from '../shared/model.js';
+import { isMultipage } from '../shared/pages.js';
 import { fontCss, loadHtmlToImage } from './font-embed.js';
 import { fitScale, fitCols } from './preview.js';
 import { sheetConfig } from './panels/label.js';
@@ -51,18 +52,26 @@ function crop(src, x, y, w, hgt) {
 async function makeTextures() {
   const { state } = store;
   const assets = usedAssets();
-  const W = sheetWidth(state);
-  const sheet = renderSheet(scaledState(state, fitScale, fitCols), assets, { editor: false });
-  const full = await elementCanvas(sheet, W, PANEL_MM, Math.round(TEX * (W / PANEL_MM)));
-  const side = full.height;
   let cover;
   let inside = null;
-  if (state.booklet.enabled) {
-    const coverLeft = state.booklet.coverSide === 'left';
-    cover = crop(full, coverLeft ? 0 : side, 0, side, side);
-    inside = crop(full, coverLeft ? side : 0, 0, side, side);
+  const fitted = scaledState(state, fitScale, fitCols);
+  if (isMultipage(state)) {
+    // Librito de varias páginas: la portada (pág. 1) y su interior (pág. 2).
+    const one = (page) => elementCanvas(renderSheet(fitted, assets, { editor: false, spread: [page] }), PANEL_MM, PANEL_MM, TEX);
+    cover = await one(1);
+    inside = await one(2);
   } else {
-    cover = crop(full, 0, 0, side, side);
+    const W = sheetWidth(state);
+    const sheet = renderSheet(fitted, assets, { editor: false });
+    const full = await elementCanvas(sheet, W, PANEL_MM, Math.round(TEX * (W / PANEL_MM)));
+    const side = full.height;
+    if (state.booklet.enabled) {
+      const coverLeft = state.booklet.coverSide === 'left';
+      cover = crop(full, coverLeft ? 0 : side, 0, side, side);
+      inside = crop(full, coverLeft ? side : 0, 0, side, side);
+    } else {
+      cover = crop(full, 0, 0, side, side);
+    }
   }
   const cfg = sheetConfig();
   const label = await elementCanvas(renderLabel(state, assets, { diameter: cfg.diameter, hole: cfg.hole, bleed: 0 }), cfg.diameter, cfg.diameter, TEX);

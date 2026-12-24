@@ -7,6 +7,7 @@ import { totalSeconds, formatTotal } from './time.js';
 
 import { defaultLabel, normalizeLabel } from './label-model.js';
 import { normalizeLayers } from './layers.js';
+import { isMultipage } from './pages.js';
 
 export { defaultLabel, normalizeLabel };
 
@@ -41,7 +42,9 @@ export function defaultState() {
       stickers: [],           // { id, asset, x, y, w, rot, shadow, flip }
       photos: [],             // ids de asset: fotos de los collages
     },
-    booklet: { enabled: false, coverSide: 'right', coverMode: 'auto' }, // coverMode: auto | design | image
+    // coverMode: auto | design | image. pages: 0 (portada + lista en una hoja)
+    // o 4/8/12/16 páginas (pages.js); listPage: página de la lista.
+    booklet: { enabled: false, coverSide: 'right', coverMode: 'auto', pages: 0, listPage: 2, pageColor: '#ffffff' },
     label: defaultLabel(),    // pegatina del disco
     layers: [],               // editor libre: textos, formas, imágenes y QR (layers.js)
     autoFit: true,          // reducir la letra de la lista si no cabe
@@ -108,6 +111,7 @@ export function syncGroups(state) {
 }
 
 /** Ancho total de la hoja en mm. */
-export function sheetWidth(state) {
+export function sheetWidth(state, spread = null) {
+  if (isMultipage(state)) return (spread?.length || 1) * PANEL_MM;
   return state.booklet.enabled ? PANEL_MM * 2 : PANEL_MM;
 }

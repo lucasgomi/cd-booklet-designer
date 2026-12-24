@@ -2,6 +2,7 @@
 // marcas de corte y doblez) o a 300 ppp (PNG, sólo la hoja).
 import { renderSheet, mountSheet, whenReady, scaledState, verticalOverflow, FIT_MIN_SCALE } from '../shared/render.js';
 import { normalizeState, sheetWidth, PANEL_MM } from '../shared/model.js';
+import { isMultipage, imposition, listPage, pageCount } from '../shared/pages.js';
 import { loadCustomFonts } from '../shared/fonts.js';
 import { applyUserFonts } from '../shared/user-fonts.js';
 import { renderLabel, guideSvg, normalizeSheetConfig } from '../shared/disc-label.js';
@@ -11,7 +12,7 @@ const A4 = { w: 297, h: 210 };
 const MARK_OFFSET = 3;  // mm entre el corte y la marca
 const MARK_LEN = 6;     // mm de largo de cada marca
 
-function marksSvg(x0, y0, w, hgt, booklet) {
+function marksSvg(x0, y0, w, hgt, booklet, { ruler = true } = {}) {
   const NS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('viewBox', `0 0 ${A4.w} ${A4.h}`);
@@ -38,6 +39,7 @@ function marksSvg(x0, y0, w, hgt, booklet) {
     line(xm, y1 + o, xm, y1 + o + L, '1 0.8');
   }
   // Regla de control de escala: 50 mm.
+  if (!ruler) return svg;
   const rx = x0;
   const ry = A4.h - 9;
   line(rx, ry, rx + 50, ry);
@@ -254,6 +256,36 @@ function calibrationPage() {
   document.body.appendChild(svg);
 }
 
+/**
+ * Librito de varias páginas: una página A4 apaisada por cara, ya montada
+ * (imposición a caballete), con marcas de corte y de doblez y qué cara es.
+ */
+function imposedPages(state, assets) {
+  const n = pageCount(state);
+  document.body.className = 'pdf-multi';
+  document.body.replaceChildren();
+  const W = 2 * PANEL_MM;
+  const x0 = (A4.w - W) / 2;
+  const y0 = (A4.h - PANEL_MM) / 2;
+  imposition(n).forEach((face, i) => {
+    const page = document.createElement('div');
+    page.className = 'pdf-page';
+    const sheet = renderSheet(state, assets, { editor: false, spread: face.pages });
+    Object.assign(sheet.style, { position: 'absolute', left: `${x0}mm`, top: `${y0}mm` });
+    page.appendChild(sheet);
+    page.appendChild(marksSvg(x0, y0, W, PANEL_MM, true, { ruler: i === 0 }));
+    const note = document.createElement('div');
+    note.className = 'note';
+    note.style.left = `${i === 0 ? x0 + 56 : x0}mm`;
+    note.style.top = `${A4.h - 11}mm`;
+    note.textContent = `Hoja ${face.sheet} de ${n / 4} · cara ${face.side === 'fuera' ? 'de fuera' : 'de dentro'} (páginas ${face.pages[0]} y ${face.pages[1]}). `
+      + (i === 0 ? 'IMPRIMIR AL 100 %, A DOBLE CARA, GIRANDO POR EL LADO CORTO. La regla debe medir 50 mm. ' : '')
+      + 'Recorta por las marcas, dobla todas las hojas juntas por el centro y grápalas por el pliegue.';
+    page.appendChild(note);
+    document.body.appendChild(page);
+  });
+}
+
 async function main() {
   const payload = await window.api.printPayload();
   if (!payload) return;
@@ -295,8 +327,12 @@ async function main() {
     // Misma escala que calculó el editor (ajuste automático), para que el PDF/PNG sea idéntico.
     let scale = payload.fitScale || 1;
     const cols = payload.fitCols;
-    let sheet = renderSheet(scaledState(state, scale, cols), payload.assets || {}, { editor: false });
-    const W = sheetWidth(state);
+    const multi = isMultipage(state);
+    // PNG/SVG de un librito de varias páginas: el pliego que se ve; el ajuste
+    // de la lista se mide siempre en la página de la lista.
+    const spread = multi ? (payload.mode === 'png' && payload.spread?.length ? payload.spread : [listPage(state)]) : null;
+    let sheet = renderSheet(scaledState(state, scale, cols), payload.assets || {}, { editor: false, spread: multi ? [listPage(state)] : null });
+    const W = sheetWidth(state, spread);
 
     // Comprobación final: si a este tamaño de página la lista se saliera
     // (redondeos distintos al del editor), se reduce un poco más.
@@ -306,11 +342,32 @@ async function main() {
       let el = current;
       while (verticalOverflow(el) && scale > FIT_MIN_SCALE) {
         scale = Math.max(FIT_MIN_SCALE, scale - 0.02);
-        el = renderSheet(scaledState(state, scale, cols), payload.assets || {}, { editor: false });
+        el = renderSheet(scaledState(state, scale, cols), payload.assets || {}, { editor: false, spread: multi ? [listPage(state)] : null });
         mount(el);
       }
       return el;
     };
+
+    if (multi) {
+      // Primero se ajusta la lista (fuera de la vista); luego se monta lo pedido con esa escala.
+      const probe = document.createElement('div');
+      probe.style.cssText = 'position:absolute;left:-1000mm;top:0';
+      document.body.appendChild(probe);
+      mountSheet(probe, sheet);
+      await refit(sheet, (el) => mountSheet(probe, el));
+      probe.remove();
+      const fitted = scaledState(state, scale, cols);
+      if (payload.mode === 'png') {
+        document.body.className = 'png';
+        document.body.style.zoom = String((payload.dpi || 300) / 96);
+        mountSheet(document.body, renderSheet(fitted, payload.assets || {}, { editor: false, spread }));
+      } else {
+        imposedPages(fitted, payload.assets || {});
+      }
+      await whenReady(document.body);
+      await window.api.printReady(null);
+      return;
+    }
 
     if (payload.mode === 'png') {
       document.body.className = 'png';

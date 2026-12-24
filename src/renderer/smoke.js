@@ -153,6 +153,24 @@ export async function runSmoke({ commands, showTab, exportLabelsPdf, exportLabel
     for (const v of ['open', 'disc', 'booklet', 'closed']) { ctx.setView(v); await wait(250); }
   });
   document.querySelector('dialog.p3d-dlg')?.close();
+  // Librito de 8 páginas: la lista en la 3, un texto en la 6, PDF montado y PNG de un pliego.
+  await step('07-librito-8', async () => {
+    showTab('booklet');
+    commit((s) => { s.booklet.pages = 8; s.booklet.listPage = 3; }, { rebuild: 'booklet' });
+    addLayer('text', { panel: 'p6', text: 'Página seis', size: 22, x: 60, y: 60 });
+    await wait(500);
+    if (document.querySelectorAll('#spread-nav .spread-btn').length !== 5) throw new Error('no salen los 5 pliegos');
+    if (!document.querySelector('#sheet-host .cdb-panel-list')) throw new Error('no se ve la lista en su pliego');
+  });
+  {
+    const payload = { state: store.state, assets: usedAssets(), fitScale, fitCols, spread: [6, 7] };
+    const pdf = await window.api.exportPdf({ ...payload, suggestedName: 'librito-8' });
+    report.steps.push({ name: 'export-pdf-librito-8', ok: !!pdf, result: pdf });
+    const png = await window.api.exportPng({ ...payload, suggestedName: 'librito-8-p6-7', dpi: 150 });
+    report.steps.push({ name: 'export-png-pliego', ok: !!png && png.width === Math.round(240 / 25.4 * 150), result: png });
+  }
+  selectLayer(null);
+  undo(); undo();
   // Colores de la portada: sacar y aplicar.
   await step('07-colores-portada', async () => {
     showTab('design');

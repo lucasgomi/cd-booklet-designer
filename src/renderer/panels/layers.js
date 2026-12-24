@@ -8,6 +8,36 @@ import { fontButton } from '../fontpicker.js';
 import { withCustomFont } from '../../shared/fonts.js';
 import { makeLayer, layerLabel as rawLabel, alignLayer, distributeLayers, fillPlaceholders, LAYER_NAMES } from '../../shared/layers.js';
 import { placeholderValues, currentStyle } from '../../shared/model.js';
+import { isMultipage, pageCount, panelForPage, pageForPanel, listPage } from '../../shared/pages.js';
+import { getSpread } from '../preview.js';
+
+/** Páginas donde puede ir una capa: [{ value: panel, label }]. */
+function panelOptions(state) {
+  if (isMultipage(state)) {
+    return Array.from({ length: pageCount(state) }, (_, i) => {
+      const page = i + 1;
+      const what = page === 1 ? ' (portada)' : page === listPage(state) ? ' (lista)' : page === pageCount(state) ? ' (contraportada)' : '';
+      return { value: panelForPage(state, page), label: `Página ${page}${what}` };
+    });
+  }
+  return [{ value: 'list', label: 'Página de la lista' }, { value: 'cover', label: 'Portada' }];
+}
+
+/** Nombre corto de la página de una capa, para la lista. */
+function panelShort(state, panel) {
+  if (isMultipage(state)) return `pág. ${pageForPanel(state, panel) ?? '?'}`;
+  return panel === 'cover' ? 'portada' : 'lista';
+}
+
+/** Panel donde se añade una capa nueva: el elegido, o en un librito de varias páginas el que se ve. */
+function addTarget(state) {
+  if (isMultipage(state)) {
+    const spread = getSpread() || [listPage(state)];
+    const pages = spread.map((p) => panelForPage(state, p));
+    return pages.includes(target) ? target : pages[pages.length - 1];
+  }
+  return target === 'cover' && state.booklet.enabled ? 'cover' : 'list';
+}
 
 /** Nombre de la capa con los campos ya rellenados ({artista} → el artista). */
 const layerLabel = (l) => (l.name ? l.name : fillPlaceholders(rawLabel(l), placeholderValues(store.state, currentStyle(store.state))) || rawLabel(l));
@@ -50,7 +80,7 @@ function setProp(id, key, value, opts = {}) {
 // --------------------------------------------------------- operaciones
 
 export function addLayer(type, props = {}) {
-  const panel = target === 'cover' && store.state.booklet.enabled ? 'cover' : 'list';
+  const panel = addTarget(store.state);
   const n = store.state.layers.filter((l) => l.panel === panel).length;
   const layer = makeLayer(type, { panel, x: 60 + (n % 5) * 4, y: 60 + (n % 5) * 4, ...props });
   commit((s) => { s.layers.push(layer); }, { rebuild: 'layers' });
@@ -164,13 +194,14 @@ export function renderLayersPanel(root) {
   const { state } = store;
   const booklet = state.booklet.enabled;
   if (!booklet) target = 'list';
+  else target = addTarget(state);
 
   const addRow = h('div', { class: 'layer-add' }, ...ADD.map(([, label, ic, fn]) => button(label, fn, { icon: ic, class: 'small' })));
   const presets = h('div', { class: 'layer-presets' },
     h('span', { class: 'muted', text: 'Textos con los datos del disco:' }),
     ...PRESETS.map(([label, props]) => button(label, () => addLayer('text', props), { class: 'small ghost-btn' })));
   const where = booklet
-    ? row('Añadir en', select(target, [{ value: 'list', label: 'Página de la lista' }, { value: 'cover', label: 'Portada' }], (v) => { target = v; }), { help: 'Las capas van encima de la plantilla. Se mueven con el ratón o el dedo; las flechas del teclado las mueven 0,5 mm (con Mayús, 5 mm).' })
+    ? row('Añadir en', select(target, panelOptions(state), (v) => { target = v; document.dispatchEvent(new CustomEvent('cdb-show-panel', { detail: { panel: v } })); }), { help: 'Las capas van encima de la plantilla. Se mueven con el ratón o el dedo; las flechas del teclado las mueven 0,5 mm (con Mayús, 5 mm).' })
     : h('p', { class: 'help', text: 'Las capas van encima de la plantilla. Se mueven con el ratón o el dedo; las flechas del teclado las mueven 0,5 mm (con Mayús, 5 mm). Con el librito activado también puedes ponerlas en la portada.' });
 
   const list = h('div', { class: 'layer-list', role: 'list' });
@@ -179,11 +210,12 @@ export function renderLayersPanel(root) {
     const on = selected.includes(l.id);
     const rowEl = h('div', { class: `layer-row${on ? ' selected' : ''}${l.hidden ? ' is-hidden' : ''}`, role: 'listitem', 'data-id': l.id },
       h('span', { class: 'layer-ico' }, icon(TYPE_ICON[l.type], { size: 18 })),
-      h('span', { class: 'layer-name' }, h('b', { text: layerLabel(l) }), h('small', { class: 'muted', text: `${LAYER_NAMES[l.type]}${booklet ? ` · ${l.panel === 'cover' ? 'portada' : 'lista'}` : ''}` })),
+      h('span', { class: 'layer-name' }, h('b', { text: layerLabel(l) }), h('small', { class: 'muted', text: `${LAYER_NAMES[l.type]}${booklet ? ` · ${panelShort(state, l.panel)}` : ''}` })),
       iconToggle(l.hidden ? 'eye-off' : 'eye', l.hidden ? 'Mostrar' : 'Ocultar', () => setProp(l.id, 'hidden', !l.hidden, { rebuild: 'layers' })),
       iconToggle(l.locked ? 'lock' : 'unlock', l.locked ? 'Desbloquear' : 'Bloquear (no se mueve ni se elige en la vista previa)', () => setProp(l.id, 'locked', !l.locked, { rebuild: 'layers' }), l.locked));
     rowEl.addEventListener('click', (e) => {
       if (e.target.closest('button')) return;
+      document.dispatchEvent(new CustomEvent('cdb-show-panel', { detail: { panel: l.panel } }));
       selectLayer(l.id, { add: e.shiftKey || e.ctrlKey || e.metaKey });
     });
     list.appendChild(rowEl);
@@ -321,7 +353,7 @@ function inspector() {
   geo.push(row('Opacidad', opacityInput(l.opacity, set('opacity')), { half: true }));
 
   const panelSel = store.state.booklet.enabled
-    ? row('Página', select(l.panel, [{ value: 'list', label: 'Lista' }, { value: 'cover', label: 'Portada' }], (v) => setProp(id, 'panel', v, { rebuild: 'layers' })), { half: true })
+    ? row('Página', select(l.panel, panelOptions(store.state), (v) => { setProp(id, 'panel', v, { rebuild: 'layers' }); document.dispatchEvent(new CustomEvent('cdb-show-panel', { detail: { panel: v } })); }), { half: !isMultipage(store.state) })
     : null;
 
   return h('div', { class: 'inspector-body' },

@@ -9,15 +9,15 @@ import { fontCss, loadHtmlToImage } from './font-embed.js';
 
 const PX_PER_MM = 96 / 25.4;
 
-export async function buildSvg(state, assets, { fitScale = 1, fitCols } = {}) {
+export async function buildSvg(state, assets, { fitScale = 1, fitCols, spread = null } = {}) {
   const lib = await loadHtmlToImage();
-  const wMm = sheetWidth(state);
+  const wMm = sheetWidth(state, spread);
   const hMm = PANEL_MM;
   const host = document.createElement('div');
   host.style.cssText = `position:fixed;left:-30000px;top:0;width:${wMm}mm;height:${hMm}mm;background:#fff`;
   document.body.appendChild(host);
   try {
-    const el = renderSheet(scaledState(state, fitScale, fitCols), assets, { editor: false });
+    const el = renderSheet(scaledState(state, fitScale, fitCols), assets, { editor: false, spread });
     mountSheet(host, el);
     await whenReady(host);
     const width = Math.round(wMm * PX_PER_MM);

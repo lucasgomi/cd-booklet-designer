@@ -48,7 +48,7 @@ export function normalizeLayer(l) {
   out.w = Math.max(0.5, out.w);
   out.h = Math.max(0.1, out.h);
   out.opacity = Math.min(1, Math.max(0, out.opacity));
-  if (out.panel !== 'cover') out.panel = 'list';
+  if (out.panel !== 'cover' && !/^p\d{1,2}$/.test(out.panel)) out.panel = 'list';
   if (!out.id) out.id = layerId();
   return out;
 }

@@ -1,10 +1,11 @@
 // Pestaña «Librito»: portada, montaje 240 × 120 y exportación.
 import { getPref } from '../prefs.js';
 import { store, commit, addAsset } from '../store.js';
-import { h, section, row, button, toggle, select, pickImages, imageSize, toast } from '../ui.js';
+import { h, section, row, button, toggle, select, colorInput, pickImages, imageSize, toast } from '../ui.js';
 import { newId } from '../../shared/tracklist.js';
 import { renderTray, TRAY } from '../../shared/tray.js';
 import { mountSheet } from '../../shared/render.js';
+import { PAGE_COUNTS, isMultipage, listPage } from '../../shared/pages.js';
 
 export function renderBookletPanel(root, { exportPdf, exportPng, exportTray, exportSvg }) {
   const { state, assets } = store;
@@ -15,7 +16,15 @@ export function renderBookletPanel(root, { exportPdf, exportPng, exportTray, exp
     h('p', { class: 'help', text: b.enabled
       ? 'La hoja se imprime por una cara y se dobla por la mitad con lo impreso hacia fuera.'
       : 'Sin modo librito se imprime sólo la lista (120 × 120 mm).' }),
-    b.enabled ? row('Lado de la portada', select(b.coverSide, [
+    b.enabled ? row('Páginas', select(String(b.pages || 0), [
+      { value: '0', label: 'Una hoja: portada + lista (240 × 120 mm)' },
+      ...PAGE_COUNTS.map((n) => ({ value: String(n), label: `${n} páginas (${n / 4} ${n / 4 === 1 ? 'hoja' : 'hojas'} a doble cara)` }))],
+    (v) => commit((s) => { s.booklet.pages = Number(v); s.booklet.listPage = Math.min(Number(v) || 2, s.booklet.listPage || 2); }, { rebuild: 'booklet' })),
+    { help: isMultipage(state) ? 'Encima de la vista previa eliges qué páginas ver. Las páginas libres se rellenan en «Capas» (textos, fotos, formas…).' : 'Con 4 páginas o más el librito se imprime a doble cara y se grapa por el centro.' }) : null,
+    isMultipage(state) ? row('Página de la lista', select(String(listPage(state)), Array.from({ length: b.pages - 1 }, (_, i) => ({ value: String(i + 2), label: `Página ${i + 2}${i + 2 === b.pages ? ' (contraportada)' : ''}` })),
+      (v) => commit((s) => { s.booklet.listPage = Number(v); }, { rebuild: 'booklet' })), { half: true }) : null,
+    isMultipage(state) ? row('Fondo de las páginas libres', colorInput(b.pageColor || '#ffffff', (v) => commit((s) => { s.booklet.pageColor = v; }, { key: 'booklet.pageColor' })), { half: true }) : null,
+    b.enabled && !isMultipage(state) ? row('Lado de la portada', select(b.coverSide, [
       { value: 'right', label: 'Derecha (portada delante al doblar)' },
       { value: 'left', label: 'Izquierda' }], (v) => commit((s) => { s.booklet.coverSide = v; }, { rebuild: 'booklet' }))) : null,
     b.enabled ? row('Portada', select(b.coverMode || 'auto', [
@@ -41,6 +50,7 @@ export function renderBookletPanel(root, { exportPdf, exportPng, exportTray, exp
         }),
         state.images.cover ? button('Quitar', () => commit((s) => { s.images.cover = null; }, { rebuild: 'booklet' }), { class: 'danger' }) : null)) : null));
 
+  const multi = isMultipage(state);
   root.appendChild(section('Exportar e imprimir',
     h('div', { class: 'print-box' },
       h('b', { text: '⚠ Imprimir al 100 % / tamaño real' }),
@@ -51,8 +61,12 @@ export function renderBookletPanel(root, { exportPdf, exportPng, exportTray, exp
       button(`Exportar JPEG (${getPref('dpi')} ppp)…`, () => exportPng('jpg')),
       button('Exportar SVG…', () => exportSvg())),
     h('ul', { class: 'help list' },
-      h('li', { text: 'PDF: hoja A4 apaisada a tamaño real con marcas de corte en las esquinas' + (b.enabled ? ' y marca de doblez en el centro.' : '.') }),
-      h('li', { text: `PNG y JPEG: sólo la hoja, ${Math.round((b.enabled ? 240 : 120) / 25.4 * getPref('dpi'))} × ${Math.round(120 / 25.4 * getPref('dpi'))} píxeles (${getPref('dpi')} ppp; se cambia en Ajustes).` }),
+      multi
+        ? h('li', { text: `PDF: ${b.pages / 2} caras A4 ya montadas (imposición). Imprímelas a doble cara girando por el lado corto, recorta las ${b.pages / 4} hojas por las marcas, dóblalas juntas y grápalas por el pliegue. En cada cara pone qué hoja es y qué lado.` })
+        : h('li', { text: 'PDF: hoja A4 apaisada a tamaño real con marcas de corte en las esquinas' + (b.enabled ? ' y marca de doblez en el centro.' : '.') }),
+      multi
+        ? h('li', { text: 'PNG, JPEG y SVG: el pliego que se ve en la vista previa.' })
+        : h('li', { text: `PNG y JPEG: sólo la hoja, ${Math.round((b.enabled ? 240 : 120) / 25.4 * getPref('dpi'))} × ${Math.round(120 / 25.4 * getPref('dpi'))} píxeles (${getPref('dpi')} ppp; se cambia en Ajustes).` }),
       h('li', { text: 'SVG: la hoja a tamaño real (mm) con imágenes y tipografías dentro; se ve igual en cualquier navegador. Inkscape o Illustrator no leen bien su texto: para imprimir, usa el PDF.' }),
       h('li', { text: 'El margen de seguridad y las guías del editor no se imprimen.' }))));
 

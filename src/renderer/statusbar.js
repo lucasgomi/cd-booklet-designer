@@ -4,6 +4,7 @@ import { store } from './store.js';
 import { t, onLangChange } from './i18n.js';
 import { getPref, onPrefChange } from './prefs.js';
 import { sheetWidth, PANEL_MM } from '../shared/model.js';
+import { getSpread } from './preview.js';
 import { totalSeconds, formatTotal, CD_LIMIT_SECONDS } from '../shared/time.js';
 
 const $ = (id) => document.getElementById(id);
@@ -14,7 +15,7 @@ export function updateStatusbar() {
   if (!$('statusbar')) return;
   const s = store.state;
   $('sb-zoom').textContent = `${t('status.zoom')} ${Math.round(zoom * 100)} %`;
-  $('sb-size').textContent = t('status.size', { w: sheetWidth(s), h: PANEL_MM });
+  $('sb-size').textContent = t('status.size', { w: sheetWidth(s, getSpread()), h: PANEL_MM });
   $('sb-dpi').textContent = t('status.dpi', { dpi: getPref('dpi') });
   const total = totalSeconds(s.tracks);
   $('sb-tracks').textContent = t('status.tracks', { n: s.tracks.length, total: formatTotal(total, 'mmss') })

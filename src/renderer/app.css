@@ -1033,6 +1033,19 @@ body.label-mode .inspector, body.burn-mode .inspector { display: none; }
 .layer-inspector-inline:empty { display: none; }
 .layer-inspector-inline { border-top: 1px solid var(--line); padding-top: var(--s3); margin-top: var(--s3); }
 
+/* ------------------------------------------- páginas del librito (pliegos) */
+.spread-nav {
+  position: absolute; z-index: 6; left: 50%; bottom: var(--s3); transform: translateX(-50%);
+  display: flex; gap: var(--s1); max-width: calc(100% - 2 * var(--s3)); overflow-x: auto;
+  padding: 4px; background: color-mix(in srgb, var(--panel) 88%, transparent); backdrop-filter: blur(10px);
+  border: 1px solid var(--line); border-radius: var(--r-pill); box-shadow: var(--shadow-2);
+}
+.spread-btn { flex: none; }
+.spread-nav[hidden] { display: none; }
+.spread-btn { min-height: 32px; padding: 0 12px; border-radius: var(--r-pill); font-size: var(--fs-sm); }
+.spread-btn.on { background: var(--ink-soft); border-color: var(--ink-line); color: var(--ink-strong); }
+.cdb-panel-page .cdb-cover-placeholder { color: #8a8a8a; }
+
 /* ----------------------------------------------------------- vista 3D */
 dialog.p3d-dlg { width: min(1100px, 94vw); height: min(760px, 90vh); padding: 0; display: flex; flex-direction: column; }
 dialog.p3d-dlg:not([open]) { display: none; }

@@ -216,8 +216,8 @@ async function elementImage(el, wMm, hMm, customFonts, { dpi = DPI, format = 'pn
 async function exportPng(payload) {
   const state = normalizeState(payload.state);
   await loadCustomFonts(state.customFonts);
-  const el = renderSheet(scaledState(state, payload.fitScale || 1, payload.fitCols), payload.assets || {}, { editor: false });
-  const res = await elementImage(el, sheetWidth(state), PANEL_MM, state.customFonts, payload);
+  const el = renderSheet(scaledState(state, payload.fitScale || 1, payload.fitCols), payload.assets || {}, { editor: false, spread: payload.spread });
+  const res = await elementImage(el, sheetWidth(state, payload.spread), PANEL_MM, state.customFonts, payload);
   download(new Blob([res.data], { type: res.type }), `${safeName(payload.suggestedName) || 'librito'}.${res.ext}`);
   return { path: '', width: res.width, height: res.height };
 }
