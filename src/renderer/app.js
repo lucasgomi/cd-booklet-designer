@@ -13,6 +13,8 @@ import { renderGalleryPanel } from './panels/gallery.js';
 import { renderLabelPanel, refreshLabelPreview, exportLabelsPdf, exportLabelPng } from './panels/label.js';
 import { initPreview, schedule, fit, zoomIn, zoomOut, toggleSafe, markTrackRows, fitScale, fitCols } from './preview.js';
 import { renderBurnPanel, addBurnDrop } from './panels/burn.js';
+import * as layersApi from './panels/layers.js';
+import { renderLayersPanel, renderInspectors, onLayerSelection, selectLayer, pruneSelection } from './panels/layers.js';
 import { exampleProject } from './example.js';
 import { toast } from './ui.js';
 import { openAbout } from './about.js';
@@ -38,6 +40,7 @@ const TABS = [
   { id: 'gallery', label: 'Plantilla', icon: 'template', group: 'diseño' },
   { id: 'design', label: 'Diseño', icon: 'design', group: 'diseño' },
   { id: 'images', label: 'Imágenes', icon: 'images', group: 'diseño' },
+  { id: 'layers', label: 'Capas', icon: 'layers', group: 'diseño' },
   { id: 'booklet', label: 'Librito', icon: 'booklet', group: 'salida' },
   { id: 'label', label: 'Pegatina', icon: 'sticker', group: 'salida' },
   { id: 'burn', label: 'Grabar', icon: 'burn', group: 'salida' },
@@ -94,6 +97,7 @@ const panels = {
   gallery: () => renderGalleryPanel($('tab-gallery')),
   design: () => renderDesignPanel($('tab-design')),
   images: () => renderImagesPanel($('tab-images')),
+  layers: () => renderLayersPanel($('tab-layers')),
   booklet: () => renderBookletPanel($('tab-booklet'), { exportPdf, exportPng, exportTray }),
   label: () => renderLabelPanel($('tab-label')),
   burn: () => renderBurnPanel($('tab-burn'), $('burn-stage'), { showTab: (n) => showTab(n) }),
@@ -105,6 +109,7 @@ const REBUILD = {
   disc: ['disc', 'tracks'],
   design: ['design'],
   images: ['images'],
+  layers: ['layers'],
   booklet: ['booklet', 'label'],
   label: ['label'],
 };
@@ -145,6 +150,7 @@ onLangChange(() => {
 
 subscribe(({ rebuild: which, title }) => {
   if (title) updateTitle();
+  if (which === true && pruneSelection()) renderInspectors();
   if (which) rebuild(which);
   if (which === true || which === 'tracks' || which === 'disc') markTrackRows();
   if (which === true) $('template-select').value = store.state.templateId;
@@ -152,6 +158,18 @@ subscribe(({ rebuild: which, title }) => {
   updateStatusbar();
   schedule();
   if (!$('tab-label').hidden && which !== 'label' && which !== true) refreshLabelPreview();
+});
+
+// Editor libre: al elegir una capa se redibujan la vista previa, la lista de
+// capas y el inspector. En el móvil se abre la pestaña «Capas», que es donde
+// está el inspector.
+onLayerSelection(() => {
+  rebuild('layers');
+  schedule();
+  if (window.matchMedia('(max-width: 820px)').matches && document.querySelector('#tabbtn-layers:not(.active)') && store.state.layers.length) {
+    const { getSelectedLayer } = layersApi;
+    if (getSelectedLayer()) showTab('layers');
+  }
 });
 
 // Pestañas.

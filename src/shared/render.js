@@ -6,6 +6,7 @@ import { formatDuration } from './time.js';
 import { abbreviationCandidates } from './text.js';
 import { h, rgba } from './dom.js';
 import { genericCover } from './templates/kit.js';
+import { renderLayerGroup } from './layers.js';
 
 export { h, rgba, fontStack } from './dom.js';
 
@@ -80,6 +81,13 @@ export function renderSheet(state, assets, opts = {}) {
       cover.appendChild(tpl.renderCover ? tpl.renderCover(ctx) : genericCover(ctx));
     }
     sheet.appendChild(cover);
+  }
+
+  // Capas del editor libre, encima de la plantilla y de la portada.
+  if (state.layers?.length) {
+    const common = { editor: !!opts.editor, selected: opts.selectedLayer, asset, values: ctx.values };
+    sheet.appendChild(renderLayerGroup(state.layers, 'list', { ...common, left: listX }));
+    if (state.booklet.enabled) sheet.appendChild(renderLayerGroup(state.layers, 'cover', { ...common, left: coverLeft ? 0 : PANEL_MM }));
   }
 
   // Stickers: coordenadas en mm relativas al panel de la lista (centro).

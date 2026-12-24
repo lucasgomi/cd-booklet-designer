@@ -632,6 +632,22 @@ main { flex: 1; display: flex; min-height: 0; }
 .cdb-handle-scale { right: -1.3mm; bottom: -1.3mm; cursor: nwse-resize; }
 .cdb-handle-rot { left: 50%; top: -6mm; margin-left: -1.3mm; border-radius: 50%; cursor: grab; }
 .cdb-handle-rot::after { content: ''; position: absolute; left: 50%; top: 100%; height: 3.4mm; border-left: 1.5px solid var(--ink); margin-left: -.75px; }
+/* Editor libre: capas en la vista previa. */
+.cdb-layer { cursor: move; touch-action: none; user-select: none; }
+.cdb-layer:hover:not(.selected) { outline: 1px dashed var(--ink-line); outline-offset: 0; }
+.cdb-layer.selected { outline: 1px solid var(--ink); outline-offset: 0; }
+.cdb-layer.multi { outline-style: dashed; }
+.cdb-layer-empty { position: absolute; inset: 0; display: grid; place-items: center; font: 600 2.6mm/1 var(--font-ui); color: #555; }
+.cdb-handle-width { right: -1.3mm; top: 50%; margin-top: -1.3mm; cursor: ew-resize; border-radius: 50%; }
+.cdb-handle-height { bottom: -1.3mm; left: 50%; margin-left: -1.3mm; cursor: ns-resize; border-radius: 50%; }
+.cdb-handle-rotate { left: 50%; top: -6mm; margin-left: -1.3mm; border-radius: 50%; cursor: grab; }
+.cdb-handle-rotate::after { content: ''; position: absolute; left: 50%; top: 100%; height: 3.4mm; border-left: 1.5px solid var(--ink); margin-left: -.75px; }
+.cdb-guide { position: absolute; pointer-events: none; z-index: 5; }
+.cdb-guide-x { top: -2mm; bottom: -2mm; border-left: 1px solid var(--bad); }
+.cdb-guide-y { left: -2mm; right: -2mm; border-top: 1px solid var(--bad); }
+@media (pointer: coarse) {
+  .cdb-handle::before { content: ''; position: absolute; inset: -3mm; }
+}
 .cdb-sheet .cdb-deco { cursor: pointer; }
 .cdb-sheet .cdb-deco:hover { outline: 1px dashed var(--ink); outline-offset: 1px; }
 .deco-menu { position: absolute; z-index: 20; display: flex; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-md); padding: 6px 8px 6px 12px; box-shadow: var(--shadow-2); font-size: var(--fs-sm); white-space: nowrap; }
@@ -951,6 +967,44 @@ html.web .web-only { display: flex; }
   .brand-name { display: none; }
 }
 
+/* ---------------------------------------------------- capas e inspector */
+.inspector { width: 300px; flex: none; overflow-y: auto; background: var(--panel); border-left: 1px solid var(--line); padding: var(--s3); }
+.inspector[hidden] { display: none; }
+body.label-mode .inspector, body.burn-mode .inspector { display: none; }
+.inspector-body { display: flex; flex-direction: column; gap: var(--s2); }
+.inspector-body .fields { margin: 0; }
+/* En el inspector, el número basta (sin deslizador) y los colores van a lo ancho. */
+.inspector-body .number-input input[type=range] { display: none; }
+.inspector-body .number-input { gap: 6px; }
+.inspector-body .number-input .num { flex: 1; min-width: 0; width: auto; }
+.inspector-body .field.half:has(.color-input) { width: 100%; }
+@media (max-width: 1600px) { body.has-inspector .stage-bar .size-label { display: none; } }
+.insp-head { display: flex; align-items: center; gap: var(--s2); min-width: 0; }
+.insp-head b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.insp-sub { margin: var(--s2) 0 0; font-size: var(--fs-sm); color: var(--text-2); font-weight: 600; }
+.insp-tools { display: flex; flex-wrap: wrap; gap: 2px; border: 1px solid var(--line); border-radius: var(--r-md); padding: 2px; width: fit-content; max-width: 100%; }
+.insp-actions { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
+.insp-toggles { display: flex; flex-wrap: wrap; gap: var(--s3); }
+.insp-keys { margin: 0; }
+.layer-add { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.layer-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: var(--s3); }
+.layer-presets > span { flex: 1 1 100%; font-size: var(--fs-sm); }
+.layer-list { display: flex; flex-direction: column; gap: 4px; }
+.layer-list .empty { margin: 0; font-size: var(--fs-sm); }
+.layer-row { display: flex; align-items: center; gap: var(--s2); min-height: var(--control-h); padding: 4px 4px 4px 10px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--raised); cursor: pointer; }
+.layer-row:hover { border-color: var(--line-2); }
+.layer-row.selected { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.layer-row.is-hidden .layer-name { opacity: .5; }
+.layer-ico { display: grid; place-items: center; color: var(--text-2); flex: none; }
+.layer-name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.layer-name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.layer-name small { font-size: var(--fs-xs, var(--fs-sm)); }
+.layer-tg.on { color: var(--ink-strong); }
+.color-none { display: flex; align-items: center; gap: var(--s2); }
+.color-none .color-input.off { opacity: .4; pointer-events: none; }
+.layer-inspector-inline:empty { display: none; }
+.layer-inspector-inline { border-top: 1px solid var(--line); padding-top: var(--s3); margin-top: var(--s3); }
+
 /* ------------------------------------------------------------- móvil */
 /* Móvil: barra compacta arriba, vista previa grande, opciones debajo y
    pestañas abajo como en una app. El ordenador mantiene el panel lateral. */
@@ -1016,7 +1070,7 @@ html.web .web-only { display: flex; }
     border-right: 0; border-top: 1px solid var(--line); background: var(--panel); overflow-x: auto;
   }
   .tab-sep { display: none; }
-  .tabs button { flex: 1 1 0; min-width: 0; min-height: 54px; gap: 3px; padding: 4px 0; font-size: 9.5px; letter-spacing: -.02em; overflow: hidden; text-overflow: ellipsis; }
+  .tabs button { flex: 1 1 0; min-width: 0; min-height: 54px; gap: 3px; padding: 4px 0; font-size: 9px; letter-spacing: -.035em; overflow: hidden; text-overflow: ellipsis; }
   .tab-ico { width: 40px; height: 28px; }
   .tab-text { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
   .field.half { width: 100%; }
@@ -1060,3 +1114,9 @@ html.web .web-only { display: flex; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
 html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+
+/* Móviles muy estrechos (320 px): nueve pestañas caben con la letra algo menor. */
+@media (max-width: 360px) {
+  .tabs button { font-size: 7.6px; letter-spacing: -.04em; }
+  .tab-ico { width: 34px; }
+}

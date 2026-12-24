@@ -7,6 +7,8 @@ import { totalSeconds, formatTotal, CD_LIMIT_SECONDS } from '../shared/time.js';
 import { getSelectedSticker, setSelectedSticker } from './panels/images.js';
 import { button, toast } from './ui.js';
 import { getTemplate } from '../shared/templates/index.js';
+import { snapMove, PT_MM } from '../shared/layers.js';
+import { getSelectedLayer, getSelectedLayers, selectLayer, removeLayers, duplicateLayers, reorderLayer, nudgeLayers } from './panels/layers.js';
 
 const PX_PER_MM = 96 / 25.4;
 
@@ -36,8 +38,9 @@ export function initPreview({ selectionChanged, editTrack }) {
   safeToggle.addEventListener('change', () => schedule());
   new ResizeObserver(() => { if (autoFit) fit(); }).observe(canvas);
   host.addEventListener('pointerdown', onPointerDown);
+  host.addEventListener('dblclick', onDoubleClick);
   canvas.addEventListener('pointerdown', (e) => {
-    if (e.target === canvas || e.target === frame) { select(null); hideDecoMenu(); }
+    if (e.target === canvas || e.target === frame) { select(null); if (getSelectedLayer()) selectLayer(null); hideDecoMenu(); }
   });
   canvas.addEventListener('wheel', (e) => {
     if (!e.ctrlKey) return;
@@ -65,8 +68,12 @@ export function schedule() {
 
 function render() {
   const { state, assets } = store;
-  const fitted = renderFitted(state, assets, { editor: true, showSafe: safeToggle.checked, selectedSticker: getSelectedSticker() }, (s) => mountSheet(host, s));
+  const many = getSelectedLayers();
+  const opts = { editor: true, showSafe: safeToggle.checked, selectedSticker: getSelectedSticker(), selectedLayer: many.length === 1 ? many[0] : null };
+  const fitted = renderFitted(state, assets, opts, (s) => mountSheet(host, s));
   const { sheet } = fitted;
+  // Varias capas elegidas: se marcan todas (sin tiradores).
+  if (many.length > 1) for (const id of many) host.querySelector(`[data-layer-id="${id}"]`)?.classList.add('selected', 'multi');
   fitScale = fitted.scale;
   fitCols = fitted.cols;
   const W = sheetWidth(state);
@@ -144,9 +151,13 @@ function showDecoMenu(decoEl, e) {
 
 function onPointerDown(e) {
   hideDecoMenu();
+  const layerEl = e.target.closest('.cdb-layer');
+  if (layerEl) { onLayerPointerDown(e, layerEl); return; }
   const stickerEl = e.target.closest('.cdb-sticker');
+  if (stickerEl && getSelectedLayer()) selectLayer(null);
   if (!stickerEl) {
     select(null);
+    if (getSelectedLayer()) selectLayer(null);
     const decoEl = e.target.closest('.cdb-deco');
     if (decoEl) showDecoMenu(decoEl, e);
     return;
@@ -195,7 +206,133 @@ function onPointerDown(e) {
   window.addEventListener('pointerup', up);
 }
 
+// ------------------------------------------------------- editor libre
+
+/** Pinta las guías de los imanes dentro del grupo de capas del panel. */
+function showGuides(panel, guides) {
+  const group = host.querySelector(`.cdb-layers[data-panel="${panel}"]`);
+  if (!group) return;
+  group.querySelectorAll('.cdb-guide').forEach((g) => g.remove());
+  for (const g of guides) {
+    group.appendChild(h('div', { class: `cdb-guide cdb-guide-${g.axis}`, style: g.axis === 'x' ? { left: `${g.at}mm` } : { top: `${g.at}mm` } }));
+  }
+}
+
+function onLayerPointerDown(e, layerEl) {
+  e.preventDefault();
+  if (getSelectedSticker()) select(null);
+  const id = layerEl.dataset.layerId;
+  const additive = e.shiftKey || e.ctrlKey || e.metaKey;
+  if (additive) { selectLayer(id, { add: true }); return; }
+  const selected = getSelectedLayers();
+  // Pinchar una de las ya elegidas mueve todas; si no, se elige sólo ésta.
+  const group = selected.includes(id) && selected.length > 1 ? selected : [id];
+  if (!(selected.length === 1 && selected[0] === id) && group.length === 1) selectLayer(id);
+  const layers = store.state.layers;
+  const moving = group.map((x) => layers.find((l) => l.id === x)).filter((l) => l && !l.locked);
+  const l = layers.find((x) => x.id === id);
+  if (!l || l.locked) return;
+  const handle = e.target.closest('.cdb-handle')?.dataset.handle || 'move';
+  const rect = layerEl.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const start = { x: e.clientX, y: e.clientY, list: moving.map((m) => ({ m, x: m.x, y: m.y })), w: l.w, h: l.h, size: l.size, rot: l.rot || 0 };
+  const dist0 = Math.hypot(e.clientX - cx, e.clientY - cy) || 1;
+  const ang0 = Math.atan2(e.clientY - cy, e.clientX - cx);
+  const scale = PX_PER_MM * zoom;
+  const rad = ((l.rot || 0) * Math.PI) / 180;
+  let moved = false;
+  // Tras el primer redibujado el elemento cambia: se busca siempre el vivo.
+  const live = (x) => host.querySelector(`[data-layer-id="${x}"]`);
+  const place = (m) => { const el = live(m.id); if (el) { el.style.left = `${m.x}mm`; el.style.top = `${m.y}mm`; } };
+
+  const move = (ev) => {
+    if (!moved && Math.hypot(ev.clientX - start.x, ev.clientY - start.y) < 3) return;
+    moved = true;
+    const dx = (ev.clientX - start.x) / scale;
+    const dy = (ev.clientY - start.y) / scale;
+    if (handle === 'move') {
+      if (start.list.length === 1) {
+        const snap = ev.altKey
+          ? { x: start.list[0].x + dx, y: start.list[0].y + dy, guides: [] }
+          : snapMove(l, start.list[0].x + dx, start.list[0].y + dy, layers, { threshold: 6 / scale });
+        l.x = +snap.x.toFixed(2);
+        l.y = +snap.y.toFixed(2);
+        place(l);
+        showGuides(l.panel, snap.guides);
+      } else {
+        for (const it of start.list) { it.m.x = +(it.x + dx).toFixed(2); it.m.y = +(it.y + dy).toFixed(2); place(it.m); }
+      }
+    } else if (handle === 'scale') {
+      const ratio = Math.max(0.05, Math.hypot(ev.clientX - cx, ev.clientY - cy) / dist0);
+      l.w = Math.max(1, +(start.w * ratio).toFixed(2));
+      l.h = Math.max(0.2, +(start.h * ratio).toFixed(2));
+      if (l.type === 'text') l.size = Math.max(2, +(start.size * ratio).toFixed(2));
+      const el = live(l.id);
+      if (el) {
+        el.style.width = `${l.w}mm`;
+        if (l.type === 'text') { el.style.minHeight = `${l.h}mm`; el.style.fontSize = `${l.size * PT_MM}mm`; } else el.style.height = `${l.h}mm`;
+      }
+    } else if (handle === 'width' || handle === 'height') {
+      // Distancia al centro medida a lo largo del eje de la capa (aunque esté girada).
+      const px = ev.clientX - cx;
+      const py = ev.clientY - cy;
+      const along = handle === 'width' ? px * Math.cos(rad) + py * Math.sin(rad) : -px * Math.sin(rad) + py * Math.cos(rad);
+      const size = Math.max(1, +((2 * Math.abs(along)) / scale).toFixed(2));
+      const el = live(l.id);
+      if (handle === 'width') { l.w = size; if (el) el.style.width = `${l.w}mm`; } else { l.h = size; if (el) el.style.height = `${l.h}mm`; }
+    } else if (handle === 'rotate') {
+      let rot = start.rot + ((Math.atan2(ev.clientY - cy, ev.clientX - cx) - ang0) * 180) / Math.PI;
+      rot = ((rot + 540) % 360) - 180;
+      if (ev.shiftKey || Math.abs(rot % 90) < 2 || Math.abs(rot % 90) > 88) rot = ev.shiftKey ? Math.round(rot / 15) * 15 : Math.round(rot / 90) * 90;
+      l.rot = +rot.toFixed(1);
+      const el = live(l.id);
+      if (el) el.style.transform = `translate(-50%, -50%) rotate(${l.rot}deg)`;
+    }
+  };
+  const up = () => {
+    window.removeEventListener('pointermove', move);
+    window.removeEventListener('pointerup', up);
+    window.removeEventListener('pointercancel', up);
+    showGuides(l.panel, []);
+    if (moved) commit(() => {}, { rebuild: 'layers' });
+  };
+  window.addEventListener('pointermove', move);
+  window.addEventListener('pointerup', up);
+  window.addEventListener('pointercancel', up);
+}
+
+/** Doble clic en un texto: se edita en el inspector. */
+function onDoubleClick(e) {
+  const el = e.target.closest('.cdb-layer-text');
+  if (!el) return;
+  selectLayer(el.dataset.layerId);
+  requestAnimationFrame(() => {
+    const ta = document.querySelector('#inspector:not([hidden]) [data-layer-text], .layer-inspector-inline [data-layer-text]');
+    if (ta && ta.offsetParent) { ta.focus(); ta.select(); }
+  });
+}
+
+function onLayerKey(e) {
+  const ids = getSelectedLayers();
+  if (!ids.length) return false;
+  const mod = e.ctrlKey || e.metaKey;
+  const step = e.shiftKey ? 5 : 0.5;
+  const moves = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+  if (e.key === 'Delete' || e.key === 'Backspace') removeLayers(ids);
+  else if (moves[e.key]) nudgeLayers(ids, ...moves[e.key]);
+  else if (mod && e.key.toLowerCase() === 'd') duplicateLayers(ids);
+  else if (mod && e.key === ']') reorderLayer(ids[ids.length - 1], e.shiftKey ? 'front' : 'up');
+  else if (mod && e.key === '[') reorderLayer(ids[ids.length - 1], e.shiftKey ? 'back' : 'down');
+  else if (e.key === 'Escape') selectLayer(null);
+  else return false;
+  e.preventDefault();
+  return true;
+}
+
 function onKey(e) {
+  if (e.target.closest?.('input, textarea, select, [contenteditable], dialog')) return;
+  if (onLayerKey(e)) return;
   const id = getSelectedSticker();
   if (!id || e.target.closest?.('input, textarea, select, [contenteditable]')) return;
   const idx = store.state.images.stickers.findIndex((s) => s.id === id);

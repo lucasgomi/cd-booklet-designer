@@ -8,6 +8,7 @@ import { currentStyle, syncGroups } from '../shared/model.js';
 import { makeTrack } from '../shared/tracklist.js';
 import { seeded } from '../shared/templates/common.js';
 import { lastAnalysis, fitScale, fitCols } from './preview.js';
+import { addLayer, selectLayer } from './panels/layers.js';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -114,6 +115,20 @@ export async function runSmoke({ commands, showTab, exportLabelsPdf, exportLabel
     report.steps.push({ name: 'export-png-600', ok: !!big && big.width === Math.round(240 / 25.4 * 600), result: big });
     report.steps.push({ name: 'export-calibracion', ok: !!(await window.api.exportCalibration()) });
   }
+  // Editor libre: un texto con campos, una forma girada y un QR; se exportan.
+  await step('07-capas', async () => {
+    showTab('layers');
+    addLayer('text', { text: '{artista}', size: 26, weight: 800, upper: true, x: 60, y: 104, w: 100, color: '#ffffff', bg: '#111111', pad: 1.5 });
+    addLayer('rect', { x: 100, y: 20, w: 24, h: 10, rot: -12, fill: '#e2766b', radius: 2 });
+    addLayer('qr', { x: 104, y: 100, w: 18, h: 18, content: 'https://example.com' });
+    await wait(300);
+    if (document.querySelectorAll('#sheet-host .cdb-layer').length !== 3) throw new Error('no se ven las capas');
+    if (!/Artista/i.test(document.querySelector('#sheet-host .cdb-layer-text').textContent)) throw new Error('el texto no rellena {artista}');
+  });
+  await exp('png', 'capas');
+  await exp('pdf', 'capas');
+  selectLayer(null);
+  for (let i = 0; i < 3; i += 1) undo();
   // Colores de la portada: sacar y aplicar.
   await step('07-colores-portada', async () => {
     showTab('design');

@@ -6,6 +6,7 @@ import { newId } from './tracklist.js';
 import { totalSeconds, formatTotal } from './time.js';
 
 import { defaultLabel, normalizeLabel } from './label-model.js';
+import { normalizeLayers } from './layers.js';
 
 export { defaultLabel, normalizeLabel };
 
@@ -42,6 +43,7 @@ export function defaultState() {
     },
     booklet: { enabled: false, coverSide: 'right', coverMode: 'auto' }, // coverMode: auto | design | image
     label: defaultLabel(),    // pegatina del disco
+    layers: [],               // editor libre: textos, formas, imágenes y QR (layers.js)
     autoFit: true,          // reducir la letra de la lista si no cabe
     customFonts: [],          // familias de Google Fonts cargadas en línea
   };
@@ -55,6 +57,7 @@ export function normalizeState(state) {
   s.images = { ...base.images, ...state.images };
   s.booklet = { ...base.booklet, ...state.booklet };
   s.label = normalizeLabel(state.label);
+  s.layers = normalizeLayers(state.layers);
   s.styles = { ...(state.styles || {}) };
   if (!getTemplate(s.templateId)) s.templateId = base.templateId;
   for (const tpl of TEMPLATES) {
