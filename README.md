@@ -1,24 +1,44 @@
-# CD Booklet Designer
+# Disc Studio
 
-**🌐 Versión web (sin instalar, también en el móvil):** https://lucasgomi.github.io/cd-booklet-designer/
+<img src="src/renderer/brand/logo.svg" width="64" height="64" alt="">
+
+**🌐 Versión web (sin instalar, también en el móvil y sin conexión):** https://lucasgomi.github.io/cd-booklet-designer/
 
 **⬇ App para Windows:** https://github.com/lucasgomi/cd-booklet-designer/releases/latest
 
-Aplicación de escritorio para Windows para diseñar e imprimir el librito
-interior de las cajas de CD slim: **120 × 120 mm**, o **240 × 120 mm** si
-va doblado con la portada al lado. Funciona como un editor de plantillas:
-rellenas los campos, subes imágenes y eliges colores, y ves el resultado en
-vivo. Lo que ves en la vista previa es exactamente lo que se exporta: el
-editor, el PDF y el PNG usan el mismo motor de maquetación.
+Antes se llamaba **CD Booklet Designer**. Sirve para diseñar, imprimir y
+grabar tus propios CDs:
+
+- el librito de las cajas de CD (**120 × 120 mm**, o **240 × 120 mm** doblado
+  con la portada al lado) y la trasera de la caja normal con sus lomos;
+- la pegatina del disco, en hojas de etiquetas;
+- el CD de audio: convierte tus canciones a WAV de CD y las reparte en discos.
+
+Funciona como un editor de plantillas: rellenas los campos, subes imágenes y
+eliges colores, y ves el resultado en vivo. Lo que ves en la vista previa es
+exactamente lo que se exporta: el editor, el PDF y el PNG usan el mismo motor
+de maquetación.
+
+**Gratis, sin cuentas, sin publicidad y sin telemetría.** Tus proyectos,
+imágenes y audios no salen de tu equipo. Sólo se conecta a Internet para
+descargar tipografías del catálogo y para leer listas de Spotify, Deezer,
+Tidal o YouTube cuando pegas un enlace.
+
+El estado de cada parte (hecho, parcial o pendiente) está en
+[ROADMAP.md](ROADMAP.md).
 
 ## Instalar
 
 En la página de *Releases* del repositorio (etiquetas `v*`) hay dos
 ejecutables:
 
-- `CD-Booklet-Designer-Setup-x.y.z.exe`: instalador normal, que asocia los
+- `Disc-Studio-Setup-x.y.z.exe`: instalador normal, que asocia los
   archivos `.cdbook` a la aplicación.
-- `CD-Booklet-Designer-Portable-x.y.z.exe`: no necesita instalación.
+- `Disc-Studio-Portable-x.y.z.exe`: no necesita instalación.
+
+Si ya tenías CD Booklet Designer instalado, se actualiza solo a Disc Studio y
+conserva tus plantillas propias y la configuración de las hojas de pegatinas.
+Los proyectos `.cdbook` de antes se abren igual.
 
 Al abrir la app por primera vez se carga un proyecto de ejemplo para que
 veas cómo funciona.
@@ -36,12 +56,31 @@ Es la misma app, con estas diferencias:
   navegadores descarga una copia.
 - Las plantillas propias se guardan en el navegador.
 - Las tipografías que no vienen incluidas necesitan conexión.
+- **Se puede instalar como app** desde el navegador (menú «Instalar» o
+  «Añadir a pantalla de inicio») y **funciona sin conexión** después de la
+  primera visita: un Service Worker guarda la versión actual. Las
+  tipografías se guardan la primera vez que se usan.
 
 Se publica junto a cada release de escritorio, con el mismo número de versión.
 La dirección es siempre la misma, aunque salga una versión nueva.
 Para montarla en local: `npm run build:web` y servir la carpeta `dist-web/`.
 
 ## Qué hace
+
+**General**
+- **Idiomas**: español, inglés y valenciano/catalán (en *Ajustes*). Por ahora
+  se traducen la barra superior, los menús, las pestañas y los avisos
+  generales; el contenido de cada pestaña sigue en español.
+- **Ajustes**: idioma, tema (automático, claro u oscuro), resolución de
+  exportación (150, 300 o 600 ppp), calidad del JPEG y reducir animaciones.
+- **Barra de estado** (ordenador): zoom, medidas de la hoja, resolución de
+  exportación, pistas y duración, avisos y estado del guardado. Arriba se ve
+  el nombre del proyecto y si está guardado.
+- **Hoja de calibración** (menú *Archivo* o «⋯» en el móvil): reglas de 150 y
+  200 mm, el cuadrado de 120 mm del librito y el círculo de 117 mm de la
+  pegatina, para comprobar que la impresora no escala.
+- **Avisos de calidad**: títulos que no caben, lista que no cabe, más de 80
+  minutos e imágenes con poca resolución para el tamaño al que se imprimen.
 
 **Datos del disco** (pestaña *Disco*)
 - Artista, título del recopilatorio, número de disco y fecha. Cada uno tiene
@@ -296,6 +335,16 @@ discos. También se pueden exportar e importar como archivo
   rotarlos (con Mayús, en saltos de 15°). Cada uno puede llevar sombra,
   opacidad y volteo. Las flechas los mueven y Supr los borra.
 
+**Colores de la portada** (en *Diseño*)
+- Saca los colores dominantes de la portada, la imagen de fondo o una foto,
+  en tu equipo y sin servicios externos.
+- Propone paletas: la de la imagen, complementaria, análoga, monocroma,
+  tríada y oscura, con el contraste del texto sobre el fondo (WCAG).
+- «Aplicar estos colores» los reparte entre el fondo, el texto y los acentos
+  de la plantilla y, si quieres, de la pegatina. Cada texto se ajusta para
+  que se lea sobre el fondo en el que va. Se deshace con Ctrl+Z.
+- «Contraste del diseño actual» avisa de los textos que no se leen bien.
+
 **Ayudas de diseño**
 - Margen de seguridad de 5 mm visible en el editor. No se imprime.
 - Todos los títulos se pintan al mismo tamaño. Si alguno no cabe, la app
@@ -325,7 +374,7 @@ discos. También se pueden exportar e importar como archivo
 - **Exportar PDF**: A4 apaisado a tamaño real, con marcas de corte en las
   esquinas, marca de doblez en el centro y una regla de control de 50 mm.
   El texto queda vectorial y las fuentes van incrustadas.
-- **Exportar PNG**: 300 ppp (1417 × 1417 o 2835 × 1417 px).
+- **Exportar PNG o JPEG** a 150, 300 o 600 ppp (se elige en *Ajustes*). A 300 ppp: 1417 × 1417 o 2835 × 1417 px. La resolución va dentro del archivo.
 - ⚠ **Imprime al 100 % / tamaño real.** Nunca uses «Ajustar a la página».
 
 **Arrastrar y soltar**
@@ -396,7 +445,7 @@ discos. También se pueden exportar e importar como archivo
   - Si tu marca coloca los discos en otro sitio, puedes cambiar las medidas.
   - Calibración de la impresora y sangrado.
   - Hoja de prueba con sólo los contornos, para comprobarlo a contraluz.
-- También se exporta la pegatina sola en PNG a 300 ppp.
+- También se exporta la pegatina sola en PNG, a la resolución elegida en *Ajustes*.
 
 **Grabar CD de audio** (pestaña «Grabar»)
 - Eliges la carpeta de las descargas y busca los audios también en todas sus
@@ -479,7 +528,7 @@ enlace de descarga. En el menú *Ayuda* está «Buscar actualizaciones…».
 Para que funcione, el repositorio tiene que ser **público**: la app lee las
 releases sin iniciar sesión.
 
-Para publicar una versión nueva: **Actions → CD Booklet Designer → Run
+Para publicar una versión nueva: **Actions → Disc Studio → Run
 workflow** y escribe la versión (por ejemplo `v1.2.0`). El flujo compila en
 Windows, pone ese número de versión y sube los `.exe`, `latest.yml` y los
 `.blockmap` que usa el actualizador.
@@ -494,6 +543,7 @@ npm start          # abre la app
 npm test           # pruebas unitarias
 npm run smoke      # prueba de la app completa: capturas, PDF y PNG en smoke-out/
 npm run dist:win   # instalador y portable para Windows en dist/
+node scripts/make-icons.js   # regenera los iconos PNG a partir del logo SVG
 ```
 
 ### Estructura
@@ -504,7 +554,13 @@ src/renderer/    interfaz del editor (paneles, vista previa, stickers)
 src/print/       página que se usa para generar el PDF y el PNG
 src/shared/      motor común: modelo, maquetación, textos, códigos
 src/shared/templates/   una plantilla por archivo
+src/web/         puente window.api de la web y Service Worker (sw.js)
+src/renderer/brand/     logo (SVG) e iconos de la app y de la PWA
 ```
+
+Traducciones: `src/renderer/i18n.js` (`t('clave')` en JS, `data-i18n` en el
+HTML). El español es la base; si falta una clave en otro idioma, sale en
+español.
 
 ### Añadir una plantilla nueva
 

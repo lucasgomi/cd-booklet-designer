@@ -105,6 +105,28 @@ export async function runSmoke({ commands, showTab, exportLabelsPdf, exportLabel
   });
   await exp('pdf', 'librito');
   await exp('png', 'librito');
+  // Otras resoluciones y JPEG; hoja de calibración.
+  {
+    const payload = { state: store.state, assets: usedAssets(), fitScale, fitCols };
+    const jpg = await window.api.exportPng({ ...payload, suggestedName: 'librito-150', dpi: 150, format: 'jpg', quality: 90 });
+    report.steps.push({ name: 'export-jpg-150', ok: !!jpg && jpg.width === Math.round(240 / 25.4 * 150), result: jpg });
+    const big = await window.api.exportPng({ ...payload, suggestedName: 'librito-600', dpi: 600 });
+    report.steps.push({ name: 'export-png-600', ok: !!big && big.width === Math.round(240 / 25.4 * 600), result: big });
+    report.steps.push({ name: 'export-calibracion', ok: !!(await window.api.exportCalibration()) });
+  }
+  // Colores de la portada: sacar y aplicar.
+  await step('07-colores-portada', async () => {
+    showTab('design');
+    const det = [...document.querySelectorAll('#tab-design details')].find((d) => /portada/.test(d.querySelector('summary').textContent));
+    det.open = true;
+    det.scrollIntoView();
+    for (let i = 0; i < 20 && !document.querySelector('.pal-row'); i += 1) await wait(150);
+    document.querySelectorAll('.pal-row')[2]?.click();
+    await wait(200);
+    [...document.querySelectorAll('#tab-design button')].find((b) => /Aplicar estos colores/.test(b.textContent))?.click();
+    if (!document.querySelector('.pal-row')) throw new Error('no salen los colores');
+  });
+  undo();
   report.steps.push({ name: 'export-trasera', ok: !!(await exportTray()) });
   await step('07a-trasera', () => document.querySelector('.tray-preview')?.scrollIntoView({ block: 'center' }));
   // Pegatina del CD: pestaña, hoja de 3 (eligiendo la 2 y la 3), prueba y PNG.

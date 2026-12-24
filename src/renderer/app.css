@@ -1,5 +1,5 @@
 /* ==========================================================================
-   CD Booklet Designer · interfaz
+   Disc Studio · interfaz
    La mesa de trabajo de quien hace sus propios CD: la vista previa descansa
    sobre una plancha de corte (cuadrícula en milímetros reales) y todo lo
    demás es una bandeja discreta, como la de una caja de CD ahumada.
@@ -346,14 +346,59 @@ details.collapsible > summary:hover::after { border-color: var(--text); }
   flex: none;
 }
 .brand { display: flex; align-items: center; gap: 10px; margin-right: var(--s2); font: 700 var(--fs-lg)/1 var(--font-display); letter-spacing: -.015em; white-space: nowrap; }
-/* El logo es un CD de verdad: iridiscente, con su aro transparente. */
-.brand-disc {
-  width: 26px; height: 26px; border-radius: 50%; flex: none;
-  background:
-    radial-gradient(circle, var(--panel) 0 2.5px, rgba(255, 255, 255, .55) 3px 3.6px, rgba(180, 200, 210, .35) 4px 6.5px, transparent 7px),
-    conic-gradient(from 200deg, #c9d4dc, #f2d1e6, #c6ecf2, #e9f0c6, #f6d8bf, #cdd2f5, #c9d4dc);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12), 0 1px 2px rgba(0, 0, 0, .25);
-}
+.brand-logo { width: 26px; height: 26px; flex: none; display: block; }
+.about-title { display: flex; align-items: center; gap: 10px; }
+/* Nombre del proyecto y estado del guardado, junto a la marca. */
+.project-name { flex: 0 1 auto; display: flex; flex-direction: column; justify-content: center; gap: 1px; min-width: 0; max-width: 220px; margin-right: var(--s2); padding-left: var(--s3); border-left: 1px solid var(--line); line-height: 1.15; }
+.project-file { min-width: 0; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.save-state { display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-xs); color: var(--muted); }
+.save-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
+.save-state.dirty .save-dot { background: var(--warn); }
+.save-state.dirty { color: var(--text-2); }
+/* Barra de estado del ordenador. */
+.statusbar { flex: none; display: flex; align-items: center; gap: var(--s4); height: 26px; padding: 0 var(--s3); background: var(--panel); border-top: 1px solid var(--line); font: var(--fs-xs)/1 var(--font-ui); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; }
+.statusbar .spacer { flex: 1; }
+.statusbar > span + span:not(.spacer) { padding-left: var(--s4); border-left: 1px solid var(--line); }
+.statusbar .bad { color: var(--bad); }
+.sb-warn { height: 20px; min-height: 20px; padding: 0 8px; font-size: var(--fs-xs); border: 0; background: transparent; color: var(--muted); display: inline-flex; align-items: center; gap: 5px; }
+.sb-warn::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.sb-warn.ok { color: var(--ok); }
+.sb-warn.warn { color: var(--warn); }
+.sb-warn.bad { color: var(--bad); }
+.sb-warn:disabled { cursor: default; opacity: 1; }
+.warnings.flash { box-shadow: inset 0 0 0 2px var(--ink-line); }
+/* Ajustes */
+dialog.settings-dlg { width: min(560px, 94vw); max-height: 90vh; overflow: auto; }
+.settings-grid { display: flex; flex-direction: column; gap: var(--s3); }
+.settings-grid h3 { margin: var(--s3) 0 0; font-size: var(--fs-md); color: var(--text-2); }
+.settings-grid p { margin: 0; }
+.seg { display: flex; flex-wrap: wrap; gap: 0; border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; width: fit-content; max-width: 100%; }
+.seg-opt { position: relative; display: flex; flex: 1 1 auto; }
+.seg-opt span { flex: 1; text-align: center; }
+.seg-opt input { position: absolute; opacity: 0; pointer-events: none; }
+.seg-opt span { padding: 7px 12px; cursor: pointer; color: var(--text-2); background: var(--raised); border-right: 1px solid var(--line); }
+.seg-opt:last-child span { border-right: 0; }
+.seg-opt input:checked + span { background: var(--ink-soft); color: var(--text); box-shadow: inset 0 -2px 0 var(--ink); }
+.seg-opt input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: -2px; }
+.range-row { display: flex; align-items: center; gap: var(--s2); }
+/* Colores de la portada */
+.pal-src { margin-bottom: var(--s1); }
+.fields > .pal-list, .fields > .pal-found, .fields > .pal-check, .fields > .help { flex: 1 1 100%; }
+.pal-found { display: flex; width: 100%; height: 22px; border-radius: var(--r-sm); overflow: hidden; box-shadow: 0 0 0 1px var(--line-2); }
+.pal-found i { flex-basis: 0; min-width: 8px; }
+.pal-list { display: flex; flex-direction: column; gap: 4px; }
+.pal-list .pal-row { display: grid; grid-template-columns: 100px 1fr 46px 82px; align-items: center; gap: var(--s2); width: 100%; min-height: 38px; padding: 4px 8px; text-align: left; background: var(--raised); border: 1px solid var(--line); border-radius: var(--r-md); color: var(--text-2); }
+.pal-list .pal-row.on { border-color: var(--ink); background: var(--ink-soft); color: var(--text); }
+.pal-name { font-weight: 600; font-size: var(--fs-sm); }
+.pal-sw { display: flex; height: 18px; border-radius: var(--r-xs); overflow: hidden; box-shadow: 0 0 0 1px var(--line-2); }
+.pal-sw i { flex: 1; }
+.pal-demo { display: flex; align-items: baseline; justify-content: center; gap: 3px; height: 26px; border-radius: var(--r-xs); border-bottom: 2px solid; font: 700 13px/26px var(--font-display); }
+.pal-demo b { font-size: 10px; }
+.pal-ratio { font-size: var(--fs-xs); color: var(--ok); text-align: right; font-variant-numeric: tabular-nums; }
+.pal-ratio.bad, .bad-text { color: var(--bad); }
+.pal-check { margin-top: var(--s2); padding-top: var(--s2); border-top: 1px solid var(--line); }
+.pal-check b { font-size: var(--fs-sm); }
+.range-row input { flex: 1; }
 .group { display: flex; gap: 2px; align-items: center; }
 .topbar .group + .group, .topbar .group + .tpl-pick { margin-left: var(--s2); padding-left: var(--s2); border-left: 1px solid var(--line); }
 .topbar .group.desk-only + .group.desk-only { border-left: 0; padding-left: 0; margin-left: 4px; }
@@ -888,8 +933,13 @@ html.web .web-only { display: flex; }
   .topbar button.ghost:not(.icon) { font-size: 0; gap: 0; padding: 0; min-width: var(--control-h); }
   .topbar button.ghost:not(.icon) .ico { width: 20px; height: 20px; }
 }
+@media (max-width: 1440px) {
+  .topbar .web-download { display: none; }
+}
 @media (max-width: 1280px) {
   :root { --panel-w: 400px; }
+  .tpl-label, .print-note { display: none; }
+  .project-name { max-width: 150px; }
   .topbar button.ghost:not(.icon) { font-size: 0; gap: 0; padding: 0; min-width: var(--control-h); }
   .topbar button.ghost:not(.icon) .ico { width: 20px; height: 20px; }
   .tpl-pick select { width: 180px; }
@@ -1009,3 +1059,4 @@ html.web .web-only { display: flex; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }

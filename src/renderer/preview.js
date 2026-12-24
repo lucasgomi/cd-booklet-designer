@@ -1,5 +1,6 @@
 // Vista previa en vivo, zoom, edición de stickers con el ratón y avisos.
 import { store, commit } from './store.js';
+import { t } from './i18n.js';
 import { renderFitted, mountSheet, analyzeSheet, FIT_MIN_SCALE, h } from '../shared/render.js';
 import { sheetWidth, PANEL_MM, currentStyle } from '../shared/model.js';
 import { totalSeconds, formatTotal, CD_LIMIT_SECONDS } from '../shared/time.js';
@@ -69,7 +70,7 @@ function render() {
   fitScale = fitted.scale;
   fitCols = fitted.cols;
   const W = sheetWidth(state);
-  sizeLabel.textContent = `Hoja ${W} × ${PANEL_MM} mm${state.booklet.enabled ? ' (librito)' : ''}`;
+  sizeLabel.textContent = t(state.booklet.enabled ? 'stage.sizeBooklet' : 'stage.size', { w: W, h: PANEL_MM });
   if (W !== lastWidth) { lastWidth = W; autoFit = true; }
   if (autoFit) fit(); else applyZoom();
   lastAnalysis = analyzeSheet(sheet);
@@ -83,6 +84,7 @@ function applyZoom() {
   frame.style.width = `${W * zoom}px`;
   frame.style.height = `${H * zoom}px`;
   zoomLabel.textContent = `${Math.round(zoom * 100)} %`;
+  document.dispatchEvent(new CustomEvent('cdb-zoom', { detail: { zoom } }));
   // La cuadrícula de la plancha de corte va en milímetros reales.
   canvas.style.setProperty('--mm', `${PX_PER_MM * zoom}px`);
 }
@@ -215,6 +217,54 @@ function onKey(e) {
 
 // --------------------------------------------------------------- avisos
 
+// Tamaño en píxeles de cada imagen (se mide una vez, al cargarla).
+const imageSizes = new Map();
+function imageSize(id) {
+  if (imageSizes.has(id)) return imageSizes.get(id);
+  const url = store.assets[id];
+  if (!url) return null;
+  imageSizes.set(id, null);
+  const img = new Image();
+  img.onload = () => { imageSizes.set(id, { w: img.naturalWidth, h: img.naturalHeight }); schedule(); };
+  img.src = url;
+  return null;
+}
+
+/**
+ * Resolución efectiva de la imagen de fondo y la portada: se busca en la hoja
+ * dónde se pinta cada una (como fondo CSS o como <img>), se mide su tamaño en
+ * milímetros y se calcula a cuántos ppp sale con «cubrir».
+ */
+function lowResWarnings(state, sheet) {
+  const out = [];
+  const check = [['background', 'La imagen de fondo'], ['cover', 'La portada']];
+  const mmPerPx = 1 / (PX_PER_MM * zoom);
+  for (const [key, name] of check) {
+    const id = state.images[key];
+    const url = id && store.assets[id];
+    if (!url) continue;
+    const size = imageSize(id);
+    if (!size) continue;
+    const probe = url.slice(120, 220);
+    let worst = Infinity;
+    for (const el of sheet.querySelectorAll('img, [style*="background"]')) {
+      const src = el.tagName === 'IMG' ? el.getAttribute('src') : el.style.backgroundImage;
+      if (!src || !src.includes(probe)) continue;
+      const r = el.getBoundingClientRect();
+      const w = r.width * mmPerPx;
+      const hgt = r.height * mmPerPx;
+      if (w < 5 || hgt < 5) continue;
+      const shownW = Math.max(w, hgt * (size.w / size.h)); // ancho de la imagen al cubrir la caja
+      worst = Math.min(worst, size.w / (shownW / 25.4));
+    }
+    if (!Number.isFinite(worst)) continue;
+    const dpi = Math.round(worst);
+    if (dpi < 150) out.push({ bad: true, text: `⚠ ${name} (${size.w} × ${size.h} px) sale a ${dpi} ppp al imprimirla: se verá pixelada. Usa una más grande o con menos zoom.` });
+    else if (dpi < 220) out.push({ bad: false, text: `${name} sale a ${dpi} ppp al imprimirla. Se verá bien, pero con más resolución quedaría más nítida.` });
+  }
+  return out;
+}
+
 function renderWarnings() {
   const { state } = store;
   const items = [];
@@ -261,8 +311,11 @@ function renderWarnings() {
       }, { rebuild: true });
     }, { class: 'small primary' })));
   }
+  // Imágenes con poca resolución para el tamaño al que se imprimen.
+  for (const w of lowResWarnings(state, host)) items.push(h('div', { class: `warning${w.bad ? ' bad' : ''}` }, w.text));
   warningsEl.replaceChildren(...items);
   warningsEl.hidden = !items.length;
+  document.dispatchEvent(new CustomEvent('cdb-warnings', { detail: { count: items.length, bad: items.some((i) => i.classList.contains('bad')) } }));
   markTrackRows();
 }
 

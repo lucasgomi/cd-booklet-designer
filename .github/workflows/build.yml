@@ -1,4 +1,4 @@
-name: CD Booklet Designer
+name: Disc Studio
 
 on:
   push:
@@ -62,7 +62,7 @@ jobs:
           TAG: ${{ inputs.release != '' && inputs.release || github.ref_name }}
         run: |
           gh release create "$TAG" dist/*.exe dist/latest.yml dist/*.blockmap \
-            --title "CD Booklet Designer $TAG" \
+            --title "Disc Studio $TAG" \
             --notes "Versión web (la misma versión, sin instalar): https://lucasgomi.github.io/cd-booklet-designer/" \
             --target "${{ github.sha }}" \
             --generate-notes \

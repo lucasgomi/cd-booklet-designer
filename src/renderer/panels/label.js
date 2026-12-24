@@ -1,5 +1,6 @@
 // Pestaña «Pegatina»: diseño circular para el disco y hojas de etiquetas
 // adhesivas (varios discos por hoja; se elige en cuál imprimir).
+import { getPref } from '../prefs.js';
 import { store, commit, usedAssets, addAsset } from '../store.js';
 import { feedDiagram, feedSteps, facePicker, richText } from '../feed-diagram.js';
 import { pictogram } from '../pictograms.js';
@@ -378,11 +379,12 @@ export async function exportLabelsPdf(test = false) {
 }
 
 export async function exportLabelPng() {
-  toast('Generando PNG a 300 ppp…', 'info', 20000);
+  const dpi = getPref('dpi');
+  toast(`Generando PNG a ${dpi} ppp…`, 'info', 20000);
   try {
-    const res = await window.api.exportLabelPng(payload());
+    const res = await window.api.exportLabelPng({ ...payload(), dpi });
     if (!res) { toast('Exportación cancelada.'); return null; }
-    toast(`PNG guardado (${res.width} × ${res.height} px, 300 ppp).`, 'ok', 6000);
+    toast(`PNG guardado (${res.width} × ${res.height} px, ${dpi} ppp).`, 'ok', 6000);
     if (!(await window.api.smokeDir())) window.api.showInFolder(res.path);
     return res;
   } catch (err) {
@@ -678,7 +680,7 @@ export function renderLabelPanel(root) {
     h('div', { class: 'toolbar' },
       button('Exportar PDF de pegatinas…', () => exportLabelsPdf(false), { class: 'primary' }),
       button('Hoja de prueba…', () => exportLabelsPdf(true)),
-      button('PNG de la pegatina (300 ppp)…', exportLabelPng))));
+      button(`PNG de la pegatina (${getPref('dpi')} ppp)…`, exportLabelPng))));
 
   drawMap();
   refreshLabelPreview();

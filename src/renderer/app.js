@@ -18,6 +18,11 @@ import { toast } from './ui.js';
 import { openAbout } from './about.js';
 import { icon, hydrateIcons } from './icons.js';
 import { initTheme, toggleTheme } from './theme.js';
+import { t, applyI18n, onLangChange } from './i18n.js';
+import { openSettings } from './settings.js';
+import { initStatusbar, updateStatusbar, updateSaveState } from './statusbar.js';
+import { initPwa } from './pwa.js';
+import { getPref, applyPrefs } from './prefs.js';
 
 const $ = (id) => document.getElementById(id);
 export const WEB_PRINT_HINT = 'En el diálogo de imprimir elige «Guardar como PDF» (o tu impresora), escala 100 % / tamaño real y sin márgenes.';
@@ -42,26 +47,26 @@ function buildTabs() {
   const nav = $('tabs');
   const sidebar = nav.parentElement;
   let group = null;
-  TABS.forEach((t, i) => {
-    if (group && t.group !== group) nav.appendChild(Object.assign(document.createElement('span'), { className: 'tab-sep', role: 'presentation' }));
-    group = t.group;
+  TABS.forEach((tab, i) => {
+    if (group && tab.group !== group) nav.appendChild(Object.assign(document.createElement('span'), { className: 'tab-sep', role: 'presentation' }));
+    group = tab.group;
     const b = document.createElement('button');
     b.type = 'button';
-    b.dataset.tab = t.id;
-    b.id = `tabbtn-${t.id}`;
+    b.dataset.tab = tab.id;
+    b.id = `tabbtn-${tab.id}`;
     b.setAttribute('role', 'tab');
-    b.setAttribute('aria-controls', `tab-${t.id}`);
-    b.append(Object.assign(document.createElement('span'), { className: 'tab-ico' }), Object.assign(document.createElement('span'), { className: 'tab-text', textContent: t.label }));
-    b.firstChild.appendChild(icon(t.icon, { size: 22 }));
+    b.setAttribute('aria-controls', `tab-${tab.id}`);
+    b.append(Object.assign(document.createElement('span'), { className: 'tab-ico' }), Object.assign(document.createElement('span'), { className: 'tab-text', textContent: t(`tab.${tab.id}`) }));
+    b.firstChild.appendChild(icon(tab.icon, { size: 22 }));
     if (i === 0) b.classList.add('active');
     nav.appendChild(b);
     const body = document.createElement('div');
     body.className = 'tab-body';
-    body.id = `tab-${t.id}`;
+    body.id = `tab-${tab.id}`;
     body.setAttribute('role', 'tabpanel');
     body.setAttribute('aria-labelledby', b.id);
     body.hidden = i !== 0;
-    if (t.id === 'gallery') {
+    if (tab.id === 'gallery') {
       // Móvil: al bajar por la galería la vista previa se hace aún más pequeña
       // y vuelve a su tamaño al subir del todo (con margen para que no tiemble).
       body.addEventListener('scroll', () => {
@@ -75,8 +80,10 @@ function buildTabs() {
   nav.setAttribute('role', 'tablist');
   nav.setAttribute('aria-orientation', 'vertical');
 }
+applyPrefs();
 buildTabs();
 hydrateIcons();
+applyI18n();
 initTheme();
 
 // ------------------------------------------------------------- paneles
@@ -120,11 +127,21 @@ function rebuild(which) {
 }
 
 function updateTitle() {
-  const name = store.filePath ? store.filePath.split(/[\\/]/).pop() : 'Sin título';
-  const title = `${store.dirty ? '• ' : ''}${name} — CD Booklet Designer`;
+  const name = store.filePath ? store.filePath.split(/[\\/]/).pop() : t('app.untitled');
+  const title = `${store.dirty ? '• ' : ''}${name} — Disc Studio`;
   document.title = title;
   window.api.setTitle(title);
+  updateSaveState();
 }
+
+// Al cambiar de idioma: pestañas, título y barra de estado.
+onLangChange(() => {
+  for (const tab of TABS) {
+    const el = document.querySelector(`#tabbtn-${tab.id} .tab-text`);
+    if (el) el.textContent = t(`tab.${tab.id}`);
+  }
+  updateTitle();
+});
 
 subscribe(({ rebuild: which, title }) => {
   if (title) updateTitle();
@@ -132,6 +149,7 @@ subscribe(({ rebuild: which, title }) => {
   if (which === true || which === 'tracks' || which === 'disc') markTrackRows();
   if (which === true) $('template-select').value = store.state.templateId;
   updateTracksSummary();
+  updateStatusbar();
   schedule();
   if (!$('tab-label').hidden && which !== 'label' && which !== true) refreshLabelPreview();
 });
@@ -204,7 +222,7 @@ async function openFromData(data, path) {
     toast('El archivo no es un proyecto válido.', 'bad');
     return;
   }
-  if (parsed.format !== FILE_FORMAT || !parsed.state) { toast('El archivo no es un proyecto de CD Booklet Designer.', 'bad'); return; }
+  if (parsed.format !== FILE_FORMAT || !parsed.state) { toast('El archivo no es un proyecto de Disc Studio.', 'bad'); return; }
   const state = normalizeState(parsed.state);
   await loadCustomFonts(state.customFonts);
   setSelectedSticker(null);
@@ -256,16 +274,32 @@ async function exportTray() {
   }
 }
 
-async function exportPng() {
-  toast('Generando PNG a 300 ppp…', 'info', 20000);
+/** PNG o JPEG a la resolución elegida en Ajustes (150, 300 o 600 ppp). */
+async function exportPng(format = 'png') {
+  const jpg = format === 'jpg';
+  const dpi = getPref('dpi');
+  toast(t(jpg ? 'export.jpg' : 'export.png', { dpi }), 'info', 30000);
   try {
-    const res = await window.api.exportPng(exportPayload());
+    const res = await window.api.exportPng({ ...exportPayload(), dpi, format: jpg ? 'jpg' : 'png', quality: getPref('jpgQuality') });
     if (!res) { toast('Exportación cancelada.'); return null; }
-    toast(`PNG guardado (${res.width} × ${res.height} px, 300 ppp).`, 'ok', 6000);
+    toast(t(jpg ? 'export.jpgDone' : 'export.pngDone', { w: res.width, h: res.height, dpi }), 'ok', 6000);
     if (!(await window.api.smokeDir())) window.api.showInFolder(res.path);
     return res;
   } catch (err) {
-    toast(`No se pudo exportar el PNG: ${err.message}`, 'bad', 8000);
+    toast(t('export.fail', { msg: err.message }), 'bad', 8000);
+    return null;
+  }
+}
+
+async function exportCalibration() {
+  try {
+    const res = await window.api.exportCalibration();
+    if (!res) return null;
+    toast(res.path ? t('calib.done') : WEB_PRINT_HINT, 'ok', 8000);
+    if (res.path && !(await window.api.smokeDir())) window.api.showInFolder(res.path);
+    return res;
+  } catch (err) {
+    toast(t('export.fail', { msg: err.message }), 'bad', 8000);
     return null;
   }
 }
@@ -282,7 +316,10 @@ const commands = {
   'save-and-close': async () => { if (await save(false)) window.api.closeNow(); },
   example: () => { if (confirmDiscard()) { const ex = exampleProject(); setSelectedSticker(null); loadProject(ex.state, ex.assets); } },
   'export-pdf': exportPdf,
-  'export-png': exportPng,
+  'export-png': () => exportPng('png'),
+  'export-jpg': () => exportPng('jpg'),
+  calibration: exportCalibration,
+  settings: openSettings,
   'export-tray': exportTray,
   'export-labels': () => { showTab('label'); return exportLabelsPdf(false); },
   undo: () => undo(),
@@ -485,7 +522,8 @@ async function start() {
   initPreview({ selectionChanged: () => rebuild('images'), editTrack });
   setupDrop();
   window.api.updateStatus().then((s) => { if (s && s.state !== 'idle') renderUpdate(s); });
-  window.api.appVersion().then((v) => { document.querySelector('.brand').title = `Versión ${v}`; });
+  window.api.appVersion().then((v) => { document.querySelector('.brand').title = `Disc Studio ${v}`; initStatusbar(v); });
+  initPwa();
   await refreshUserTemplates().catch(() => {});
   const initial = await window.api.initialFile();
   if (initial) {

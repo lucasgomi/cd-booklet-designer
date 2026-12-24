@@ -1,0 +1,166 @@
+# Disc Studio: hoja de ruta
+
+Estado real de cada parte del encargo «Disc Studio: evolución integral de CD
+Booklet Designer». Se actualiza a medida que se avanza.
+
+Leyenda:
+- ✅ **Hecho y probado**: funciona en escritorio y en web, con prueba
+  automática o comprobación con Playwright.
+- 🟡 **Parcial**: existe una parte; se indica qué falta.
+- ⬜ **Pendiente**: no existe todavía.
+- 🚫 **Limitado por la plataforma**: se explica por qué y qué alternativa hay.
+
+Las pruebas que existen son `npm test` (unitarias de `src/shared`),
+`npm run smoke` (recorre la app de escritorio con xvfb, exporta PDF y PNG en
+todas las plantillas) y las pruebas de la web con Playwright en escritorio y
+en un iPhone emulado (sin errores de consola, sin scroll horizontal).
+
+---
+
+## Auditoría inicial (versión 1.17.1)
+
+Qué había antes de empezar Disc Studio:
+
+| Área | Estado | Dónde |
+|---|---|---|
+| Electron (Windows, NSIS y portable) con actualización automática | ✅ | `src/main`, `build.yml` |
+| Versión web en GitHub Pages, carpeta por versión | ✅ | `scripts/build-web.js` |
+| Diseño para móvil | ✅ | bloque `@media (max-width: 820px)` de `app.css` |
+| 95 plantillas editables (HTML/CSS, medidas en mm) con estilos de un clic | ✅ | `src/shared/templates` |
+| Galería con buscador, categorías y favoritas | ✅ | `panels/gallery.js` |
+| Guardar ajustes como plantilla propia (archivo) | ✅ | `panels/design.js` |
+| Librito de 2 caras (portada + lista, 240 × 120 mm) | ✅ | `panels/booklet.js` |
+| Trasera de caja normal con lomos (151 × 118 mm) | ✅ | `src/shared/tray.js` |
+| Pegatina del CD, hojas de etiquetas, calibración, hoja de prueba | ✅ | `disc-label.js`, `panels/label.js` |
+| Stickers PNG (mover, girar, escalar, sombra, volteo) | ✅ | `preview.js` |
+| Textos de la pegatina movibles y en arco | ✅ | `panels/label.js` |
+| Código QR y Code 128 reales | ✅ | `src/shared/codes.js` |
+| PDF directo en escritorio (`printToPDF`), diálogo de imprimir en web | ✅ | `src/print`, `src/web/print-bridge.js` |
+| PNG a 300 ppp con pHYs | ✅ | `src/main/png.js`, `src/web/api.js` |
+| Deshacer/rehacer | ✅ | `store.js` |
+| Autoguardado y recuperación (IndexedDB) | ✅ | `autosave.js` |
+| Tema claro/oscuro/automático | ✅ | `theme.js` |
+| Tipografías: incluidas sin conexión + catálogo de Google, Fontshare y Fontsource | ✅ | `fonts.js`, `fontpicker.js` |
+| Canciones: pegar lista, `.cue`, audios con etiquetas, herramientas | ✅ | `panels/tracks.js` |
+| Listas de Spotify, Deezer, Tidal y YouTube; exportar M3U8/CSV/TXT | ✅ | `src/shared/playlist.js` |
+| Grabar: WAV de CD 44,1 kHz/16 bits con etiquetas, reparto en CDs 74/80 min, `.m3u8`, ZIP | ✅ | `panels/burn.js`, `audio-cd.js` |
+| Licencias de terceros | ✅ | `prepare-vendor.js`, `about.js` |
+
+---
+
+## Fase 1: fundamentos
+
+| Tarea | Estado | Notas |
+|---|---|---|
+| Auditoría del código | ✅ | Arriba. |
+| Cambio de nombre a Disc Studio (título, marca, metadatos, README, escritorio) | ✅ | El repositorio y la dirección web no cambian (`/cd-booklet-designer/`). El `appId` de Electron y la extensión `.cdbook` se mantienen para que se actualicen las instalaciones y se abran los proyectos antiguos. Los datos del escritorio siguen en la carpeta de antes. |
+| Logotipo, favicon e icono propios | ✅ | `src/renderer/brand.js` (SVG); `scripts/make-icons.js` genera los PNG. |
+| Compatibilidad con proyectos antiguos | ✅ | `normalizeState()` rellena lo que falta; formato `cdbook` versión 1. |
+| Sistema de traducciones (es, en, ca) | 🟡 | `src/renderer/i18n.js`: barra superior, menú, pestañas, barra de estado, ajustes y diálogos generales. **Falta**: el texto de cada panel y de las plantillas, que sigue en español. |
+| Barra de estado inferior (zoom, medidas, resolución, estado, avisos) | ✅ | Escritorio. En el móvil se oculta. |
+| Nombre del proyecto e indicador de guardado en la barra superior | ✅ | |
+| Diálogo de ajustes (tema, idioma, resolución de exportación) | ✅ | |
+| Rediseño completo como espacio de trabajo con inspector a la derecha | ⬜ | Va con el editor libre (fase 2): sin elementos libres, el inspector no tiene qué mostrar. |
+| Modo básico / avanzado | ⬜ | Tiene sentido cuando exista el editor libre. |
+
+## Fase 2: editor profesional
+
+| Tarea | Estado | Notas |
+|---|---|---|
+| Editor libre con capas (texto, formas, imágenes, QR…) | ⬜ | Arquitectura prevista: capa `state.layers[panel]` encima de la plantilla, pintada en `render.js` igual que los stickers (que ya son elementos libres con mover/girar/escalar). Sin dependencias nuevas. |
+| Inspector contextual | ⬜ | |
+| Alineación, distribución, guías magnéticas | ⬜ | |
+| Convertir una plantilla en objetos editables | ⬜ | Las plantillas son HTML generado; habría que exponer sus bloques como capas. |
+| Importar fuentes TTF/OTF/WOFF/WOFF2 | ⬜ | |
+| Biblioteca de recursos (formas, iconos, texturas) | ⬜ | |
+| Identidad visual automática: colores de la portada | ✅ | `src/shared/palette.js` (k-medias local, sin servicios externos) y sección «Colores de la portada» en *Diseño*. |
+| Paletas complementaria, análoga y monocroma | ✅ | |
+| Detección de contraste insuficiente (WCAG) | ✅ | |
+| Aplicar la paleta al librito y a la pegatina a la vez | ✅ | Asigna fondo, texto y acentos según los controles de color de cada plantilla. |
+| Bloquear elementos frente a cambios globales | ⬜ | Necesita el editor libre. |
+
+## Fase 3: diseño físico
+
+| Tarea | Estado | Notas |
+|---|---|---|
+| Vista previa 3D | ⬜ | Plan: Three.js cargado sólo al abrirla, texturas sacadas de los PNG que ya se exportan. |
+| Libretos multipágina con imposición | 🟡 | Existe el de 2 caras. Falta el de 4/8/12/16 páginas. |
+| Formatos: jewel, slim, digipak, OBI, DVD… | 🟡 | Hay librito slim/jewel (120 × 120) y trasera de jewel. |
+| Plantillas nuevas | 🟡 | 95 plantillas. Faltan las de la lista nueva (OBI, Frutiger Aero, Ruta del Bakalao…). |
+| Colecciones multidisco | 🟡 | «Grabar» ya reparte en varios CDs y pasa cada uno a «Canciones». Falta que un proyecto guarde varios discos. |
+
+## Fase 4: impresión
+
+| Tarea | Estado | Notas |
+|---|---|---|
+| PDF directo | 🟡 | Escritorio: sí (`printToPDF`, vectorial). Web: diálogo de imprimir del navegador (también vectorial). |
+| PNG a 150, 300 o 600 ppp | ✅ | Se elige en Ajustes; la resolución va dentro del archivo (pHYs). Probado en escritorio (5669 × 2835 px a 600 ppp) y en web. |
+| JPEG | ✅ | Misma resolución que el PNG, con la densidad en el bloque JFIF y calidad ajustable. |
+| SVG | ⬜ | |
+| Hoja de calibración con reglas | ✅ | «Hoja de calibración (PDF)» (menú *Archivo* y «⋯»): reglas de 150 y 200 mm, cuadrado de 120 mm, círculo de 117 mm con agujero de 15 mm, cuadrado de 50 mm y recuadro a 5 mm del borde. Probada: el PDF sale en A4 a tamaño real. |
+| Marcas de corte y plegado | ✅ | Ya existían en el PDF. |
+| Inspector de calidad | 🟡 | Avisos de títulos que no caben, lista que no cabe, duración > 80 min, imágenes de baja resolución (nuevo). Faltan textos pequeños y elementos fuera del área. |
+| PDF/X, CMYK, perfiles ICC | 🚫 | Ni Chromium ni el navegador generan PDF/X ni CMYK. No se simula. |
+
+## Fase 5: música
+
+| Tarea | Estado | Notas |
+|---|---|---|
+| Metadatos básicos (título, artista, álbum, año, género, pista, carátula) | ✅ | |
+| Metadatos avanzados (compositor, ISRC, sello…) | ⬜ | |
+| MusicBrainz / Cover Art Archive / Discogs | ⬜ | MusicBrainz y Cover Art Archive tienen CORS: funcionarían en web. Discogs pide un token del usuario. |
+| Reproductor | 🟡 | «Grabar» deja escuchar cada canción. |
+| LUFS, ReplayGain, clipping, silencios | ⬜ | |
+| Fundidos, pausas, transiciones | ⬜ | |
+| WAV de CD 44,1 kHz/16 bits | ✅ | |
+| CUE, BIN/CUE, CD-Text | ⬜ | La `.m3u8` ya sirve para CDBurnerXP. |
+
+## Fase 6: distribución
+
+| Tarea | Estado | Notas |
+|---|---|---|
+| PWA (manifest, instalación) | ✅ | `manifest.webmanifest` generado por `build-web.js`. |
+| Funcionamiento sin conexión (Service Worker) | ✅ | `sw.js`: guarda la app de la versión actual al instalarse; las tipografías se guardan al usarse. Las listas de música y las fuentes del catálogo en línea necesitan conexión. |
+| Escritorio en Linux y macOS | ⬜ | Electron ya lo permite; falta configurarlo en `build.yml` y probarlo. |
+| Grabación nativa | ⬜ | En la web no es posible (🚫): el navegador no tiene acceso a la grabadora. |
+| Intercambio de plantillas | 🟡 | Ya se exportan e importan ajustes como archivo. Faltan autor, licencia, miniatura y paquetes. |
+
+---
+
+## Limitaciones técnicas conocidas
+
+- **La web no puede grabar discos** ni leer la grabadora. Exporta los WAV y
+  la lista para un programa de grabación.
+- **Listas de música en la web**: sólo Deezer (JSONP). Spotify, Tidal y
+  YouTube no envían cabeceras CORS: hay que usar el escritorio o pegar la
+  lista.
+- **PDF/X y CMYK**: Chromium sólo genera PDF en RGB. No se ofrece la opción
+  hasta tener un motor que lo haga de verdad.
+
+---
+
+## Otras áreas del encargo
+
+| Área | Estado | Notas |
+|---|---|---|
+| Pantalla de inicio con proyectos recientes y miniaturas | ⬜ | El autoguardado (IndexedDB) ya guarda cada sesión; falta la pantalla y renombrar/duplicar/borrar. |
+| Recuperación tras cierres inesperados | ✅ | `autosave.js`. |
+| Historial de versiones y copias de seguridad | ⬜ | |
+| Importar fuentes TTF/OTF/WOFF/WOFF2 propias | ⬜ | |
+| Ajustes de imagen no destructivos (brillo, contraste…) | 🟡 | Las plantillas «Con foto» tienen filtros (B/N, sepia, saturado…). Falta un panel general. |
+| Accesibilidad: foco visible, etiquetas, teclado | 🟡 | Foco visible y etiquetas `aria` en la barra, las pestañas y los diálogos nuevos. Falta una revisión completa con lector de pantalla. |
+| Reducir animaciones | ✅ | Sigue al sistema y se puede forzar en Ajustes. |
+| Privacidad: sin cuentas, sin telemetría, todo local | ✅ | Explicado en Ajustes y en el README. Conexiones externas: tipografías del catálogo y listas de música, sólo cuando se piden. |
+| Formatos de proyecto portables | ✅ | `.cdbook` es JSON con las imágenes dentro. |
+
+## Registro
+
+- **v2.0.0** (fase 1 y partes de las fases 2, 4 y 6): nombre e identidad
+  Disc Studio, traducciones del armazón (es/en/ca), ajustes, barra de estado,
+  nombre del proyecto y estado de guardado, colores de la portada con
+  armonías y contraste, PNG/JPEG a 150/300/600 ppp, hoja de calibración,
+  aviso de imágenes con poca resolución, PWA instalable y sin conexión.
+  Pruebas: `npm test` (unitarias, incluidas paleta, JPEG e idiomas),
+  `npm run smoke` completo y la web con Playwright en ordenador y iPhone
+  emulado (sin errores, sin scroll horizontal, exportación JPEG, ajustes en
+  los tres idiomas, recarga sin conexión).

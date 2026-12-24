@@ -1,4 +1,5 @@
 // Pestaña «Librito»: portada, montaje 240 × 120 y exportación.
+import { getPref } from '../prefs.js';
 import { store, commit, addAsset } from '../store.js';
 import { h, section, row, button, toggle, select, pickImages, imageSize, toast } from '../ui.js';
 import { newId } from '../../shared/tracklist.js';
@@ -46,10 +47,11 @@ export function renderBookletPanel(root, { exportPdf, exportPng, exportTray }) {
       h('p', { text: 'En el diálogo de impresión elige «Tamaño real» o «Escala 100 %». Nunca «Ajustar a la página»: el librito saldría más pequeño y no encajaría en la caja. Comprueba con una regla que la barra de control del PDF mide 50 mm.' })),
     h('div', { class: 'toolbar' },
       button('Exportar PDF (A4 apaisado)…', exportPdf, { class: 'primary' }),
-      button('Exportar PNG (300 ppp)…', exportPng)),
+      button(`Exportar PNG (${getPref('dpi')} ppp)…`, () => exportPng('png')),
+      button(`Exportar JPEG (${getPref('dpi')} ppp)…`, () => exportPng('jpg'))),
     h('ul', { class: 'help list' },
       h('li', { text: 'PDF: hoja A4 apaisada a tamaño real con marcas de corte en las esquinas' + (b.enabled ? ' y marca de doblez en el centro.' : '.') }),
-      h('li', { text: `PNG: sólo la hoja, ${b.enabled ? '2835 × 1417' : '1417 × 1417'} píxeles (300 ppp).` }),
+      h('li', { text: `PNG y JPEG: sólo la hoja, ${Math.round((b.enabled ? 240 : 120) / 25.4 * getPref('dpi'))} × ${Math.round(120 / 25.4 * getPref('dpi'))} píxeles (${getPref('dpi')} ppp; se cambia en Ajustes).` }),
       h('li', { text: 'El margen de seguridad y las guías del editor no se imprimen.' }))));
 
   // Trasera para la caja de CD normal (la de plástico grueso, con lomos).

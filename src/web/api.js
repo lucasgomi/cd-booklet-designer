@@ -5,6 +5,7 @@ import { renderLabel, normalizeSheetConfig } from '../shared/disc-label.js';
 import { normalizeState, sheetWidth, PANEL_MM } from '../shared/model.js';
 import { fetchFontCss, loadCustomFonts } from '../shared/fonts.js';
 import { zipParts } from '../shared/zip.js';
+import { jpegWithDpi } from '../shared/image-dpi.js';
 import { fetchPlaylist, detectService, SERVICE_NAMES } from '../shared/playlist.js';
 
 const RELEASES = 'https://github.com/lucasgomi/cd-booklet-designer/releases/latest';
@@ -236,8 +237,8 @@ async function fontCss(root, customFonts) {
   return css;
 }
 
-/** Pinta `el` fuera de la vista y lo convierte en PNG a 300 ppp. */
-async function elementPng(el, wMm, hMm, customFonts) {
+/** Pinta `el` fuera de la vista y lo convierte en PNG o JPEG a la resolución pedida. */
+async function elementImage(el, wMm, hMm, customFonts, { dpi = DPI, format = 'png', quality = 92 } = {}) {
   const lib = await loadHtmlToImage();
   const host = document.createElement('div');
   host.style.cssText = `position:fixed;left:-30000px;top:0;width:${wMm}mm;height:${hMm}mm;background:#fff`;
@@ -247,12 +248,20 @@ async function elementPng(el, wMm, hMm, customFonts) {
     await whenReady(host);
     const width = Math.round(wMm * PX_PER_MM);
     const height = Math.round(hMm * PX_PER_MM);
-    const url = await lib.toPng(el, {
-      width, height, pixelRatio: DPI / 96, backgroundColor: '#ffffff', cacheBust: false,
+    const opts = {
+      width, height, pixelRatio: dpi / 96, backgroundColor: '#ffffff', cacheBust: false,
       fontEmbedCSS: await fontCss(el, customFonts), style: { margin: '0' },
-    });
+    };
+    const jpg = format === 'jpg';
+    const url = jpg ? await lib.toJpeg(el, { ...opts, quality: quality / 100 }) : await lib.toPng(el, opts);
     const bytes = Uint8Array.from(atob(url.split(',')[1]), (c) => c.charCodeAt(0));
-    return { png: withDpi(bytes, DPI), width: Math.round(wMm / 25.4 * DPI), height: Math.round(hMm / 25.4 * DPI) };
+    return {
+      data: jpg ? jpegWithDpi(bytes, dpi) : withDpi(bytes, dpi),
+      type: jpg ? 'image/jpeg' : 'image/png',
+      ext: jpg ? 'jpg' : 'png',
+      width: Math.round(wMm / 25.4 * dpi),
+      height: Math.round(hMm / 25.4 * dpi),
+    };
   } finally {
     host.remove();
   }
@@ -262,8 +271,8 @@ async function exportPng(payload) {
   const state = normalizeState(payload.state);
   await loadCustomFonts(state.customFonts);
   const el = renderSheet(scaledState(state, payload.fitScale || 1, payload.fitCols), payload.assets || {}, { editor: false });
-  const res = await elementPng(el, sheetWidth(state), PANEL_MM, state.customFonts);
-  download(new Blob([res.png], { type: 'image/png' }), `${safeName(payload.suggestedName) || 'librito'}.png`);
+  const res = await elementImage(el, sheetWidth(state), PANEL_MM, state.customFonts, payload);
+  download(new Blob([res.data], { type: res.type }), `${safeName(payload.suggestedName) || 'librito'}.${res.ext}`);
   return { path: '', width: res.width, height: res.height };
 }
 
@@ -272,8 +281,8 @@ async function exportLabelPng(payload) {
   await loadCustomFonts(state.customFonts);
   const cfg = normalizeSheetConfig(payload.sheet);
   const el = renderLabel(state, payload.assets || {}, { diameter: cfg.diameter, hole: cfg.hole, bleed: 0 });
-  const res = await elementPng(el, cfg.diameter, cfg.diameter, state.customFonts);
-  download(new Blob([res.png], { type: 'image/png' }), `${safeName(payload.suggestedName) || 'disco'} - pegatina.png`);
+  const res = await elementImage(el, cfg.diameter, cfg.diameter, state.customFonts, payload);
+  download(new Blob([res.data], { type: res.type }), `${safeName(payload.suggestedName) || 'disco'} - pegatina.${res.ext}`);
   return { path: '', width: res.width, height: res.height };
 }
 
@@ -355,6 +364,7 @@ const api = {
   exportLabels: (payload, { test = false } = {}) => printJob(payload, test ? 'labels-test' : 'labels'),
   exportLabelPng,
   exportTray: (payload) => printJob(payload, 'tray'),
+  exportCalibration: () => printJob({}, 'calibration'),
   pickOutputFolder,
   writeOutput,
   finishOutput,

@@ -6,6 +6,7 @@ import { getTemplate } from '../../shared/templates/index.js';
 import { currentStyle } from '../../shared/model.js';
 import { loadCustomFonts, BUNDLED_FONTS, fontWeights, withCustomFont } from '../../shared/fonts.js';
 import { fontButton } from '../fontpicker.js';
+import { identitySection } from './identity.js';
 
 let userTemplates = [];
 const openSections = new Set(['Adornos', 'Colores']);
@@ -157,6 +158,11 @@ export function renderDesignPanel(root) {
       ...tpl.decorations.map((d) => h('div', { class: 'field' }, toggle(style[d.key] !== false, (v) => setStyle(d.key, v, { rebuild: 'design' }), d.label))),
     ]));
   }
+  root.appendChild(identitySection(collapsible, () => {
+    const top = root.scrollTop;
+    renderDesignPanel(root);
+    root.scrollTop = top;
+  }));
   root.appendChild(userTemplatesSection());
   for (const sec of tpl.controls) {
     root.appendChild(collapsible(sec.section, sec.items.map((it) => control(it, style)).filter(Boolean)));

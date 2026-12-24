@@ -31,7 +31,7 @@ fs.copyFileSync(path.join(root, 'build', 'icon.png'), path.join(out, 'icon.png')
 const appHtml = fs.readFileSync(path.join(src, 'renderer', 'index.html'), 'utf8')
   .replace(/(href|src)="\.\.\//g, `$1="${ver}/`)
   .replace(/(href|src)="\.\//g, `$1="${ver}/renderer/`)
-  .replace('<meta charset="utf-8">', '<meta charset="utf-8">\n  <script src="boot.js"></script>\n  <link rel="icon" href="icon.png">');
+  .replace('<meta charset="utf-8">', `<meta charset="utf-8">\n  <script src="boot.js"></script>\n  <link rel="manifest" href="manifest.webmanifest">\n  <link rel="apple-touch-icon" href="${ver}/renderer/brand/apple-touch-icon.png">\n  <meta name="apple-mobile-web-app-capable" content="yes">\n  <meta name="apple-mobile-web-app-title" content="Disc Studio">`);
 fs.writeFileSync(path.join(out, 'index.html'), appHtml);
 // Si el navegador tiene en caché la página de una versión anterior, sus
 // archivos ya no existen: se recarga una vez con la página nueva.
@@ -45,16 +45,48 @@ window.addEventListener('error', (e) => {
 }, true);
 window.addEventListener('load', () => { try { sessionStorage.removeItem('cdb-reload'); } catch (err) { /* sin almacenamiento */ } });
 `);
+// ------------------------------------------------------------------ PWA
+// Manifest para instalarla como app y un Service Worker que guarda la versión
+// actual para usarla sin conexión.
+fs.writeFileSync(path.join(out, 'manifest.webmanifest'), JSON.stringify({
+  name: 'Disc Studio',
+  short_name: 'Disc Studio',
+  description: 'Diseña, imprime y graba tus CDs: libritos, pegatinas y discos de audio.',
+  lang: 'es',
+  start_url: './',
+  scope: './',
+  display: 'standalone',
+  background_color: '#171b1a',
+  theme_color: '#171b1a',
+  categories: ['design', 'music', 'productivity'],
+  icons: [
+    { src: `${ver}/renderer/brand/icon-192.png`, sizes: '192x192', type: 'image/png' },
+    { src: `${ver}/renderer/brand/icon-512.png`, sizes: '512x512', type: 'image/png' },
+    { src: `${ver}/renderer/brand/icon-maskable-512.png`, sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+    { src: `${ver}/renderer/brand/logo.svg`, sizes: 'any', type: 'image/svg+xml' },
+  ],
+}, null, 2));
+// Se guardan al instalarse todos los archivos de la versión menos las
+// tipografías (14 MB) y los textos completos de las licencias: las
+// tipografías se guardan la primera vez que se usan.
+const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? walk(path.join(dir, d.name)) : [path.join(dir, d.name)]));
+const lazy = (rel) => /\/vendor\/fonts\/.*\.(woff2?|ttf)$/.test(rel) || /(licenses-text\.js|THIRD-PARTY-LICENSES\.txt)$/.test(rel);
+const files = walk(app).map((f) => `${ver}/${path.relative(app, f).split(path.sep).join('/')}`).filter((f) => !lazy(`/${f}`));
+const swTemplate = fs.readFileSync(path.join(root, 'src', 'web', 'sw.js'), 'utf8');
+fs.writeFileSync(path.join(out, 'sw.js'), swTemplate
+  .replace('__VERSION__', ver)
+  .replace('[/* __PRECACHE__ */]', JSON.stringify(['./', 'manifest.webmanifest', 'boot.js', ...files], null, 0)));
+
 // Enlaces antiguos (/renderer/index.html o /v1.x.x/…): a la dirección principal.
 const home = (to) => `<!doctype html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CD Booklet Designer</title>
+  <title>Disc Studio</title>
   <script>location.replace(${to} + location.hash);</script>
 </head>
-<body><a href="/cd-booklet-designer/">Abrir CD Booklet Designer</a></body>
+<body><a href="/cd-booklet-designer/">Abrir Disc Studio</a></body>
 </html>
 `;
 fs.mkdirSync(path.join(out, 'renderer'));

@@ -1,8 +1,8 @@
 {
   "name": "cd-booklet",
-  "productName": "CD Booklet Designer",
+  "productName": "Disc Studio",
   "version": "1.1.0",
-  "description": "Editor de libritos para cajas de CD slim",
+  "description": "Diseño, impresión y grabación de CDs: libritos, pegatinas y discos de audio",
   "author": "lucasgomi",
   "license": "MIT",
   "type": "module",
@@ -147,7 +147,7 @@
   },
   "build": {
     "appId": "com.lucasgomi.cdbooklet",
-    "productName": "CD Booklet Designer",
+    "productName": "Disc Studio",
     "directories": {
       "output": "dist",
       "buildResources": "build"
@@ -163,7 +163,7 @@
     "fileAssociations": [
       {
         "ext": "cdbook",
-        "name": "Proyecto de librito de CD",
+        "name": "Proyecto de Disc Studio",
         "role": "Editor"
       }
     ],
@@ -177,10 +177,10 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "artifactName": "CD-Booklet-Designer-Setup-${version}.${ext}"
+      "artifactName": "Disc-Studio-Setup-${version}.${ext}"
     },
     "portable": {
-      "artifactName": "CD-Booklet-Designer-Portable-${version}.${ext}"
+      "artifactName": "Disc-Studio-Portable-${version}.${ext}"
     },
     "publish": [
       {

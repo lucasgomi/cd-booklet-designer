@@ -1,7 +1,12 @@
-# CD Booklet Designer: notas para trabajar en el proyecto
+# Disc Studio: notas para trabajar en el proyecto
 
-App para diseñar e imprimir libritos y pegatinas de CD. Hay **dos versiones
-de la misma app**, y las dos son igual de importantes:
+App para diseñar, imprimir y grabar CDs (libritos, pegatinas y discos de
+audio). Antes se llamaba CD Booklet Designer: el repositorio, la dirección
+web, el `appId` de Electron, la extensión `.cdbook` y las claves `cdb-` de
+`localStorage` conservan el nombre antiguo a propósito (compatibilidad). El
+estado de cada parte del plan grande está en `ROADMAP.md`: actualízalo al
+terminar algo. Hay **dos versiones de la misma app**, y las dos son igual de
+importantes:
 
 - **Escritorio (Windows)**: Electron. Su código está en `src/main` (proceso
   principal) y `src/main/preload.cjs` (puente `window.api`).
@@ -139,6 +144,30 @@ de la misma app**, y las dos son igual de importantes:
     En la web usa la API de carpetas o, si no la hay, un ZIP (`src/shared/zip.js`).
   - Los audios de prueba están en `test/fixtures` (los usan los tests y la
     prueba automática).
+- **Traducciones**: `src/renderer/i18n.js` (es, en, ca). En JS `t('clave',
+  { var })`; en el HTML `data-i18n`, `data-i18n-title`, `data-i18n-aria` y
+  `data-i18n-placeholder`. Un texto nuevo de la barra, los menús o los avisos
+  generales va con clave en los tres idiomas. Los paneles aún no están
+  traducidos (ver `ROADMAP.md`).
+- **Ajustes y preferencias**: `settings.js` (diálogo) y `prefs.js`
+  (`localStorage` `cdb-prefs`: `dpi`, `jpgQuality`, `reduceMotion`). Idioma en
+  `cdb-lang`.
+- **Barra de estado** (`statusbar.js`): escucha los eventos `cdb-zoom` y
+  `cdb-warnings` que lanza `preview.js`.
+- **Colores de la portada**: `src/shared/palette.js` (k-medias, armonías,
+  contraste WCAG, `styleFromRoles` reparte una paleta según el nombre de cada
+  control de color; tests en `test/palette.test.js`) y
+  `src/renderer/panels/identity.js` (sección en *Diseño*).
+- **Exportar imagen**: `exportPng` recibe `dpi`, `format` (`png`/`jpg`) y
+  `quality`. La resolución va dentro del archivo (pHYs en PNG,
+  `src/shared/image-dpi.js` en JPEG). Hoja de calibración: modo
+  `calibration` de `src/print/print.js` (`window.api.exportCalibration`).
+- **PWA**: `scripts/build-web.js` genera `manifest.webmanifest` y `sw.js` (a
+  partir de `src/web/sw.js`, con la versión y la lista de archivos).
+  `src/renderer/pwa.js` lo registra sólo en la web. Las tipografías no se
+  guardan al instalar (14 MB): se guardan al usarse.
+- **Logo**: `src/renderer/brand/logo.svg`; `node scripts/make-icons.js`
+  genera `build/icon.png` y los iconos de la PWA.
 - **Interfaz**:
   - `src/renderer/app.css` sale entera de los tokens de `:root` (color,
     tipo, radios, alto de control). Un componente nuevo sólo usa variables.

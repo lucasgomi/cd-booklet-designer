@@ -182,9 +182,90 @@ async function trayPage(state, assets, payload) {
   document.body.appendChild(note);
 }
 
+/**
+ * Hoja de calibración (A4 vertical): reglas en milímetros, el cuadrado de
+ * 120 mm del librito y el círculo de 117 mm de la pegatina. Si al imprimirla
+ * las medidas no coinciden, la impresora está escalando.
+ */
+function calibrationPage() {
+  const W = 210;
+  const H = 297;
+  const style = document.createElement('style');
+  style.textContent = `@page { size: ${W}mm ${H}mm; margin: 0; } body.calib { width: ${W}mm; height: ${H}mm; position: relative; overflow: hidden; }`;
+  document.head.appendChild(style);
+  document.body.className = 'calib';
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.style.cssText = `position:absolute;left:0;top:0;width:${W}mm;height:${H}mm`;
+  const el = (tag, attrs, text) => {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    if (text != null) n.textContent = text;
+    svg.appendChild(n);
+    return n;
+  };
+  const font = { 'font-family': 'Inter, sans-serif', fill: '#111' };
+  el('text', { x: 15, y: 16, 'font-size': 6, 'font-weight': 700, ...font }, 'Disc Studio · hoja de calibración');
+  el('text', { x: 15, y: 22, 'font-size': 3.2, ...font }, 'Imprímela al 100 % / «tamaño real», sin «ajustar a la página». Mide con una regla:');
+  el('text', { x: 15, y: 26.5, 'font-size': 3.2, ...font }, 'si la regla de 150 mm no mide 150 mm, la impresora está escalando y los libritos no encajarán en la caja.');
+  // Regla horizontal de 150 mm.
+  const rx = 30;
+  const ry = 40;
+  el('line', { x1: rx, y1: ry, x2: rx + 150, y2: ry, stroke: '#000', 'stroke-width': 0.2 });
+  for (let i = 0; i <= 150; i += 1) {
+    const len = i % 10 === 0 ? 5 : i % 5 === 0 ? 3.2 : 1.8;
+    el('line', { x1: rx + i, y1: ry, x2: rx + i, y2: ry + len, stroke: '#000', 'stroke-width': i % 10 === 0 ? 0.2 : 0.1 });
+    if (i % 10 === 0) el('text', { x: rx + i, y: ry + 8.5, 'font-size': 2.6, 'text-anchor': 'middle', ...font }, String(i / 10));
+  }
+  el('text', { x: rx + 75, y: ry - 2.5, 'font-size': 3, 'text-anchor': 'middle', ...font }, '150 mm (en centímetros)');
+  // Regla vertical de 200 mm.
+  const vx = 15;
+  const vy = 60;
+  el('line', { x1: vx, y1: vy, x2: vx, y2: vy + 200, stroke: '#000', 'stroke-width': 0.2 });
+  for (let i = 0; i <= 200; i += 1) {
+    const len = i % 10 === 0 ? 5 : i % 5 === 0 ? 3.2 : 1.8;
+    el('line', { x1: vx, y1: vy + i, x2: vx + len, y2: vy + i, stroke: '#000', 'stroke-width': i % 10 === 0 ? 0.2 : 0.1 });
+    if (i % 10 === 0 && i) el('text', { x: vx + 6.5, y: vy + i + 1, 'font-size': 2.6, ...font }, String(i / 10));
+  }
+  el('text', { x: vx + 2, y: vy - 3, 'font-size': 3, ...font }, '200 mm');
+  // Cuadrado de 120 mm (librito) con el círculo de 117 mm y el agujero de 15 mm (pegatina).
+  const sx = 45;
+  const sy = 62;
+  el('rect', { x: sx, y: sy, width: 120, height: 120, fill: 'none', stroke: '#000', 'stroke-width': 0.25 });
+  el('circle', { cx: sx + 60, cy: sy + 60, r: 58.5, fill: 'none', stroke: '#3cb4e6', 'stroke-width': 0.3 });
+  el('circle', { cx: sx + 60, cy: sy + 60, r: 7.5, fill: 'none', stroke: '#3cb4e6', 'stroke-width': 0.3 });
+  el('line', { x1: sx + 1.5, y1: sy + 60, x2: sx + 118.5, y2: sy + 60, stroke: '#3cb4e6', 'stroke-width': 0.15, 'stroke-dasharray': '1 1' });
+  el('text', { x: sx + 60, y: sy + 126, 'font-size': 3.2, 'text-anchor': 'middle', ...font }, 'Cuadrado: 120 × 120 mm (librito de CD)');
+  el('text', { x: sx + 60, y: sy + 82, 'font-size': 3, 'text-anchor': 'middle', fill: '#1f7fa8', 'font-family': 'Inter, sans-serif' }, 'Círculo: 117 mm · agujero 15 mm (pegatina)');
+  // Cuadrado de 50 × 50 mm y marcas de corte de ejemplo.
+  const qx = 45;
+  const qy = 205;
+  el('rect', { x: qx, y: qy, width: 50, height: 50, fill: 'none', stroke: '#000', 'stroke-width': 0.25 });
+  el('text', { x: qx + 25, y: qy + 26, 'font-size': 3.2, 'text-anchor': 'middle', ...font }, '50 × 50 mm');
+  // Margen de 5 mm hasta el borde: si no se ve entero, la impresora no llega.
+  el('rect', { x: 5, y: 5, width: W - 10, height: H - 10, fill: 'none', stroke: '#999', 'stroke-width': 0.15, 'stroke-dasharray': '2 1.5' });
+  el('text', { x: 105, y: 213, 'font-size': 3, ...font }, 'El recuadro discontinuo está a 5 mm del borde:');
+  el('text', { x: 105, y: 217.5, 'font-size': 3, ...font }, 'si no sale entero, tu impresora no llega tan cerca');
+  el('text', { x: 105, y: 222, 'font-size': 3, ...font }, 'del borde (deja ese margen en tus diseños).');
+  el('text', { x: 105, y: 233, 'font-size': 3, ...font }, 'Para las pegatinas, usa además la «Hoja de prueba»');
+  el('text', { x: 105, y: 237.5, 'font-size': 3, ...font }, 'de la pestaña Pegatina y corrige en «Calibración».');
+  document.body.appendChild(svg);
+}
+
 async function main() {
   const payload = await window.api.printPayload();
   if (!payload) return;
+  if (payload.mode === 'calibration') {
+    try {
+      calibrationPage();
+      await whenReady(document.body);
+      await window.api.printReady(null);
+    } catch (err) {
+      await window.api.printReady(String(err?.stack || err));
+    }
+    return;
+  }
   try {
     const state = normalizeState(payload.state);
     await loadCustomFonts(state.customFonts);

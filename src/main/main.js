@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { audioDuration } from './audio.js';
 import { withDpi } from './png.js';
+import { jpegWithDpi } from '../shared/image-dpi.js';
 import { fetchPlaylist } from '../shared/playlist.js';
 import { initUpdates, checkForUpdates, installUpdateNow, lastUpdateStatus } from './updater.js';
 
@@ -14,6 +15,10 @@ const PRELOAD = path.join(here, 'preload.cjs');
 const SMOKE_DIR = process.env.CDBOOK_SMOKE || null;
 const PANEL_MM = 120;
 const PNG_DPI = 300;
+
+// La app se llamaba «CD Booklet Designer»: sus datos (plantillas propias,
+// hojas de pegatinas empezadas, favoritas…) siguen en la misma carpeta.
+app.setPath('userData', path.join(app.getPath('appData'), 'CD Booklet Designer'));
 
 let mainWindow = null;
 if (SMOKE_DIR) console.log('[main] arrancando prueba en', SMOKE_DIR);
@@ -33,7 +38,7 @@ function createWindow() {
     minHeight: 680,
     show: true,
     backgroundColor: '#171b1a',
-    title: 'CD Booklet Designer',
+    title: 'Disc Studio',
     icon: path.join(SRC, '..', 'build', 'icon.png'),
     webPreferences: { preload: PRELOAD, contextIsolation: true, nodeIntegration: false, sandbox: false, backgroundThrottling: false },
   });
@@ -76,9 +81,13 @@ function buildMenu() {
       { label: 'Cargar ejemplo', click: () => send('example') },
       { type: 'separator' },
       { label: 'Exportar PDF (A4, tamaño real)…', accelerator: 'CmdOrCtrl+P', click: () => send('export-pdf') },
-      { label: 'Exportar PNG (300 ppp)…', accelerator: 'CmdOrCtrl+Shift+P', click: () => send('export-png') },
+      { label: 'Exportar PNG…', accelerator: 'CmdOrCtrl+Shift+P', click: () => send('export-png') },
+      { label: 'Exportar JPEG…', click: () => send('export-jpg') },
       { label: 'Exportar pegatinas del CD (PDF)…', click: () => send('export-labels') },
       { label: 'Exportar trasera de caja normal (PDF)…', click: () => send('export-tray') },
+      { label: 'Hoja de calibración de la impresora (PDF)…', click: () => send('calibration') },
+      { type: 'separator' },
+      { label: 'Ajustes…', accelerator: 'CmdOrCtrl+,', click: () => send('settings') },
       { type: 'separator' },
       { role: 'quit', label: 'Salir' },
     ] },
@@ -203,41 +212,51 @@ async function exportLabels(payload, filePath, test) {
   }
 }
 
-/** Una pegatina sola en PNG a 300 ppp (para imprentas o para verla). */
+/** Captura la ventana oculta y la guarda como PNG o JPEG con su resolución. */
+async function captureTo(win, filePath, width, height, { dpi = PNG_DPI, format = 'png', quality = 92 } = {}) {
+  win.setContentSize(width, height);
+  await new Promise((r) => setTimeout(r, 400));
+  let image = await win.webContents.capturePage({ x: 0, y: 0, width, height });
+  const got = image.getSize();
+  if (got.width !== width || got.height !== height) image = image.resize({ width, height, quality: 'best' });
+  const data = format === 'jpg'
+    ? Buffer.from(jpegWithDpi(image.toJPEG(Math.max(1, Math.min(100, quality))), dpi))
+    : withDpi(image.toPNG(), dpi);
+  fs.writeFileSync(filePath, data);
+  return { width, height };
+}
+
+/** Una pegatina sola en PNG o JPEG (para imprentas o para verla). */
 async function exportLabelPng(payload, filePath) {
-  const size = Math.round((payload.sheet?.diameter || 117) * (PNG_DPI / 25.4));
-  const win = await renderJob({ ...payload, mode: 'label-png', dpi: PNG_DPI }, { offscreen: true, width: size, height: size });
+  const dpi = payload.dpi || PNG_DPI;
+  const size = Math.round((payload.sheet?.diameter || 117) * (dpi / 25.4));
+  const win = await renderJob({ ...payload, mode: 'label-png', dpi }, { offscreen: true, width: size, height: size });
   try {
-    win.setContentSize(size, size);
-    await new Promise((r) => setTimeout(r, 400));
-    const image = await win.webContents.capturePage({ x: 0, y: 0, width: size, height: size });
-    let png = image.toPNG();
-    const got = image.getSize();
-    if (got.width !== size || got.height !== size) png = image.resize({ width: size, height: size, quality: 'best' }).toPNG();
-    fs.writeFileSync(filePath, withDpi(png, PNG_DPI));
-    return { width: size, height: size };
+    return await captureTo(win, filePath, size, size, { ...payload, dpi });
   } finally {
     win.destroy();
   }
 }
 
 async function exportPng(payload, filePath) {
+  const dpi = payload.dpi || PNG_DPI;
   const widthMm = payload.state.booklet.enabled ? PANEL_MM * 2 : PANEL_MM;
-  const pxPerMm = PNG_DPI / 25.4;
-  const width = Math.round(widthMm * pxPerMm);
-  const height = Math.round(PANEL_MM * pxPerMm);
-  const win = await renderJob({ ...payload, mode: 'png', dpi: PNG_DPI }, { offscreen: true, width, height });
+  const width = Math.round(widthMm * (dpi / 25.4));
+  const height = Math.round(PANEL_MM * (dpi / 25.4));
+  const win = await renderJob({ ...payload, mode: 'png', dpi }, { offscreen: true, width, height });
   try {
-    win.setContentSize(width, height);
-    await new Promise((r) => setTimeout(r, 400));
-    const image = await win.webContents.capturePage({ x: 0, y: 0, width, height });
-    let png = image.toPNG();
-    const size = image.getSize();
-    if (size.width !== width || size.height !== height) {
-      png = image.resize({ width, height, quality: 'best' }).toPNG();
-    }
-    fs.writeFileSync(filePath, withDpi(png, PNG_DPI));
-    return { width, height };
+    return await captureTo(win, filePath, width, height, { ...payload, dpi });
+  } finally {
+    win.destroy();
+  }
+}
+
+/** Hoja de calibración: reglas, cuadrado y círculo a tamaño real en A4 vertical. */
+async function exportCalibration(filePath) {
+  const win = await renderJob({ mode: 'calibration' });
+  try {
+    const pdf = await win.webContents.printToPDF({ landscape: false, pageSize: 'A4', printBackground: true, preferCSSPageSize: true, margins: { marginType: 'none' } });
+    fs.writeFileSync(filePath, pdf);
   } finally {
     win.destroy();
   }
@@ -343,6 +362,13 @@ function readCue(file) {
   return { path: file, text, durations };
 }
 
+ipcMain.handle('export:calibration', async () => {
+  const file = await askSavePath('Hoja de calibración', 'Disc Studio - hoja de calibración.pdf', [{ name: 'PDF', extensions: ['pdf'] }]);
+  if (!file) return null;
+  await exportCalibration(file);
+  return { path: file };
+});
+
 ipcMain.handle('export:pdf', async (_e, payload) => {
   const file = await askSavePath('Exportar PDF', `${safeName(payload.suggestedName) || 'librito'}.pdf`,
     [{ name: 'PDF', extensions: ['pdf'] }]);
@@ -352,8 +378,9 @@ ipcMain.handle('export:pdf', async (_e, payload) => {
 });
 
 ipcMain.handle('export:png', async (_e, payload) => {
-  const file = await askSavePath('Exportar PNG', `${safeName(payload.suggestedName) || 'librito'}.png`,
-    [{ name: 'Imagen PNG', extensions: ['png'] }]);
+  const jpg = payload.format === 'jpg';
+  const file = await askSavePath(jpg ? 'Exportar JPEG' : 'Exportar PNG', `${safeName(payload.suggestedName) || 'librito'}.${jpg ? 'jpg' : 'png'}`,
+    [jpg ? { name: 'Imagen JPEG', extensions: ['jpg', 'jpeg'] } : { name: 'Imagen PNG', extensions: ['png'] }]);
   if (!file) return null;
   const size = await exportPng(payload, file);
   return { path: file, ...size };
@@ -474,7 +501,7 @@ app.whenReady().then(() => {
   });
 }).catch((err) => {
   console.error('Error al iniciar', err);
-  dialog.showErrorBox('CD Booklet Designer', String(err?.stack || err));
+  dialog.showErrorBox('Disc Studio', String(err?.stack || err));
 });
 
 app.on('window-all-closed', () => {
