@@ -148,7 +148,8 @@ dialog.warn-dlg { width: min(440px, 94vw); }
 .warn-dlg .warning { gap: var(--s3); padding: var(--s3) 0; font-size: var(--fs-md); }
 .warn-dlg .warning + .warning { border-top: 1px solid var(--line); }
 .warn-dlg .warning > .ico { width: 22px; height: 22px; }
-.warn-dlg .warning button { display: flex; margin-top: var(--s2); }
+.warn-dlg .warning button { display: flex; max-width: 100%; margin-top: var(--s2); white-space: normal; text-align: start; }
+.warning > :not(.ico) { min-width: 0; overflow-wrap: anywhere; }
 .warnings.flash { animation: flash 1.2s; }
 
 /* Barra inferior */

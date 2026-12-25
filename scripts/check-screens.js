@@ -46,7 +46,7 @@ const url = `http://127.0.0.1:${server.address().port}/cd-booklet-designer/`;
 function inPage() {
   const name = (e) => `${e.localName}${e.id ? `#${e.id}` : ''}${typeof e.className === 'string' && e.className.trim() ? `.${e.className.trim().split(/\s+/).join('.')}` : ''} «${(e.textContent || e.getAttribute('aria-label') || '').trim().slice(0, 40)}»`;
   // Lo que se mueve de lado a propósito, y los diseños (tienen sus propios avisos).
-  const SLIDES = '.gallery-chips, .fp-chips, .layouts, #canvas, .stage, .strip, .tool-row, .chips, #strip, pre';
+  const SLIDES = '.style-row, .gallery-chips, .fp-chips, .layouts, #canvas, .stage, .strip, .tool-row, .chips, #strip, pre';
   const DESIGN = '.cdb-sheet, .cdb-label, .cdb-tray, .cdb-spine, .cdb-disc, .thumb-inner, .piece-thumb, .design-disc, .print-page, svg, canvas';
   const slides = (e) => {
     for (let a = e.parentElement; a; a = a.parentElement) if (/auto|scroll/.test(getComputedStyle(a).overflowX) && a.scrollWidth > a.clientWidth + 1 && (a.matches(SLIDES) || getComputedStyle(a).overflowY === 'hidden')) return true;
@@ -184,7 +184,7 @@ for (const size of SIZES) {
           const now = d.querySelector('[aria-current=step]')?.dataset.step;
           const pick = see('.wz-choice');
           // Nada de imprimir aquí: se salta con «Ya está impresa».
-          const already = see('button').find((b) => /^(Ya está impresa|It’s already printed|It is already printed|Ja està impresa)/.test(b.textContent.trim()));
+          const already = see('button').find((x) => x.textContent.trim() === window.m.i18n.tr('Ya está impresa'));
           const next = already || (pick.length ? pick[now === 'feed' ? 1 : now === 'done' ? 1 : 0] : see('footer .primary').find((b) => !b.querySelector('svg')));
           if (next) next.click();
           return !!next;
