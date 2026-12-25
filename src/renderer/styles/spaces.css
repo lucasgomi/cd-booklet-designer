@@ -343,8 +343,12 @@ dialog.share-dlg .pl-status { margin: var(--s3) 0 0; }
   .print-foot { margin-top: auto; position: sticky; bottom: 0; background: var(--panel); z-index: 5; }
   dialog.sticker-assistant[open] { display: flex; flex-direction: column; height: 94dvh; }
   .sticker-assistant header { padding: var(--s2) var(--s2) var(--s2) var(--s4); }
-  .sa-steps { flex: none; display: flex; overflow-x: auto; overflow-y: hidden; border: 0; border-bottom: 1px solid var(--line); padding: 4px 8px; scrollbar-width: none; }
-  .sa-steps button { white-space: nowrap; }
+  /* Los cinco pasos caben siempre: el nombre del actual es lo que cede. */
+  .sa-steps { flex: none; display: flex; overflow: visible; border: 0; border-bottom: 1px solid var(--line); padding: 4px 8px; }
+  .sa-steps li { flex: 0 0 auto; }
+  .sa-steps li:has(.on) { flex: 0 1 auto; min-width: 0; }
+  .sa-steps button { padding-inline: 8px; min-width: 40px; }
+  .sa-steps button span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .sa-steps button:not(.on) span { display: none; }
   .sa-three { grid-template-columns: 1fr; }
   .sa-three .wz-choice { flex-direction: row; text-align: left; }

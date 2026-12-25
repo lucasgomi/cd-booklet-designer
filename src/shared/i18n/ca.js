@@ -2302,7 +2302,7 @@ export default {
   'Preparando las hojas…': 'Preparant els fulls…',
   'Abrir el menú': 'Obrir el menú',
   'Ya está impreso': 'Ja està imprés',
-  'Se abre el menú del {device}. Toca esta opción; si no la ves, baja un poco:': 'S’obri el menú de l’{device}. Toca esta opció; si no la veus, baixa un poc:',
+  'Se abre el menú del {0}. Toca esta opción; si no la ves, baja un poco:': 'S’obri el menú de l’{0}. Toca esta opció; si no la veus, baixa un poc:',
   'Así sale a tamaño real. Si imprime Safari, recorta los bordes.': 'Així ix a mida real. Si imprimix Safari, retalla les vores.',
   'Otra vez': 'Una altra vegada',
   'No se ha podido abrir el menú. Vuelve a probar.': 'No s’ha pogut obrir el menú. Torna a provar.',
@@ -2611,4 +2611,5 @@ export default {
   'Acerca de y licencias': 'Quant a i llicències',
   'Manual completo': 'Manual complet (en castellà)',
   'Problemas frecuentes': 'Problemes freqüents (en castellà)',
+  'Imprimir desde el {0}': 'Imprimir des de l’{0}',
 };

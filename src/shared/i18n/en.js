@@ -2302,7 +2302,7 @@ export default {
   'Preparando las hojas…': 'Preparing the sheets…',
   'Abrir el menú': 'Open the menu',
   'Ya está impreso': 'It is printed',
-  'Se abre el menú del {device}. Toca esta opción; si no la ves, baja un poco:': 'The {device} menu opens. Tap this option; if you don’t see it, scroll down a little:',
+  'Se abre el menú del {0}. Toca esta opción; si no la ves, baja un poco:': 'The {0} menu opens. Tap this option; if you don’t see it, scroll down a little:',
   'Así sale a tamaño real. Si imprime Safari, recorta los bordes.': 'This way it comes out at actual size. If Safari prints, it crops the edges.',
   'Otra vez': 'Again',
   'No se ha podido abrir el menú. Vuelve a probar.': 'The menu could not be opened. Try again.',
@@ -2611,4 +2611,5 @@ export default {
   'Acerca de y licencias': 'About and licences',
   'Manual completo': 'Full manual (in Spanish)',
   'Problemas frecuentes': 'Common problems (in Spanish)',
+  'Imprimir desde el {0}': 'Print from the {0}',
 };

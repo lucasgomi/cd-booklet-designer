@@ -30,8 +30,8 @@ export function sharePrint(make) {
     go.disabled = true;
     done.hidden = true;
     const dlg = h('dialog', { class: 'share-dlg', 'aria-labelledby': 'share-title' },
-      h('h2', { id: 'share-title', text: tr('Imprimir desde el {device}', { device }) }),
-      h('p', { text: tr('Se abre el menú del {device}. Toca esta opción; si no la ves, baja un poco:', { device }) }),
+      h('h2', { id: 'share-title', text: tr(`Imprimir desde el ${device}`) }),
+      h('p', { text: tr(`Se abre el menú del ${device}. Toca esta opción; si no la ves, baja un poco:`) }),
       h('div', { class: 'share-row', 'aria-hidden': 'true' }, h('span', { text: tr('Imprimir') }), icon('print', { size: 22 })),
       h('p', { class: 'help', text: tr('Así sale a tamaño real. Si imprime Safari, recorta los bordes.') }),
       status,

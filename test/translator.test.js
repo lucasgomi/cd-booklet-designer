@@ -41,3 +41,10 @@ test('trozos y frases seguidas; lo desconocido se queda igual', () => {
   assert.equal(say('Texto inventado que nadie ha escrito'), null);
   assert.equal(say('3:45'), null);
 });
+
+test('los huecos van numerados: uno con nombre se vería tal cual en pantalla', () => {
+  const fields = /\{(artista|titulo|disco|discos|fecha|pistas|total|coleccion)\}/g; // los escribe el usuario
+  for (const [lang, dict] of [['en', en], ['ca', ca]]) {
+    for (const [k, v] of Object.entries(dict)) assert.doesNotMatch(`${k} ${v}`.replace(fields, ''), /\{[a-z]\w*\}/i, `${lang}: ${k}`);
+  }
+});
