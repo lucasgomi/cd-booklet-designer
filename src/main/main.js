@@ -80,8 +80,8 @@ function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1440,
     height: 920,
-    minWidth: 1100,
-    minHeight: 680,
+    minWidth: 1000, // cabe en un portátil de 1366 × 768 con Windows al 125 %
+    minHeight: 600,
     show: true,
     backgroundColor: '#171b1a',
     title: 'Disc Studio',

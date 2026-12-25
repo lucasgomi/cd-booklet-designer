@@ -30,7 +30,7 @@ function chip(label, active, onClick) {
 }
 
 function build() {
-  dlg = h('dialog', { class: 'font-picker' });
+  dlg = h('dialog', { class: 'font-picker', 'aria-label': 'Elegir tipografía' });
   const search = h('input', { type: 'search', placeholder: 'Buscar tipografía…', class: 'fp-search' });
   const sample = h('input', { type: 'text', class: 'fp-sample', title: 'Texto de la vista previa' });
   const size = h('input', { type: 'range', min: 14, max: 56, value: 30, class: 'fp-size', title: 'Tamaño de la vista previa' });

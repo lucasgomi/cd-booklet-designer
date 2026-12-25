@@ -183,7 +183,7 @@ Qué había antes de empezar Disc Studio:
 | Historial de versiones y copias de seguridad | ✅ | Una versión cada 10 minutos de trabajo y otra al guardar (hasta 15 por proyecto), y se restaura desde la pantalla de inicio. Se quedan en el navegador o en el equipo, nunca se suben. |
 | Importar fuentes TTF/OTF/WOFF/WOFF2 propias | ✅ | `src/shared/user-fonts.js`. |
 | Ajustes de imagen no destructivos (brillo, contraste…) | 🟡 | Las plantillas «Con foto» tienen filtros (B/N, sepia, saturado…). Falta un panel general. |
-| Accesibilidad: foco visible, etiquetas, teclado | 🟡 | Foco visible y etiquetas `aria` en la barra, las pestañas y los diálogos nuevos. Falta una revisión completa con lector de pantalla. |
+| Accesibilidad: foco visible, etiquetas, teclado | ✅ | Recorrido con el tabulador y comprobación automática de nombres, foco y botones anidados en todos los espacios y diálogos; contraste alto de Windows; móvil tumbado. Falta oírla con un lector de pantalla de verdad (NVDA, VoiceOver). |
 | Reducir animaciones | ✅ | Sigue al sistema y se puede forzar en Ajustes. |
 | Privacidad: sin cuentas, sin telemetría, todo local | ✅ | Explicado en Ajustes y en el README. Conexiones externas: tipografías del catálogo, listas de música y MusicBrainz / Cover Art Archive, sólo cuando se piden. |
 | Formatos de proyecto portables | ✅ | `.cdbook` es JSON con las imágenes dentro. |

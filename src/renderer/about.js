@@ -19,7 +19,7 @@ export async function openAbout() {
     showFull.remove();
   });
   const close = h('button', { type: 'button', class: 'primary', text: 'Cerrar' });
-  dlg = h('dialog', { class: 'about' },
+  dlg = h('dialog', { class: 'about', 'aria-label': 'Acerca de y licencias' },
     h('h2', { class: 'about-title' }, h('img', { src: new URL('./brand/logo.svg', import.meta.url).href, alt: '', width: 32, height: 32 }), `Disc Studio ${version}`),
     h('p', { text: 'Para diseñar, imprimir y grabar tus CDs: libritos, pegatinas y discos de audio. Gratis, sin cuentas, sin publicidad y sin subir tus archivos a ningún sitio: todo se hace en tu equipo. Antes se llamaba CD Booklet Designer. Código: ' },
       h('a', { href: 'https://github.com/lucasgomi/cd-booklet-designer', target: '_blank', rel: 'noopener', text: 'github.com/lucasgomi/cd-booklet-designer' })),

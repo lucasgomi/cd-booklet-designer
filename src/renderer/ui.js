@@ -1,4 +1,5 @@
 // Componentes de formulario reutilizables para los paneles.
+import { narrow as NARROW } from './narrow.js';
 import { h } from '../shared/dom.js';
 import { icon } from './icons.js';
 import { t } from './i18n.js';
@@ -169,7 +170,6 @@ export function imageSize(url) {
 let toastTimer = null;
 const TOAST_ICON = { ok: 'ok', warn: 'alert', bad: 'bad', info: 'info' };
 /** Aviso breve abajo a la derecha (en el móvil, encima de las pestañas). */
-const NARROW = window.matchMedia('(max-width: 820px)');
 export function toast(message, kind = 'info', ms = 3500) {
   const el = document.getElementById('toast');
   const close = h('button', { type: 'button', class: 'icon ghost toast-x', 'aria-label': 'Cerrar aviso' }, icon('x', { size: 16 }));

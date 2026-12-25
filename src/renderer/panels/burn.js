@@ -5,6 +5,7 @@
 // Windows también graba cada CD directamente (burn-dialog.js, con IMAPI2).
 // La vista previa grande muestra la lista y, al lado, los datos de lo elegido
 // (en el móvil los datos van debajo, con las opciones).
+import { narrow as mobile } from '../narrow.js';
 import { locale } from '../i18n.js';
 import { store, commit } from '../store.js';
 import { h, section, row, button, toggle, select, toast } from '../ui.js';
@@ -41,7 +42,6 @@ let opts = {};
 let playerEl = null;
 let logEl = null;
 let sideTab = 'data'; // derecha: 'data' (datos de lo elegido) o 'log' (registro)
-const mobile = window.matchMedia('(max-width: 820px)');
 
 const byId = () => new Map(S.songs.map((s) => [s.id, s]));
 const selected = () => S.songs.filter((s) => S.sel.has(s.id));
@@ -133,7 +133,7 @@ export async function addBurnFiles(list) {
   log('ok', `${songs.length} canci${songs.length === 1 ? 'ón leída' : 'ones leídas'}.`);
   for (const s of songs.filter((x) => x.error || x.duration == null)) log('warn', `${s.name}: no se puede leer su duración.`);
   const other = list.length - audios.length;
-  if (innerWidth <= 820) document.getElementById('ws-burn').scrollTo({ top: 0, behavior: 'smooth' }); // en el móvil, la lista está arriba
+  if (mobile.matches) document.getElementById('ws-burn').scrollTo({ top: 0, behavior: 'smooth' }); // en el móvil, la lista está arriba
   toast([
     `${songs.length} canci${songs.length === 1 ? 'ón añadida' : 'ones añadidas'}.`,
     audios.length - fresh.length ? `${audios.length - fresh.length} ya estaban.` : '',

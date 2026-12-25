@@ -2,6 +2,7 @@
 // todas) en grande, con filtros por ambiente y por color, buscador,
 // favoritos, vista previa grande al pasar el ratón (o al tocar en el móvil),
 // comparar con el actual y aplicar todo, sólo los colores o sólo las letras.
+import { narrow } from './narrow.js';
 import { tr } from './i18n.js';
 import { store, commit } from './store.js';
 import { h, toast } from './ui.js';
@@ -422,7 +423,7 @@ function build() {
   dlg = h('dialog', { class: 'sx-dlg', 'aria-label': 'Explorador de estilos' });
   dlg.addEventListener('close', () => { observer?.disconnect(); moreObs?.disconnect(); });
   dlg.addEventListener('keydown', onKey);
-  const search = h('input', { type: 'search', class: 'sx-search', placeholder: innerWidth < 820 ? 'Buscar: «neón», «jazz»…' : 'Buscar: «neón», «oscuro», «jazz», «Bebas»…', 'aria-label': 'Buscar estilos' });
+  const search = h('input', { type: 'search', class: 'sx-search', placeholder: narrow.matches ? 'Buscar: «neón», «jazz»…' : 'Buscar: «neón», «oscuro», «jazz», «Bebas»…', 'aria-label': 'Buscar estilos' });
   let t = 0;
   search.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { view.q = search.value; renderFilters(); renderGrid(); }, 120); });
   const scopeTpl = h('button', { type: 'button', class: 'seg-btn', role: 'radio' }, h('span', { text: 'Esta plantilla ' }), h('small', { text: '' }));

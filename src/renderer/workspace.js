@@ -2,6 +2,7 @@
 // Imprimir y Grabar) y las herramientas del raíl de «Diseñar». Aquí sólo está
 // qué se ve; el contenido de cada herramienta lo pinta tools.js. Cambiar de
 // espacio no toca el proyecto, la selección ni la parte que se estaba viendo.
+import { narrow } from './narrow.js';
 import { h } from './ui.js';
 import { icon } from './icons.js';
 import { t, onLangChange } from './i18n.js';
@@ -33,7 +34,6 @@ export const TOOLS = [
 ];
 
 const $ = (id) => document.getElementById(id);
-const narrow = window.matchMedia('(max-width: 820px)');
 export const isMobile = () => narrow.matches;
 
 let ws = 'design';

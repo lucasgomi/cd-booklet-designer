@@ -2607,4 +2607,6 @@ export default {
   'izquierda': 'esquerra',
   'arriba': 'dalt',
   'Carta (EE. UU.) ({0} × {1} mm)': 'Carta (EUA) ({0} × {1} mm)',
+  '{0}, favorita': '{0}, favorita',
+  'Acerca de y licencias': 'Quant a i llicències',
 };

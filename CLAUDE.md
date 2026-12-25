@@ -24,8 +24,9 @@ importantes:
      el diálogo de imprimir y el PNG por html-to-image.
 2. **La web tiene que ir bien en el móvil.**
    - Las reglas de pantalla estrecha están en los bloques
-     `@media (max-width: 820px)` de `styles/shell.css`, `styles/spaces.css`
-     y `app.css`.
+     `@media (max-width: 820px), (max-height: 500px) and (pointer: coarse)` de
+     `styles/shell.css`, `styles/spaces.css` y `app.css` (lo segundo es un móvil
+     tumbado). En JavaScript, la misma condición es `narrow` (`narrow.js`).
    - En el móvil la maqueta es otra:
      - Barra compacta arriba (deshacer y menú «⋯»; las acciones llevan
        `data-cmd`) y las partes del disco como fichas.
@@ -43,7 +44,8 @@ importantes:
    - Los elementos `.desk-only` y `.mobile-only` separan las dos maquetas.
    - Nada puede desbordar a lo ancho, los controles deben ser cómodos para
      el dedo y los arrastres usan eventos `pointer`.
-   - Pruébalo con Playwright en un móvil emulado (`devices['iPhone 13']`).
+   - Pruébalo con Playwright en un móvil emulado (`devices['iPhone 13']`), de
+     pie y tumbado (844 × 390).
 3. **Escritorio y web salen juntos.**
    - Una release se lanza con el workflow `build.yml` (workflow_dispatch
      sobre `main`, con el input `release`, por ejemplo `v1.8.0`). En una

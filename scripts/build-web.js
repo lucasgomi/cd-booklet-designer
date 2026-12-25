@@ -37,6 +37,8 @@ fs.writeFileSync(path.join(out, 'index.html'), appHtml);
 // Si el navegador tiene en caché la página de una versión anterior, sus
 // archivos ya no existen: se recarga una vez con la página nueva.
 fs.writeFileSync(path.join(out, 'boot.js'), `// Generado por scripts/build-web.js
+// Para saber qué letras se han usado (pwa.js): por defecto sólo se apuntan 250 archivos.
+if (performance.setResourceTimingBufferSize) performance.setResourceTimingBufferSize(3000);
 window.addEventListener('error', (e) => {
   const t = e.target;
   if (!t || !/^(SCRIPT|LINK)$/.test(t.tagName)) return;

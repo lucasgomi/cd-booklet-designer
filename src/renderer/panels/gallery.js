@@ -61,15 +61,17 @@ let filterCat = '';
 let filtersOpen = false;
 
 function card({ templateId, style, label, sub, active, onClick, title, fav = false, cat = '', words = '', swatches = null, isNew = false, side = '' }) {
-  const el = h('div', { class: `gallery-card${active ? ' active' : ''}`, role: 'button', tabindex: 0, title: title || label, 'data-search': searchText(`${label} ${title || ''} ${cat} ${words} ${words.split(' ').map((w) => tr(w)).join(' ')} ${tr(label)} ${tr(title || '')} ${tr(cat)}`) },
+  const el = h('div', { class: `gallery-card${active ? ' active' : ''}`, title: title || label, 'data-search': searchText(`${label} ${title || ''} ${cat} ${words} ${words.split(' ').map((w) => tr(w)).join(' ')} ${tr(label)} ${tr(title || '')} ${tr(cat)}`) },
+    // Un botón de verdad por encima de la tarjeta: con el teclado y para el lector de
+    // pantalla, el nombre y no el diseño entero, y sin un botón dentro de otro.
+    h('button', { type: 'button', class: 'card-hit', 'aria-label': label, 'aria-pressed': String(!!active) }),
     thumbBox(templateId, style, side),
     h('span', { class: 'gallery-label' }, h('b', { text: label }), sub ? h('small', { text: sub }) : null, swatches ? swatchStrip(swatches) : null));
   if (isNew) el.appendChild(h('span', { class: 'sx-new', text: 'Nuevo' }));
   el.addEventListener('click', (e) => { if (!e.target.closest('.fav-btn')) onClick(); });
-  el.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === el) { e.preventDefault(); onClick(); } });
   if (fav) {
     const on = favs.has(templateId);
-    const star = h('button', { type: 'button', class: `fav-btn${on ? ' on' : ''}`, title: on ? 'Quitar de favoritas' : 'Añadir a favoritas', 'aria-pressed': String(on) }, icon('heart', { size: 16 }));
+    const star = h('button', { type: 'button', class: `fav-btn${on ? ' on' : ''}`, title: on ? 'Quitar de favoritas' : 'Añadir a favoritas', 'aria-label': `${label}, favorita`, 'aria-pressed': String(on) }, icon('heart', { size: 16 }));
     star.addEventListener('click', () => {
       toggleFav(templateId);
       renderGalleryPanel(document.getElementById('tool-body'));

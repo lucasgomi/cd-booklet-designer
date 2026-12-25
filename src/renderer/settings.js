@@ -49,7 +49,7 @@ export function openSettings() {
     ];
   };
   const fill = () => dlg.replaceChildren(...build());
-  dlg = h('dialog', { class: 'settings-dlg' });
+  dlg = h('dialog', { class: 'settings-dlg', 'aria-label': 'Ajustes' });
   fill();
   dlg.addEventListener('close', () => dlg.remove());
   document.body.appendChild(dlg);

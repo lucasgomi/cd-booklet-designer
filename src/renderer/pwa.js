@@ -28,6 +28,16 @@ function showUpdate(worker) {
   bar.hidden = false;
 }
 
+/**
+ * En la primera visita las letras se piden antes de que el Service Worker esté al
+ * mando y no quedarían guardadas: se vuelven a pedir (salen de la caché del navegador)
+ * para que el diseño se vea igual sin conexión.
+ */
+async function keepFonts() {
+  const used = performance.getEntriesByType('resource').map((r) => r.name).filter((u) => /\.woff2?(\?|$)|\/\/fonts\.googleapis\.com|\/\/api\.fontshare\.com/.test(u));
+  for (const url of new Set(used)) await fetch(url).catch(() => {});
+}
+
 export async function initPwa() {
   if (!isWeb() || !('serviceWorker' in navigator) || !window.isSecureContext) return;
   // El Service Worker está en la raíz del sitio, dos carpetas por encima de este archivo.
@@ -37,9 +47,11 @@ export async function initPwa() {
   } catch {
     return;
   }
+  if (!reg) return; // algún navegador lo tiene desactivado y no da error
   navigator.serviceWorker.ready.then(() => { ready = true; });
   let reloading = false;
   const hadController = !!navigator.serviceWorker.controller;
+  if (!hadController) navigator.serviceWorker.addEventListener('controllerchange', () => { keepFonts(); setTimeout(keepFonts, 4000); }, { once: true }); // la segunda, por las que estaban a medias
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController || reloading) return;
     reloading = true;
