@@ -339,6 +339,18 @@ importantes:
   `objectFit: 'cover'` o fondo CSS `cover`), así que una plantilla nueva con foto
   sólo tiene que pintarla de una de esas dos formas y recortar el hueco
   (`overflow: hidden`). El editor es `src/renderer/panels/cropper.js`.
+- **Seguridad del escritorio**: todas las ventanas van con `sandbox`. La oculta de
+  exportación usa su propio puente (`preload-print.cjs`, dos métodos). Los canales se
+  registran con `handle()` de `main.js`, que sólo atiende a la página de la app en su
+  ventana; nunca `ipcMain.handle` suelto. Lo que llega se comprueba en `guards.js` y las
+  rutas, en `files.js` (`createGrants`: sólo las que ha elegido el usuario). Se escribe
+  siempre con `writeAtomic`. Las exportaciones pasan por `withRender`, que cierra la
+  ventana pase lo que pase. Tests en `test/main-files.test.js`.
+- **Abrir proyectos** (`src/shared/project-file.js`): `readProjectFile` limpia lo que
+  viene en el archivo, repara el que está cortado y dice qué falta. Nada de
+  `JSON.parse` + `normalizeState` a pelo. Si se adapta o repara, el original queda como
+  versión (`keepOriginal`). Un campo nuevo del proyecto que sea lista u objeto hay que
+  añadirlo a `cleanState`; una imagen nueva, a `assetIds`.
 - **Hoja de pegatinas**: la de 3 CD (`a4-3` en `disc-label.js`) está medida
   sobre una hoja real escaneada; `normalizeSheetConfig` corrige la que
   quedó guardada con las medidas antiguas. La configuración (`used`, `rotated`, `marks`…)
@@ -346,7 +358,8 @@ importantes:
   `toPage()` pasa de coordenadas de la hoja a la página cuando está girada
   180°.
 - **Guardado automático**: `src/renderer/autosave.js` guarda en IndexedDB
-  cada sesión con cambios y ofrece recuperarla al arrancar. Está desactivado
+  cada sesión con cambios (a los 1,5 s sin tocar, o cada 10 s si no se para) y ofrece
+  recuperarla al arrancar, salvo que siga abierta en otra pestaña. Está desactivado
   en la prueba automática.
 - **Licencias**: el código propio es MIT (`LICENSE`). `prepare-vendor.js` genera
   `THIRD-PARTY-NOTICES.md` (raíz) y `THIRD-PARTY-LICENSES.txt` y la

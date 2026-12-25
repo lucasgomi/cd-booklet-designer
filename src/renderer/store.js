@@ -1,5 +1,6 @@
 // Estado de la aplicación + historial para deshacer/rehacer.
 import { defaultState, normalizeState } from '../shared/model.js';
+import { assetIds } from '../shared/project-file.js';
 
 const HISTORY_LIMIT = 80;
 const COALESCE_MS = 900;
@@ -99,9 +100,14 @@ export function markDirty() {
   setDirty(true);
 }
 
-export function markSaved(filePath) {
+/** El estado de ahora, para saber luego si ha cambiado. */
+export const snapshot = () => current;
+
+/** `saved` es lo que se guardó: si se ha seguido editando mientras, aún quedan cambios. */
+export function markSaved(filePath, saved = current) {
   store.filePath = filePath;
-  setDirty(false);
+  setDirty(current !== saved);
+  emit({ title: true });
 }
 
 export function addAsset(id, dataUrl) {
@@ -110,6 +116,6 @@ export function addAsset(id, dataUrl) {
 
 /** Ids de imágenes en uso (para no guardar imágenes huérfanas). */
 export function usedAssets(state = store.state) {
-  const ids = new Set([state.images.background, state.images.cover, state.label?.image, ...state.images.stickers.map((s) => s.asset), ...(state.images.photos || []), ...(state.layers || []).map((l) => l.asset), ...(state.userFonts || []).map((f) => f.asset)].filter(Boolean));
+  const ids = new Set(assetIds(state));
   return Object.fromEntries(Object.entries(store.assets).filter(([id]) => ids.has(id)));
 }

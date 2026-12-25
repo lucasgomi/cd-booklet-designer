@@ -29,6 +29,7 @@ fs.copyFileSync(path.join(root, 'build', 'icon.png'), path.join(out, 'icon.png')
 // La raíz es la propia app (la dirección no cambia nunca), con sus archivos
 // apuntando a la carpeta de esta versión.
 const appHtml = fs.readFileSync(path.join(src, 'renderer', 'index.html'), 'utf8')
+  .replace("script-src 'self'", "script-src 'self' https://api.deezer.com") // Deezer, por JSONP: sólo en la web
   .replace(/(href|src)="\.\.\//g, `$1="${ver}/`)
   .replace(/(href|src)="\.\//g, `$1="${ver}/renderer/`)
   .replace('<meta charset="utf-8">', `<meta charset="utf-8">\n  <script src="boot.js"></script>\n  <link rel="manifest" href="manifest.webmanifest">\n  <link rel="apple-touch-icon" href="${ver}/renderer/brand/apple-touch-icon.png">\n  <meta name="apple-mobile-web-app-capable" content="yes">\n  <meta name="apple-mobile-web-app-title" content="Disc Studio">`);

@@ -141,7 +141,7 @@ async function drawVersions(host, p) {
     versions.length ? h('div', { class: 'home-versions' }, ...versions.map((v) => h('div', { class: 'home-version' },
       h('div', { class: 'home-vthumb' }, v.thumb ? h('img', { src: v.thumb, alt: '' }) : icon('disc', { size: 24 })),
       h('div', { class: 'home-meta' }, h('b', { text: new Date(v.at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) }),
-        h('small', { class: 'muted', text: v.saved ? 'Al guardar el archivo' : 'Copia automática' })),
+        h('small', { class: 'muted', text: v.original ? 'El archivo tal como venía' : v.saved ? 'Al guardar el archivo' : 'Copia automática' })),
       button('Restaurar', async () => { if ((await actions.restore(p, v)) !== false) actions.go('design'); }, { class: 'small' }))))
       : h('p', { class: 'muted', text: 'Todavía no hay versiones de este proyecto.' }));
   refreshWaves();

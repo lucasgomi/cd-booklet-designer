@@ -6,6 +6,7 @@ import { store, commit } from '../store.js';
 import { h, section, propSection, row, nameControls, textInput, textArea, toggle, select, colorInput, numberInput, opacityInput, button, toast, prompt } from '../ui.js';
 import { getTemplate } from '../../shared/templates/index.js';
 import { currentStyle } from '../../shared/model.js';
+import { cleanStyle } from '../../shared/project-file.js';
 import { loadCustomFonts, BUNDLED_FONTS, fontWeights, withCustomFont } from '../../shared/fonts.js';
 import { fontButton } from '../fontpicker.js';
 
@@ -104,7 +105,7 @@ export async function applyUserTemplate(t) {
   if (t.customFonts?.length) await loadCustomFonts(t.customFonts);
   commit((s) => {
     s.templateId = t.templateId;
-    s.styles[t.templateId] = { ...getTemplate(t.templateId).defaults, ...t.style };
+    s.styles[t.templateId] = { ...getTemplate(t.templateId).defaults, ...cleanStyle(t.templateId, t.style) };
     s.customFonts = [...new Set([...(s.customFonts || []), ...(t.customFonts || [])])];
   }, { rebuild: true });
   toast(`Aplicada «${t.name}».`, 'ok');

@@ -132,6 +132,13 @@ export async function saveNewProject(state, name) {
   await tx('projects', 'readwrite', (s) => s.put({ id, at: now, data, thumb: null, name, customName: true, path: null, tracks: 0, template: state.templateId, created: now }, id)).catch(() => {});
 }
 
+/** Guarda como versión el archivo tal como venía, antes de adaptarlo o repararlo. */
+export async function keepOriginal(id, data) {
+  const at = Date.now();
+  const key = `${id}:original-${at}`;
+  await tx('versions', 'readwrite', (s) => s.put({ key, project: id, at, data, thumb: null, saved: true, original: true }, key)).catch(() => {});
+}
+
 /** Al guardar el archivo se apunta una versión (aunque no hayan pasado 10 minutos). */
 export function versionOnSave() {
   clearTimeout(timer);

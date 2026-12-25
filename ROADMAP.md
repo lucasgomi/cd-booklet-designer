@@ -192,6 +192,10 @@ Qué había antes de empezar Disc Studio:
   real; **falta probarlo en un iPhone con papel**). La pegatina sin foto de portada
   estrena fondos redondos a juego con cada plantilla; antes enseñaba la hoja de la lista
   vacía, con recuadros y rótulos sueltos.
+  Escritorio: Electron 45, ventanas aisladas, comprobación de todo lo que pide la
+  interfaz y una sola ventana. Los proyectos se guardan de golpe (un corte no estropea el
+  archivo), los `.cdbook` cortados se reparan, los dañados se recuperan de la copia de
+  la app y el original de un proyecto adaptado queda en sus versiones.
 - **v3.3.0**: cómo se mete la hoja de pegatinas se ve con fotos de unas manos,
   paso a paso, con las pegatinas del proyecto encima. Cinco temas llevan ondas
   animadas en Inicio (en el móvil, en la barra). Interfaz del móvil rehecha, y las

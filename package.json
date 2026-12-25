@@ -138,8 +138,8 @@
     "@fontsource/yeseva-one": "^5.3.0",
     "@fontsource/young-serif": "^5.3.0",
     "@fontsource/zen-dots": "^5.3.0",
-    "electron": "^33.4.11",
-    "electron-builder": "^25.1.8",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.1",
     "html-to-image": "^1.11.11",
     "jsbarcode": "^3.12.3",
     "qrcode-generator": "^2.0.4",
@@ -161,6 +161,13 @@
       "THIRD-PARTY-NOTICES.md",
       "!src/**/*.map"
     ],
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true
+    },
     "asarUnpack": [
       "src/main/burn/**"
     ],
@@ -199,6 +206,9 @@
     "url": "https://github.com/lucasgomi/cd-booklet-designer.git"
   },
   "dependencies": {
-    "electron-updater": "^6.8.11"
+    "electron-updater": "^6.8.12"
+  },
+  "overrides": {
+    "semver@~7.7.3": "^7.8.6"
   }
 }

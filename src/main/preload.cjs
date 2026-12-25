@@ -60,8 +60,6 @@ contextBridge.exposeInMainWorld('api', {
   deleteTemplate: invoke('templates:delete'),
   exportTemplate: invoke('templates:export'),
   importTemplate: invoke('templates:import'),
-  printPayload: invoke('print:payload'),
-  printReady: invoke('print:ready'),
   smokeCapture: invoke('smoke:capture'),
   smokeDone: invoke('smoke:done'),
 });

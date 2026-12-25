@@ -6,6 +6,8 @@ import { getPref, onPrefChange } from './prefs.js';
 import { surface } from './surfaces.js';
 import { icon } from './icons.js';
 import { h } from '../shared/dom.js';
+import { toast } from './ui.js';
+import { backup } from './autosave.js';
 import { totalSeconds, formatTotal, CD_LIMIT_SECONDS } from '../shared/time.js';
 
 const $ = (id) => document.getElementById(id);
@@ -40,12 +42,20 @@ export function updateSaveState() {
   if (state) {
     state.classList.toggle('dirty', store.dirty);
     $('save-text').textContent = t(store.dirty ? 'save.unsaved' : 'save.saved');
-    state.title = t(store.dirty ? 'save.unsaved.title' : 'save.saved.title');
+    state.title = !store.dirty ? t('save.saved.title')
+      : backup.failed ? t('save.nobackup')
+        : backup.at ? t('save.backup.title', { time: new Date(backup.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) })
+          : t('save.unsaved.title');
   }
   if ($('sb-save')) $('sb-save').textContent = t(store.dirty ? 'save.unsaved' : 'save.saved');
 }
 
+let warned = false;
 export function initStatusbar(version) {
+  document.addEventListener('cdb-backup', () => {
+    updateSaveState();
+    if (backup.failed && !warned) { warned = true; toast(t('save.nobackup'), 'warn', 9000); }
+  });
   document.addEventListener('cdb-warnings', (e) => { warnings = e.detail; updateStatusbar(); });
   $('sb-warn')?.addEventListener('click', () => {
     const el = $('warnings');

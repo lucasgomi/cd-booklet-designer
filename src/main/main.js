@@ -1,6 +1,7 @@
 // Proceso principal: ventana, menús, diálogos de archivo y exportación.
-import { app, BrowserWindow, Menu, dialog, ipcMain, net, shell } from 'electron';
+import { app, BrowserWindow, Menu, dialog, ipcMain, net, session, shell } from 'electron';
 import fs from 'node:fs';
+import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { audioDuration } from './audio.js';
@@ -8,12 +9,16 @@ import { withDpi } from './png.js';
 import { jpegWithDpi } from '../shared/image-dpi.js';
 import { fetchPlaylist } from '../shared/playlist.js';
 import { createBurner } from './burn.js';
+import { createGrants, readLimited, writeAtomic } from './files.js';
+import { checkPayload, cueAudioPath, externalUrl, isAppPage } from './guards.js';
 import { isAllowedMbUrl, userAgent as mbUserAgent } from '../shared/musicbrainz.js';
 import { initUpdates, checkForUpdates, installUpdateNow, lastUpdateStatus } from './updater.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.resolve(here, '..');
 const PRELOAD = path.join(here, 'preload.cjs');
+const PRINT_PRELOAD = path.join(here, 'preload-print.cjs');
+const MAX_PROJECT = 400 * 1024 * 1024;
 const SMOKE_DIR = process.env.CDBOOK_SMOKE || null;
 const PANEL_MM = 120;
 const PNG_DPI = 300;
@@ -30,6 +35,39 @@ let dirty = false;
 let forceClose = false;
 const printJobs = new Map(); // webContents.id -> { payload, resolve }
 
+const grants = createGrants();
+
+// ------------------------------------------------------------- seguridad
+
+/** Atiende un canal sólo si lo pide la página de la app desde su ventana. */
+function handle(channel, fn, allowed = (e) => e.sender === mainWindow?.webContents) {
+  ipcMain.handle(channel, (e, ...args) => {
+    if (!allowed(e) || !e.senderFrame || e.senderFrame.parent || !isAppPage(e.senderFrame.url, SRC)) throw new Error('Petición no permitida.');
+    return fn(e, ...args);
+  });
+}
+const handleJob = (channel, fn) => handle(channel, fn, (e) => printJobs.has(e.sender.id));
+
+function openLink(raw) {
+  const url = externalUrl(raw);
+  if (url) shell.openExternal(url).catch(() => {});
+}
+
+// Ninguna ventana sale de la app: los enlaces van al navegador.
+app.on('web-contents-created', (_e, contents) => {
+  contents.on('will-navigate', (e) => e.preventDefault());
+  contents.on('will-redirect', (e) => e.preventDefault());
+  contents.on('will-attach-webview', (e) => e.preventDefault());
+  contents.setWindowOpenHandler(({ url }) => { openLink(url); return { action: 'deny' }; });
+});
+
+// Ni cámara, ni micrófono, ni ubicación: sólo copiar al portapapeles.
+function limitPermissions() {
+  const ok = (permission) => permission === 'clipboard-sanitized-write';
+  session.defaultSession.setPermissionRequestHandler((_wc, permission, done) => done(ok(permission)));
+  session.defaultSession.setPermissionCheckHandler((_wc, permission) => ok(permission));
+}
+
 const templatesDir = () => path.join(app.getPath('userData'), 'plantillas');
 
 // ---------------------------------------------------------------- ventana
@@ -44,7 +82,7 @@ function createWindow() {
     backgroundColor: '#171b1a',
     title: 'Disc Studio',
     icon: path.join(SRC, '..', 'build', 'icon.png'),
-    webPreferences: { preload: PRELOAD, contextIsolation: true, nodeIntegration: false, sandbox: false, backgroundThrottling: false },
+    webPreferences: { preload: PRELOAD, contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false },
   });
   mainWindow.loadFile(path.join(SRC, 'renderer', 'index.html'));
   if (SMOKE_DIR) logConsole(mainWindow, 'ui');
@@ -75,10 +113,15 @@ function createWindow() {
     if (choice === 0) mainWindow.webContents.send('menu', 'save-and-close');
     else if (choice === 1) { forceClose = true; mainWindow.close(); }
   });
-  // Abrir enlaces externos en el navegador.
-  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-    shell.openExternal(url);
-    return { action: 'deny' };
+  // Si la página se cae, se vuelve a abrir: al arrancar ofrece la copia automática.
+  mainWindow.webContents.on('render-process-gone', (_e, { reason }) => {
+    if (reason === 'clean-exit' || SMOKE_DIR || mainWindow.isDestroyed()) return;
+    dirty = false;
+    dialog.showMessageBoxSync(mainWindow, {
+      type: 'error', buttons: ['Volver a abrir'], title: 'Disc Studio',
+      message: 'La app ha tenido un fallo y hay que volver a abrirla. Te ofrecerá recuperar lo que no habías guardado.',
+    });
+    mainWindow.reload();
   });
   buildMenu();
 }
@@ -145,14 +188,14 @@ function buildMenu() {
 
 /** En modo prueba, muestra en la terminal los mensajes de la consola. */
 function logConsole(win, tag) {
-  win.webContents.on('console-message', (_e, _level, message, line, source) => {
-    console.log(`[${tag}] ${message} (${path.basename(source || '')}:${line})`);
+  win.webContents.on('console-message', (e) => {
+    console.log(`[${tag}] ${e.message} (${path.basename(e.sourceId || '')}:${e.lineNumber})`);
   });
   win.webContents.on('render-process-gone', (_e, d) => console.log(`[${tag}] proceso caído`, d));
 }
 
-function readTextAuto(file) {
-  const buf = fs.readFileSync(file);
+async function readTextAuto(file) {
+  const buf = await readLimited(file, 5 * 1024 * 1024);
   try {
     return new TextDecoder('utf-8', { fatal: true }).decode(buf);
   } catch {
@@ -165,73 +208,62 @@ function safeName(s) {
 }
 
 async function askSavePath(title, defaultName, filters) {
-  if (SMOKE_DIR) return path.join(SMOKE_DIR, defaultName);
+  if (SMOKE_DIR) return grants.add(path.join(SMOKE_DIR, defaultName));
   const res = await dialog.showSaveDialog(mainWindow, {
     title,
     defaultPath: path.join(app.getPath('documents'), defaultName),
     filters,
   });
-  return res.canceled ? null : res.filePath;
+  return res.canceled || !res.filePath ? null : grants.add(res.filePath);
 }
 
 // --------------------------------------------------------- exportaciones
 
-/** Abre una ventana oculta con la página de impresión y espera a que esté lista. */
-async function renderJob(payload, { offscreen = false, width = 1200, height = 900 } = {}) {
+/**
+ * Monta el encargo en una ventana oculta, espera a que esté listo y llama a `work(win)`.
+ * La ventana se cierra siempre: también si falla, si se cae o si tarda demasiado.
+ */
+async function withRender(payload, { offscreen = false, width = 1200, height = 900 }, work) {
   const win = new BrowserWindow({
     show: false,
     width,
     height,
     useContentSize: true,
     enableLargerThanScreen: true,
-    webPreferences: { preload: PRELOAD, contextIsolation: true, offscreen, sandbox: false, backgroundThrottling: false },
+    webPreferences: { preload: PRINT_PRELOAD, contextIsolation: true, nodeIntegration: false, sandbox: true, offscreen, backgroundThrottling: false },
   });
+  const id = win.webContents.id;
   if (SMOKE_DIR) logConsole(win, `export-${payload.mode}`);
-  const ready = new Promise((resolve, reject) => {
-    printJobs.set(win.webContents.id, { payload, resolve, reject });
-    setTimeout(() => reject(new Error('Tiempo de espera agotado al preparar la exportación')), 30000);
-  });
-  await win.loadFile(path.join(SRC, 'print', 'print.html'), { query: { mode: payload.mode } });
+  let timer;
   try {
-    await ready;
-  } finally {
-    printJobs.delete(win.webContents.id);
-  }
-  return win;
-}
-
-async function exportPdf(payload, filePath) {
-  const win = await renderJob({ ...payload, mode: payload.mode === 'tray' ? 'tray' : 'pdf' });
-  try {
-    const pdf = await win.webContents.printToPDF({
-      landscape: !payload.parts?.includes('pair'),
-      pageSize: 'A4',
-      printBackground: true,
-      preferCSSPageSize: true,
-      margins: { marginType: 'none' },
+    const failed = new Promise((_resolve, reject) => {
+      timer = setTimeout(() => reject(new Error('La exportación ha tardado demasiado. Prueba con menos resolución.')), 90000);
+      win.webContents.once('render-process-gone', () => reject(new Error('La exportación se ha quedado sin memoria. Prueba con menos resolución.')));
     });
-    fs.writeFileSync(filePath, pdf);
+    const ready = new Promise((resolve, reject) => { printJobs.set(id, { payload, resolve, reject }); });
+    const run = async () => {
+      await win.loadFile(path.join(SRC, 'print', 'print.html'), { query: { mode: payload.mode } });
+      await ready;
+      return work(win);
+    };
+    ready.catch(() => {}); // si falla antes la carga, no queda suelto
+    return await Promise.race([run(), failed]);
   } finally {
-    win.destroy();
+    clearTimeout(timer);
+    printJobs.delete(id);
+    if (!win.isDestroyed()) win.destroy();
   }
 }
 
-/** Hoja de pegatinas (o de prueba, según `mode`) en PDF a tamaño real, en vertical. */
-async function exportLabels(payload, filePath, mode) {
-  const win = await renderJob({ ...payload, mode });
-  try {
-    const pdf = await win.webContents.printToPDF({
-      landscape: false,
-      pageSize: 'A4',
-      printBackground: true,
-      preferCSSPageSize: true,
-      margins: { marginType: 'none' },
-    });
-    fs.writeFileSync(filePath, pdf);
-  } finally {
-    win.destroy();
-  }
+/** Páginas a tamaño real en PDF. */
+async function savePdf(payload, filePath, landscape = false) {
+  const pdf = await withRender(payload, {}, (win) => win.webContents.printToPDF({
+    landscape, pageSize: 'A4', printBackground: true, preferCSSPageSize: true, margins: { marginType: 'none' },
+  }));
+  await writeAtomic(filePath, pdf);
 }
+
+const exportPdf = (payload, filePath) => savePdf({ ...payload, mode: payload.mode === 'tray' ? 'tray' : 'pdf' }, filePath, !payload.parts?.includes('pair'));
 
 /** Captura la ventana oculta y la guarda como PNG o JPEG con su resolución. */
 async function captureTo(win, filePath, width, height, { dpi = PNG_DPI, format = 'png', quality = 92 } = {}) {
@@ -243,7 +275,7 @@ async function captureTo(win, filePath, width, height, { dpi = PNG_DPI, format =
   const data = format === 'jpg'
     ? Buffer.from(jpegWithDpi(image.toJPEG(Math.max(1, Math.min(100, quality))), dpi))
     : withDpi(image.toPNG(), dpi);
-  fs.writeFileSync(filePath, data);
+  await writeAtomic(filePath, data);
   return { width, height };
 }
 
@@ -251,95 +283,86 @@ async function captureTo(win, filePath, width, height, { dpi = PNG_DPI, format =
 async function exportLabelPng(payload, filePath) {
   const dpi = payload.dpi || PNG_DPI;
   const size = Math.round((payload.sheet?.diameter || 117) * (dpi / 25.4));
-  const win = await renderJob({ ...payload, mode: 'label-png', dpi }, { offscreen: true, width: size, height: size });
-  try {
-    return await captureTo(win, filePath, size, size, { ...payload, dpi });
-  } finally {
-    win.destroy();
-  }
+  return withRender({ ...payload, mode: 'label-png', dpi }, { offscreen: true, width: size, height: size },
+    (win) => captureTo(win, filePath, size, size, { ...payload, dpi }));
 }
 
 async function exportPng(payload, filePath) {
   const dpi = payload.dpi || PNG_DPI;
   const pages = Number(payload.state.booklet?.pages);
-  const widthMm = payload.state.booklet.enabled && [4, 8, 12, 16].includes(pages)
+  const widthMm = payload.state.booklet?.enabled && [4, 8, 12, 16].includes(pages)
     ? PANEL_MM * Math.max(1, payload.spread?.length || 1) // un pliego del librito de varias páginas
-    : payload.state.booklet.enabled ? PANEL_MM * 2 : PANEL_MM;
+    : payload.state.booklet?.enabled ? PANEL_MM * 2 : PANEL_MM;
   const width = Math.round(widthMm * (dpi / 25.4));
   const height = Math.round(PANEL_MM * (dpi / 25.4));
-  const win = await renderJob({ ...payload, mode: 'png', dpi }, { offscreen: true, width, height });
-  try {
-    return await captureTo(win, filePath, width, height, { ...payload, dpi });
-  } finally {
-    win.destroy();
-  }
-}
-
-/** Hoja de calibración: reglas, cuadrado y círculo a tamaño real en A4 vertical. */
-async function exportCalibration(filePath) {
-  const win = await renderJob({ mode: 'calibration' });
-  try {
-    const pdf = await win.webContents.printToPDF({ landscape: false, pageSize: 'A4', printBackground: true, preferCSSPageSize: true, margins: { marginType: 'none' } });
-    fs.writeFileSync(filePath, pdf);
-  } finally {
-    win.destroy();
-  }
+  return withRender({ ...payload, mode: 'png', dpi }, { offscreen: true, width, height },
+    (win) => captureTo(win, filePath, width, height, { ...payload, dpi }));
 }
 
 // ---------------------------------------------------------------- IPC
 
-ipcMain.handle('print:payload', (e) => printJobs.get(e.sender.id)?.payload ?? null);
-ipcMain.handle('print:ready', (e, error) => {
+handleJob('print:payload', (e) => printJobs.get(e.sender.id)?.payload ?? null);
+handleJob('print:ready', (e, error) => {
   const job = printJobs.get(e.sender.id);
   if (!job) return;
   if (error) job.reject(new Error(error)); else job.resolve();
 });
 
-ipcMain.handle('app:set-dirty', (_e, value) => { dirty = !!value; });
-ipcMain.handle('app:set-title', (_e, title) => mainWindow?.setTitle(title));
-ipcMain.handle('app:close-now', () => { forceClose = true; mainWindow?.close(); });
-ipcMain.handle('app:version', () => app.getVersion());
-ipcMain.handle('update:check', () => checkForUpdates(true));
-ipcMain.handle('update:status', () => lastUpdateStatus());
-ipcMain.handle('update:install', () => { forceClose = true; installUpdateNow(); });
-ipcMain.handle('shell:external', (_e, url) => {
-  if (/^https:\/\/github\.com\//.test(url)) shell.openExternal(url);
-});
-ipcMain.handle('app:smoke-dir', () => SMOKE_DIR);
+handle('app:set-dirty', (_e, value) => { dirty = !!value; });
+handle('app:set-title', (_e, title) => mainWindow?.setTitle(String(title).slice(0, 200)));
+handle('app:close-now', () => { forceClose = true; mainWindow?.close(); });
+handle('app:version', () => app.getVersion());
+handle('update:check', () => checkForUpdates(true));
+handle('update:status', () => lastUpdateStatus());
+handle('update:install', () => { forceClose = true; installUpdateNow(); });
+handle('shell:external', (_e, url) => openLink(url));
+handle('app:smoke-dir', () => SMOKE_DIR);
 // Para iterar rápido: CDBOOK_SMOKE_ONLY=vinyl,cassette npm run smoke
-ipcMain.handle('app:smoke-long', () => (SMOKE_DIR && process.env.CDBOOK_SMOKE_LONG ? Number(process.env.CDBOOK_SMOKE_LONG) : 0));
-ipcMain.handle('app:smoke-only', () => (SMOKE_DIR && process.env.CDBOOK_SMOKE_ONLY ? process.env.CDBOOK_SMOKE_ONLY.split(',') : null));
-ipcMain.handle('app:initial-file', () => {
-  const arg = process.argv.slice(1).find((a) => a.toLowerCase().endsWith('.cdbook') && fs.existsSync(a));
-  return arg ? { path: arg, data: fs.readFileSync(arg, 'utf8') } : null;
+handle('app:smoke-long', () => (SMOKE_DIR && process.env.CDBOOK_SMOKE_LONG ? Number(process.env.CDBOOK_SMOKE_LONG) : 0));
+handle('app:smoke-only', () => (SMOKE_DIR && process.env.CDBOOK_SMOKE_ONLY ? process.env.CDBOOK_SMOKE_ONLY.split(',') : null));
+
+/** El .cdbook con el que se ha abierto la app (doble clic en el archivo). */
+const projectArg = (argv, cwd = process.cwd()) => {
+  const arg = argv.slice(1).find((a) => a.toLowerCase().endsWith('.cdbook') && !a.startsWith('--'));
+  return arg ? path.resolve(cwd, arg) : null;
+};
+let pendingFile = projectArg(process.argv);
+async function readProject(file) {
+  const data = (await readLimited(file, MAX_PROJECT)).toString('utf8');
+  return { path: grants.add(file), data };
+}
+handle('app:initial-file', async () => {
+  const file = pendingFile;
+  pendingFile = null;
+  return file && fs.existsSync(file) ? readProject(file) : null;
 });
 
-ipcMain.handle('project:open', async () => {
+handle('project:open', async () => {
   const res = await dialog.showOpenDialog(mainWindow, {
     title: 'Abrir proyecto',
     filters: [{ name: 'Proyecto de librito', extensions: ['cdbook', 'json'] }],
     properties: ['openFile'],
   });
   if (res.canceled || !res.filePaths[0]) return null;
-  const file = res.filePaths[0];
-  return { path: file, data: fs.readFileSync(file, 'utf8') };
+  return readProject(res.filePaths[0]);
 });
 
-ipcMain.handle('project:save', async (_e, { path: current, data, suggestedName, saveAs }) => {
-  let file = current;
+handle('project:save', async (_e, { path: current, data, suggestedName, saveAs }) => {
+  if (typeof data !== 'string') throw new Error('Proyecto no válido.');
+  let file = await grants.canSaveProject(current) ? current : null;
   if (!file || saveAs) {
     file = await askSavePath('Guardar proyecto', `${safeName(suggestedName) || 'librito'}.cdbook`,
       [{ name: 'Proyecto de librito', extensions: ['cdbook'] }]);
     if (!file) return null;
   }
-  fs.writeFileSync(file, data, 'utf8');
+  await writeAtomic(file, data);
   return file;
 });
 
 // Listas públicas de Spotify, Deezer, Tidal y YouTube (desde aquí no hay
 // problema de CORS). Sólo se piden direcciones de esos servicios.
 const PLAYLIST_HOSTS = /^https:\/\/(open\.spotify\.com|api\.deezer\.com|(www\.)?deezer\.com|deezer\.page\.link|link\.deezer\.com|embed\.tidal\.com|www\.youtube\.com)\//;
-ipcMain.handle('playlist:fetch', async (_e, url) => {
+handle('playlist:fetch', async (_e, url) => {
   const get = async (u) => {
     if (!PLAYLIST_HOSTS.test(u)) throw new Error('Dirección no permitida.');
     const res = await fetch(u, {
@@ -393,7 +416,7 @@ function mbRequest(url, accept) {
     req.end();
   });
 }
-ipcMain.handle('mb:fetch', async (_e, url, as = 'json') => {
+handle('mb:fetch', async (_e, url, as = 'json') => {
   if (!isAllowedMbUrl(url)) return { ok: false, status: 0, error: 'Dirección no permitida.' };
   const res = await mbRequest(url, as === 'json' ? 'application/json' : 'image/*');
   if (res.status < 200 || res.status >= 300) return { ok: false, status: res.status };
@@ -402,14 +425,15 @@ ipcMain.handle('mb:fetch', async (_e, url, as = 'json') => {
   return { ok: true, status: res.status, data: `data:${mime};base64,${res.body.toString('base64')}` };
 });
 
-ipcMain.handle('file:save-text', async (_e, { data, suggestedName, filterName, extension }) => {
+handle('file:save-text', async (_e, { data, suggestedName, filterName, extension }) => {
+  if (!/^[a-z0-9]{1,8}$/i.test(extension)) throw new Error('Tipo de archivo no válido.');
   const file = await askSavePath('Guardar', `${safeName(suggestedName) || 'lista'}.${extension}`, [{ name: filterName || extension.toUpperCase(), extensions: [extension] }]);
   if (!file) return null;
-  fs.writeFileSync(file, data, 'utf8');
+  await writeAtomic(file, String(data));
   return file;
 });
 
-ipcMain.handle('cue:open', async () => {
+handle('cue:open', async () => {
   const res = await dialog.showOpenDialog(mainWindow, {
     title: 'Importar archivo .cue',
     filters: [{ name: 'Hoja CUE', extensions: ['cue'] }],
@@ -419,27 +443,29 @@ ipcMain.handle('cue:open', async () => {
   return readCue(res.filePaths[0]);
 });
 
-ipcMain.handle('cue:read', (_e, file) => (file && file.toLowerCase().endsWith('.cue') && fs.existsSync(file) ? readCue(file) : null));
+handle('cue:read', (_e, file) => (typeof file === 'string' && /\.cue$/i.test(file) && path.isAbsolute(file) && fs.existsSync(file) ? readCue(file) : null));
 
 /** Lee un .cue y la duración de los audios a los que apunta (para la última pista). */
-function readCue(file) {
-  const text = readTextAuto(file);
+async function readCue(file) {
+  const text = await readTextAuto(file);
   const durations = {};
   for (const m of text.matchAll(/^\s*FILE\s+"?(.+?)"?\s+\S+\s*$/gim)) {
     const name = m[1];
-    durations[name] = audioDuration(path.resolve(path.dirname(file), name));
+    const audio = cueAudioPath(file, name);
+    durations[name] = audio ? audioDuration(audio) : null;
   }
   return { path: file, text, durations };
 }
 
-ipcMain.handle('export:calibration', async () => {
+handle('export:calibration', async () => {
   const file = await askSavePath('Hoja de calibración', 'Disc Studio - hoja de calibración.pdf', [{ name: 'PDF', extensions: ['pdf'] }]);
   if (!file) return null;
-  await exportCalibration(file);
+  await savePdf({ mode: 'calibration' }, file);
   return { path: file };
 });
 
-ipcMain.handle('export:pdf', async (_e, payload) => {
+handle('export:pdf', async (_e, raw) => {
+  const payload = checkPayload(raw);
   const file = await askSavePath('Exportar PDF', `${safeName(payload.suggestedName) || 'librito'}.pdf`,
     [{ name: 'PDF', extensions: ['pdf'] }]);
   if (!file) return null;
@@ -447,7 +473,8 @@ ipcMain.handle('export:pdf', async (_e, payload) => {
   return { path: file };
 });
 
-ipcMain.handle('export:png', async (_e, payload) => {
+handle('export:png', async (_e, raw) => {
+  const payload = checkPayload(raw);
   const jpg = payload.format === 'jpg';
   const file = await askSavePath(jpg ? 'Exportar JPEG' : 'Exportar PNG', `${safeName(payload.suggestedName) || 'librito'}.${jpg ? 'jpg' : 'png'}`,
     [jpg ? { name: 'Imagen JPEG', extensions: ['jpg', 'jpeg'] } : { name: 'Imagen PNG', extensions: ['png'] }]);
@@ -456,23 +483,26 @@ ipcMain.handle('export:png', async (_e, payload) => {
   return { path: file, ...size };
 });
 
-ipcMain.handle('export:labels', async (_e, payload, { test = false, trial = null } = {}) => {
+handle('export:labels', async (_e, raw, { test = false, trial = null } = {}) => {
+  const payload = checkPayload(raw);
   const isTrial = Number.isInteger(trial);
   const name = isTrial ? `prueba-x-${trial + 1}` : test ? `hoja-de-prueba-pegatinas${payload.sheet?.rotated ? '-girada' : ''}` : `${safeName(payload.suggestedName) || 'disco'} - pegatina`;
   const file = await askSavePath(test || isTrial ? 'Hoja de prueba' : 'Exportar pegatinas', `${name}.pdf`, [{ name: 'PDF', extensions: ['pdf'] }]);
   if (!file) return null;
-  await exportLabels(isTrial ? { ...payload, trial } : payload, file, isTrial ? 'labels-x' : test ? 'labels-test' : 'labels');
+  await savePdf({ ...payload, ...(isTrial ? { trial } : {}), mode: isTrial ? 'labels-x' : test ? 'labels-test' : 'labels' }, file);
   return { path: file };
 });
 
-ipcMain.handle('export:tray', async (_e, payload) => {
+handle('export:tray', async (_e, raw) => {
+  const payload = checkPayload(raw);
   const file = await askSavePath('Exportar trasera', `${safeName(payload.suggestedName) || 'disco'} - trasera.pdf`, [{ name: 'PDF', extensions: ['pdf'] }]);
   if (!file) return null;
   await exportPdf({ ...payload, mode: 'tray' }, file);
   return { path: file };
 });
 
-ipcMain.handle('export:label-png', async (_e, payload) => {
+handle('export:label-png', async (_e, raw) => {
+  const payload = checkPayload(raw);
   const file = await askSavePath('Exportar pegatina', `${safeName(payload.suggestedName) || 'disco'} - pegatina.png`,
     [{ name: 'Imagen PNG', extensions: ['png'] }]);
   if (!file) return null;
@@ -483,7 +513,7 @@ ipcMain.handle('export:label-png', async (_e, payload) => {
 // ------------------------------------------------- grabar CD: carpeta de WAV
 
 let burnDir = null;
-ipcMain.handle('burn:pick-folder', async () => {
+handle('burn:pick-folder', async () => {
   if (SMOKE_DIR) {
     burnDir = path.join(SMOKE_DIR, 'grabar');
     fs.rmSync(burnDir, { recursive: true, force: true });
@@ -495,15 +525,16 @@ ipcMain.handle('burn:pick-folder', async () => {
   burnDir = r.filePaths[0];
   return { name: burnDir };
 });
-ipcMain.handle('burn:write', (_e, rel, bytes) => {
+handle('burn:write', async (_e, rel, bytes) => {
   if (!burnDir) throw new Error('No hay carpeta elegida');
   const root = path.resolve(burnDir);
   const file = path.resolve(root, String(rel));
   if (!file.startsWith(root + path.sep)) throw new Error('Ruta no válida');
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength));
+  if (!(bytes instanceof Uint8Array)) throw new Error('Datos no válidos');
+  await fsp.mkdir(path.dirname(file), { recursive: true });
+  await writeAtomic(file, Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength));
 });
-ipcMain.handle('burn:finish', () => {
+handle('burn:finish', () => {
   if (burnDir && !SMOKE_DIR) shell.openPath(burnDir);
   return { path: burnDir };
 });
@@ -514,75 +545,88 @@ const burner = createBurner({
   script: path.join(here, 'burn', 'imapi-burn.ps1').replace(`app.asar${path.sep}`, `app.asar.unpacked${path.sep}`),
   tmpRoot: path.join(app.getPath('temp'), 'Disc Studio'),
 });
-ipcMain.handle('burn:drives', () => burner.drives());
-ipcMain.handle('burn:prepare', () => burner.prepare());
-ipcMain.handle('burn:track', (_e, id, index, bytes, opts) => burner.writeTrack(String(id), index,
+handle('burn:drives', () => burner.drives());
+handle('burn:prepare', () => burner.prepare());
+handle('burn:track', (_e, id, index, bytes, opts) => burner.writeTrack(String(id), index,
   bytes instanceof Uint8Array ? Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength) : bytes, opts || {}));
-ipcMain.handle('burn:disc', (e, id, options) => burner.burn(String(id), options || {}, (m) => {
+handle('burn:disc', (e, id, options) => burner.burn(String(id), options || {}, (m) => {
   if (!e.sender.isDestroyed()) e.sender.send('burn:progress', m);
 }));
-ipcMain.handle('burn:cancel', (_e, id) => burner.cancel(String(id)));
-ipcMain.handle('burn:discard', (_e, id) => burner.discard(String(id)));
+handle('burn:cancel', (_e, id) => burner.cancel(String(id)));
+handle('burn:discard', (_e, id) => burner.discard(String(id)));
 app.on('will-quit', () => burner.cleanup());
 
 // Audios de prueba para la prueba automática.
-ipcMain.handle('app:smoke-fixtures', () => {
+handle('app:smoke-fixtures', () => {
   if (!SMOKE_DIR) return [];
   const dir = path.join(here, '..', '..', 'test', 'fixtures');
   return fs.readdirSync(dir).map((name) => ({ name, data: new Uint8Array(fs.readFileSync(path.join(dir, name))) }));
 });
 
-ipcMain.handle('shell:show', (_e, file) => shell.showItemInFolder(file));
-ipcMain.handle('shell:open', (_e, file) => shell.openPath(file));
+handle('shell:show', (_e, file) => { if (grants.has(file)) shell.showItemInFolder(path.resolve(file)); });
+handle('shell:open', (_e, file) => (grants.has(file) && /\.pdf$/i.test(file) ? shell.openPath(path.resolve(file)) : 'Archivo no permitido.'));
 
 // Plantillas propias: un JSON por plantilla en la carpeta de datos del usuario.
-ipcMain.handle('templates:list', () => {
+const MAX_TEMPLATE = 60 * 1024 * 1024;
+const readTemplate = async (file) => {
+  const tpl = JSON.parse((await readLimited(file, MAX_TEMPLATE)).toString('utf8'));
+  if (!tpl || typeof tpl !== 'object' || Array.isArray(tpl)) throw new Error('No es una plantilla.');
+  return tpl;
+};
+handle('templates:list', async () => {
   const dir = templatesDir();
-  if (!fs.existsSync(dir)) return [];
-  return fs.readdirSync(dir).filter((f) => f.endsWith('.json')).map((f) => {
-    try {
-      return { file: f, ...JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) };
-    } catch {
-      return null;
-    }
-  }).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name));
+  const names = await fsp.readdir(dir).catch(() => []);
+  const list = await Promise.all(names.filter((f) => f.endsWith('.json')).map((f) => readTemplate(path.join(dir, f)).then((t) => ({ ...t, file: f }), () => null)));
+  return list.filter((t) => t?.name).sort((a, b) => String(a.name).localeCompare(String(b.name)));
 });
 
-ipcMain.handle('templates:save', (_e, tpl) => {
-  const dir = templatesDir();
-  fs.mkdirSync(dir, { recursive: true });
+handle('templates:save', async (_e, tpl) => {
   const file = `${safeName(tpl.name) || 'plantilla'}.json`;
-  fs.writeFileSync(path.join(dir, file), JSON.stringify(tpl, null, 2), 'utf8');
+  await fsp.mkdir(templatesDir(), { recursive: true });
+  await writeAtomic(path.join(templatesDir(), file), JSON.stringify(tpl, null, 2));
   return file;
 });
 
-ipcMain.handle('templates:delete', (_e, file) => {
-  const target = path.join(templatesDir(), path.basename(file));
-  if (fs.existsSync(target)) fs.unlinkSync(target);
+handle('templates:delete', async (_e, file) => {
+  const name = path.basename(String(file));
+  if (name.endsWith('.json')) await fsp.rm(path.join(templatesDir(), name), { force: true });
 });
 
-ipcMain.handle('templates:export', async (_e, tpl) => {
+handle('templates:export', async (_e, tpl) => {
   const file = await askSavePath('Exportar plantilla', `${safeName(tpl.name) || 'plantilla'}.cdtemplate`,
     [{ name: 'Plantilla de librito', extensions: ['cdtemplate'] }]);
   if (!file) return null;
-  fs.writeFileSync(file, JSON.stringify(tpl, null, 2), 'utf8');
+  await writeAtomic(file, JSON.stringify(tpl, null, 2));
   return file;
 });
 
-ipcMain.handle('templates:import', async () => {
+handle('templates:import', async () => {
   const res = await dialog.showOpenDialog(mainWindow, {
     title: 'Importar plantilla',
     filters: [{ name: 'Plantilla de librito', extensions: ['cdtemplate', 'json'] }],
     properties: ['openFile'],
   });
   if (res.canceled || !res.filePaths[0]) return null;
-  return JSON.parse(fs.readFileSync(res.filePaths[0], 'utf8'));
+  return readTemplate(res.filePaths[0]);
 });
 
 // ---------------------------------------------------------------- arranque
 
-app.whenReady().then(() => {
+// Una sola ventana: abrir otro proyecto con doble clic lo lleva a la que ya hay, y
+// dos copias no se pisan los datos. La prueba automática tiene su propio perfil.
+const first = !!SMOKE_DIR || app.requestSingleInstanceLock();
+if (!first) app.quit();
+app.on('second-instance', (_e, argv, cwd) => {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  if (mainWindow.isMinimized()) mainWindow.restore();
+  mainWindow.focus();
+  pendingFile = projectArg(argv, cwd);
+  if (pendingFile) send('open-initial');
+});
+
+if (first) app.whenReady().then(() => {
   if (SMOKE_DIR) console.log('[main] listo');
+  limitPermissions();
   createWindow();
   initUpdates((status) => mainWindow?.webContents.send('update', status));
   app.on('activate', () => {
@@ -599,14 +643,14 @@ app.on('window-all-closed', () => {
 
 // Prueba automática (npm run smoke): la interfaz se maneja sola y al
 // terminar pide capturas de la ventana.
-ipcMain.handle('smoke:capture', async (_e, name) => {
+handle('smoke:capture', async (_e, name) => {
   if (!SMOKE_DIR) return null;
   const img = await mainWindow.webContents.capturePage();
   const file = path.join(SMOKE_DIR, `${name}.png`);
   fs.writeFileSync(file, img.toPNG());
   return file;
 });
-ipcMain.handle('smoke:done', (_e, report) => {
+handle('smoke:done', (_e, report) => {
   if (!SMOKE_DIR) return;
   fs.writeFileSync(path.join(SMOKE_DIR, 'report.json'), JSON.stringify(report, null, 2));
   forceClose = true;

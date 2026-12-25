@@ -1,9 +1,10 @@
 // Punto de entrada de la interfaz: une estado, paneles, vista previa y menús.
-import { store, subscribe, commit, undo, redo, loadProject, markSaved, markDirty, usedAssets } from './store.js';
+import { store, subscribe, commit, undo, redo, loadProject, markSaved, markDirty, usedAssets, snapshot } from './store.js';
 import { startAutosave, pendingRecoveries, forget } from './autosave.js';
-import { startLibrary, versionOnSave, listProjects } from './library.js';
+import { startLibrary, versionOnSave, listProjects, keepOriginal } from './library.js';
 import { renderHome, initHome } from './spaces/home.js';
-import { defaultState, normalizeState, FILE_FORMAT, FILE_VERSION } from '../shared/model.js';
+import { defaultState, FILE_FORMAT, FILE_VERSION } from '../shared/model.js';
+import { readProjectFile } from '../shared/project-file.js';
 import { loadCustomFonts } from '../shared/fonts.js';
 import { applyUserFonts } from '../shared/user-fonts.js';
 import { updateTracksSummary, setupPasteDialog, importCueResult, importAudioFiles } from './panels/tracks.js';
@@ -187,22 +188,43 @@ function suggestedName() {
   return [d.artist, d.title, d.discNumber && `n${d.discNumber}`].filter(Boolean).join(' - ') || 'librito';
 }
 
+const BAD_FILE = {
+  empty: 'El archivo está vacío.',
+  damaged: 'El archivo está dañado y no se puede abrir.',
+  other: 'El archivo no es un proyecto de Disc Studio.',
+};
+
+/** Lo que hay que saber del proyecto que se acaba de abrir, en una frase; '' si nada. */
+function fileNotes(file) {
+  if (file.repaired) return `El archivo estaba cortado. Se ha recuperado lo que quedaba entero${file.missing ? '; faltan imágenes' : ''}: revísalo y guárdalo con otro nombre.`;
+  if (file.newer) return 'Este proyecto es de una versión más nueva de Disc Studio: puede faltar algo. Actualiza la app antes de guardarlo.';
+  if (file.unknownTemplate) return 'Su plantilla no está en esta versión: se ha puesto otra. El original queda en sus versiones, en Inicio.';
+  if (file.missing) return file.missing === 1 ? 'Falta una imagen o tipografía que no venía en el archivo.' : `Faltan ${file.missing} imágenes o tipografías que no venían en el archivo.`;
+  return '';
+}
+
 async function openFromData(data, path) {
-  let parsed;
-  try {
-    parsed = JSON.parse(data);
-  } catch {
-    toast('El archivo no es un proyecto válido.', 'bad');
-    return false;
-  }
-  if (parsed.format !== FILE_FORMAT || !parsed.state) { toast('El archivo no es un proyecto de Disc Studio.', 'bad'); return false; }
-  const state = normalizeState(parsed.state);
-  await loadCustomFonts(state.customFonts);
-  setSelectedSticker(null);
+  const file = readProjectFile(data);
   // Si ya estaba en los recientes, sigue siendo el mismo proyecto (con sus versiones).
   const known = (await listProjects()).find((p) => p.path && p.path === path);
-  loadProject(state, parsed.assets || {}, path, known?.id);
-  toast(`Abierto ${path.split(/[\\/]/).pop()}`, 'ok');
+  if (!file.ok) {
+    if (file.reason !== 'other' && known && confirm(`${BAD_FILE[file.reason]} La app guarda una copia suya del ${new Date(known.at).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' })}. ¿Abrirla?`)) {
+      const ok = await openStored(known);
+      if (ok) markDirty(); // el archivo sigue mal hasta que se guarde encima
+      return ok;
+    }
+    toast(BAD_FILE[file.reason], 'bad', 7000);
+    return false;
+  }
+  await loadCustomFonts(file.state.customFonts);
+  setSelectedSticker(null);
+  selectLayer(null);
+  // Uno cortado se abre sin su ruta: «Guardar» no pisa el original.
+  loadProject(file.state, file.assets, file.repaired ? null : path, known?.id);
+  if (file.repaired || file.migrated || file.newer || file.unknownTemplate) keepOriginal(store.projectId, data);
+  if (file.repaired) markDirty();
+  const notes = fileNotes(file);
+  toast(notes || `Abierto ${path.split(/[\\/]/).pop()}`, notes ? 'warn' : 'ok', notes ? 12000 : undefined);
   return true;
 }
 
@@ -216,12 +238,12 @@ async function openPicked(res) {
 /** Abre un proyecto de los recientes, o una versión anterior suya. */
 async function openStored(entry, version = null) {
   try {
-    const parsed = JSON.parse((version || entry).data);
-    const state = normalizeState(parsed.state);
+    const { ok, state, assets } = readProjectFile((version || entry).data);
+    if (!ok) throw new Error('dañado');
     await loadCustomFonts(state.customFonts);
     setSelectedSticker(null);
     selectLayer(null);
-    loadProject(state, parsed.assets || {}, entry.path || null, entry.id);
+    loadProject(state, assets, entry.path || null, entry.id);
     if (version || !entry.path) markDirty();
     toast(version ? 'Versión restaurada. Guárdala para quedarte con ella.' : `Abierto «${entry.name}»`, 'ok', 5000);
     return true;
@@ -263,8 +285,17 @@ function confirmDiscard() {
   return !store.dirty || confirm('Hay cambios sin guardar. ¿Descartarlos?');
 }
 
-async function save(saveAs = false) {
+let saving = null;
+/** Guarda; si ya se está guardando, espera a que acabe (Ctrl+S dos veces seguidas). */
+function save(saveAs = false) {
+  saving = (saving || Promise.resolve()).then(() => saveFile(saveAs)).finally(() => { saving = null; });
+  return saving;
+}
+
+async function saveFile(saveAs) {
   let path;
+  const saved = snapshot();
+  const id = store.projectId;
   try {
     path = await window.api.saveProject({ id: store.projectId, path: store.filePath, data: serialize(), suggestedName: suggestedName(), saveAs });
   } catch (err) {
@@ -272,8 +303,10 @@ async function save(saveAs = false) {
     return false;
   }
   if (!path) return false;
-  markSaved(path);
+  if (id !== store.projectId) return true; // mientras se ha abierto otro
+  markSaved(path, saved);
   versionOnSave();
+  navigator.storage?.persist?.().catch(() => {}); // que el navegador no borre las copias por falta de sitio
   toast('Proyecto guardado.', 'ok');
   return true;
 }
@@ -376,6 +409,11 @@ const commands = {
   open: async () => {
     if (!confirmDiscard()) return;
     const res = await window.api.openProject();
+    if (res && await openPicked(res)) setWorkspace('design');
+  },
+  // Doble clic en otro .cdbook con la app ya abierta (sólo escritorio).
+  'open-initial': async () => {
+    const res = confirmDiscard() && await window.api.initialFile();
     if (res && await openPicked(res)) setWorkspace('design');
   },
   save: () => save(false),
@@ -540,11 +578,11 @@ window.api.onUpdate(renderUpdate);
 async function recoverWork(rec) {
   if (store.dirty && !confirm('Hay cambios sin guardar en el proyecto abierto. ¿Sustituirlos por el trabajo recuperado?')) return false;
   try {
-    const parsed = JSON.parse(rec.data);
-    const state = normalizeState(parsed.state);
+    const { ok, state, assets } = readProjectFile(rec.data);
+    if (!ok) throw new Error('dañada');
     await loadCustomFonts(state.customFonts);
     setSelectedSticker(null);
-    loadProject(state, parsed.assets || {}, rec.path || null);
+    loadProject(state, assets, rec.path || null);
     markDirty();
     await forget(rec.session);
     document.querySelector('.recover-bar')?.remove();
@@ -591,10 +629,8 @@ async function start() {
   window.api.appVersion().then((v) => { document.querySelector('.brand').title = `Disc Studio ${v}`; initStatusbar(v); });
   initPwa();
   await refreshUserTemplates().catch(() => {});
-  const initial = await window.api.initialFile();
-  if (initial) {
-    await openFromData(initial.data, initial.path);
-  } else {
+  const initial = await window.api.initialFile().catch(() => { toast('No se pudo abrir ese proyecto.', 'bad'); return null; });
+  if (!initial || !(await openFromData(initial.data, initial.path))) {
     // Primer arranque: el ejemplo de las muestras, para ver la app en marcha.
     const ex = exampleProject();
     loadProject(ex.state, ex.assets);
