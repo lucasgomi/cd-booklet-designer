@@ -3,7 +3,8 @@
 // probarlo: el PCM de cada pista, el protocolo de líneas JSON con el script
 // de PowerShell, los argumentos y el trabajo que se le pasa, y los textos.
 
-import { pcm16le, CD_RATE } from './audio-cd.js';
+import { CD_RATE } from './audio-cd.js';
+import { toCdPcm } from './audio/dsp.js';
 
 /** Un sector de CD de audio: 588 muestras estéreo de 16 bits. */
 export const SECTOR = 2352;
@@ -37,8 +38,7 @@ export function padToSector(pcm, minSectors = MIN_TRACK_SECTORS) {
  * sin cabecera) a partir de los canales en Float32Array, rellenado a sector.
  */
 export function cdTrackPcm(channels) {
-  const [l, r = l] = channels;
-  return padToSector(pcm16le([l, r]));
+  return padToSector(toCdPcm(channels));
 }
 
 /** Sectores que ocupa un disco con estas pistas (cada una con su pausa de 2 s). */

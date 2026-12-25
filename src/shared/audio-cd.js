@@ -1,6 +1,8 @@
 // CD de audio: reparto de canciones entre discos, WAV de CD (44,1 kHz,
 // 16 bits, estéreo) y la lista .m3u8 para el programa de grabación.
 
+import { toCdPcm } from './audio/dsp.js';
+
 export const CD_RATE = 44100;
 export const CD_LIMITS = [{ min: 80, label: 'CD de 80 min (700 MB)' }, { min: 74, label: 'CD de 74 min (650 MB)' }];
 
@@ -64,30 +66,14 @@ function id3Chunk(tags) {
 }
 
 /**
- * Muestras de 16 bits intercaladas (L R L R…) y en little-endian, sin
- * cabecera: lo que va dentro del WAV y lo que se graba en el CD.
- */
-export function pcm16le(channels) {
-  const n = channels[0].length;
-  const ch = channels.length;
-  const pcm = new Uint8Array(n * ch * 2);
-  const v = new DataView(pcm.buffer);
-  for (let i = 0; i < n; i += 1) {
-    for (let c = 0; c < ch; c += 1) {
-      const s = Math.max(-1, Math.min(1, channels[c][i]));
-      v.setInt16((i * ch + c) * 2, s < 0 ? Math.round(s * 32768) : Math.round(s * 32767), true);
-    }
-  }
-  return pcm;
-}
-
-/**
  * WAV PCM de 16 bits a partir de los canales (Float32Array, de -1 a 1), con
  * las etiquetas dentro (título, artista, álbum, año, pista y género).
  */
-export function encodeWav(channels, rate = CD_RATE, tags = {}) {
-  const ch = channels.length;
-  const pcm = pcm16le(channels);
+export function encodeWav(channels, rate = CD_RATE, tags = {}) { return wavFromPcm(toCdPcm(channels), rate, tags); }
+
+/** Lo mismo con las muestras ya en 16 bits estéreo (las que se graban en el CD). */
+export function wavFromPcm(pcm, rate = CD_RATE, tags = {}) {
+  const ch = 2;
   const fmt = new Uint8Array(16);
   const v = new DataView(fmt.buffer);
   v.setUint16(0, 1, true); v.setUint16(2, ch, true); v.setUint32(4, rate, true); v.setUint32(8, rate * ch * 2, true); v.setUint16(12, ch * 2, true); v.setUint16(14, 16, true);

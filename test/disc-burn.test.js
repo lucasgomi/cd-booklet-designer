@@ -11,7 +11,8 @@ import {
   SECTOR, MIN_TRACK_SECTORS, PREGAP_SECTORS, paddedLength, padToSector, cdTrackPcm, discSectors, createLineParser,
   powershellArgs, makeBurnJob, checkDriveId, burnErrorText, driveLabel, sectorsToSeconds, speedToSectors,
 } from '../src/shared/disc-burn.js';
-import { encodeWav, pcm16le } from '../src/shared/audio-cd.js';
+import { encodeWav } from '../src/shared/audio-cd.js';
+import { toCdPcm as pcm16le } from '../src/shared/audio/dsp.js';
 import { createBurner } from '../src/main/burn.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
