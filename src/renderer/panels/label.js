@@ -255,9 +255,10 @@ export function labelBackgroundSection() {
   const photo = kind === 'cover' || kind === 'image';
   return section('Fondo',
     row('Tipo', select(kind, [
-      { value: 'cover', label: hasCover ? 'La portada' : 'La portada (aún no hay: se usa la plantilla)' },
+      { value: 'cover', label: hasCover ? 'La portada' : 'La portada (sin foto: a juego con la plantilla)' },
+      { value: 'design', label: 'A juego con la plantilla' },
       { value: 'image', label: 'Una imagen tuya' },
-      { value: 'template', label: 'El estilo de la plantilla actual' },
+      { value: 'template', label: 'La hoja de la lista, sin canciones' },
       { value: 'color', label: 'Color liso' },
       { value: 'gradient', label: 'Degradado' },
       { value: 'cdr', label: 'CD-R plateado' },

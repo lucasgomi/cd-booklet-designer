@@ -187,6 +187,11 @@ Qué había antes de empezar Disc Studio:
 
 ## Registro
 
+- **Sin publicar**: en el iPhone y el iPad se imprime con el PDF exacto desde el menú del
+  sistema, porque Safari pone sus márgenes y corta las pegatinas (visto en una captura
+  real; **falta probarlo en un iPhone con papel**). La pegatina sin foto de portada
+  estrena fondos redondos a juego con cada plantilla; antes enseñaba la hoja de la lista
+  vacía, con recuadros y rótulos sueltos.
 - **v3.3.0**: cómo se mete la hoja de pegatinas se ve con fotos de unas manos,
   paso a paso, con las pegatinas del proyecto encima. Cinco temas llevan ondas
   animadas en Inicio (en el móvil, en la barra). Interfaz del móvil rehecha, y las

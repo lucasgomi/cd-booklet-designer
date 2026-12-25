@@ -52,15 +52,22 @@ el otro borde, la app gira la página.
 
 ## El papel, en cada navegador
 
-Al imprimir una página web, WebKit (Safari y todos los navegadores del iPhone) no
+En el **iPhone y el iPad** la web no imprime: pasa el PDF exacto al menú del sistema.
+En una captura real de Safari (iPhone, A4) los márgenes son de unos 14 mm arriba y a los
+lados y 18 abajo, con la dirección de la web y la fecha impresas: una pegatina llega a
+5,5 mm del borde y sale cortada. Además, `height: 100%` no es el alto de la hoja, y lo
+centrado sube 1 cm. **Falta comprobar en un iPhone** que desde ese menú sale a tamaño real
+(la hoja de calibración lo dice con una regla).
+
+En el **Mac**, al imprimir una página web, WebKit no
 respeta el tamaño de `@page` y pinta cada píxel a 0,8 pt en vez de a 0,75: un
 cuadrado de 120 mm sale de 128 y, si algo es más ancho que la zona imprimible, lo
 encoge todo. Con hojas de 297 mm de alto añade además una en blanco. Por eso ahí
 (`webkitPrint` en `src/web/api.js`) cada hoja va en una caja del tamaño que diga el
-navegador, centrada y reducida justo lo que él amplía. Medido con WebKitGTK: con
-márgenes de 0, 6 y 13 mm sale una sola hoja y 120 mm miden 120. El centro es el de la
-zona imprimible: si los márgenes de arriba y abajo no son iguales, se corrige una vez
-en «Ajuste fino». En los demás navegadores se imprime la página, con medio milímetro
+navegador y reducida justo lo que él amplía. Se centra a lo ancho y se cuelga de arriba,
+dando por hecho que el margen de arriba es como los de los lados. Medido con WebKitGTK:
+con márgenes de 0 y de 14/14,5/18 mm sale una sola hoja, 120 mm miden 120 y se mueve
+menos de 1 mm. En los demás navegadores se imprime la página, con medio milímetro
 menos de alto para que el redondeo no eche otra hoja.
 
 ## Todas las combinaciones

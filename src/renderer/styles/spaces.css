@@ -265,7 +265,11 @@ dialog.sticker-assistant[open] { display: grid; grid-template: auto minmax(0, 1f
 /* Sobre una foto, la tinta deja ver las sombras del papel. */
 .feed-photo > .design-over, .mo-frames > .design-over { mix-blend-mode: multiply; }
 .piece-thumb { display: block; position: relative; overflow: hidden; flex: none; background: #fff; }
-/* Hojas que se imprimen desde la propia página en Safari y el iPhone (web/api.js). */
+/* Imprimir desde el iPhone (web/share-print.js). */
+dialog.share-dlg { width: min(400px, 92vw); }
+.share-row { display: flex; align-items: center; justify-content: space-between; padding: var(--s3) var(--s4); margin: var(--s3) 0; border: 1px dashed var(--line-2); border-radius: var(--r-md); font-size: var(--fs-lg); }
+dialog.share-dlg .pl-status { margin: var(--s3) 0 0; }
+/* Hojas que se imprimen desde la propia página en Safari del Mac (web/api.js). */
 .webkit-print { position: fixed; left: -30000px; top: 0; background: #fff; }
 @media print {
   @page { margin: 0; }
@@ -274,7 +278,7 @@ dialog.sticker-assistant[open] { display: grid; grid-template: auto minmax(0, 1f
   .webkit-print { position: static; height: 100%; }
   .webkit-page { position: relative; width: 100%; height: calc(100% - 2px); overflow: hidden; break-after: page; }
   .webkit-page:last-child { break-after: auto; }
-  .webkit-page img { position: absolute; left: 50%; top: 50%; max-width: none; }
+  .webkit-page img { position: absolute; left: 50%; max-width: none; }
 }
 
 /* ------------------------------------------------------------- Grabar */

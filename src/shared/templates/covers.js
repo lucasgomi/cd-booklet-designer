@@ -8,12 +8,12 @@ import { contrastRatio, ensureContrast } from '../palette.js';
 import { seeded, hashSeed } from './common.js';
 import { palette, svgUrl, layer, grain, genericCover, coverTitle, coverSize } from './kit.js';
 
-const abs = (style, ...kids) => h('div', { style: { position: 'absolute', ...style } }, ...kids);
-const svg = (body, style = {}) => abs({ inset: 0, background: `${svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">${body}</svg>`)} 0 0 / 100% 100%`, ...style });
+export const abs = (style, ...kids) => h('div', { style: { position: 'absolute', ...style } }, ...kids);
+export const svg = (body, style = {}) => abs({ inset: 0, background: `${svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">${body}</svg>`)} 0 0 / 100% 100%`, ...style });
 const n = (v) => Number(v.toFixed(2));
 /** El primer color que se lea encima de `on`. */
 const over = (on, ...colors) => colors.find((c) => contrastRatio(c, on) >= 3) || ensureContrast(colors[0], on, 4);
-const mix = (a, b, k) => {
+export const mix = (a, b, k) => {
   const v = (x) => [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16));
   const [p, q] = [v(a), v(b)];
   return `#${p.map((c, i) => Math.round(c + (q[i] - c) * k).toString(16).padStart(2, '0')).join('')}`;
@@ -33,7 +33,7 @@ function vivid(s, fallback) {
 }
 
 /** Lo que necesita cualquier diseño: colores con contraste, letras, textos y fotos. */
-function data(ctx) {
+export function coverData(ctx) {
   const { style: s, values, state, asset, tracks = [] } = ctx;
   const { bg, ink: rawInk, accent: named } = palette(s);
   const ink = over(bg, rawInk);
@@ -55,7 +55,7 @@ const small = (d, value, style = {}, size = 9) => (value
   ? coverTitle(value.toUpperCase(), [d.small, 600, size], { color: d.accentText, letterSpacing: '0.2em', lineHeight: 1.3, textWrap: 'balance', ...style }, 2, 12) : null);
 
 /** Foto que llena su caja; sin foto, una composición de color. */
-function picture(d, style, i = 0) {
+export function picture(d, style, i = 0) {
   const url = i ? d.photos[i % d.photos.length] : d.photo;
   if (url) return abs({ overflow: 'hidden', ...style }, h('img', { src: url, style: { width: '100%', height: '100%', objectFit: 'cover', display: 'block' } }));
   const r = seeded(d.seed + i * 31);
@@ -64,7 +64,7 @@ function picture(d, style, i = 0) {
 }
 
 const column = (style, ...kids) => abs({ display: 'flex', flexDirection: 'column', ...style }, ...kids);
-const page = (background, ...kids) => layer({ background, overflow: 'hidden' }, ...kids);
+export const page = (background, ...kids) => layer({ background, overflow: 'hidden' }, ...kids);
 
 // ------------------------------------------------------------------ con foto
 
@@ -272,8 +272,8 @@ const designOf = (id) => COVER_DESIGNS.find((c) => c.id === id);
 export function drawCover(tpl, ctx) {
   const chosen = ctx.state.booklet.coverDesign || '';
   const own = designOf(chosen);
-  if (own) return own.draw(data(ctx));
+  if (own) return own.draw(coverData(ctx));
   if (tpl.renderCover) return tpl.renderCover(ctx);
   if (chosen === 'legacy') return genericCover(ctx);
-  return (designOf(BY_TEMPLATE[tpl.id]) || COVER_DESIGNS[6]).draw(data(ctx));
+  return (designOf(BY_TEMPLATE[tpl.id]) || COVER_DESIGNS[6]).draw(coverData(ctx));
 }

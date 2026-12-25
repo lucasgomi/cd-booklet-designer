@@ -39,7 +39,7 @@ export function newLabelText(over = {}) {
 export function defaultLabel() {
   return {
     v: 2,
-    background: 'cover', // cover (si no hay, template) | template | image | color | gradient | cdr | vinyl | rays | rings | rainbow | holo | scene
+    background: 'cover', // cover (si no hay foto, design) | design | template | image | color | gradient | cdr | vinyl | rays | rings | rainbow | holo | scene
     scene: 'carretera',  // con background 'scene': una de las escenas de «Rock transgresivo»
     color: '#111111',
     color2: '#FF3EA5',
@@ -249,7 +249,7 @@ export const LABEL_PRESETS = [
   },
   {
     id: 'plantilla', name: 'Estilo de la plantilla',
-    make: () => ({ background: 'template', dim: 0, texts: [
+    make: () => ({ background: 'design', dim: 0, texts: [
       newLabelText({ text: '{titulo}', path: 'top', size: 13 }),
       newLabelText({ text: '{artista}', path: 'bottom', size: 12 }),
     ] }),

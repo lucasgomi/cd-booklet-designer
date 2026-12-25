@@ -426,8 +426,10 @@ discos. También se pueden exportar e importar como archivo
   ves la hoja a escala, tal como va a salir.
 - La portada y la trasera salen **juntas en un folio**; también puedes sacar la
   portada con el interior, para doblar.
-- En Safari y en el iPhone se abre directamente el diálogo de la impresora; el PDF
-  con las medidas exactas se guarda con un botón aparte.
+- En el iPhone y el iPad se abre el menú del sistema con el PDF exacto: toca
+  «Imprimir» ahí. (Si imprime Safari, pone sus márgenes y recorta las pegatinas.)
+- En Safari del Mac se abre el diálogo de la impresora; el PDF con las medidas
+  exactas se guarda con un botón aparte.
 - Papel A4 o Carta, una o dos copias por hoja si la hoja va suelta, marcas de
   corte y la trasera en el mismo PDF que el librito.
 - **Sangrado** de 3 mm: el diseño sigue más allá del corte, para que no quede un

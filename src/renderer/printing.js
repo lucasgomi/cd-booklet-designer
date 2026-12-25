@@ -123,14 +123,15 @@ export function labelPayload(extra = {}) {
 }
 
 const PDF_TIP = 'PDF guardado. Imprime al 100 % / tamaño real, sin «ajustar a la página».';
-/** Consejo tras imprimir desde la web: con el diálogo del navegador, directo (Safari y iPhone) o en PDF. */
-export const webPrintHint = (res) => (res?.pdf ? 'PDF listo: imprímelo al 100 %.'
+/** Consejo tras imprimir desde la web: desde el menú del iPhone, en PDF, directo (Safari) o con el diálogo del navegador. */
+export const webPrintHint = (res) => (res?.shared ? 'Comprueba que ha salido a tamaño real, sin ajustar al papel.'
+  : res?.pdf ? 'PDF listo: imprímelo al 100 %.'
   : res?.direct ? 'Imprime en A4 y sin «doble cara».'
   : 'En el diálogo de imprimir elige «Guardar como PDF» (o tu impresora), escala 100 % / tamaño real y sin márgenes.');
 
 /**
  * Pegatinas en PDF, la hoja de prueba (`test`) o la X número `trial` de la
- * prueba. `asPdf`: en Safari y el iPhone, guardar el PDF en vez de imprimir. Con `open`, en el escritorio se abre el PDF para imprimirlo ya.
+ * prueba. `asPdf`: en Safari del Mac, guardar el PDF en vez de imprimir. Con `open`, en el escritorio se abre el PDF para imprimirlo ya.
  * Devuelve el resultado o null.
  */
 export async function exportLabelsPdf(test = false, { trial = null, open = false, asPdf = false } = {}) {

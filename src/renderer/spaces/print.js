@@ -265,7 +265,7 @@ function paintOptions() {
   ui.options.replaceChildren(...(item === 'label' ? labelOptions() : item === 'calibration' ? [] : paperOptions()), checks);
   ui.options.scrollTop = top;
   const web = document.documentElement.classList.contains('web');
-  // En Safari y el iPhone el diálogo de imprimir no da un PDF exacto: va aparte.
+  // En Safari (Mac) el diálogo de imprimir no da un PDF exacto: va aparte.
   const apart = !!window.api.separatePdf?.();
   const verb = apart ? 'Imprimir…' : web ? 'Imprimir o guardar PDF…' : 'Guardar PDF para imprimir…';
   const send = (asPdf = false) => (item === 'calibration' ? actions.exportCalibration({ asPdf }) : item === 'tray' ? actions.exportTray({ asPdf }) : actions.exportPdf({ parts: job().parts, asPdf }));

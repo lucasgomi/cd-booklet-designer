@@ -123,13 +123,19 @@ importantes:
   El reparto en folios (`layouts()` en `spaces/print.js`, parte `pair` en
   `pages.js`): `pair` (carátula y trasera en un A4 de pie, lo normal), `fold` o
   `single`.
-- **Imprimir desde la web**: siempre abre directamente el diálogo de la impresora;
-  nada de pasar antes por un archivo. En WebKit (Safari, iPhone) lo hace
-  `webkitPrint`: las hojas, como imágenes a 300 ppp, se montan en la propia app
-  (`.webkit-print`) con una corrección de escala, porque allí `@page` no manda y
-  todo sale un 6,7 % más grande. El PDF exacto (`pdfBlob`, `image-pdf.js`) queda
-  en un botón aparte (`separatePdf`). Para probarlo hay que usar WebKit de verdad
-  (WebKitGTK), no Chromium emulando un iPhone.
+- **Imprimir desde la web**: abre el diálogo de la impresora, sin pasar por un archivo.
+  `browserKind` (`src/web/browser.js`) distingue tres casos:
+  - `ios` (iPhone y iPad, con cualquier navegador): Safari deja unos 14 mm en blanco por
+    lado y 18 abajo, con la dirección de la web, y no se puede evitar: corta las
+    pegatinas y las marcas. Por eso el PDF exacto (`pdfBlob`, `image-pdf.js`) va al menú
+    del sistema con `navigator.share` (`src/web/share-print.js`), donde se toca
+    «Imprimir». El menú sólo se abre con un toque: de ahí el diálogo. Nunca
+    `window.print()`.
+  - `webkit` (Safari del Mac): `webkitPrint` monta las hojas, como imágenes a 300 ppp, en
+    la propia app (`.webkit-print`), con una corrección de escala, porque allí todo sale
+    un 6,7 % más grande. El PDF exacto, en un botón aparte (`separatePdf`). Se prueba con
+    WebKitGTK, no con Chromium.
+  - Los demás imprimen `print.html` desde un marco oculto.
 - **El diseño en los dibujos** (`design-pics.js`): `designLayer` pone las pegatinas
   reales sobre la foto, el mapa de la hoja o la animación y
   `pieceThumb`, las carátulas en pequeño. Boca abajo van al trasluz.
@@ -216,6 +222,9 @@ importantes:
   de `src/print/print.js`.
 - **Pegatina del CD**:
   - Modelo: `src/shared/label-model.js`.
+  - Sin foto de portada, el fondo es `design`: uno redondo a juego con la plantilla
+    (`templates/disc-faces.js`). Cada diseño de portada nuevo necesita el suyo en
+    `DISC_FACES`. `template` (la hoja de la lista vacía) sólo si se elige.
   - Dibujo y hojas de etiquetas: `src/shared/disc-label.js`.
   - Controles: `src/renderer/panels/label.js` (parte «CD»). La hoja y la
     impresora, en el espacio Imprimir.

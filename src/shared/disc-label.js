@@ -3,6 +3,9 @@
 import { h, fontStack, rgba } from './dom.js';
 import { renderSheet, prepareTracks } from './render.js';
 import { currentStyle, placeholderValues, PANEL_MM } from './model.js';
+import { getTemplate } from './templates/index.js';
+import { drawDiscFace } from './templates/disc-faces.js';
+import { applyPhotoViews } from './photo-view.js';
 import { normalizeLabel } from './label-model.js';
 import { fillTemplate } from './text.js';
 import transgresivo from './templates/transgresivo.js';
@@ -144,7 +147,7 @@ function backgroundLayer(L, state, assets, S, afterMount) {
   const cover = state.images.cover && assets[state.images.cover];
   const own = L.image && assets[L.image];
   let kind = L.background;
-  if (kind === 'cover' && !cover) kind = 'template';
+  if (kind === 'cover' && !cover) kind = 'design';
   if (kind === 'image' && !own) kind = 'color';
   switch (kind) {
     case 'cover': photo(cover); break;
@@ -185,6 +188,14 @@ function backgroundLayer(L, state, assets, S, afterMount) {
       const st = { ...tpl.defaults, ...(state.styles[tpl.id] || {}) };
       const painted = tpl.renderCover({ style: { ...st, artistText: '', titleText: '', decoGrain: false }, values: {} });
       bg.appendChild(painted);
+      break;
+    }
+    case 'design': {
+      const style = currentStyle(state);
+      const ctx = { state, style, assets, asset: (id) => (id && assets[id]) || null, h, tracks: prepareTracks(state, style), values: placeholderValues(state, style), editor: false, afterMount };
+      const face = h('div', { style: { position: 'absolute', left: 0, top: 0, width: `${PANEL_MM}mm`, height: `${PANEL_MM}mm`, transform: `scale(${S / PANEL_MM})`, transformOrigin: '0 0' } }, drawDiscFace(getTemplate(state.templateId), ctx));
+      applyPhotoViews(face, state, assets, afterMount);
+      bg.appendChild(face);
       break;
     }
     case 'template': {

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { COVER_DESIGNS, BY_TEMPLATE } from '../src/shared/templates/covers.js';
+import { DISC_FACES } from '../src/shared/templates/disc-faces.js';
 import { TEMPLATES } from '../src/shared/templates/index.js';
 import { normalizeState } from '../src/shared/model.js';
 
@@ -17,4 +18,8 @@ test('los proyectos con librito de antes conservan su portada', () => {
   assert.equal(normalizeState({ booklet: { enabled: true } }).booklet.coverDesign, 'legacy');
   assert.equal(normalizeState({ booklet: { enabled: true, coverDesign: 'sol' } }).booklet.coverDesign, 'sol');
   assert.equal(normalizeState({}).booklet.coverDesign, '');
+});
+
+test('cada diseño de portada tiene su fondo de disco', () => {
+  assert.deepEqual(Object.keys(DISC_FACES).sort(), COVER_DESIGNS.map((c) => c.id).sort());
 });
