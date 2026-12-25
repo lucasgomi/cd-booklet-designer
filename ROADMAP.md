@@ -146,6 +146,7 @@ Qué había antes de empezar Disc Studio:
 |---|---|---|
 | PWA (manifest, instalación) | ✅ | `manifest.webmanifest` generado por `build-web.js`. |
 | Funcionamiento sin conexión (Service Worker) | ✅ | `sw.js`: guarda la app de la versión actual al instalarse; las tipografías se guardan al usarse. Las listas de música y las fuentes del catálogo en línea necesitan conexión. |
+| Canal de pruebas (beta) | ⬜ | Para probar los cambios antes de que lleguen a `main` y a la web de todos. Aplazado a petición del autor. |
 | Escritorio en Linux y macOS | ⬜ | Electron ya lo permite; falta configurarlo en `build.yml` y probarlo. |
 | Grabación nativa en escritorio | 🟡 | App de Windows: botón «Grabar CD…» por cada CD del reparto, con IMAPI2 desde PowerShell (`src/main/burn.js`, `src/main/burn/imapi-burn.ps1`, `burn-dialog.js`, `shared/disc-burn.js`). Modo Track-At-Once: **2 s de silencio entre pistas siempre y sin CD-Text**. Probado sin grabadora (tests del PCM, el protocolo y los argumentos; el script se analiza con PowerShell 7; diálogo con Playwright y una grabadora de mentira); **falta probarlo en un Windows con grabadora**. Siguiente paso: sin pausas y con CD-Text (Disc-At-Once con `IMAPI2.MsftDiscFormat2RawCD` + `IMAPI2.MsftRawCDImageCreator`); borrar CD-RW; Linux/macOS (`cdrdao`/`drutil`). |
 | Grabación en la web | 🚫 | El navegador no tiene acceso a la grabadora: la web guarda los WAV y la lista (carpeta o ZIP). |
@@ -185,7 +186,7 @@ Qué había antes de empezar Disc Studio:
 
 ## Registro
 
-- **Sin publicar**: Imprimir junta dos carátulas en un folio (portada o interior
+- **v3.1.0**: Imprimir junta dos carátulas en un folio (portada o interior
   con la trasera) y deja elegir el reparto. Móvil: los avisos son un icono que
   abre la lista, y las plantillas van a tres columnas con una sola fila de
   controles. Grabar: una lista de Tidal, Spotify… da también títulos y artistas.
