@@ -115,7 +115,14 @@ impresora arruga o no coge bien el borde donde ya faltan pegatinas.
 
 - Las fotos de la bandeja llevan la hoja **en blanco**. Las pegatinas, su cara y el
   borde los pinta encima `src/renderer/feed-photo.js` con los datos reales de la
-  hoja y del perfil. Con la ranura manual, que no tiene foto, lo dibuja entero
+  hoja y del perfil; dónde está la hoja en cada foto lo dice
+  `src/shared/feed-scenes.js`. Con la ranura manual, que no tiene foto, lo dibuja entero
   `src/renderer/feed-diagram.js`.
 - En la bandeja de atrás la hoja entra hacia abajo: el borde que entra primero es
   el de abajo de la foto.
+- Los gestos (`feedGuide`) empiezan con la hoja **de frente y como va a entrar**:
+  ARRIBA arriba o, si va girada, la pegatina 1 abajo. Luego se voltea por el lado
+  largo y así, sin girarla más, llega a la bandeja. Boca arriba no se voltea; si
+  además no va girada, no hay gesto que enseñar y sale la foto quieta.
+- `test/feed-scenes.test.js` comprueba que en todas las fotos y formatos las
+  pegatinas caen dentro de la hoja y en el lado que dice la tabla.

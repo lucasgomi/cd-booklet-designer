@@ -28,7 +28,7 @@ export function feedSteps(cfg, p) {
       : p.face === 'down' ? `Pegatinas **${DOWN[p.feed] || DOWN.front}**: tú ves el dorso liso.`
         : 'Falta saber por qué cara imprime tu impresora: haz la **prueba de las X**.',
     cfg.rotated ? 'Entra primero el **borde de abajo**, el contrario a la pegatina 1.' : 'Entra primero el **borde de arriba**, el de la pegatina 1.',
-    cfg.selected.length ? `Se imprime en la pegatina **${list(cfg.selected)}**${used.length ? ` (la ${list(used)} ya está usada)` : ''}.` : 'No hay ninguna pegatina elegida.',
+    cfg.selected.length ? `Se imprime en ${cfg.selected.length > 1 ? 'las pegatinas' : 'la pegatina'} **${list(cfg.selected)}**${used.length > 1 ? ` (las ${list(used)} ya están usadas)` : used.length ? ` (la ${list(used)} ya está usada)` : ''}.` : 'No hay ninguna pegatina elegida.',
     'Arrima las guías a la hoja para que no entre torcida.',
   ];
 }
@@ -145,7 +145,9 @@ export function feedDiagram(cfg, p) {
     add('path', { d: `M ${xr - 34} ${yb} L ${xr} ${yb} L ${xr} ${yb - 22} Z`, style: 'fill: var(--stage)' }, sheet);
     add('path', { d: `M ${xr - 34} ${yb} L ${xr} ${yb - 22} L ${xr - 30} ${yb - 28} Z`, fill: '#eaf3f6', stroke: C.paperEdge, 'stroke-width': 1, 'stroke-linejoin': 'round' }, sheet);
     add('path', { d: `M ${xr - 27} ${yb - 9} q 6 -9 15 -10`, fill: 'none', stroke: C.cut, 'stroke-width': 1 }, sheet);
-    add('text', { x: x0 + sw / 2, y: y0 + sh / 2 + 4, 'text-anchor': 'middle', 'font-family': 'Inter, sans-serif', 'font-size': 10, 'font-weight': 600, fill: '#9a958a' }, sheet, 'dorso liso');
+    // En el centro o, si ahí hay una pegatina, cerca del borde de abajo.
+    const free = cfg.slots.every((o) => Math.hypot(o.x - pw / 2, o.y - ph / 2) > 30);
+    add('text', { x: x0 + sw / 2, y: y0 + (free ? sh / 2 + 4 : sh * 0.9), 'text-anchor': 'middle', 'font-family': 'Inter, sans-serif', 'font-size': 10, 'font-weight': 600, fill: '#9a958a' }, sheet, 'dorso liso');
   } else {
     // «ARRIBA» a lápiz en el borde de arriba, donde no hay pegatina (girada,
     // queda abajo y del revés, como se vería de verdad).
@@ -171,5 +173,5 @@ export function feedDiagram(cfg, p) {
     add('circle', { r: 11, fill: '#e8b94a' }, q);
     add('text', { y: 5, 'text-anchor': 'middle', 'font-family': 'Bricolage Grotesque, Inter, sans-serif', 'font-size': 15, 'font-weight': 800, fill: '#2a2108' }, q, '?');
   }
-  return h('div', { class: 'feed-pic' }, svg, designLayer(cfg, W, at, { cls: down ? 'down' : '' }));
+  return h('div', { class: 'feed-pic' }, svg, designLayer(cfg, W, at, { back: down }));
 }

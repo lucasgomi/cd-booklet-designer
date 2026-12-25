@@ -17,8 +17,7 @@ import {
   printer, setPrinter, freeSlots, markPrinted, exportLabelsPdf,
 } from '../printing.js';
 import { feedSteps, richText } from '../feed-diagram.js';
-import { feedPicture } from '../feed-photo.js';
-import { sheetMotion } from '../motion.js';
+import { feedGuide, hasGuide } from '../feed-photo.js';
 import { sheetMap } from '../print-parts.js';
 import { setWorkspace } from '../workspace.js';
 
@@ -26,6 +25,8 @@ const NAMES = { stickers: 'Pegatinas', feed: 'Bandeja', test: 'Prueba', load: 'I
 const p = (t) => h('p', {}, ...richText(t));
 const lead = (t) => h('p', { class: 'sa-lead' }, ...richText(t));
 const steps = (...list) => h('ol', { class: 'feed-steps' }, ...list.filter(Boolean).map((t) => h('li', {}, h('span', {}, ...richText(t)))));
+/** Lo que hay que mirar, sin numerar: los pasos ya van contados en los gestos de al lado. */
+const facts = (...list) => h('ul', { class: 'sa-facts' }, ...list.map((t) => h('li', {}, icon('check', { size: 18 }), h('span', {}, ...richText(t)))));
 /** Dibujo a la izquierda y explicación a la derecha. */
 const split = (pic, ...rest) => h('div', { class: 'sa-split' }, h('div', { class: 'sa-pic' }, pic), h('div', { class: 'sa-text' }, ...rest.filter(Boolean)));
 
@@ -178,6 +179,7 @@ export function openAssistant(start = 'stickers') {
       const [where, side, anyEdge] = feedSteps(cfg, pr);
       const edge = trial.marked ? (trial.way.lead === 'top' ? `Entra primero **el borde de la X ${trial.marked}**.` : `Entra primero **el otro borde**, el que está lejos de la X ${trial.marked}.`)
         : needsMark() ? 'Entra primero **cualquiera de los bordes cortos**.' : anyEdge;
+      const last = `Imprime la X ${x}: A4, **100 %** y sin doble cara.`;
       return [lead(trial.wrong || trial.marked ? 'Mete la misma hoja, ahora así' : 'Mete tu hoja de pegatinas así'),
         trial.wrong ? h('p', { class: 'context-note' }, ...richText(trial.wrongFace
           ? `La ${trial.wrong} ha salido por detrás. En el cajón las pegatinas van **siempre hacia abajo**: pon la hoja así, quita la **doble cara** si está puesta y va la **${x}**.`
@@ -185,8 +187,8 @@ export function openAssistant(start = 'stickers') {
         trial.marked && !trial.wrong ? h('p', { class: 'context-note' }, ...richText(`Ésa es la cara buena. La X ${trial.marked} marca ya cuál es el **borde de arriba**: falta comprobar que entra primero.`)) : null,
         trial.n >= 4 ? h('p', { class: 'context-note' }, ...richText('Llevas varias pruebas. Mira que cada vez cambias la hoja **como en el dibujo** y que en la ventana de imprimir pone **A4, vertical y 100 %**.')) : null,
         trial.backs > 1 && !trial.wrongFace ? h('p', { class: 'context-note' }, ...richText('Dos veces seguidas en el dorso: mira que no esté puesta la **impresión a doble cara**.')) : null,
-        split(feedPicture(cfg, pr),
-          steps(where, side, edge, `Imprime la X ${x}: A4, **100 %** y sin doble cara.`),
+        split(feedGuide(cfg, pr),
+          hasGuide(cfg, pr) ? facts(side, edge, last) : steps(where, side, edge, last),
           h('p', { class: 'help', text: `${trial.wrong || trial.marked ? '' : 'Sólo la primera vez, para saber cómo va la hoja en tu impresora. '}La X sale pequeña, en una esquina donde no hay CDs: no se gasta ninguna pegatina.` }),
           button('Ya está impresa', () => { trial.stage = 'look'; go('test'); }, { class: 'ghost mobile-only' }),
           known() ? button('Dejarlo como estaba', () => go('load'), { class: 'ghost' }) : null)];
@@ -226,18 +228,15 @@ export function openAssistant(start = 'stickers') {
     load: () => {
       const s = sheetConfig();
       const pr = printer();
-      const move = known() && (pr.face === 'down' || s.rotated);
-      const host = h('div', {}, feedPicture(s, pr));
+      const how = [...feedSteps(s, pr), 'Al imprimir: A4, **100 %** y sin doble cara.'];
       const more = h('details', { class: 'sa-more' }, h('summary', { text: 'La impresora no coge bien este borde' }),
         row('Esta hoja la meto', select(s.rotated ? 'r' : 'n', [{ value: 'n', label: 'Con el borde de arriba primero' }, { value: 'r', label: 'Con el borde de abajo primero' }], (v) => { setSheet({ rotated: v === 'r' }); paint(); }),
           { help: 'La app gira lo impreso para que caiga igual de bien.' }));
       return [
         lead('Mete la hoja así e imprime'),
         known() ? null : h('p', { class: 'context-note' }, ...richText('Sin la prueba de las X, esto **no es seguro**: hazla antes de gastar pegatinas.')),
-        split(host,
-          steps(...feedSteps(s, pr), 'Al imprimir: A4, **100 %** y sin doble cara.'),
-          move ? button('Ver cómo se coloca', (e) => { host.replaceChildren(sheetMotion(s, pr)); e.currentTarget.remove(); }, { class: 'ghost', icon: 'rotate' }) : null,
-          more),
+        // Por dónde se mete y lo de las guías ya lo dicen los gestos.
+        split(feedGuide(s, pr), hasGuide(s, pr) ? facts(...how.filter((_, i) => i !== 0 && i !== 4)) : steps(...how), more),
       ];
     },
     done: () => {

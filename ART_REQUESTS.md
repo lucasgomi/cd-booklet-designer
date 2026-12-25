@@ -18,13 +18,13 @@ Validado · Requiere correcciones.
 | Solicitud | Recursos | Prioridad | Depende de | Estado |
 | --- | --- | --- | --- | --- |
 | 1. Marca | BRD-001 a BRD-004 | Alta | — | Integrado |
-| 2. Texturas de los temas | THM-001, THM-002 | — | — | Descartada: la sustituye la 8 |
+| 2. Texturas de los temas | THM-001, THM-002 | — | — | Descartada |
 | 3. Láminas de impresión | PRT-001 a PRT-003 | Alta | — | PRT-001 y PRT-002, integrado; PRT-003, pendiente |
 | 4. Gestos por fotogramas | ANI-003 y ANI-004 | Media | Solicitud 3 (mismo estilo) | Pendiente de solicitar |
 | 5. Bienvenida y pantallas vacías | ONB-001, EMP-001, EMP-002 | Media | Solicitud 1 (símbolo) | Integrado |
 | 6. Fondos para plantillas nuevas | TPL-001 a TPL-006 | Baja | — | Pendiente de solicitar |
-| 7. Voltear la hoja y meterla en el cajón | ANI-002 y ANI-005 | Alta | Solicitud 3 (misma impresora) | Solicitado |
-| 8. Ondas de los temas | THM-003 a THM-006 | Media | — | Solicitado |
+| 7. Voltear la hoja y meterla en el cajón | ANI-002 y ANI-005 | Alta | Solicitud 3 (misma impresora) | Integrado |
+| 8. Ondas de los temas | THM-003 a THM-006 | — | — | Retirada: las dibuja `waves.js` |
 
 | ID | Archivo previsto (en `src/renderer/assets/`) | Dónde se ve | Estado |
 | --- | --- | --- | --- |
@@ -33,20 +33,20 @@ Validado · Requiere correcciones.
 | BRD-002b | `brand/wordmark.svg` | Barra superior: el nombre dibujado | Integrado |
 | BRD-003 | `../brand/logo.svg`, `icon-512.png` y demás tamaños (`scripts/make-icons.js`) | Icono de Windows y de la app instalada | Integrado |
 | BRD-004 | `../brand/favicon.svg` | Pestaña del navegador | Integrado |
-| THM-001 | `themes/acid-topbar.webp` | — | Descartado: lo sustituye THM-003 |
-| THM-002 | `themes/analog-surface.webp` | — | Descartado: lo sustituye THM-004 |
-| THM-003 | `themes/acid-waves.webp` | Cabecera de Inicio (PC) y barra superior (móvil), tema Acid Disc | Solicitado |
-| THM-004 | `themes/analog-waves.webp` | Los mismos sitios, tema Analog | Solicitado |
-| THM-005 | `themes/titanium-waves.webp` | Los mismos sitios, tema Titanium | Solicitado |
-| THM-006 | `themes/pearl-waves.webp` | Los mismos sitios, tema Pearl | Solicitado |
+| THM-001 | `themes/acid-topbar.webp` | — | Descartado: están las ondas |
+| THM-002 | `themes/analog-surface.webp` | — | Descartado: están las ondas |
+| THM-003 | `themes/acid-waves.webp` | — | Retirado: ondas con fórmulas (`waves.js`) |
+| THM-004 | `themes/analog-waves.webp` | — | Retirado, igual |
+| THM-005 | `themes/titanium-waves.webp` | — | Retirado, igual |
+| THM-006 | `themes/pearl-waves.webp` | — | Retirado, igual |
 | PRT-001 | `printing/rear-feed.webp` | Asistente de pegatinas: bandeja, prueba de las X y cómo meter la hoja | Integrado |
 | PRT-002 | `printing/front-cassette.webp` | Los mismos sitios, con el cajón de delante | Integrado |
 | PRT-003 | `printing/against-light.webp` | Asistente de pegatinas, ajuste fino | Pendiente de solicitar |
 | ANI-001 | `mark-sheet-{n}.webp` | — | Descartado: ya no se marca nada a lápiz |
-| ANI-002 | `animations/load-cassette-1.webp` … `-4` (`load-cassette-{n}.webp`) | Asistente de pegatinas y montaje de la pegatina | Solicitado |
+| ANI-002 | `animations/load-cassette-1.webp` … `-4` (`load-cassette-{n}.webp`) | Asistente de pegatinas: cómo se mete la hoja y la prueba de las X | Integrado |
 | ANI-003 | `animations/fold-booklet-1.webp` … `-5` (`fold-booklet-{n}.webp`) | Imprimir, montaje del librito | Pendiente de solicitar |
 | ANI-004 | `animations/case-assembly-1.webp` … `-5` (`case-assembly-{n}.webp`) | Imprimir, montaje en la caja | Pendiente de solicitar |
-| ANI-005 | `animations/flip-sheet-1.webp` … `-4` (`flip-sheet-{n}.webp`) | Asistente de pegatinas: «Ver cómo se coloca» | Solicitado |
+| ANI-005 | `animations/flip-sheet-1.webp` … `-4` (`flip-sheet-{n}.webp`) | Los mismos sitios | Integrado |
 | ONB-001 | `onboarding/welcome.webp` | Bienvenida | Integrado |
 | EMP-001 | `illustrations/empty-projects.webp` | Inicio, sin proyectos | Integrado |
 | EMP-002 | `illustrations/empty-burn.webp` | Grabar, sin canciones | Integrado |
@@ -55,16 +55,22 @@ Validado · Requiere correcciones.
 ### Notas de lo recibido
 
 - **PRT-001 y PRT-002** llegaron en estilo fotográfico, no en ilustración. Lo
-  que falta de las solicitudes 3, 4 y 7 (PRT-003 y ANI-002 a ANI-005) tiene que ir
-  igual: la misma impresora, mesa y luz.
+  que falta de las solicitudes 3 y 4 (PRT-003, ANI-003 y ANI-004) tiene que ir
+  igual: la misma mesa y la misma luz.
 - A las fotos se les ha quitado el logotipo del fabricante (retoque o recorte) y
   las pegatinas dibujadas. La hoja va en blanco y la app pinta encima las
   pegatinas reales con la perspectiva de la foto (`src/renderer/feed-photo.js`):
   así vale la misma para cualquier formato, boca arriba, boca abajo o girada. Si
-  se cambia una foto hay que volver a medir las cuatro esquinas de la hoja (`quad`).
+  se cambia una foto hay que volver a medir las cuatro esquinas de la hoja (`quad`
+  en `src/shared/feed-scenes.js`).
+- **ANI-002 y ANI-005** llegaron en láminas de 2 × 2, como se pidió, con la hoja en
+  blanco. Las ocho fotos van recortadas y a la misma escala; las de voltear, un 6 %
+  más anchas, porque la hoja salía más larga que un A4 y las pegatinas no habrían
+  quedado redondas. De cada una hay medidas las esquinas de la hoja y el trozo de
+  papel a la vista (`clip`): dedos y cajón quedan por delante del dibujo.
 - **Impresora de referencia**: la HP OfficeJet Pro 9010, que carga por el cajón de
   delante. Toda imagen con impresora toma su forma, siempre sin logotipo, nombre
-  ni modelo a la vista. Le toca a ANI-002; PRT-003 no enseña ninguna impresora.
+  ni modelo a la vista.
 - **ONB-001, EMP-001 y EMP-002** llegaron con fondo transparente las tres (la
   bienvenida también, y así vale para cualquier tema). En un visor que no respete
   la transparencia se ven halos y manchas negras: están en la parte invisible, no
@@ -74,12 +80,13 @@ Validado · Requiere correcciones.
 
 ## Lo que no se encarga, y por qué
 
-- **Girar 180° y voltear la hoja**, la cara visible, el borde de entrada y la
-  posición de cada pegatina. Lo dibuja el código (`src/renderer/motion.js` y
-  `src/renderer/feed-diagram.js`) con la hoja elegida y la calibración real de
-  esa impresora. Hay 8 casos distintos por cada formato de hoja
+- **Las pegatinas de la hoja**: cuáles son, su cara, hacia dónde van y qué borde
+  entra. Las pinta el código sobre las fotos (`src/renderer/feed-photo.js`), o en
+  un esquema si no hay foto (`feed-diagram.js`), con la hoja elegida y la
+  calibración real de esa impresora. Hay 8 casos distintos por cada formato de hoja
   (`docs/rediseno/orientacion-papel.md`); una imagen fija acertaría en uno y
   engañaría en los demás.
+- **Las ondas de los temas**: son fórmulas (`src/renderer/waves.js`).
 - **Iconos** de la interfaz, reglas, guías, medidores, forma de onda y 3D.
 
 ---
@@ -476,45 +483,13 @@ EVITA: logotipos, letras y números; la pantalla encendida; flechas; hoja impres
 
 ---
 
-## Solicitud 8 · Ondas de los temas
+## Solicitud 8 · Ondas de los temas (retirada)
 
-Dónde van, probado con bocetos en los cuatro temas:
-
-- **En el ordenador**, una franja de unos 150 px de alto en la cabecera de Inicio, a
-  la derecha del título y difuminada hacia él y hacia abajo. Inicio baja unos 50 px.
-- **En el móvil**, dentro de la barra superior, atenuada, a la derecha del nombre. No
-  ocupa sitio.
-- **Nunca** en el lienzo ni detrás de un texto: detrás del texto no se lee, y detrás de
-  los proyectos recientes tapa los nombres.
-
-Graphite Studio se queda liso, porque es el de serie y tiene que mandar el diseño del
-usuario. El de Swiss Edition (círculos y barras) es geometría simple: se dibuja con
-código. Al integrarlas, quitar THM-001 y THM-002 del manifiesto y cambiar
-`applyThemeArt` (`art.js`), `--art-topbar` y `--art-surface` por una sola variable.
-
-```text
-Necesito 4 fondos abstractos de ondas, uno para cada tema de color de mi app. Hazlos de uno en uno, en archivos separados: PNG de 1536 × 1024.
-
-IGUAL EN LOS 4
-- El dibujo llena toda la imagen, de borde a borde, sin motivo central ni viñeteado. Los difuminados los hago yo después.
-- Los voy a recortar en tiras horizontales muy anchas y bajas, así que tienen que quedar bien también en una franja de 1536 × 300.
-- Las ondas cruzan la imagen de lado a lado, grandes y fluidas, sin detalles pequeños.
-- Usa exactamente los colores que te doy, sobre todo el del fondo: tiene que fundirse con el de la app.
-
-1) acid-waves
-Líneas gruesas que serpentean en paralelo, hipnóticas, como en un flyer de fiesta rave de los 90. Se ensanchan y se estrechan al curvarse. Sólo dos tintas planas: fondo #101010 y líneas #D0FA39. Bordes nítidos, sin degradados ni relieve.
-
-2) analog-waves
-Franjas anchas y paralelas que se curvan juntas en una onda amplia, como en la publicidad de equipos de música de los años 70. Colores, en este orden: #EBA65D, #D9793F, #A94F2F, #6F3A2A y #46382C, sobre fondo #211F1B. El grupo se repite, con un hueco de fondo entre medias, hasta llenar la imagen. Colores planos, con un grano de papel impreso casi imperceptible.
-
-3) titanium-waves
-Líneas finas y muy juntas, como las curvas de nivel de un mapa o las ondas que salen de un altavoz. Azul acero #68B8F5, unas más intensas que otras, sobre fondo #111820. Precisas y técnicas, sin brillos ni neón.
-
-4) pearl-waves
-Pliegues suaves de seda nacarada, muy claros y con poco contraste. Fondo #F7F8FA, con reflejos lavanda #C5CAF0, rosa #F0D3E6 y aguamarina #C6EAEC. Delicado y luminoso, sin zonas oscuras.
-
-EVITA: texto, letras, logotipos, caras y símbolos; discos, notas musicales y ecualizadores; efecto 3D brillante; marcas de agua.
-```
+Llegaron cuatro imágenes, pero el usuario prefirió que las ondas las hiciera el
+código, animadas: una fórmula sale nítida a cualquier tamaño, se mueve y no pesa.
+Están en `src/renderer/waves.js`, una por tema (también Swiss Edition; Graphite
+Studio va liso, porque es el de serie y tiene que mandar el diseño del usuario).
+Las imágenes no se usan.
 
 ---
 
@@ -528,3 +503,5 @@ EVITA: texto, letras, logotipos, caras y símbolos; discos, notas musicales y ec
   vectorizado a partir del PNG; coincide al 99 %. El nombre pasa de «disc studio.» a
   «Disc Studio», como en la lámina, con contornos de DM Sans 800. Pendiente de que
   se dé por buena para pasarla a «Validado».
+- Recibidas las dos láminas de la solicitud 7 e integradas. Las ondas de la 8 llegaron
+  también, pero se retira: las dibuja el código, animadas, por decisión del usuario.

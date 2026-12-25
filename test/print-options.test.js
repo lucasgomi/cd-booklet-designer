@@ -22,7 +22,9 @@ test('recursos gráficos: identificadores únicos y todos pedidos en ART_REQUEST
   for (const r of RESOURCES) {
     assert.ok(doc.includes(r.id) && doc.includes(r.file.split('/').pop()), `${r.id} (${r.file}) no está en ART_REQUESTS.md`);
     if (!r.ready) continue;
-    for (const f of [r.file, r.still].filter(Boolean)) readFileSync(new URL(`../src/renderer/assets/${f}`, import.meta.url));
+    // Los de varios fotogramas, uno a uno.
+    const files = Array.from({ length: r.frames || 1 }, (_, i) => r.file.replace('{n}', i + 1));
+    for (const f of files) readFileSync(new URL(`../src/renderer/assets/${f}`, import.meta.url));
   }
 });
 

@@ -200,10 +200,10 @@ dialog.warn-dlg { width: min(440px, 94vw); }
 .inspector .field:has(> .color-input) + .field:has(> .color-input), .tool-body .fields > .field:has(> .color-input) + .field:has(> .color-input) { margin-top: calc(var(--s1) * -1); }
 .field > :is(.color-input, .color-none) { flex: none; }
 /* En medio ancho no cabe el deslizador: sólo el número con su unidad. */
-:is(.inspector, .tool-body) .field.half .number-input { gap: 4px; }
-:is(.inspector, .tool-body) .field.half .number-input input[type=range] { display: none; }
-:is(.inspector, .tool-body) .field.half .number-input .num { width: auto; flex: 1; text-align: left; }
-:is(.inspector, .tool-body) .field.half .number-input .unit { width: auto; }
+:is(.inspector, .tool-body, .print-options, .sa-text) .field.half .number-input { gap: 4px; }
+:is(.inspector, .tool-body, .print-options, .sa-text) .field.half .number-input input[type=range] { display: none; }
+:is(.inspector, .tool-body, .print-options, .sa-text) .field.half .number-input .num { width: auto; flex: 1; text-align: left; }
+:is(.inspector, .tool-body, .print-options, .sa-text) .field.half .number-input .unit { width: auto; }
 
 html:not(.web) .web-only { display: none !important; }
 

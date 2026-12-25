@@ -3,7 +3,7 @@
 // pinta un provisional señalado con el identificador; al llegar el archivo se
 // copia en `file` (dentro de src/renderer/assets) y se pone `ready: true`.
 //
-// { id, file, use, w, h, theme?, alt, ready, frames?, key?, ms? }
+// { id, file, use, w, h, alt, ready, frames?, key?, ms? }
 //   use:    dónde se usa (lo buscan art.js y las pantallas)
 //   alt:    texto alternativo ('' si es decorativo)
 //   frames: animación por fotogramas. `file` lleva «{n}» (1, 2, 3…); `key` es el
@@ -21,16 +21,13 @@ export const RESOURCES = [
   { id: 'BRD-002b', file: 'brand/wordmark.svg', use: 'brand.wordmark', w: 310.4, h: 64, alt: '', ready: true },
   { id: 'BRD-003', file: '../brand/icon-512.png', use: 'brand.icon', w: 512, h: 512, alt: 'Disc Studio', ready: true },
   { id: 'BRD-004', file: '../brand/favicon.svg', use: 'brand.favicon', w: 64, h: 64, alt: '', ready: true },
-  // Texturas de los temas
-  { id: 'THM-001', file: 'themes/acid-topbar.webp', use: 'theme.topbar', theme: 'acid', w: 2400, h: 160, alt: '', ready: false },
-  { id: 'THM-002', file: 'themes/analog-surface.webp', use: 'theme.surface', theme: 'analog', w: 512, h: 512, alt: '', ready: false },
   // Impresión: láminas quietas
   { ...PRINT('PRT-001', 'rear-feed', 'Impresora con un folio de pie en la bandeja de atrás'), ready: true },
   { ...PRINT('PRT-002', 'front-cassette', 'Impresora con un folio tumbado en el cajón de delante'), ready: true },
   PRINT('PRT-003', 'against-light', 'Dos hojas superpuestas contra una ventana para comparar su alineación'),
   // Impresión: gestos por fotogramas
-  { ...ANIM('ANI-005', 'flip-sheet', 4, 3, 'Unas manos voltean la hoja como la página de un libro'), w: 768, h: 512 },
-  { ...ANIM('ANI-002', 'load-cassette', 4, 2, 'Unas manos meten la hoja en el cajón y arriman las guías del papel'), w: 768, h: 512 },
+  { ...ANIM('ANI-005', 'flip-sheet', 4, 3, 'Unas manos voltean la hoja como la página de un libro'), w: 750, h: 500, ready: true },
+  { ...ANIM('ANI-002', 'load-cassette', 4, 2, 'Unas manos meten la hoja en el cajón y arriman las guías del papel'), w: 750, h: 500, ready: true },
   ANIM('ANI-003', 'fold-booklet', 5, 3, 'Unas manos doblan una hoja apaisada por el centro'),
   ANIM('ANI-004', 'case-assembly', 5, 4, 'El librito entra bajo las pestañas de la tapa de una caja de CD'),
   // Introducción y estados vacíos

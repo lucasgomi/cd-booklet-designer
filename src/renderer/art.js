@@ -17,6 +17,12 @@ export function artUrl(use, theme = null) {
   return r?.ready ? urlOf(r.file) : null;
 }
 
+/** Direcciones de los fotogramas de un gesto si ya están entregados; si no, null. */
+export function artFrames(use) {
+  const r = findArt(use);
+  return r?.ready && r.frames ? Array.from({ length: r.frames }, (_, i) => urlOf(r.file.replace('{n}', i + 1))) : null;
+}
+
 /**
  * Sitio de una ilustración. `fallback`: nodo dibujado con código (esquema
  * exacto o pictograma) que se enseña mientras no esté el recurso.
@@ -24,10 +30,7 @@ export function artUrl(use, theme = null) {
 export function artSlot(use, { fallback = null, cls = '' } = {}) {
   const r = findArt(use);
   if (r?.ready) {
-    if (r.frames) {
-      const urls = Array.from({ length: r.frames }, (_, i) => urlOf(r.file.replace('{n}', i + 1)));
-      return h('figure', { class: `art ${cls}` }, frameSequence({ urls, ms: r.ms, key: r.key, alt: r.alt, w: r.w, h: r.h }));
-    }
+    if (r.frames) return h('figure', { class: `art ${cls}` }, frameSequence({ frames: artFrames(use).map((src, i) => ({ src, ms: r.ms, alt: i === r.key ? r.alt : '' })), key: r.key, w: r.w, h: r.h, label: r.alt }));
     return h('figure', { class: `art ${cls}` }, h('img', { src: urlOf(r.file), width: r.w, height: r.h, alt: r.alt, loading: 'lazy', decoding: 'async' }));
   }
   return h('figure', { class: `art art-pending ${cls}`, style: { aspectRatio: fallback ? 'auto' : `${r?.w || 4} / ${r?.h || 3}` } },

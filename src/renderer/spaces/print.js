@@ -111,7 +111,7 @@ const ASSEMBLY = {
         : ['Recorta por las marcas de las esquinas.', 'Mete la hoja bajo las pestañas de la tapa.']];
   },
   tray: () => [['print.case-assembly'], ['Recorta por las marcas de las esquinas.', 'Dobla los dos lomos **hacia atrás**, por las marcas discontinuas.', 'Suelta con cuidado la bandeja negra o transparente del disco.', 'Pon la trasera con lo impreso hacia fuera y vuelve a encajar la bandeja.']],
-  label: () => [['print.load-cassette', 'guias'], ['Imprime en la hoja adhesiva y deja secar la tinta unos minutos.', 'Despega la pegatina y céntrala por el agujero del disco.', 'Alisa desde el centro hacia fuera.']],
+  label: () => [[], ['Imprime en la hoja adhesiva y deja secar la tinta unos minutos.', 'Despega la pegatina y céntrala por el agujero del disco.', 'Alisa desde el centro hacia fuera.']],
   calibration: () => null,
 };
 
@@ -127,8 +127,8 @@ function casePics() {
 function assembly() {
   const a = ASSEMBLY[item]();
   if (!a) return h('p', { class: 'help', text: 'Mide con una regla lo impreso. Si 150 mm no miden 150 mm, tu impresora está cambiando la escala: busca «100 %» o «tamaño real» en su diálogo.' });
-  const [[use, pic], steps] = a;
-  return h('div', { class: 'assembly' }, item === 'label' ? null : casePics(), item === 'label' || findArt(use)?.ready ? artSlot(use, { fallback: pic ? pictogram(pic) : null }) : null,
+  const [[use], steps] = a;
+  return h('div', { class: 'assembly' }, item === 'label' ? null : casePics(), findArt(use)?.ready ? artSlot(use) : null,
     h('ol', { class: 'feed-steps' }, ...steps.map((t) => h('li', {}, h('span', {}, ...richText(t))))));
 }
 

@@ -11,27 +11,6 @@ import { PANEL_MM } from '../shared/model.js';
 
 const PX = 96 / 25.4;
 
-/** Lleva los milímetros de la hoja a los puntos de la foto (Gauss, 8 incógnitas). */
-export function homography(quad, w, hgt) {
-  const m = [];
-  [[0, 0], [w, 0], [w, hgt], [0, hgt]].forEach(([X, Y], i) => {
-    const [x, y] = quad[i];
-    m.push([X, Y, 1, 0, 0, 0, -x * X, -x * Y, x], [0, 0, 0, X, Y, 1, -y * X, -y * Y, y]);
-  });
-  for (let c = 0; c < 8; c += 1) {
-    let p = c;
-    for (let r = c + 1; r < 8; r += 1) if (Math.abs(m[r][c]) > Math.abs(m[p][c])) p = r;
-    [m[c], m[p]] = [m[p], m[c]];
-    for (let r = 0; r < 8; r += 1) {
-      if (r === c) continue;
-      const k = m[r][c] / m[c][c];
-      for (let j = c; j < 9; j += 1) m[r][j] -= k * m[c][j];
-    }
-  }
-  const s = m.map((row, i) => row[8] / row[i]);
-  return (x, y) => { const d = s[6] * x + s[7] * y + 1; return [(s[0] * x + s[1] * y + s[2]) / d, (s[3] * x + s[4] * y + s[5]) / d]; };
-}
-
 /** Hace `fn` cuando `el` esté en la página (hay que medir) o nunca, si no llega. */
 function onceShown(el, fn, tries = 90) {
   if (el.isConnected && el.clientWidth) { fn(); return; }
@@ -40,32 +19,48 @@ function onceShown(el, fn, tries = 90) {
 
 /**
  * Capa con el diseño en las pegatinas elegidas, para poner encima de un dibujo
- * o una foto de `W` puntos de ancho. `place(x, y)`: de mm de la hoja a puntos
- * del dibujo. `front`: contorno de lo que va por delante (la mano de la foto).
+ * o una foto de `W` × `H` puntos. `place(x, y)`: de mm de la hoja a puntos del
+ * dibujo. `back`: vista por el dorso, al trasluz. `clip`: contorno (ruta de SVG)
+ * de lo que asoma de la hoja; el resto lo tapa la foto (los dedos, el cajón).
+ * `over`: lo que va encima del diseño, con ese mismo recorte.
+ *
+ * `.move(place, { back, clip })` lleva las mismas pegatinas a otra foto; sin
+ * `place`, las esconde.
  */
-export function designLayer(cfg, W, place, { cls = '', front = '', H = 0 } = {}) {
-  const inner = h('div', { class: 'design-in' });
-  if (front) inner.style.cssText = `width:${W}px;height:${H}px;clip-path:path(evenodd, "M0 0H${W}V${H}H0Z ${front}")`;
-  const box = h('div', { class: `design-over ${cls}`, 'aria-hidden': 'true' }, inner);
-  const D = cfg.diameter;
-  const R = D / 2;
+export function designLayer(cfg, W, place, { H = 0, over = null, ...look } = {}) {
+  const inner = h('div', { class: 'design-in' }, over);
+  const box = h('div', { class: 'design-over', 'aria-hidden': 'true' }, inner);
+  if (H) Object.assign(inner.style, { width: `${W}px`, height: `${H}px` });
+  const R = cfg.diameter / 2;
+  const size = cfg.diameter * PX;
+  const discs = [];
+  let at = null;
+  // Cada pegatina, con un giro plano sacado de sus cuatro puntos cardinales: en
+  // algo tan pequeño no se nota la diferencia con la perspectiva exacta, y con
+  // `matrix3d` WebKit la pinta encogida y fuera de su sitio.
+  const put = () => discs.forEach(([el, s]) => {
+    const [e, o, n, b] = [[R, 0], [-R, 0], [0, -R], [0, R]].map(([dx, dy]) => at(s.x + dx, s.y + dy));
+    const [a1, a2, b1, b2] = [e[0] - o[0], e[1] - o[1], b[0] - n[0], b[1] - n[1]].map((v) => v / size);
+    const mid = [0, 1].map((k) => (e[k] + o[k] + n[k] + b[k]) / 4);
+    el.style.transform = `matrix(${[a1, a2, b1, b2, mid[0] - ((a1 + b1) * size) / 2, mid[1] - ((a2 + b2) * size) / 2].map((v) => +v.toFixed(6)).join(',')})`;
+  });
+  box.move = (to, { back = false, clip = '' } = {}) => {
+    inner.style.visibility = to ? '' : 'hidden';
+    inner.style.clipPath = clip ? `path("${clip}")` : '';
+    box.classList.toggle('back', back);
+    at = to;
+    if (at) put();
+  };
+  box.move(place, look);
   onceShown(box, () => {
     new ResizeObserver(() => { inner.style.transform = `scale(${box.clientWidth / W})`; }).observe(box);
-    for (const i of cfg.selected) {
-      const s = cfg.slots[i];
-      if (!s) continue;
-      // Cada pegatina, con un giro plano sacado de sus cuatro puntos cardinales:
-      // en algo tan pequeño no se nota la diferencia con la perspectiva exacta, y
-      // con `matrix3d` WebKit la pinta encogida y fuera de su sitio.
-      const [e, o, n, b] = [[R, 0], [-R, 0], [0, -R], [0, R]].map(([dx, dy]) => place(s.x + dx, s.y + dy));
-      const [a1, a2, b1, b2] = [e[0] - o[0], e[1] - o[1], b[0] - n[0], b[1] - n[1]].map((v) => v / (D * PX));
-      const mid = [0, 1].map((k) => (e[k] + o[k] + n[k] + b[k]) / 4);
-      const half = (D * PX) / 2;
-      const t = [a1, a2, b1, b2, mid[0] - (a1 + b1) * half, mid[1] - (a2 + b2) * half].map((v) => +v.toFixed(6));
-      const one = h('div', { class: 'design-disc', style: { transform: `matrix(${t.join(',')})` } });
-      inner.appendChild(one);
-      try { mountSheet(one, renderLabel(store.state, store.assets, { diameter: D, hole: cfg.hole })); } catch (err) { console.warn(err); }
+    for (const s of cfg.selected.map((i) => cfg.slots[i]).filter(Boolean)) {
+      const el = h('div', { class: 'design-disc' });
+      inner.insertBefore(el, over);
+      discs.push([el, s]);
+      try { mountSheet(el, renderLabel(store.state, store.assets, { diameter: cfg.diameter, hole: cfg.hole })); } catch (err) { console.warn(err); }
     }
+    if (at) put();
   });
   return box;
 }
