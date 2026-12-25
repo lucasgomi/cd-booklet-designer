@@ -1,10 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TEMPLATES } from '../src/shared/templates/index.js';
-import { libraryPresets, describeStyle, hueFamily, legible, tonalStyle, PALETTES } from '../src/shared/style-library.js';
+import { libraryPresets, describeStyle, hueFamily, legible, tonalStyle, PALETTES, colorNames, searchText, searchHit } from '../src/shared/style-library.js';
 import { contrastRatio, roleForKey, backgroundFor } from '../src/shared/palette.js';
 
 const lib = TEMPLATES.flatMap((t) => t.presets.filter((p) => p.library).map((p) => [t, p]));
+
+test('los estilos se encuentran por color, en singular, plural, masculino o femenino', () => {
+  assert.ok(colorNames({ bg: '#000000', hues: new Set(['neutro', 'rojo']) }).includes('negro'));
+  assert.ok(colorNames({ bg: '#000000', hues: new Set(['neutro', 'rojo']) }).includes('rojo'));
+  assert.ok(colorNames({ bg: '#FFFFFF', hues: new Set(['neutro']) }).includes('blanco'));
+  const text = searchText('Póster «Neón» de euros, negro y azul');
+  for (const q of ['negra', 'negros', 'azules', 'poster', 'neon azul', '']) assert.ok(searchHit(text, q), q);
+  for (const q of ['rosa', 'negro verde', 'ros']) assert.ok(!searchHit(text, q), q);
+});
 
 test('hay más de 400 estilos nuevos y todos los nombres son distintos dentro de cada plantilla', () => {
   assert.ok(lib.length >= 400, `sólo ${lib.length}`);

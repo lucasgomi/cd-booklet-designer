@@ -8,7 +8,7 @@ import { icon } from './icons.js';
 import { TEMPLATES, getTemplate } from '../shared/templates/index.js';
 import { currentStyle, PANEL_MM } from '../shared/model.js';
 import { renderFitted, mountSheet } from '../shared/render.js';
-import { describeStyle, MOODS, HUES, PALETTES } from '../shared/style-library.js';
+import { describeStyle, MOODS, HUES, PALETTES, colorNames, searchText, searchHit } from '../shared/style-library.js';
 import { thumbObserver, thumbBox, swatchStrip, stateWith } from './thumbs.js';
 
 const PX_PER_MM = 96 / 25.4;
@@ -18,7 +18,6 @@ const SIZE_KEY = 'cdb-style-size';
 const favs = new Set((() => { try { return JSON.parse(localStorage.getItem(FAV_KEY) || '[]'); } catch { return []; } })());
 const saveFavs = () => { try { localStorage.setItem(FAV_KEY, JSON.stringify([...favs])); } catch { /* sin almacenamiento */ } };
 
-const fold = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
 // Claves de color y de letra de una plantilla (para aplicar sólo una parte).
 function keySets(tpl) {
@@ -47,7 +46,7 @@ function allItems() {
       items.push({
         key: `${tpl.id}::${p.name}`, tpl, preset: p, index: i, style, ...d,
         fonts: changesFonts, library: !!p.library,
-        search: fold(`${p.name} ${tpl.name} ${tpl.category || ''} ${[...d.tags].join(' ')} ${pal?.name || ''}`),
+        search: searchText(`${p.name} ${tpl.name} ${tpl.category || ''} ${[...d.tags].join(' ')} ${colorNames(d).join(' ')} ${pal?.name || ''}`),
       });
     });
   }
@@ -84,8 +83,7 @@ function matches(it) {
   for (const m of view.moods) if (!it.tags.has(m)) return false;
   if (view.hues.size && ![...view.hues].some((x) => it.hues.has(x))) return false;
   if (view.q) {
-    const words = fold(view.q).split(/\s+/).filter(Boolean);
-    if (!words.every((w) => it.search.includes(w))) return false;
+    if (!searchHit(it.search, view.q)) return false;
   }
   return true;
 }
@@ -467,10 +465,11 @@ function build() {
 }
 
 /** Abre el explorador. scope: 'tpl' (la plantilla actual) o 'all'. */
-export function openStyleExplorer({ scope } = {}) {
+export function openStyleExplorer({ scope, q } = {}) {
   if (!dlg) build();
   if (dlg.open) return { dlg, view };
   if (scope) view.scope = scope;
+  if (q !== undefined) { clearFilters(); view.q = q; ui.search.value = q; }
   ui.paintScope();
   dlg.classList.remove('sheet-open', 'filters-open');
   dlg.showModal();

@@ -102,7 +102,7 @@ export function renderTracksPanel(root, { openPaste }) {
       button('Pegar lista…', openPaste, { icon: 'copy' })),
     h('details', { class: 'import-box', open: !state.tracks.length || importOpen },
       h('summary', {}, icon('download', { size: 18 }), h('span', { text: 'Traer canciones de…' }), icon('chevron', { size: 16, cls: 'insp-chev' })),
-      h('div', { class: 'import-list' },
+      h('div', { class: 'import-list', onclick: (e) => { if (e.target.closest('button')) e.currentTarget.parentElement.open = false; } },
         button('Spotify, Tidal, Deezer o YouTube', importPlaylist, { icon: 'link', class: 'ghost', title: 'Importa una lista pública, u ordena tus canciones como ella' }),
         button('MusicBrainz', searchMusicBrainz, { icon: 'search', class: 'ghost', title: 'Busca el disco y trae sus canciones, sus duraciones y la portada' }),
         button('Mis archivos de audio', pickAudioFiles, { icon: 'tracks', class: 'ghost', title: 'Wav, mp3, flac, m4a, ogg…: se crea la lista con sus duraciones' }),

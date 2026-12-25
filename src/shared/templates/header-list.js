@@ -60,7 +60,7 @@ export default {
   ],
 
   presets: [
-    { name: 'Cielo (muestra)', style: {} },
+    { name: 'Cielo', style: {} },
     { name: 'Medianoche', style: {
       bgColor: '#12141A', headerColor: '#0B0D12', headerOverlay: 0.35, trackTitleColor: '#E9E7E2', numberColor: '#8FB4FF',
       durationColor: '#8A8F9C', rowColor: '#2A3550', rowOpacity: 0.6, sidebarColor: '#8FB4FF' } },

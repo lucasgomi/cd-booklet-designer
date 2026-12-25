@@ -206,6 +206,32 @@ export const MOODS = [
   { id: 'elegante', name: 'Elegantes' },
 ];
 
+/** Texto preparado para buscar: sin acentos ni signos, con las palabras separadas. */
+export const searchText = (t) => ` ${String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ')} `;
+
+/**
+ * ¿Están todas las palabras de `query` en `text` (de searchText)? Se busca por el
+ * principio de cada palabra y da igual «oscuras» que «oscuro».
+ */
+export function searchHit(text, query) {
+  const stem = (w) => (w.length > 3 ? w.replace(/(es|[aeo]s?|s)$/, '') : w);
+  return searchText(query).split(' ').filter(Boolean).every((w) => text.includes(` ${stem(w)}`));
+}
+
+/** Nombres de color con los que alguien buscaría un estilo («negro», «rosa»…). */
+export function colorNames({ bg, hues }) {
+  const names = new Set([...hues].filter((x) => x !== 'neutro'));
+  if (isHex(bg)) {
+    const { s, l } = hsl(bg);
+    if (l < 0.14) names.add('negro');
+    else if (l > 0.93) names.add('blanco');
+    else if (l > 0.82 && s < 0.6) names.add('crema');
+    else if (s < 0.14) names.add('gris');
+    if (l < 0.42 && l > 0.14 && names.has('naranja')) names.add('marron');
+  }
+  return [...names];
+}
+
 /**
  * Muestras y etiquetas de un estilo ya completo (defaults + preset):
  * { swatches: [fondo, texto, acentos…], bg, tags: Set, hues: Set }.

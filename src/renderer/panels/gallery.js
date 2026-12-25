@@ -5,7 +5,7 @@ import { store, commit } from '../store.js';
 import { h, section, button, toast } from '../ui.js';
 import { icon } from '../icons.js';
 import { thumbObserver, thumbBox as rawThumbBox, swatchStrip } from '../thumbs.js';
-import { describeStyle } from '../../shared/style-library.js';
+import { describeStyle, MOODS, colorNames, searchText, searchHit } from '../../shared/style-library.js';
 import { TEMPLATES, getTemplate, templateCategories } from '../../shared/templates/index.js';
 import { currentStyle } from '../../shared/model.js';
 import { isMobile } from '../workspace.js';
@@ -32,8 +32,8 @@ let filtersOpen = false;
 // En el móvil los estilos no van encima de las plantillas: son una ficha más.
 const STYLES = 'Estilos';
 
-function card({ templateId, style, label, sub, active, onClick, title, fav = false, cat = '', swatches = null, isNew = false }) {
-  const el = h('div', { class: `gallery-card${active ? ' active' : ''}`, role: 'button', tabindex: 0, title: title || label, 'data-search': `${label} ${title || ''} ${cat}`.toLowerCase() },
+function card({ templateId, style, label, sub, active, onClick, title, fav = false, cat = '', words = '', swatches = null, isNew = false }) {
+  const el = h('div', { class: `gallery-card${active ? ' active' : ''}`, role: 'button', tabindex: 0, title: title || label, 'data-search': searchText(`${label} ${title || ''} ${cat} ${words}`) },
     thumbBox(templateId, style),
     h('span', { class: 'gallery-label' }, h('b', { text: label }), sub ? h('small', { text: sub }) : null, swatches ? swatchStrip(swatches) : null));
   if (isNew) el.appendChild(h('span', { class: 'sx-new', text: 'Nuevo' }));
@@ -52,15 +52,21 @@ function card({ templateId, style, label, sub, active, onClick, title, fav = fal
   return el;
 }
 
+/** Palabras por las que también se encuentra una plantilla: sus colores y su ambiente. */
+function lookWords(t) {
+  const d = describeStyle(t, t.defaults);
+  return [...colorNames(d), ...[...d.tags].map((id) => `${id} ${MOODS.find((m) => m.id === id)?.name || ''}`)].join(' ');
+}
+
 /** Oculta las plantillas que no encajan con la búsqueda o la categoría (sin repintar). */
 function applyFilter(root) {
-  const q = query.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const q = query.trim();
   let shown = 0;
   for (const sec of root.querySelectorAll('.gallery-cat')) {
     const catOk = filterCat ? sec.dataset.cat === filterCat : !['Favoritas', 'Recientes'].includes(sec.dataset.cat);
     let any = 0;
     for (const c of sec.querySelectorAll('.gallery-card')) {
-      const ok = catOk && (!q || c.dataset.search.normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(q));
+      const ok = catOk && searchHit(c.dataset.search, q);
       c.hidden = !ok;
       if (ok) any += 1;
     }
@@ -69,6 +75,12 @@ function applyFilter(root) {
   }
   const styles = filterCat === STYLES;
   root.classList.toggle('show-styles', styles);
+  root.classList.toggle('searching', q.length > 0);
+  const more = root.querySelector('.gallery-more');
+  if (more) {
+    more.hidden = !q.length;
+    more.querySelector('span').textContent = `Buscar «${q}» en todos los estilos`;
+  }
   const empty = root.querySelector('.gallery-empty');
   if (empty) empty.hidden = styles || shown > 0;
 }
@@ -106,12 +118,12 @@ export function renderGalleryPanel(root) {
   const styleJson = JSON.stringify(style);
   const presets = tpl.presets?.length ? tpl.presets : [{ name: 'Por defecto', style: {} }];
   const total = TEMPLATES.reduce((n, t) => n + (t.presets?.length || 1), 0);
-  const openExplorer = (scope) => import('../style-explorer.js').then((m) => m.openStyleExplorer({ scope }));
+  const openExplorer = (scope, q) => import('../style-explorer.js').then((m) => m.openStyleExplorer({ scope, q }));
   const cats = templateCategories();
   root.replaceChildren();
 
   // Buscador y categorías.
-  const search = h('input', { type: 'search', class: 'gallery-search', placeholder: 'Buscar plantillas…', value: query, 'aria-label': 'Buscar plantilla' });
+  const search = h('input', { type: 'search', class: 'gallery-search', placeholder: 'Nombre, color, ambiente…', value: query, 'aria-label': 'Buscar plantilla por nombre, color o ambiente' });
   search.addEventListener('input', () => { query = search.value; if (filterCat === STYLES) { filterCat = ''; paintChips(); } applyFilter(root); root.scrollTop = 0; });
   const chips = h('div', { class: 'gallery-chips' });
   const paintChips = () => { for (const x of chips.children) { const on = x.dataset.cat === filterCat; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); } };
@@ -137,7 +149,7 @@ export function renderGalleryPanel(root) {
   const tplCard = (t) => {
     // Cada plantilla se ve con el estilo que tenga ya en el proyecto (o el suyo por defecto).
     const st = { ...t.defaults, ...(store.state.styles[t.id] || {}) };
-    return card({ templateId: t.id, style: st, label: t.name, active: t.id === tpl.id, onClick: () => useTemplate(t.id), title: t.description, fav: true, cat: t.category || 'Clásicas' });
+    return card({ templateId: t.id, style: st, label: t.name, active: t.id === tpl.id, onClick: () => useTemplate(t.id), title: t.description, fav: true, cat: t.category || 'Clásicas', words: lookWords(t) });
   };
 
   // Estilos de la plantilla elegida: unos cuantos aquí (el actual el primero) y
@@ -171,6 +183,8 @@ export function renderGalleryPanel(root) {
     root.appendChild(sec);
   }
   root.appendChild(h('p', { class: 'empty gallery-empty', hidden: true, text: 'Ninguna plantilla encaja con la búsqueda.' }));
+  const more = button('', () => openExplorer('all', query.trim()), { icon: 'palette', class: 'wide-btn gallery-more' });
+  root.appendChild(more);
   root.appendChild(userTemplatesSection());
   applyFilter(root);
 }
