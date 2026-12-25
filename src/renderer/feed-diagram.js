@@ -14,14 +14,18 @@ const WHERE = {
   manual: 'Mete la hoja por la **ranura manual**, de una en una.',
 };
 
+// En el cajón la hoja va tumbada; en la bandeja de atrás, de pie.
+const UP = { front: 'hacia arriba, a la vista', manual: 'hacia arriba, a la vista', rear: 'hacia ti, a la vista' };
+const DOWN = { front: 'hacia abajo', manual: 'hacia abajo', rear: 'hacia atrás' };
+
 /** Pasos para meter la hoja; lo que va entre ** sale en negrita. */
 export function feedSteps(cfg, p) {
   const used = cfg.used || [];
   return [
     WHERE[p.feed] || 'Mete la hoja **sola**, sin folios debajo.',
-    p.face === 'up' ? 'Pegatinas **a la vista**, mirando hacia ti.'
-      : p.face === 'down' ? 'Pegatinas **hacia el otro lado**: tú ves el dorso liso.'
-        : 'Falta saber por qué cara imprime tu impresora: **calíbrala** con un folio.',
+    p.face === 'up' ? `Pegatinas **${UP[p.feed] || UP.front}**.`
+      : p.face === 'down' ? `Pegatinas **${DOWN[p.feed] || DOWN.front}**: tú ves el dorso liso.`
+        : 'Falta saber por qué cara imprime tu impresora: haz la **prueba de las X**.',
     cfg.rotated ? 'Entra primero el **borde de abajo**, el contrario a la pegatina 1.' : 'Entra primero el **borde de arriba**, el de la pegatina 1.',
     cfg.selected.length ? `Se imprime en la pegatina **${list(cfg.selected)}**${used.length ? ` (la ${list(used)} ya está usada)` : ''}.` : 'No hay ninguna pegatina elegida.',
     'Arrima las guías a la hoja para que no entre torcida.',
@@ -165,21 +169,6 @@ export function feedDiagram(cfg, p) {
     const q = add('g', { transform: `translate(${x0 + sw - 6} ${y0 - 2})` });
     add('circle', { r: 11, fill: '#e8b94a' }, q);
     add('text', { y: 5, 'text-anchor': 'middle', 'font-family': 'Bricolage Grotesque, Inter, sans-serif', 'font-size': 15, 'font-weight': 800, fill: '#2a2108' }, q, '?');
-  }
-  return svg;
-}
-
-/** Icono pequeño de la hoja boca arriba o boca abajo (para elegir la cara). */
-export function faceIcon(face) {
-  const svg = svgRoot('0 0 40 26');
-  const add = adder(svg);
-  add('path', { d: 'M8 3h24l5 20H3z', fill: face === 'down' ? '#fbfbf9' : '#f7f5ef', stroke: '#9aa29f', 'stroke-width': 1, 'stroke-linejoin': 'round' });
-  if (face === 'up') {
-    add('ellipse', { cx: 24, cy: 9, rx: 6, ry: 3.6, fill: C.ink });
-    add('ellipse', { cx: 15, cy: 17, rx: 6.6, ry: 4, fill: C.free, stroke: C.cut, 'stroke-width': 0.8 });
-  } else {
-    add('path', { d: 'M30 23h7l-2.2-8.6z', style: 'fill: var(--stage)' });
-    add('path', { d: 'M30 23l4.8-8.6-6.4 2.2z', fill: '#eaf3f6', stroke: '#9aa29f', 'stroke-width': 0.8, 'stroke-linejoin': 'round' });
   }
   return svg;
 }

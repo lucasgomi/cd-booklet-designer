@@ -34,6 +34,9 @@ async function pagesJob(payload, state) {
   const style = document.createElement('style');
   style.textContent = `@page { size: ${width} ${height}; margin: 0; }`;
   document.head.appendChild(style);
+  // Medio milímetro menos de alto: si el navegador redondea o deja algo de
+  // margen, una página entera justa empuja una hoja en blanco detrás.
+  for (const page of pages) page.style.height = `calc(${page.style.height} - 0.5mm)`;
 }
 
 async function main() {

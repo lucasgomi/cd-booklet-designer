@@ -108,7 +108,17 @@ importantes:
   (`src/shared/printers.js`). Antes de tocar la orientación lee
   `docs/rediseno/orientacion-papel.md`: girar no es voltear.
   El reparto en folios (`layouts()` en `spaces/print.js`, parte `pair` en
-  `pages.js`): `fold`, `pair` (carátula y trasera en un A4 de pie) o `single`.
+  `pages.js`): `pair` (carátula y trasera en un A4 de pie, lo normal), `fold` o
+  `single`.
+- **Imprimir desde la web**: en WebKit (Safari, iPhone) `printJob` no imprime la
+  página, porque cambia la escala y añade una hoja en blanco: hace un PDF con
+  `pdfBlob` (`image-pdf.js`). No lo quites. Para probarlo hay que usar WebKit de
+  verdad (WebKitGTK), no Chromium emulando un iPhone.
+- **Asistente de pegatinas** (`spaces/sticker-assistant.js`): modos guiado y libre
+  (`stickerMode` en `prefs.js`). `print-trial.js` es la prueba de las X (modo
+  `labels-x`), siempre en esquinas sin CDs; `sheet-code.js`, el código de la hoja;
+  `feed-photo.js` pinta las pegatinas sobre las fotos con una homografía. Las hojas
+  empezadas están en `localStorage` `cdb-sheets`.
 - **Avisos** (`renderWarnings` en `preview.js`): niveles `bad`, `warn` e `info`. En
   el ordenador, lista bajo el lienzo; en el móvil, icono y diálogo (`warnings.js`).
 - **Reproductor** (`player.js`): uno para toda la app. La onda sale del audio

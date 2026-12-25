@@ -25,11 +25,10 @@ export const RESOURCES = [
   { id: 'THM-001', file: 'themes/acid-topbar.webp', use: 'theme.topbar', theme: 'acid', w: 2400, h: 160, alt: '', ready: false },
   { id: 'THM-002', file: 'themes/analog-surface.webp', use: 'theme.surface', theme: 'analog', w: 512, h: 512, alt: '', ready: false },
   // Impresión: láminas quietas
-  PRINT('PRT-001', 'rear-feed', 'Impresora con un folio de pie en la bandeja de atrás'),
-  PRINT('PRT-002', 'front-cassette', 'Impresora con un folio tumbado en el cajón de delante'),
+  { ...PRINT('PRT-001', 'rear-feed', 'Impresora con un folio de pie en la bandeja de atrás'), ready: true },
+  { ...PRINT('PRT-002', 'front-cassette', 'Impresora con un folio tumbado en el cajón de delante'), ready: true },
   PRINT('PRT-003', 'against-light', 'Dos hojas superpuestas contra una ventana para comparar su alineación'),
   // Impresión: gestos por fotogramas
-  ANIM('ANI-001', 'mark-sheet', 4, 3, 'Una mano dibuja una cruz a lápiz cerca del borde corto de un folio'),
   ANIM('ANI-002', 'side-guides', 3, 2, 'Unos dedos arriman las guías de la bandeja a los lados de la hoja'),
   ANIM('ANI-003', 'fold-booklet', 5, 3, 'Unas manos doblan una hoja apaisada por el centro'),
   ANIM('ANI-004', 'case-assembly', 5, 4, 'El librito entra bajo las pestañas de la tapa de una caja de CD'),

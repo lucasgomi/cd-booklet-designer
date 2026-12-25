@@ -9,6 +9,8 @@ import { zipParts } from '../shared/zip.js';
 import { jpegWithDpi } from '../shared/image-dpi.js';
 import { fetchPlaylist, detectService, SERVICE_NAMES } from '../shared/playlist.js';
 import { isAllowedMbUrl } from '../shared/musicbrainz.js';
+import { imagePdfParts } from '../shared/image-pdf.js';
+import { buildPages } from '../print/pages.js';
 
 const RELEASES = 'https://github.com/lucasgomi/cd-booklet-designer/releases/latest';
 const DPI = 300;
@@ -184,31 +186,45 @@ function loadHtmlToImage() {
   return htmlToImage;
 }
 
-/** Pinta `el` fuera de la vista y lo convierte en PNG o JPEG a la resolución pedida. */
-async function elementImage(el, wMm, hMm, customFonts, { dpi = DPI, format = 'png', quality = 92 } = {}) {
+// Safari, y cualquier navegador del iPhone y del iPad: todos llevan WebKit.
+const WEBKIT = /AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|Edg|Android/.test(navigator.userAgent);
+
+/** Convierte en PNG o JPEG un elemento ya montado, a la resolución pedida. */
+async function mountedImage(el, wMm, hMm, customFonts, { dpi = DPI, format = 'png', quality = 92 } = {}) {
   const lib = await loadHtmlToImage();
+  const opts = {
+    width: Math.round(wMm * PX_PER_MM), height: Math.round(hMm * PX_PER_MM), pixelRatio: dpi / 96, backgroundColor: '#ffffff', cacheBust: false,
+    fontEmbedCSS: await fontCss(el, customFonts), style: { margin: '0' },
+  };
+  const jpg = format === 'jpg';
+  const draw = () => (jpg ? lib.toJpeg(el, { ...opts, quality: quality / 100 }) : lib.toPng(el, opts));
+  let url = await draw();
+  // WebKit da la imagen por lista antes de cargar las fotos y las letras que
+  // lleva dentro: se repite hasta que dos seguidas salen iguales.
+  for (let i = 0, last = ''; WEBKIT && i < 5 && url !== last; i += 1) {
+    last = url;
+    await new Promise((res) => { setTimeout(res, 120); });
+    url = await draw();
+  }
+  const bytes = Uint8Array.from(atob(url.split(',')[1]), (c) => c.charCodeAt(0));
+  return {
+    data: jpg ? jpegWithDpi(bytes, dpi) : withDpi(bytes, dpi),
+    type: jpg ? 'image/jpeg' : 'image/png',
+    ext: jpg ? 'jpg' : 'png',
+    width: Math.round(wMm / 25.4 * dpi),
+    height: Math.round(hMm / 25.4 * dpi),
+  };
+}
+
+/** Pinta `el` fuera de la vista y lo convierte en imagen. */
+async function elementImage(el, wMm, hMm, customFonts, options) {
   const host = document.createElement('div');
   host.style.cssText = `position:fixed;left:-30000px;top:0;width:${wMm}mm;height:${hMm}mm;background:#fff`;
   document.body.appendChild(host);
   try {
     mountSheet(host, el);
     await whenReady(host);
-    const width = Math.round(wMm * PX_PER_MM);
-    const height = Math.round(hMm * PX_PER_MM);
-    const opts = {
-      width, height, pixelRatio: dpi / 96, backgroundColor: '#ffffff', cacheBust: false,
-      fontEmbedCSS: await fontCss(el, customFonts), style: { margin: '0' },
-    };
-    const jpg = format === 'jpg';
-    const url = jpg ? await lib.toJpeg(el, { ...opts, quality: quality / 100 }) : await lib.toPng(el, opts);
-    const bytes = Uint8Array.from(atob(url.split(',')[1]), (c) => c.charCodeAt(0));
-    return {
-      data: jpg ? jpegWithDpi(bytes, dpi) : withDpi(bytes, dpi),
-      type: jpg ? 'image/jpeg' : 'image/png',
-      ext: jpg ? 'jpg' : 'png',
-      width: Math.round(wMm / 25.4 * dpi),
-      height: Math.round(hMm / 25.4 * dpi),
-    };
+    return await mountedImage(el, wMm, hMm, customFonts, options);
   } finally {
     host.remove();
   }
@@ -236,10 +252,86 @@ async function exportLabelPng(payload) {
 // ------------------------------------------------------------ PDF
 
 /**
+ * PDF de verdad, con cada página como imagen a 300 ppp. Para WebKit: al imprimir
+ * la página, cambia la escala (un cuadrado de 120 mm sale de 113 o de 128) y
+ * añade una hoja en blanco; en un PDF A4 las medidas son las que son.
+ */
+export async function pdfBlob(payload, mode) {
+  const state = payload.state ? normalizeState(payload.state) : null;
+  const fonts = state?.customFonts;
+  if (state) await loadCustomFonts(fonts);
+  const root = document.createElement('div');
+  root.style.cssText = 'position:fixed;left:-30000px;top:0;background:#fff';
+  document.body.appendChild(root);
+  try {
+    const out = [];
+    for (const page of await buildPages(root, { ...payload, mode }, state)) {
+      const w = parseFloat(page.style.width);
+      const h = parseFloat(page.style.height);
+      const img = await mountedImage(page, w, h, fonts, { dpi: DPI, format: 'jpg', quality: 95 });
+      // El tamaño real del lienzo, que puede diferir en un píxel del calculado.
+      const px = await jpegSize(img.data);
+      out.push({ data: img.data, ...px, w, h });
+      page.remove();
+    }
+    return new Blob(imagePdfParts(out, payload.suggestedName || 'Disc Studio'), { type: 'application/pdf' });
+  } finally {
+    root.remove();
+  }
+}
+async function jpegSize(bytes) {
+  const img = new Image();
+  const url = URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' }));
+  try { img.src = url; await img.decode(); return { width: img.naturalWidth, height: img.naturalHeight }; } finally { URL.revokeObjectURL(url); }
+}
+
+const PDF_NAMES = { labels: 'pegatinas', 'labels-test': 'hoja de prueba', 'labels-x': 'prueba X', tray: 'trasera', calibration: 'calibración', pdf: 'carátulas' };
+
+/**
+ * Prepara el PDF y enseña el botón para imprimirlo: el menú de compartir sólo
+ * se puede abrir justo después de un toque, y el PDF tarda unos segundos.
+ */
+async function pdfJob(payload, mode) {
+  const blob = await pdfBlob(payload, mode);
+  const name = `${[safeName(payload.suggestedName), PDF_NAMES[mode]].filter(Boolean).join(' - ')}.pdf`;
+  const file = new File([blob], name, { type: 'application/pdf' });
+  const share = !!navigator.canShare?.({ files: [file] });
+  return new Promise((resolve) => {
+    let res = null;
+    const dlg = document.createElement('dialog');
+    dlg.className = 'pdf-ready';
+    const add = (tag, text, cls = '') => { const e = document.createElement(tag); e.textContent = text; e.className = cls; return e; };
+    const act = (text, cls, fn) => { const b = add('button', text, cls); b.type = 'button'; b.addEventListener('click', fn); return b; };
+    const row = add('div', '', 'pdf-ready-actions');
+    if (share) {
+      row.append(act('Imprimir…', 'primary', async () => {
+        try {
+          await navigator.share({ files: [file] });
+        } catch (err) {
+          // Al cerrar el menú no se sabe si se ha llegado a imprimir: que lo diga quien lo ha hecho.
+          if (err?.name === 'AbortError') { res = { path: '', pdf: true }; quit.textContent = 'Ya está impresa'; return; }
+          download(blob, name);
+        }
+        res = { path: '', pdf: true };
+        dlg.close();
+      }));
+    }
+    const quit = act('Cancelar', 'ghost', () => dlg.close());
+    row.append(act('Guardar el PDF', share ? '' : 'primary', () => { download(blob, name); res = { path: '', pdf: true }; dlg.close(); }), quit);
+    dlg.append(add('h2', 'La hoja está lista'),
+      add('p', share ? 'Toca «Imprimir…» y, en el menú que sale, elige «Imprimir». Papel A4 y escala 100 %.' : 'Guarda el PDF, ábrelo e imprímelo en A4 con la escala al 100 %.'), row);
+    dlg.addEventListener('close', () => { dlg.remove(); resolve(res); });
+    document.body.appendChild(dlg);
+    dlg.showModal();
+  });
+}
+
+/**
  * La página de impresión de la app se monta en un marco oculto y se abre el
  * diálogo de imprimir del navegador (ahí se elige «Guardar como PDF»).
  */
 function printJob(payload, mode) {
+  if (WEBKIT) return pdfJob(payload, mode);
   return new Promise((resolve, reject) => {
     const frame = document.createElement('iframe');
     frame.style.cssText = 'position:fixed;left:-30000px;top:0;width:1200px;height:900px;border:0';
@@ -321,7 +413,7 @@ const api = {
   pathForFile: () => '',
   exportPdf: (payload) => printJob(payload, 'pdf'),
   exportPng,
-  exportLabels: (payload, { test = false } = {}) => printJob(payload, test ? 'labels-test' : 'labels'),
+  exportLabels: (payload, { test = false, trial = null } = {}) => (Number.isInteger(trial) ? printJob({ ...payload, trial }, 'labels-x') : printJob(payload, test ? 'labels-test' : 'labels')),
   exportLabelPng,
   exportTray: (payload) => printJob(payload, 'tray'),
   exportCalibration: () => printJob({}, 'calibration'),

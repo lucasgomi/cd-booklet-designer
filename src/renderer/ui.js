@@ -176,6 +176,12 @@ export function toast(message, kind = 'info', ms = 3500) {
   el.className = `toast ${kind}`;
   el.style.setProperty('--toast-ms', `${ms}ms`);
   el.hidden = false;
+  // Con un diálogo abierto, el aviso tiene que ir por encima (si no, queda tapado y borroso).
+  if (el.showPopover) {
+    el.popover = 'manual';
+    if (el.matches(':popover-open')) el.hidePopover();
+    if (document.querySelector('dialog:modal')) el.showPopover(); else el.removeAttribute('popover');
+  }
   // Reinicia la animación de entrada y la barra de tiempo.
   el.classList.remove('in');
   void el.offsetWidth;
@@ -183,6 +189,9 @@ export function toast(message, kind = 'info', ms = 3500) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { el.hidden = true; }, ms);
 }
+
+/** Quita el aviso que haya (el de «Generando…», cuando ya no hace falta decir nada). */
+export function hideToast() { clearTimeout(toastTimer); document.getElementById('toast').hidden = true; }
 
 export function prompt(title, text, value = '') {
   const dlg = document.getElementById('dlg-prompt');

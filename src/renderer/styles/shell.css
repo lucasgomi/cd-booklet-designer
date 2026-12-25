@@ -298,6 +298,7 @@ html:not(.web) .web-only { display: none !important; }
   .warn-fab.bad { color: var(--bad); border-color: var(--bad); }
   .tool-body .insp-scroll { overflow: visible; margin: 0 calc(var(--s4) * -1); }
   .toast { left: 10px; right: 10px; bottom: calc(70px + env(safe-area-inset-bottom)); width: auto; }
+  .toast[popover] { left: 10px; top: calc(10px + env(safe-area-inset-top)); bottom: auto; }
   :root { --control-h: 42px; }
   button.small { min-height: 38px; }
   .insp-tools .icon, .btn-seg button { min-height: 42px; }

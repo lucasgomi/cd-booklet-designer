@@ -415,6 +415,9 @@ discos. También se pueden exportar e importar como archivo
 **Imprimir** (espacio *Imprimir*)
 - Eliges qué se imprime (librito, trasera, pegatina u hoja de calibración) y
   ves la hoja a escala, tal como va a salir.
+- La portada y la trasera salen **juntas en un folio**; también puedes sacar la
+  portada con el interior, para doblar.
+- En Safari y en el iPhone se prepara un PDF con las medidas exactas.
 - Papel A4 o Carta, una o dos copias por hoja si la hoja va suelta, marcas de
   corte y la trasera en el mismo PDF que el librito.
 - **Sangrado** de 3 mm: el diseño sigue más allá del corte, para que no quede un
@@ -484,12 +487,16 @@ discos. También se pueden exportar e importar como archivo
     margen y el número de cada pegatina en su agujero (zona que se tira).
     Si al volver a meter la hoja el borde de arriba entra el último, elige
     *Girada 180°*: cada pegatina se imprime en su sitio y del derecho.
-  - **Asistente de pegatinas**: diez pasos, del formato de la hoja a comprobar
-    el resultado. Con un folio marcado a lápiz averigua por qué cara imprime
-    tu impresora y por qué borde empieza, y lo guarda en un **perfil** (puedes
-    tener varios). Con eso dibuja cómo meter tu hoja y enseña el movimiento:
-    voltearla, girarla o las dos cosas. Los ocho casos están en
+  - **Asistente de pegatinas**, en dos modos: *Guíame* y *Ya sé lo que hago*. El
+    guiado enseña con una foto cómo meter tu hoja. La primera vez lo averigua con
+    la **prueba de las X**: imprime una X pequeña en una esquina sin CDs; si no cae
+    donde debe, lo dices, cambias la hoja de postura y va otra de otro color. No
+    gasta pegatinas y se guarda en un **perfil** de impresora (puedes tener varios).
+    Todos los casos, en
     [docs/rediseno/orientacion-papel.md](docs/rediseno/orientacion-papel.md).
+  - **Código de hoja**: cada impresión deja en un hueco de la hoja un código corto
+    (por ejemplo, K7-M3). Al escribirlo, la app sabe qué hoja es y qué
+    pegatinas le quedan, también en otro equipo.
   - **Marco**: borde del grosor y color que quieras entre el filo y la
     imagen, con línea fina opcional y aro junto al agujero. Estilos
     «Portada con marco» y «Marco negro y dorado».

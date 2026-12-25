@@ -30,7 +30,7 @@ Antes y después, y dónde ha ido cada función:
 | Inicio y asistente de proyecto | ✅ | `spaces/home.js`, `wizard.js`. |
 | Editor: raíl, panel, partes del disco, reglas, guías, propiedades y barra inferior | ✅ | `tools.js`, `inspector.js`, `surfaces.js`, `strip.js`, `canvas-tools.js`. |
 | Espacio Imprimir con vista a escala y comprobaciones | ✅ | `spaces/print.js`; la vista y el PDF salen del mismo código (`src/print/pages.js`). |
-| Asistente de pegatinas y perfiles de impresora | ✅ | `spaces/sticker-assistant.js`, `src/shared/printers.js`. Las 24 combinaciones, en `test/printers.test.js`. **Falta probarlo en impresoras reales.** |
+| Asistente de pegatinas y perfiles de impresora | ✅ | `spaces/sticker-assistant.js`: modo guiado o «ya sé lo que hago», prueba de las X (`src/shared/print-trial.js`), código de hoja (`src/shared/sheet-code.js`) y fotos con las pegatinas reales encima (`feed-photo.js`). **Falta probarlo en impresoras reales.** |
 | Espacio Grabar: reproductor, onda, medidores y registro | ✅ | `player.js`, `panels/burn.js`. |
 | Bienvenida y ayuda por herramienta | ✅ | `help.js`. |
 | Marca | ✅ | Símbolo «ds», nombre, icono y favicon (BRD-001 a BRD-004). |
@@ -189,6 +189,9 @@ Qué había antes de empezar Disc Studio:
   con la trasera) y deja elegir el reparto. Móvil: los avisos son un icono que
   abre la lista, y las plantillas van a tres columnas con una sola fila de
   controles. Grabar: una lista de Tidal, Spotify… da también títulos y artistas.
+  Pegatinas: asistente nuevo (guiado o «ya sé lo que hago»), prueba de las X sin
+  gastar pegatinas, fotos de la bandeja y código en las hojas empezadas. iPhone y
+  Safari: se imprime un PDF exacto, sin hoja en blanco ni cambios de escala.
 - **v3.0.0**: logotipo nuevo.
 - **v3.0.0**: sangrado en el librito y la trasera; la cuadrícula de
   «Synthwave» y «Rave» vuelve a verse y la barra lateral de «Cabecera + lista»

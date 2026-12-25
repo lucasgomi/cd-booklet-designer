@@ -214,9 +214,9 @@ async function exportPdf(payload, filePath) {
   }
 }
 
-/** Hoja de pegatinas (o de prueba) en PDF a tamaño real, en vertical. */
-async function exportLabels(payload, filePath, test) {
-  const win = await renderJob({ ...payload, mode: test ? 'labels-test' : 'labels' });
+/** Hoja de pegatinas (o de prueba, según `mode`) en PDF a tamaño real, en vertical. */
+async function exportLabels(payload, filePath, mode) {
+  const win = await renderJob({ ...payload, mode });
   try {
     const pdf = await win.webContents.printToPDF({
       landscape: false,
@@ -454,11 +454,12 @@ ipcMain.handle('export:png', async (_e, payload) => {
   return { path: file, ...size };
 });
 
-ipcMain.handle('export:labels', async (_e, payload, { test = false } = {}) => {
-  const name = test ? `hoja-de-prueba-pegatinas${payload.sheet?.rotated ? '-girada' : ''}` : `${safeName(payload.suggestedName) || 'disco'} - pegatina`;
-  const file = await askSavePath(test ? 'Hoja de prueba' : 'Exportar pegatinas', `${name}.pdf`, [{ name: 'PDF', extensions: ['pdf'] }]);
+ipcMain.handle('export:labels', async (_e, payload, { test = false, trial = null } = {}) => {
+  const isTrial = Number.isInteger(trial);
+  const name = isTrial ? `prueba-x-${trial + 1}` : test ? `hoja-de-prueba-pegatinas${payload.sheet?.rotated ? '-girada' : ''}` : `${safeName(payload.suggestedName) || 'disco'} - pegatina`;
+  const file = await askSavePath(test || isTrial ? 'Hoja de prueba' : 'Exportar pegatinas', `${name}.pdf`, [{ name: 'PDF', extensions: ['pdf'] }]);
   if (!file) return null;
-  await exportLabels(payload, file, test);
+  await exportLabels(isTrial ? { ...payload, trial } : payload, file, isTrial ? 'labels-x' : test ? 'labels-test' : 'labels');
   return { path: file };
 });
 

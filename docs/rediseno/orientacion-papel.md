@@ -9,30 +9,55 @@ dibujo ni animación debe enseñar algo que no esté aquí.
 La app **no puede saber** cómo mueve el papel una impresora concreta: ni el
 navegador ni Windows lo dicen. Depende del recorrido interno (recto o en «U»),
 del modelo y, en las multifunción, de la bandeja elegida. Por eso se averigua
-con una hoja marcada y se guarda en un perfil, no se deduce del tipo de bandeja.
+con la prueba de las X y se guarda en un perfil, no se deduce del tipo de bandeja.
 
 ## Los cuatro datos
 
 | Dato | Valores | De dónde sale | Qué cambia |
 | --- | --- | --- | --- |
 | `feed` alimentación | `rear`, `front`, `manual` | Lo dice el usuario | Sólo la explicación y el dibujo |
-| `face` cara que recibe tinta | `up` (la que miras al meterla), `down` | Prueba: en qué cara de la cruz sale lo impreso | Pegatinas visibles o hacia el otro lado |
-| `arrow` borde donde sale «▲ ARRIBA» | `first` (el que entró primero), `last` | Prueba: junto a la cruz o en el borde contrario | La app gira la página 180° si es `last` |
+| `face` cara que recibe tinta | `up` (la que miras al meterla), `down` | Prueba de las X | Pegatinas visibles o hacia el otro lado |
+| `arrow` borde donde sale «▲ ARRIBA» | `first` (el que entró primero), `last` | Prueba de las X | La app gira la página 180° si es `last` |
 | `sheet.rotated` cómo metes la hoja | normal (ARRIBA entra primero), girada (ARRIBA entra la última) | Lo elige el usuario, para esa hoja | La app gira la página 180° si está girada |
 
 «ARRIBA» es el borde de la hoja más cercano a la pegatina 1.
 
-## La prueba
+## La prueba de las X
 
-1. Cruz a lápiz en un folio, cerca de un borde corto.
-2. El folio entra **con la cruz a la vista** y **con ese borde primero**.
-3. Se imprime la hoja de prueba **sin giro ni ajuste** (`rotated: false`,
-   desplazamiento 0), aunque el perfil ya tuviera otros valores: si no, una
-   segunda prueba daría el resultado de la primera, corregido.
-4. Se miran dos cosas distintas:
-   - ¿Lo impreso está en la cara de la cruz? Sí: `up`. No: `down`.
-   - ¿La flecha está en el borde de la cruz? Sí: `first`. No: `last`.
-     (Si salió en la otra cara, se mira a contraluz qué borde es.)
+La lógica está en `src/shared/print-trial.js` y la recorre
+`test/print-trial.test.js` con las cuatro impresoras posibles. No se dibuja nada
+a mano ni se gasta ninguna pegatina: se usa la propia hoja.
+
+1. La app enseña cómo meter la hoja y manda una página **sin giro ni ajuste** con
+   una X de 8 mm en una esquina (`xSpots`). Ese sitio no toca ningún CD ni como
+   está la hoja ni girada 180°.
+2. Se mira la hoja con las pegatinas de frente y se dice dónde ha caído:
+   - **En su esquina**: así se mete. Se guarda y se acaba la prueba.
+   - **En la esquina contraria**: la siguiente X va con la hoja girada.
+   - **Por detrás**: la siguiente va con la hoja volteada. En el cajón de delante
+     no: ahí es que la hoja se ha metido hacia arriba o está puesta la doble cara.
+3. Cada intento lleva otro color, así que no hay duda de cuál es la nueva. Con
+   cualquier impresora se acierta en tres como mucho.
+
+La primera forma que se prueba: con el cajón de delante, pegatinas hacia abajo;
+por detrás o por la ranura, a la vista, que es lo más corriente. ARRIBA entra primero.
+
+Las hojas simétricas (2 CD en fila, 1 centrado) sin estrenar no tienen un borde de
+arriba reconocible (`looksSameTurned`). En ellas la primera X sólo dice la cara y
+**marca ARRIBA**; la segunda se imprime metiendo primero ese borde.
+
+Al acertar se guarda `face`, `arrow` y `sheet.rotated` de forma que la página salga
+**igual que en la prueba**, sin girar (`wayResult`). Si después se mete la hoja por
+el otro borde, la app gira la página.
+
+## El papel, en cada navegador
+
+Al imprimir una página web, WebKit (Safari y todos los navegadores del iPhone) no
+respeta la escala ni el tamaño de `@page`: un cuadrado de 120 mm sale de 113 o de
+128 según los márgenes, y añade una hoja en blanco. Comprobado con WebKitGTK. Por
+eso ahí se genera un PDF con las medidas exactas (`pdfBlob` en `src/web/api.js`,
+`src/shared/image-pdf.js`) y se imprime ese. En los demás navegadores se imprime la
+página, con medio milímetro menos de alto para que el redondeo no eche otra hoja.
 
 ## Todas las combinaciones
 
@@ -49,8 +74,9 @@ Giro de la página = `rotated` **o exclusivo** `arrow === 'last'`.
 | down | last | normal | ocultas | ARRIBA | girada 180° |
 | down | last | girada | ocultas | el de abajo | sin girar |
 
-Son 8; con las 3 alimentaciones, 24 explicaciones. La alimentación no cambia
-nada de lo impreso. `test/printers.test.js` las recorre todas.
+Son 8 con la bandeja de atrás o la ranura. Con el **cajón de delante** son sólo las
+4 de `down`: el papel da la vuelta por dentro y se imprime la cara de abajo, así que
+las pegatinas van siempre hacia abajo (`facesDown` en `printers.js`). `test/printers.test.js` las recorre todas.
 
 ## Girar no es voltear
 
@@ -75,12 +101,17 @@ esa desviación es la contraria en coordenadas del papel. Lo resuelve
 ## Hojas empezadas
 
 Los huecos usados se guardan en el equipo (`sheet.used`) y nunca se imprimen.
+Cada impresión deja en un hueco vacío de la hoja un **código** de cuatro caracteres
+(`src/shared/sheet-code.js`): dos son de esa hoja y dos dicen el formato y las
+pegatinas gastadas. Escribiéndolo, cualquier equipo sabe qué hoja es y qué queda.
 Una hoja empezada se mete igual que la primera vez. «Girada» sirve cuando la
 impresora arruga o no coge bien el borde donde ya faltan pegatinas.
 
 ## Qué puede enseñar cada ilustración
 
-- La animación de alimentación se elige por `feed`; **no** debe enseñar qué
-  cara queda a la vista, porque eso depende de `face`. Lleva un folio en blanco.
-- La cara, el borde y la posición de cada pegatina los dibuja
-  `src/renderer/feed-diagram.js` con los datos reales de la hoja y del perfil.
+- Las fotos de la bandeja llevan la hoja **en blanco**. Las pegatinas, su cara y el
+  borde los pinta encima `src/renderer/feed-photo.js` con los datos reales de la
+  hoja y del perfil. Con la ranura manual, que no tiene foto, lo dibuja entero
+  `src/renderer/feed-diagram.js`.
+- En la bandeja de atrás la hoja entra hacia abajo: el borde que entra primero es
+  el de abajo de la foto.

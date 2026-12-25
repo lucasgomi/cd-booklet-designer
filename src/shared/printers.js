@@ -6,6 +6,7 @@
 //          explicación y el dibujo; no cambia lo que se imprime.
 //   face   cara de la hoja que recibe tinta tal y como la metes: 'up' (la que
 //          miras al meterla), 'down' (la que no ves) o '' (sin averiguar).
+//          Con el cajón de delante es siempre 'down'.
 //   arrow  borde donde sale la flecha «▲ ARRIBA» de la hoja de prueba: 'first'
 //          (el que entró primero, lo habitual), 'last' o '' (sin averiguar).
 //   offsetX, offsetY  ajuste fino en mm sobre el papel, ya puesto como sale.
@@ -16,12 +17,16 @@ const oneOf = (v, list) => (list.includes(v) ? v : '');
 
 export const FEEDS = ['rear', 'front', 'manual'];
 
+/** En el cajón de delante el papel da la vuelta por dentro: se imprime siempre la cara de abajo. */
+export const facesDown = (feed) => feed === 'front';
+
 export function normalizePrinter(p = {}) {
+  const feed = oneOf(p.feed, FEEDS);
   return {
     id: p.id || pid(),
     name: String(p.name || 'Mi impresora').slice(0, 60),
-    feed: oneOf(p.feed, FEEDS),
-    face: oneOf(p.face, ['up', 'down']),
+    feed,
+    face: facesDown(feed) ? 'down' : oneOf(p.face, ['up', 'down']),
     arrow: oneOf(p.arrow, ['first', 'last']),
     offsetX: clamp(p.offsetX, 10),
     offsetY: clamp(p.offsetY, 10),

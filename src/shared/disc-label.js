@@ -57,6 +57,7 @@ export function defaultSheetConfig(id = 'a4-3') {
     rotated: false, // hoja metida girada 180° respecto a la primera vez
     marks: true,    // imprimir la flecha de «arriba» y el número de cada pegatina
     used: [],       // pegatinas ya gastadas de la hoja que tienes empezada
+    // id: identificador de esta hoja (sheet-code.js); lo pone printing.js
   };
 }
 

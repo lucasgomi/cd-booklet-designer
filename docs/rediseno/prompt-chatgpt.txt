@@ -5,7 +5,9 @@ QUÉ ESTÁ HECHO
 - La interfaz está programada, con seis temas de color. No diseñes pantallas ni botones: solo faltan ilustraciones, fotogramas, texturas y fondos.
 
 QUÉ FALTA
-Cinco encargos, 32 imágenes en total. Están completos más abajo y van en orden de prioridad.
+YA ENTREGADO: PRT-001 y PRT-002 (fotográficas) están integradas. ANI-001 se ha descartado: no la hagas. Todo lo que falta de los encargos 1 y 2 (PRT-003 y ANI-002 a ANI-004) tiene que ser igual de fotográfico que esas dos, con la misma impresora sin marca, la misma mesa y la misma luz, aunque más abajo se hable de ilustración.
+
+Cinco encargos. Quedan 26 imágenes. Están completos más abajo y van en orden de prioridad.
 
 CÓMO VAMOS A TRABAJAR
 1. Un encargo cada vez, en el orden de la lista. No empieces el siguiente hasta que yo diga «aprobado».
@@ -23,7 +25,7 @@ NORMAS PARA TODAS LAS IMÁGENES
 - Manos correctas, con cinco dedos. Objetos y papel, con un recorrido físicamente posible.
 
 EMPIEZA ASÍ
-Genera solo PRT-001 (rear-feed). Fija el estilo de los encargos 1 y 2, así que espera mi visto bueno antes de seguir con PRT-002. Si tienes una duda que cambie el resultado, pregúntamela antes; si no, empieza directamente.
+Genera solo PRT-003 (against-light), en el estilo de PRT-001 y PRT-002, que te adjunto, y espera mi visto bueno antes de seguir. Si tienes una duda que cambie el resultado, pregúntamela antes; si no, empieza directamente.
 
 
 ==============================

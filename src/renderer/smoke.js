@@ -257,7 +257,7 @@ export async function runSmoke({ commands, showTab, exportPdf, exportLabelsPdf, 
   document.querySelector('[data-layout]').click();
   await step('07a3-imprimir-calibracion', () => printView('calibration'));
   // Pegatina: hoja de 3 nueva, eligiendo la 2 y la 3 sobre la hoja a escala.
-  const { sheetConfig, chooseSheet, setSheet, setPrinter, markPrinted, labelPayload } = await import('./printing.js');
+  const { sheetConfig, chooseSheet, setSheet, printer, setPrinter, markPrinted, labelPayload } = await import('./printing.js');
   chooseSheet('a4-3');
   const tap = async (i) => { document.querySelectorAll('#print-stage .label-map .slot')[i].dispatchEvent(new MouseEvent('click', { bubbles: true })); await wait(500); };
   await step('07b-pegatina', async () => {
@@ -267,25 +267,35 @@ export async function runSmoke({ commands, showTab, exportPdf, exportLabelsPdf, 
     await tap(2);
   });
   report.labelSlots = sheetConfig().selected;
-  // Asistente: los diez pasos, contestando la calibración.
+  // Asistente: la prueba de las X con una impresora que imprime la cara de abajo y saca
+  // la página al revés (la roja falla por el borde; la azul acierta).
+  setPrinter({ feed: '', face: '', arrow: '' });
+  const inWizard = () => document.querySelector('dialog.sticker-assistant');
+  const press = async (text) => {
+    const b = [...inWizard().querySelectorAll('button')].find((x) => x.textContent.includes(text) && !x.disabled && x.offsetParent);
+    if (!b) throw new Error(`asistente: no está «${text}»`);
+    b.click();
+    await wait(300);
+  };
+  const pick = async (v) => { inWizard().querySelector(`[data-value="${v}"]`).click(); await wait(300); };
+  const waitFor = async (sel) => { for (let i = 0; i < 80; i += 1) { if (inWizard().querySelector(sel)) return; await wait(150); } throw new Error(`asistente: no llega a ${sel}`); };
   await step('07b1-asistente-pegatinas', async () => {
     const { openAssistant } = await import('./spaces/sticker-assistant.js');
-    openAssistant(1);
-    const pick = async (v) => { document.querySelector(`.sticker-assistant [data-value="${v}"]`).click(); await wait(80); };
-    for (let n = 1; n <= 10; n += 1) {
-      document.querySelectorAll('.sa-steps button')[n - 1].click();
-      await wait(n === 8 ? 900 : 120);
-      if (n === 3) await pick('rear');
-      if (n === 4) await pick('down');
-      if (n === 5) await pick('last');
-      if (n === 7) await window.api.smokeCapture('07b1-meter-hoja');
-      if (!document.querySelector('.sa-body').textContent.trim()) throw new Error(`paso ${n} vacío`);
-    }
-    document.querySelectorAll('.sa-steps button')[6].click();
-    await wait(200);
+    openAssistant();
+    await press('Siguiente');
+    await pick('front');
+    await press('Imprimir la X roja');
+    await waitFor('[data-value="end"]');
+    await window.api.smokeCapture('07b1-donde-la-x');
+    await pick('end');
+    await press('Imprimir la X azul');
+    await waitFor('[data-value="ok"]');
+    await pick('ok');
+    if (!inWizard().querySelector('.feed-photo')) throw new Error('falta la foto de la bandeja');
   });
-  document.querySelector('dialog.sticker-assistant')?.close();
-  report.pageRotated = labelPayload().sheet.rotated; // la flecha sale en el borde contrario: se gira
+  inWizard()?.close();
+  report.trial = { ...printer(), rotated: sheetConfig().rotated, pageRotated: labelPayload().sheet.rotated, code: labelPayload().sheet.code };
+  setSheet({ rotated: false });
   setPrinter({ feed: '', face: '', arrow: '' });
   report.steps.push({ name: 'export-pegatinas-pdf', ok: !!(await exportLabelsPdf(false)) });
   report.steps.push({ name: 'export-pegatinas-prueba', ok: !!(await exportLabelsPdf(true)) });

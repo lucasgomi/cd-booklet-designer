@@ -20,9 +20,10 @@ function edgeOfPageTop({ arrow, sheetRotated }) {
   return arrow === 'first' ? first : last;
 }
 
-test('orientación: las 24 combinaciones imprimen la pegatina 1 junto a ARRIBA', () => {
+test('orientación: todas las combinaciones imprimen la pegatina 1 junto a ARRIBA', () => {
   for (const feed of FEEDS) {
     for (const [face, arrow, rotated, expected] of TABLE) {
+      if (feed === 'front' && face === 'up') continue; // no existe: el cajón imprime la cara de abajo
       const p = normalizePrinter({ feed, face, arrow });
       assert.ok(isCalibrated(p));
       const page = effectiveSheet({ rotated, selected: [0] }, p);

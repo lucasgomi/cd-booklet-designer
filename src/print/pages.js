@@ -6,6 +6,7 @@ import { sheetWidth, PANEL_MM } from '../shared/model.js';
 import { isMultipage, imposition, listPage, pageCount } from '../shared/pages.js';
 import { renderLabel, guideSvg, normalizeSheetConfig } from '../shared/disc-label.js';
 import { renderTray, TRAY } from '../shared/tray.js';
+import { X_SIZE, X_STROKE, xColor, xPlace } from '../shared/print-trial.js';
 
 export const PAPERS = {
   a4: { name: 'A4', w: 210, h: 297 },
@@ -282,6 +283,35 @@ async function pairPage(root, state, assets, payload, opt) {
 
 // ------------------------------------------------------------- pegatinas
 
+const CODE_W = 36;   // mm que ocupa el código de la hoja
+const CODE_LINE = 5; // mm por línea (una por impresión)
+
+/** Hueco de la hoja para el código, lejos de las pegatinas, del borde y de las X de la prueba; null si no cabe. */
+export function codeSpot(cfg) {
+  const { w, h: hgt } = cfg.page;
+  const R = cfg.diameter / 2 + cfg.bleed + 2;
+  const tall = CODE_LINE * cfg.slots.length;
+  for (let y = 30; y <= hgt - 30 - tall; y += 4) {
+    for (let x = 10; x <= w - 10 - CODE_W; x += 4) {
+      if (cfg.slots.every((s) => Math.hypot(Math.max(x - s.x, 0, s.x - x - CODE_W), Math.max(y - s.y, 0, s.y - y - tall)) > R)) return { x, y };
+    }
+  }
+  return null;
+}
+
+/** Prueba de las X (print-trial.js): una X pequeña en una esquina sin CDs, sin giro ni ajuste. */
+function trialPage(root, n, cfg) {
+  const at = xPlace(n, cfg);
+  if (!at) throw new Error('en esta hoja no queda ninguna esquina libre de pegatinas para la X');
+  const page = newPage(root, cfg.page);
+  const { id, color } = xColor(n);
+  const { el } = layer(page, cfg.page);
+  const r = X_SIZE / 2;
+  for (const k of [1, -1]) el('line', { x1: at.x - r, y1: at.y - r * k, x2: at.x + r, y2: at.y + r * k, stroke: color, 'stroke-width': X_STROKE, 'stroke-linecap': 'round' });
+  page.dataset.label = `X ${id}`;
+  return [page];
+}
+
 /** Hoja de pegatinas (o la hoja de prueba con sólo los contornos). */
 function labelsPage(root, state, assets, cfg, test) {
   const { w, h: hgt } = cfg.page;
@@ -316,6 +346,12 @@ function labelsPage(root, state, assets, cfg, test) {
   // número de cada pegatina dentro de su agujero (zona que se tira).
   if (cfg.marks !== false || test) mark(w / 2, 4.5, '▲  ARRIBA DE LA HOJA  ▲');
   if (cfg.marks !== false) cfg.slots.forEach((slot, i) => { if (!(cfg.used || []).includes(i) && cfg.hole >= 12) mark(slot.x, slot.y, String(i + 1), 9); });
+  if (!test && cfg.marks !== false && cfg.code) {
+    // Código de la hoja, en un hueco sin pegatinas. Cada impresión añade el suyo
+    // debajo del anterior: vale el último.
+    const spot = codeSpot(cfg);
+    if (spot) mark(spot.x + CODE_W / 2, spot.y + CODE_LINE * ((cfg.used || []).length + 0.5), `${cfg.code} · quedan ${cfg.slots.length - (cfg.used || []).length - cfg.selected.length}`, 9);
+  }
   if (test) {
     // La nota va en un hueco donde no haya ningún disco (si no, encima, a lo ancho).
     const top0 = 9;
@@ -392,7 +428,7 @@ function calibrationPage(root) {
 /**
  * Monta en `root` todas las páginas de un trabajo y devuelve sus elementos.
  * `payload.mode`: pdf (con `parts`: booklet y/o tray, o pair), tray, labels,
- * labels-test o calibration. `payload.print`: papel, copias y marcas.
+ * labels-test, labels-x (con `trial`: número de intento) o calibration. `payload.print`: papel, copias y marcas.
  */
 export async function buildPages(root, payload, state) {
   const assets = payload.assets || {};
@@ -400,6 +436,7 @@ export async function buildPages(root, payload, state) {
   const finish = async (list) => { await whenReady(root); return list; };
   let pages;
   if (payload.mode === 'calibration') pages = calibrationPage(root);
+  else if (payload.mode === 'labels-x') pages = trialPage(root, Number(payload.trial) || 0, normalizeSheetConfig(payload.sheet));
   else if (payload.mode === 'labels' || payload.mode === 'labels-test') {
     pages = labelsPage(root, state, assets, normalizeSheetConfig(payload.sheet), payload.mode === 'labels-test');
   } else {

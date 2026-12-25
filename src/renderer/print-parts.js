@@ -84,7 +84,9 @@ export function sheetMap({ over = false, onChange = null } = {}) {
     };
     if (!over) {
       add('rect', { x: 0.4, y: 0.4, width: w - 0.8, height: hh - 0.8, class: 'page' });
-      add('text', { x: w / 2, y: 9, 'text-anchor': 'middle', class: 'arrow' }, svg, '▲ ARRIBA');
+      // Centrado o, si ahí hay una pegatina (la hoja en zigzag), en la mitad libre.
+      const x = sheet.slots.some((s) => s.x > w / 2 + 10 && s.y < hh / 3) ? w * 0.24 : w / 2;
+      add('text', { x, y: 9, 'text-anchor': 'middle', class: 'arrow' }, svg, '▲ ARRIBA');
     }
     sheet.slots.forEach((s, i) => {
       const on = sheet.selected.includes(i);
@@ -148,7 +150,7 @@ export async function checksFor(kind, pages) {
     if (!sheet.selected.length) add('bad', 'No hay ninguna pegatina elegida.');
     else add('ok', `${sheet.selected.length === 1 ? 'Una pegatina elegida' : `${sheet.selected.length} pegatinas elegidas`}, ninguna usada.`);
     const p = printer();
-    if (isCalibrated(p)) add('ok', `«${p.name}» ya está calibrada.`); else add('warn', `«${p.name}» está sin calibrar: haz la prueba con un folio antes de gastar pegatinas.`);
+    if (isCalibrated(p)) add('ok', `Se sabe cómo meter la hoja en «${p.name}».`); else add('warn', `Falta la prueba de las X en «${p.name}»: hazla antes de gastar pegatinas.`);
     const near = Math.min(...sheet.slots.flatMap((s) => [s.x, s.y, sheet.page.w - s.x, sheet.page.h - s.y])) - sheet.diameter / 2 - sheet.bleed;
     if (near < 3) add('info', 'Las pegatinas llegan muy cerca del borde: algunas impresoras no pintan los últimos milímetros.');
   }

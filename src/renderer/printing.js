@@ -6,11 +6,14 @@
 // Las combinaciones reales están explicadas en docs/rediseno/orientacion-papel.md.
 import { getPref } from './prefs.js';
 import { store, usedAssets } from './store.js';
-import { toast } from './ui.js';
+import { toast, hideToast } from './ui.js';
 import { defaultSheetConfig, normalizeSheetConfig } from '../shared/disc-label.js';
 import { normalizePrinter, normalizePrinters, effectiveSheet } from '../shared/printers.js';
+import { encodeSheet, decodeSheet, newSheetId } from '../shared/sheet-code.js';
+import { wayResult } from '../shared/print-trial.js';
 
 const SHEET_KEY = 'cdb.labelSheet';
+const SHEETS_KEY = 'cdb-sheets';
 const PRINTERS_KEY = 'cdb-printers';
 const OLD_FACE_KEY = 'cdb-printer-face';
 
@@ -33,8 +36,50 @@ export function onPrintingChange(fn) { listeners.add(fn); return () => listeners
 const emit = () => { for (const fn of listeners) fn(); };
 
 export const sheetConfig = () => sheet;
-export function setSheet(patch) { sheet = { ...sheet, ...patch }; write(SHEET_KEY, sheet); emit(); }
-export function chooseSheet(id) { sheet = defaultSheetConfig(id); write(SHEET_KEY, sheet); emit(); }
+/** Hojas empezadas que conoce este equipo, por su identificador (los dos primeros caracteres del código). */
+let sheets = (() => { const s = read(SHEETS_KEY); return s && typeof s === 'object' && !Array.isArray(s) ? s : {}; })();
+const MAX_SHEETS = 40;
+function saveSheet() {
+  write(SHEET_KEY, sheet);
+  if (!sheet.used.length && !sheets[sheet.id]) return; // sin estrenar: aún no hay nada que recordar
+  delete sheets[sheet.id];
+  sheets[sheet.id] = { ...sheet };
+  sheets = Object.fromEntries(Object.entries(sheets).slice(-MAX_SHEETS));
+  write(SHEETS_KEY, sheets);
+}
+const freshId = () => newSheetId([...Object.keys(sheets), sheet?.id]);
+// Las hojas de versiones anteriores no llevaban identificador.
+if (!sheet.id) sheet = { ...sheet, id: freshId() };
+saveSheet();
+
+export function setSheet(patch) { sheet = { ...sheet, ...patch }; saveSheet(); emit(); }
+/** Hoja sin estrenar de otro formato. Se sigue metiendo igual en la impresora. */
+export function chooseSheet(id) { sheet = { ...defaultSheetConfig(id), id: freshId(), rotated: sheet.rotated, marks: sheet.marks }; saveSheet(); emit(); }
+/** Otra hoja del mismo formato, sin estrenar. */
+export function newSheet() { sheet = { ...sheet, id: freshId(), used: [], selected: [0] }; saveSheet(); emit(); }
+
+const firstFree = (s) => s.slots.map((_, i) => i).filter((i) => !s.used.includes(i)).slice(0, 1);
+/**
+ * Coge una hoja empezada por su código. Si este equipo ya la conocía, valen
+ * también las pegatinas que tuviera apuntadas (por si se escribe un código
+ * viejo) y sus medidas. Devuelve la hoja, o null si el código no es bueno.
+ */
+export function openSheetCode(text) {
+  const c = decodeSheet(text);
+  if (!c) return null;
+  const known = sheets[c.id]?.sheetId === c.sheetId ? normalizeSheetConfig(sheets[c.id]) : null;
+  const next = known || { ...defaultSheetConfig(c.sheetId), rotated: sheet.rotated, marks: sheet.marks };
+  next.used = [...new Set([...next.used, ...c.used])].sort((a, b) => a - b);
+  sheet = { ...next, id: c.id, selected: firstFree(next) };
+  saveSheet();
+  emit();
+  return sheet;
+}
+/** Hojas empezadas a las que les quedan pegatinas, la última primero (sin la de ahora). */
+export const startedSheets = () => Object.values(sheets).filter((s) => s.id !== sheet.id && s.used?.length && s.used.length < s.slots?.length).reverse()
+  .map((s) => ({ code: encodeSheet(s), left: s.slots.length - s.used.length, total: s.slots.length })).filter((s) => s.code);
+/** Código de la hoja como está o, con `after`, como quedará tras imprimir lo elegido. */
+export const sheetCode = (after = false) => encodeSheet({ ...sheet, used: after ? [...new Set([...sheet.used, ...sheet.selected])] : sheet.used });
 
 export const printerList = () => printers.list;
 export const printer = () => printers.list.find((p) => p.id === printers.current) || printers.list[0];
@@ -43,6 +88,12 @@ export function setPrinter(patch) {
   const id = printer().id;
   printers.list = printers.list.map((p) => (p.id === id ? normalizePrinter({ ...p, ...patch }) : p));
   savePrinters();
+}
+/** Guarda lo que ha dicho la prueba de las X: así se mete la hoja en esta impresora. */
+export function saveTrial(way) {
+  const res = wayResult(way);
+  setPrinter({ ...res.printer, checked: true });
+  setSheet({ rotated: res.rotated });
 }
 export function usePrinter(id) { printers.current = id; savePrinters(); }
 export function addPrinter(name) {
@@ -68,21 +119,30 @@ export function markPrinted() {
 export function labelPayload(extra = {}) {
   const d = store.state.disc;
   const name = [d.artist, d.title].filter(Boolean).join(' - ') || 'disco';
-  return { state: store.state, assets: usedAssets(), suggestedName: name, sheet: effectiveSheet(sheet, printer()), ...extra };
+  return { state: store.state, assets: usedAssets(), suggestedName: name, sheet: { ...effectiveSheet(sheet, printer()), code: sheetCode(true) }, ...extra };
 }
 
 const PDF_TIP = 'PDF guardado. Imprime al 100 % / tamaño real, sin «ajustar a la página».';
-const WEB_TIP = 'En el diálogo de imprimir elige «Guardar como PDF» (o tu impresora), escala 100 % / tamaño real y sin márgenes.';
+/** Consejo tras imprimir desde la web: con el diálogo del navegador o con el PDF (Safari y iPhone). */
+export const webPrintHint = (res) => (res?.pdf ? 'Imprímelo en A4, con la escala al 100 % y sin «doble cara».'
+  : 'En el diálogo de imprimir elige «Guardar como PDF» (o tu impresora), escala 100 % / tamaño real y sin márgenes.');
 
-/** Pegatinas (o la hoja de prueba) en PDF. Devuelve el resultado o null. */
-export async function exportLabelsPdf(test = false) {
-  if (!test && !sheet.selected.length) { toast('Elige al menos una pegatina de la hoja.', 'warn'); return null; }
-  toast(test ? 'Generando hoja de prueba…' : 'Generando PDF de pegatinas…', 'info', 20000);
+/**
+ * Pegatinas en PDF, la hoja de prueba (`test`) o la X número `trial` de la
+ * prueba. Con `open`, en el escritorio se abre el PDF para imprimirlo ya.
+ * Devuelve el resultado o null.
+ */
+export async function exportLabelsPdf(test = false, { trial = null, open = false } = {}) {
+  const isTrial = trial !== null;
+  if (!test && !isTrial && !sheet.selected.length) { toast('Elige al menos una pegatina de la hoja.', 'warn'); return null; }
+  toast(test || isTrial ? 'Generando la prueba…' : 'Generando PDF de pegatinas…', 'info', 20000);
   try {
-    const res = await window.api.exportLabels(labelPayload(), { test });
+    const res = await window.api.exportLabels(labelPayload(), { test, trial });
     if (!res) { toast('Exportación cancelada.'); return null; }
-    toast(res.path ? PDF_TIP : WEB_TIP, 'ok', 10000);
-    if (!(await window.api.smokeDir())) window.api.showInFolder(res.path);
+    // En el asistente los consejos ya están en los pasos.
+    if (open) { if (res.path) toast('PDF abierto: imprímelo desde ahí.', 'ok', 4000); else hideToast(); }
+    else toast(res.path ? PDF_TIP : webPrintHint(res), 'ok', 10000);
+    if (res.path && !(await window.api.smokeDir())) { if (open) window.api.openPath(res.path); else window.api.showInFolder(res.path); }
     return res;
   } catch (err) {
     toast(`No se pudo exportar: ${err.message}`, 'bad', 8000);

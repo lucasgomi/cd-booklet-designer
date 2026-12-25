@@ -10,7 +10,7 @@ import { updateTracksSummary, setupPasteDialog, importCueResult, importAudioFile
 import { refreshUserTemplates } from './panels/design.js';
 import { setSelectedSticker, addStickerFiles } from './panels/images.js';
 import { refreshLabelPreview, onLabelSelection, selectText } from './panels/label.js';
-import { exportLabelsPdf, exportLabelPng } from './printing.js';
+import { exportLabelsPdf, exportLabelPng, webPrintHint } from './printing.js';
 import { initPreview, schedule, fit, zoomIn, zoomOut, zoomReal, toggleSafe, markTrackRows, fitScale, fitCols, getSpread } from './preview.js';
 import { renderBurn, addBurnDrop } from './spaces/burn.js';
 import { railPlayer } from './player.js';
@@ -37,7 +37,6 @@ import { getPref, applyPrefs } from './prefs.js';
 import { openHelp, maybeWelcome } from './help.js';
 
 const $ = (id) => document.getElementById(id);
-export const WEB_PRINT_HINT = 'En el diálogo de imprimir elige «Guardar como PDF» (o tu impresora), escala 100 % / tamaño real y sin márgenes.';
 const openPaste = setupPasteDialog();
 
 // ---------------------------------------------- espacios y herramientas
@@ -257,7 +256,7 @@ async function exportPdf(extra = {}) {
   try {
     const res = await window.api.exportPdf({ ...exportPayload(), ...extra });
     if (!res) { toast('Exportación cancelada.'); return null; }
-    toast(res.path ? 'PDF guardado. Recuerda: imprimir al 100 % / tamaño real.' : WEB_PRINT_HINT, 'ok', 9000);
+    toast(res.path ? 'PDF guardado. Recuerda: imprimir al 100 % / tamaño real.' : webPrintHint(res), 'ok', 9000);
     if (!(await window.api.smokeDir())) window.api.showInFolder(res.path);
     return res;
   } catch (err) {
@@ -271,7 +270,7 @@ async function exportTray() {
   try {
     const res = await window.api.exportTray(exportPayload());
     if (!res) { toast('Exportación cancelada.'); return null; }
-    toast(res.path ? 'Trasera guardada. Imprime al 100 % / tamaño real.' : WEB_PRINT_HINT, 'ok', 8000);
+    toast(res.path ? 'Trasera guardada. Imprime al 100 % / tamaño real.' : webPrintHint(res), 'ok', 8000);
     if (!(await window.api.smokeDir())) window.api.showInFolder(res.path);
     return res;
   } catch (err) {
@@ -316,7 +315,7 @@ async function exportCalibration() {
   try {
     const res = await window.api.exportCalibration();
     if (!res) return null;
-    toast(res.path ? t('calib.done') : WEB_PRINT_HINT, 'ok', 8000);
+    toast(res.path ? t('calib.done') : webPrintHint(res), 'ok', 8000);
     if (res.path && !(await window.api.smokeDir())) window.api.showInFolder(res.path);
     return res;
   } catch (err) {

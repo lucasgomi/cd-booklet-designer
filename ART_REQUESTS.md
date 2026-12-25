@@ -19,8 +19,8 @@ Validado · Requiere correcciones.
 | --- | --- | --- | --- | --- |
 | 1. Marca | BRD-001 a BRD-004 | Alta | — | Integrado |
 | 2. Texturas de los temas | THM-001, THM-002 | Media | — | Pendiente de solicitar |
-| 3. Láminas de impresión | PRT-001 a PRT-003 | Alta | — | Pendiente de solicitar |
-| 4. Gestos por fotogramas | ANI-001 a ANI-004 | Alta | Solicitud 3 (mismo estilo) | Pendiente de solicitar |
+| 3. Láminas de impresión | PRT-001 a PRT-003 | Alta | — | PRT-001 y PRT-002, integrado; PRT-003, pendiente |
+| 4. Gestos por fotogramas | ANI-002 a ANI-004 | Alta | Solicitud 3 (mismo estilo) | Pendiente de solicitar |
 | 5. Bienvenida y pantallas vacías | ONB-001, EMP-001, EMP-002 | Media | Solicitud 1 (símbolo) | Pendiente de solicitar |
 | 6. Fondos para plantillas nuevas | TPL-001 a TPL-006 | Baja | — | Pendiente de solicitar |
 
@@ -33,17 +33,29 @@ Validado · Requiere correcciones.
 | BRD-004 | `../brand/favicon.svg` | Pestaña del navegador | Integrado |
 | THM-001 | `themes/acid-topbar.webp` | Fondo de la barra superior, tema Acid Disc | Pendiente de solicitar |
 | THM-002 | `themes/analog-surface.webp` | Grano de los paneles, tema Analog | Pendiente de solicitar |
-| PRT-001 | `printing/rear-feed.webp` | Asistente de pegatinas, paso 3 | Pendiente de solicitar |
-| PRT-002 | `printing/front-cassette.webp` | Asistente de pegatinas, paso 3 | Pendiente de solicitar |
-| PRT-003 | `printing/against-light.webp` | Asistente de pegatinas, paso 6 | Pendiente de solicitar |
-| ANI-001 | `animations/mark-sheet-1.webp` … `-4` (`mark-sheet-{n}.webp`) | Asistente, paso 4 | Pendiente de solicitar |
-| ANI-002 | `animations/side-guides-1.webp` … `-3` (`side-guides-{n}.webp`) | Asistente, paso 9, y montaje de la pegatina | Pendiente de solicitar |
+| PRT-001 | `printing/rear-feed.webp` | Asistente de pegatinas: bandeja, prueba de las X y cómo meter la hoja | Integrado |
+| PRT-002 | `printing/front-cassette.webp` | Los mismos sitios, con el cajón de delante | Integrado |
+| PRT-003 | `printing/against-light.webp` | Asistente de pegatinas, ajuste fino | Pendiente de solicitar |
+| ANI-001 | `mark-sheet-{n}.webp` | — | Descartado: ya no se marca nada a lápiz |
+| ANI-002 | `animations/side-guides-1.webp` … `-3` (`side-guides-{n}.webp`) | Montaje de la pegatina | Pendiente de solicitar |
 | ANI-003 | `animations/fold-booklet-1.webp` … `-5` (`fold-booklet-{n}.webp`) | Imprimir, montaje del librito | Pendiente de solicitar |
 | ANI-004 | `animations/case-assembly-1.webp` … `-5` (`case-assembly-{n}.webp`) | Imprimir, montaje en la caja | Pendiente de solicitar |
 | ONB-001 | `onboarding/welcome.webp` | Bienvenida | Pendiente de solicitar |
 | EMP-001 | `illustrations/empty-projects.webp` | Inicio, sin proyectos | Pendiente de solicitar |
 | EMP-002 | `illustrations/empty-burn.webp` | Grabar, sin canciones | Pendiente de solicitar |
 | TPL-001 a 006 | `templates/…` (ver la solicitud 6) | Plantillas nuevas | Pendiente de solicitar |
+
+### Notas de lo recibido
+
+- **PRT-001 y PRT-002** llegaron en estilo fotográfico, no en ilustración. Lo
+  que falta de las solicitudes 3 y 4 (PRT-003 y ANI-002 a ANI-004) tiene que ir
+  igual: la misma impresora, mesa y luz.
+- A las fotos se les ha quitado el logotipo del fabricante (retoque o recorte) y
+  las pegatinas dibujadas. La hoja va en blanco y la app pinta encima las
+  pegatinas reales con la perspectiva de la foto (`src/renderer/feed-photo.js`):
+  así vale la misma para cualquier formato, boca arriba, boca abajo o girada. Si
+  se cambia una foto hay que volver a medir las cuatro esquinas de la hoja (`quad`).
+- La foto de la cruz a lápiz no se usa: la prueba de las X la sustituye.
 
 ## Lo que no se encarga, y por qué
 
