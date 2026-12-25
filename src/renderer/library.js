@@ -2,12 +2,14 @@
 // Cada proyecto con contenido se guarda solo unos segundos después de cada
 // cambio (con una miniatura), y cada cierto tiempo se apunta una versión para
 // poder volver atrás. No sustituye al archivo .cdbook: es una ayuda local.
-import { store, subscribe } from './store.js';
+import { store, subscribe, snapshot } from './store.js';
 import { tx } from './idb.js';
 import { FILE_FORMAT, FILE_VERSION } from '../shared/model.js';
+import { renderSheet, mountSheet } from '../shared/render.js';
 import { loadHtmlToImage } from './font-embed.js';
 
-const MAX_PROJECTS = 40;
+const MAX_PROJECTS = 40; // con archivo propio; los que sólo están aquí se guardan bastantes más
+const MAX_LOOSE = 200;
 const MAX_VERSIONS = 15;
 const VERSION_EVERY = 10 * 60 * 1000; // una versión cada 10 minutos de trabajo
 const DELAY = 2500;
@@ -64,8 +66,7 @@ export async function duplicateProject(id) {
 }
 
 /** Miniatura JPEG pequeña de la hoja que se ve en la vista previa. */
-async function thumbnail() {
-  const sheet = document.querySelector('#sheet-host .cdb-sheet');
+async function thumbnail(sheet = document.querySelector('#sheet-host .cdb-sheet')) {
   if (!sheet || document.hidden) return null;
   try {
     await loadHtmlToImage();
@@ -87,12 +88,31 @@ async function thumbnail() {
   } catch { return null; }
 }
 
+const pack = (state, assets) => JSON.stringify({ format: FILE_FORMAT, version: FILE_VERSION, savedAt: new Date().toISOString(), state, assets });
+/** Colección y número, para agrupar sin leer el proyecto entero. */
+const discInfo = (state) => ({ set: state.collection?.id || null, setName: state.collection?.name || '', discs: state.collection?.discs || 0, disc: state.disc.discNumber || '' });
+/** Nombre de un proyecto que no está abierto, como lo pone la app. */
+export const projectName = (state) => [state.disc.artist, state.disc.title, state.disc.discNumber && `n${state.disc.discNumber}`].filter(Boolean).join(' - ') || 'librito';
+
+/** Miniatura de un proyecto que no está abierto. */
+async function thumbOf(state, assets) {
+  const host = document.createElement('div');
+  host.style.cssText = 'position:fixed;left:-30000px;top:0';
+  document.body.appendChild(host);
+  try {
+    const el = renderSheet(state, assets, { editor: false });
+    mountSheet(host, el);
+    return await thumbnail(el);
+  } catch { return null; } finally { host.remove(); }
+}
+
 async function saveNow({ forceVersion = false } = {}) {
   // Sin tocar (p. ej. el ejemplo del primer arranque) no entra en la lista:
   // sólo lo que tiene cambios o se abrió de un archivo.
-  if (!store.projectId || !hasContent(store.state) || !(store.dirty || store.filePath || forceVersion)) return;
+  if (!store.projectId || !hasContent(store.state) || !(store.dirty || store.filePath || forceVersion || store.state.collection)) return false;
+  const now0 = `${store.projectId}|${store.dirty}|${store.filePath}|${snapshot()}`;
+  if (now0 === lastSaved && !forceVersion) return true;
   const data = serializeFn();
-  if (data === lastSaved && !forceVersion) return;
   const id = store.projectId;
   const prev = await getProject(id);
   const thumb = await thumbnail() || prev?.thumb || null;
@@ -102,13 +122,15 @@ async function saveNow({ forceVersion = false } = {}) {
     name: prev?.customName ? prev.name : nameFn(),
     customName: !!prev?.customName,
     path: store.filePath || prev?.path || null,
+    unsaved: store.dirty, // el archivo, si lo hay, aún no lleva estos cambios
+    ...discInfo(store.state),
     tracks: store.state.tracks.length,
     template: store.state.templateId,
     created: prev?.created || now,
   };
   try {
     await tx('projects', 'readwrite', (s) => s.put(entry, id));
-    lastSaved = data;
+    lastSaved = now0;
     const versions = await listVersions(id);
     if (forceVersion || !versions.length || now - versions[0].at > VERSION_EVERY) {
       if (versions[0]?.data !== data) {
@@ -120,16 +142,35 @@ async function saveNow({ forceVersion = false } = {}) {
       }
     }
     const all = await listProjects();
-    for (const old of all.slice(MAX_PROJECTS)) await deleteProject(old.id);
-  } catch { /* sin IndexedDB (modo privado…): la biblioteca no está disponible */ }
+    // Los que sólo están aquí no tienen otra copia: se guardan muchos más.
+    for (const old of [...all.filter((p) => p.path && !p.unsaved).slice(MAX_PROJECTS), ...all.filter((p) => !p.path || p.unsaved).slice(MAX_LOOSE)]) await deleteProject(old.id);
+    return true;
+  } catch { return false; /* sin IndexedDB (modo privado…): la biblioteca no está disponible */ }
 }
 
 /** Apunta en los recientes un proyecto recién creado que aún no se ha abierto (discos 2, 3…). */
-export async function saveNewProject(state, name) {
+export async function saveNewProject(state, name, assets = {}) {
   const id = `p_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
   const now = Date.now();
-  const data = JSON.stringify({ format: FILE_FORMAT, version: FILE_VERSION, savedAt: new Date().toISOString(), state, assets: {} });
-  await tx('projects', 'readwrite', (s) => s.put({ id, at: now, data, thumb: null, name, customName: true, path: null, tracks: 0, template: state.templateId, created: now }, id)).catch(() => {});
+  const entry = { id, at: now, data: pack(state, assets), thumb: await thumbOf(state, assets), name, customName: false, path: null, unsaved: true, ...discInfo(state), tracks: state.tracks.length, template: state.templateId, created: now };
+  try { await tx('projects', 'readwrite', (s) => s.put(entry, id)); return entry; } catch { return null; }
+}
+
+/** Cambia un proyecto guardado sin abrirlo. `keep`: lo de antes queda como versión, con ese texto. */
+export async function updateProject(id, state, assets, { keep = '' } = {}) {
+  const p = await getProject(id);
+  if (!p) return false;
+  const now = Date.now();
+  if (keep) await tx('versions', 'readwrite', (s) => s.put({ key: `${id}:${now}`, project: id, at: now, data: p.data, thumb: p.thumb, note: keep }, `${id}:${now}`));
+  Object.assign(p, { data: pack(state, assets), thumb: keep ? await thumbOf(state, assets) || p.thumb : p.thumb, unsaved: true, ...discInfo(state), tracks: state.tracks.length, template: state.templateId, at: now });
+  await tx('projects', 'readwrite', (s) => s.put(p, id));
+  return true;
+}
+
+/** Guarda ya en los recientes el proyecto abierto; false si no se ha podido. */
+export function flushLibrary() {
+  clearTimeout(timer);
+  return saveNow();
 }
 
 /** Guarda como versión el archivo tal como venía, antes de adaptarlo o repararlo. */

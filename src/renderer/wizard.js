@@ -7,7 +7,7 @@ import { defaultState } from '../shared/model.js';
 import { TEMPLATES, getTemplate } from '../shared/templates/index.js';
 import { thumbObserver, thumbBox } from './thumbs.js';
 import { homeActions } from './spaces/home.js';
-import { saveNewProject } from './library.js';
+import { saveNewProject, projectName } from './library.js';
 
 const FORMATS = [
   { id: 'jewel', icon: 'tray', title: 'Caja normal', text: 'Portada, interior, trasera con lomos y CD', box: 'jewel', cover: true },
@@ -58,7 +58,7 @@ export function openWizard() {
     ['Formato', () => {
       const n = h('output', { class: 'wz-n', text: String(v.discs) });
       const set = (d) => { v.discs = Math.max(1, Math.min(6, v.discs + d)); n.textContent = String(v.discs); note.hidden = v.discs < 2; };
-      const note = h('small', { class: 'help', hidden: v.discs < 2, text: 'Se crea un proyecto por disco, con el mismo diseño. Los encontrarás todos en Inicio.' });
+      const note = h('small', { class: 'help', hidden: v.discs < 2, text: 'Se crea una colección: un proyecto por disco, con el mismo diseño. Pasas de uno a otro en «Proyecto».' });
       return [h('h3', { text: '¿Dónde va el CD?' }), choices(FORMATS, v.format, (x) => { v.format = x; }),
         h('div', { class: 'field wz-discs' }, h('span', { class: 'field-label', text: 'Número de discos' }),
           h('div', { class: 'stepper' }, button('Uno menos', () => set(-1), { icon: 'minus', class: 'icon-only', 'aria-label': 'Un disco menos' }), n, button('Uno más', () => set(1), { icon: 'plus', class: 'icon-only', 'aria-label': 'Un disco más' })), note)];
@@ -97,9 +97,11 @@ export function openWizard() {
 
   async function finish() {
     const f = FORMATS.find((x) => x.id === v.format);
+    const set = `c_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
     const make = (n) => {
       const s = defaultState();
       Object.assign(s.disc, { artist: v.artist.trim(), title: v.title.trim(), discNumber: v.discs > 1 ? String(n) : '' });
+      if (v.discs > 1) s.collection = { id: set, name: v.title.trim(), discs: v.discs };
       s.box = f.box;
       s.booklet.enabled = f.cover;
       s.templateId = v.template;
@@ -108,11 +110,10 @@ export function openWizard() {
     };
     const tool = v.source === 'later' ? 'project' : 'tracks';
     if (homeActions().create(make(1), tool) === false) return;
-    const base = [v.artist, v.title].map((x) => x.trim()).filter(Boolean).join(' - ') || 'Disco';
-    for (let n = 2; n <= v.discs; n += 1) await saveNewProject(make(n), `${base} (disco ${n})`);
+    for (let n = 2; n <= v.discs; n += 1) { const s = make(n); await saveNewProject(s, projectName(s)); }
     dlg.close();
     if (v.format === 'disc') homeActions().go('label');
-    if (v.discs > 1) toast(`${v.discs} proyectos creados: estás en el disco 1. Los demás están en Inicio.`, 'ok', 7000);
+    if (v.discs > 1) toast(`${v.discs} proyectos creados: estás en el disco 1. Pasa a los demás en «Proyecto».`, 'ok', 7000);
     const { startImport } = await import('./panels/tracks.js');
     if (v.source !== 'later') startImport(v.source);
   }

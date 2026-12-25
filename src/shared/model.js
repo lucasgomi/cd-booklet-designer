@@ -1,6 +1,7 @@
 // Modelo del proyecto. El estado es JSON puro (sin imágenes): las imágenes
 // viven en `assets` (id -> data URL) para que el historial de deshacer y
 // las copias sean ligeras.
+import { normalizeCollection } from './collection.js';
 import { normalizeViews } from './photo-view.js';
 import { TEMPLATES, getTemplate } from './templates/index.js';
 import { newId } from './tracklist.js';
@@ -50,6 +51,8 @@ export function defaultState() {
     booklet: { enabled: false, coverSide: 'right', coverMode: 'auto', coverDesign: '', pages: 0, listPage: 2, pageColor: '#ffffff' },
     // Caja: 'jewel' (normal, con trasera y lomos), 'slim' (fina) o 'none' (sólo el disco).
     box: 'jewel',
+    // Colección de varios discos: null o { id, name, discs } (collection.js).
+    collection: null,
     // Trasera de caja normal: vacío = lo que diga la plantilla.
     tray: { spineText: '', spineBg: '', spineInk: '', spineFont: '', spineSize: 7 },
     // Guías del editor por cara (mm): { cover: { x: [..], y: [..] } }. No se imprimen.
@@ -74,6 +77,7 @@ export function normalizeState(state) {
   if (state.booklet?.enabled && state.booklet.coverDesign === undefined) s.booklet.coverDesign = 'legacy';
   // Los proyectos de antes de «autoGrow» se quedan con la letra que tenían.
   if (state.autoGrow === undefined && state.tracks?.length) s.autoGrow = false;
+  s.collection = normalizeCollection(state.collection);
   s.tray = { ...base.tray, ...state.tray };
   s.guides = state.guides && typeof state.guides === 'object' ? state.guides : {};
   s.label = normalizeLabel(state.label);
@@ -102,6 +106,8 @@ export function placeholderValues(state, style = {}) {
     artista: d.show.artist ? d.artist : '',
     titulo: d.show.title ? d.title : '',
     disco: d.show.discNumber ? d.discNumber : '',
+    discos: state.collection ? String(state.collection.discs) : '',
+    coleccion: state.collection?.name || '',
     fecha: d.show.date ? d.date : '',
     año: d.show.date ? /(?:19|20)\d\d/.exec(d.date || '')?.[0] || '' : '',
     pistas: String(state.tracks.length),

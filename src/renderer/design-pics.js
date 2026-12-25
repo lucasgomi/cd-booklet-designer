@@ -4,6 +4,7 @@
 // aparte, así que siempre están al día.
 import { h } from '../shared/dom.js';
 import { store } from './store.js';
+import { designAt } from './printing.js';
 import { renderSheet, renderFitted, mountSheet, scaledState } from '../shared/render.js';
 import { renderTray, TRAY } from '../shared/tray.js';
 import { renderLabel } from '../shared/disc-label.js';
@@ -54,11 +55,13 @@ export function designLayer(cfg, W, place, { H = 0, over = null, ...look } = {})
   box.move(place, look);
   onceShown(box, () => {
     new ResizeObserver(() => { inner.style.transform = `scale(${box.clientWidth / W})`; }).observe(box);
-    for (const s of cfg.selected.map((i) => cfg.slots[i]).filter(Boolean)) {
+    for (const i of cfg.selected.filter((n) => cfg.slots[n])) {
+      const s = cfg.slots[i];
+      const from = designAt(i) || store;
       const el = h('div', { class: 'design-disc' });
       inner.insertBefore(el, over);
       discs.push([el, s]);
-      try { mountSheet(el, renderLabel(store.state, store.assets, { diameter: cfg.diameter, hole: cfg.hole })); } catch (err) { console.warn(err); }
+      try { mountSheet(el, renderLabel(from.state, from.assets, { diameter: cfg.diameter, hole: cfg.hole })); } catch (err) { console.warn(err); }
     }
     if (at) put();
   });

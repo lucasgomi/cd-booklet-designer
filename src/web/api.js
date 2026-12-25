@@ -11,6 +11,7 @@ import { fetchPlaylist, detectService, SERVICE_NAMES } from '../shared/playlist.
 import { isAllowedMbUrl } from '../shared/musicbrainz.js';
 import { imagePdfParts } from '../shared/image-pdf.js';
 import { buildPages } from '../print/pages.js';
+import { readOthers } from '../print/others.js';
 import { browserKind } from './browser.js';
 
 const RELEASES = 'https://github.com/lucasgomi/cd-booklet-designer/releases/latest';
@@ -278,14 +279,15 @@ async function exportLabelPng(payload) {
 /** Cada hoja del trabajo como JPEG a 300 ppp: [{ data, w, h }], con las medidas en mm. */
 async function pageImages(payload, mode) {
   const state = payload.state ? normalizeState(payload.state) : null;
-  const fonts = state?.customFonts;
+  const others = readOthers(payload);
+  const fonts = state && [...new Set([state, ...others.map((o) => o.state)].flatMap((s) => s.customFonts))];
   if (state) await loadCustomFonts(fonts);
   const root = document.createElement('div');
   root.style.cssText = 'position:fixed;left:-30000px;top:0;background:#fff';
   document.body.appendChild(root);
   try {
     const out = [];
-    for (const page of await buildPages(root, { ...payload, mode }, state)) {
+    for (const page of await buildPages(root, { ...payload, others, mode }, state)) {
       const w = parseFloat(page.style.width);
       const h = parseFloat(page.style.height);
       out.push({ data: (await mountedImage(page, w, h, fonts, { dpi: DPI, format: 'jpg', quality: 95 })).data, w, h });

@@ -7,6 +7,7 @@ import { loadCustomFonts } from '../shared/fonts.js';
 import { applyUserFonts } from '../shared/user-fonts.js';
 import { renderLabel, normalizeSheetConfig } from '../shared/disc-label.js';
 import { buildPages, fittedState } from './pages.js';
+import { readOthers } from './others.js';
 
 /** Imagen: la pieza sola, ampliada hasta los ppp pedidos (1 mm CSS = 96/25,4 px). */
 async function imageJob(payload, state) {
@@ -45,8 +46,10 @@ async function main() {
   try {
     const state = payload.state ? normalizeState(payload.state) : null;
     if (state) {
-      await applyUserFonts(state.userFonts, payload.assets || {});
-      await loadCustomFonts(state.customFonts);
+      payload.others = readOthers(payload);
+      const all = [{ state, assets: payload.assets || {} }, ...payload.others];
+      await applyUserFonts(all.flatMap((d) => d.state.userFonts), Object.assign({}, ...all.map((d) => d.assets)));
+      await loadCustomFonts([...new Set(all.flatMap((d) => d.state.customFonts))]);
     }
     await (payload.mode === 'png' || payload.mode === 'label-png' ? imageJob : pagesJob)(payload, state);
     await window.api.printReady(null);

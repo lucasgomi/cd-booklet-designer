@@ -313,7 +313,7 @@ function trialPage(root, n, cfg) {
 }
 
 /** Hoja de pegatinas (o la hoja de prueba con sólo los contornos). */
-function labelsPage(root, state, assets, cfg, test) {
+function labelsPage(root, state, assets, cfg, test, others = []) {
   const { w, h: hgt } = cfg.page;
   const page = newPage(root, cfg.page);
   const S = cfg.diameter + 2 * cfg.bleed;
@@ -339,7 +339,8 @@ function labelsPage(root, state, assets, cfg, test) {
       holder.appendChild(guideSvg(S, cfg.diameter, cfg.hole, { cross: true }));
       note(holder, `Pegatina ${i + 1}${used ? ' (usada)' : chosen ? ' (elegida)' : ''}`, `left:0;right:0;top:${S / 2 + cfg.hole / 2 + 3}mm;text-align:center;font-size:10pt`);
     } else {
-      mountSheet(holder, renderLabel(state, assets, { diameter: cfg.diameter, hole: cfg.hole, bleed: cfg.bleed }));
+      const own = others.find((o) => o.slot === i); // otro disco de la misma colección
+      mountSheet(holder, renderLabel(own?.state || state, own?.assets || assets, { diameter: cfg.diameter, hole: cfg.hole, bleed: cfg.bleed }));
     }
   });
   // Marcas de orientación: flecha hacia la parte de arriba de la hoja y el
@@ -452,7 +453,7 @@ export async function buildPages(root, payload, state) {
   if (payload.mode === 'calibration') pages = calibrationPage(root);
   else if (payload.mode === 'labels-x') pages = trialPage(root, Number(payload.trial) || 0, normalizeSheetConfig(payload.sheet));
   else if (payload.mode === 'labels' || payload.mode === 'labels-test') {
-    pages = labelsPage(root, state, assets, normalizeSheetConfig(payload.sheet), payload.mode === 'labels-test');
+    pages = labelsPage(root, state, assets, normalizeSheetConfig(payload.sheet), payload.mode === 'labels-test', payload.others);
   } else {
     const parts = payload.mode === 'tray' ? ['tray'] : (payload.parts?.length ? payload.parts : ['booklet']);
     pages = [];

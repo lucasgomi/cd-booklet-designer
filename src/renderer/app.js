@@ -1,7 +1,7 @@
 // Punto de entrada de la interfaz: une estado, paneles, vista previa y menús.
 import { store, subscribe, commit, undo, redo, loadProject, markSaved, markDirty, usedAssets, snapshot } from './store.js';
 import { startAutosave, pendingRecoveries, forget } from './autosave.js';
-import { startLibrary, versionOnSave, listProjects, keepOriginal } from './library.js';
+import { startLibrary, versionOnSave, getProject, listProjects, keepOriginal, flushLibrary, projectName } from './library.js';
 import { renderHome, initHome } from './spaces/home.js';
 import { defaultState, FILE_FORMAT, FILE_VERSION } from '../shared/model.js';
 import { readProjectFile } from '../shared/project-file.js';
@@ -11,7 +11,7 @@ import { updateTracksSummary, setupPasteDialog, importCueResult, importAudioFile
 import { refreshUserTemplates } from './panels/design.js';
 import { setSelectedSticker, addStickerFiles } from './panels/images.js';
 import { refreshLabelPreview, onLabelSelection, selectText } from './panels/label.js';
-import { exportLabelsPdf, exportLabelPng, webPrintHint, printScale } from './printing.js';
+import { exportLabelsPdf, exportLabelPng, webPrintHint, printScale, otherDesigns } from './printing.js';
 import { initPreview, schedule, fit, zoomIn, zoomOut, zoomReal, toggleSafe, markTrackRows, fitScale, fitCols, getSpread } from './preview.js';
 import { renderBurn, addBurnDrop } from './spaces/burn.js';
 import { railPlayer } from './player.js';
@@ -137,7 +137,10 @@ onLangChange(() => { updateTitle(); renderInspector(); });
 subscribe(({ rebuild: which, title }) => {
   if (title) updateTitle();
   if (which === true) pruneSelection();
-  if (which === true || which === 'fonts') applyUserFonts(store.state.userFonts, store.assets);
+  if (which === true || which === 'fonts') {
+    const more = otherDesigns(); // discos de la colección que van en la misma hoja de pegatinas
+    applyUserFonts([...store.state.userFonts, ...more.flatMap((d) => d.state.userFonts)], Object.assign({}, ...more.map((d) => d.assets), store.assets));
+  }
   if (which) {
     paintSides();
     if (which === true || which === 'booklet') paintSurface();
@@ -185,8 +188,7 @@ function serialize() {
 }
 
 function suggestedName() {
-  const d = store.state.disc;
-  return [d.artist, d.title, d.discNumber && `n${d.discNumber}`].filter(Boolean).join(' - ') || 'librito';
+  return projectName(store.state);
 }
 
 const BAD_FILE = {
@@ -245,7 +247,7 @@ async function openStored(entry, version = null) {
     setSelectedSticker(null);
     selectLayer(null);
     loadProject(state, assets, entry.path || null, entry.id);
-    if (version || !entry.path) markDirty();
+    if (version || !entry.path || entry.unsaved) markDirty();
     toast(version ? 'Versión restaurada. Guárdala para quedarte con ella.' : `Abierto «${entry.name}»`, 'ok', 5000);
     return true;
   } catch {
@@ -277,6 +279,13 @@ function setupHome() {
     },
     example: () => { if (!confirmDiscard()) return false; commands.example(true); return true; },
     go: showTab,
+    // Otro disco de la colección: lo abierto se guarda antes en los recientes, sin preguntar.
+    switchTo: async (p) => {
+      if (!(await flushLibrary()) && !confirmDiscard()) return false;
+      const now = await getProject(p.id); // puede haber cambiado desde que se pintó la lista
+      return now ? openStored(now) : false;
+    },
+    refresh: () => { if (currentWorkspace() === 'home') setWorkspace('home'); },
     openEntry: (p) => (p.id === store.projectId ? true : confirmDiscard() ? openStored(p) : false),
     restore: (p, v) => (confirmDiscard() ? openStored(p, v) : false),
   });

@@ -19,6 +19,7 @@ import { feedSteps, richText } from '../feed-diagram.js';
 import { feedGuide, hasGuide } from '../feed-photo.js';
 import { sheetMap } from '../print-parts.js';
 import { setWorkspace } from '../workspace.js';
+import { designPicker } from '../collection.js';
 
 const NAMES = { stickers: 'Pegatinas', feed: 'Bandeja', test: 'Prueba', load: 'Imprimir', done: '¿Ha salido bien?', fine: 'Ajuste fino' };
 const p = (t) => h('p', {}, ...richText(t));
@@ -211,7 +212,7 @@ export function openAssistant(start = 'stickers') {
     stickers: () => [
       modePicker(),
       split(sheetMap({ onChange: paint }),
-        h('b', { class: 'sa-ask', text: 'Toca en cuáles se imprime' }), sheetBox(),
+        h('b', { class: 'sa-ask', text: 'Toca en cuáles se imprime' }), designPicker(paint), sheetBox(),
         freeSlots().length > 1 ? button('Elegir todas las libres', () => { setSheet({ selected: freeSlots() }); paint(); }, { class: 'ghost' }) : null,
         mode === 'expert' ? expertBox() : null),
     ],

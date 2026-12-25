@@ -9,6 +9,7 @@ import { artSlot, findArt } from '../art.js';
 import { pieceThumb } from '../design-pics.js';
 import { hasTray } from '../surfaces.js';
 import { setWorkspace } from '../workspace.js';
+import { designPicker } from '../collection.js';
 import { PAPERS, BLEEDS, printOptions, canDouble, canPair } from '../../print/pages.js';
 import { isMultipage, pageCount } from '../../shared/pages.js';
 import { blocking } from '../../shared/preflight.js';
@@ -259,6 +260,7 @@ function labelOptions() {
       h('p', { class: 'sheet-left' }, h('b', { text: free === sheet.slots.length ? 'Sin estrenar' : `${free === 1 ? 'Queda 1' : `Quedan ${free}`} de ${sheet.slots.length}` }),
         free < sheet.slots.length && sheetCode() ? h('code', { text: sheetCode(), title: 'Código de esta hoja' }) : null),
       h('p', { class: 'help', text: 'Toca una pegatina en la hoja para elegirla.' }),
+      designPicker(),
       h('div', { class: 'toolbar' },
         button('Hoja nueva', newSheet, { title: 'Empieza otra hoja, con todas las pegatinas libres' }),
         button('Marcar como usadas', () => {

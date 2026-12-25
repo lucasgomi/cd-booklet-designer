@@ -29,8 +29,12 @@ Además de las plantillas tiene:
 - **Capas**: textos (también con los datos del disco, como `{artista}`),
   formas, imágenes y códigos QR que se mueven, giran y escalan encima del
   diseño, con imanes de alineación y un inspector con sus opciones.
-- **Vista en 3D** de la caja cerrada y abierta (con su bandeja, sus lomos y la
-  tapa que se abre), el disco y el librito.
+- **Vista en 3D** de la caja cerrada y abierta, el disco, el librito y todo junto.
+  La caja es negra, con la lista por dentro; si imprimes la trasera, elige la
+  transparente. Guarda una imagen grande, con fondo o sin él.
+- **Colecciones de varios CDs**: añade discos con el mismo diseño, pasa de uno a
+  otro, lleva un cambio de diseño a todos y numéralos solos con `{disco}` y
+  `{discos}`. En una hoja de pegatinas puede ir una de cada disco.
 - **Pantalla de inicio** con tus proyectos recientes, y versiones para
   volver atrás (se guardan en tu equipo).
 - **Tus tipografías**: sube un TTF, OTF, WOFF o WOFF2 y va dentro del proyecto.

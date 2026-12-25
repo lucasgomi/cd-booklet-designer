@@ -22,7 +22,7 @@ export function fillTemplate(template, values) {
 }
 
 export const PLACEHOLDER_HELP =
-  'Campos: {artista} {titulo} {disco} {fecha} {pistas} {total}. ' +
+  'Campos: {artista} {titulo} {disco} {fecha} {pistas} {total}; en una colección, {coleccion} y {discos}. ' +
   'Lo que va entre [corchetes] se oculta si un campo está vacío.';
 
 /**

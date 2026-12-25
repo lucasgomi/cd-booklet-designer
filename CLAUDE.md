@@ -199,8 +199,14 @@ importantes:
   `print.js`). El ajuste de la lista se mide siempre en su página.
 - **Vista 3D**: `src/renderer/preview3d.js` (Three.js en `src/vendor`,
   cargado sólo al abrirla; texturas con html-to-image en `makeTextures`).
-  `jewelCase` es la caja, `discMesh` el disco (la cara de datos lleva su propio
+  `jewelCase` es la caja (`black` por defecto, `clear` o `slim`; `localStorage`
+  `cdb-3d-case`), `discMesh` el disco (la cara de datos lleva su propio
   sombreador) y `leaf`/`bookletOpen`, el librito.
+- **Colecciones** (`src/shared/collection.js`, puro; `src/renderer/collection.js`): cada
+  disco es un proyecto aparte, unido por `state.collection` = `{ id, name, discs }`. La
+  ficha de la biblioteca lleva `set`, `disc` y `unsaved` (el archivo va por detrás). Los
+  demás se cambian con `updateProject`, que guarda versión; antes de abrir otro,
+  `flushLibrary`. En la hoja de pegatinas, `payload.others` son los otros discos.
 - **Diseños de portada**: `templates/covers.js` (`COVER_DESIGNS`, `BY_TEMPLATE`
   y `drawCover`). `booklet.coverDesign`: '' es el de la plantilla y `legacy`, la
   portada de los proyectos de antes.

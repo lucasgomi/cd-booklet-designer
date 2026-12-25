@@ -5,6 +5,7 @@ import { h, section, textInput, toggle, select, nameControls } from '../ui.js';
 import { TOTAL_FORMATS, totalSeconds, formatTotal, CD_LIMIT_SECONDS } from '../../shared/time.js';
 import { PLACEHOLDER_HELP } from '../../shared/text.js';
 import { bookletSection } from './booklet.js';
+import { collectionSection } from '../collection.js';
 
 const FIELDS = [
   { key: 'artist', label: 'Artista', placeholder: 'Nombre del artista', tag: '{artista}' },
@@ -25,6 +26,7 @@ export function renderDiscPanel(root) {
       nameControls(textInput(disc[f.key], (v) => commit((s) => { s.disc[f.key] = v; }, { key: `disc.${f.key}` }), { placeholder: f.placeholder }), f.label))),
     h('p', { class: 'help', text: PLACEHOLDER_HELP })));
 
+  root.appendChild(collectionSection());
   root.appendChild(bookletSection());
 
   const total = totalSeconds(store.state.tracks);

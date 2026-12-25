@@ -67,6 +67,7 @@ function cleanState(raw) {
     s.images = { ...s.images, stickers: objects(s.images.stickers, MAX_ITEMS), photos: strings(s.images.photos, MAX_ITEMS) };
     if (!isObject(s.images.views)) delete s.images.views;
   }
+  if (!isObject(s.collection)) delete s.collection;
   if (s.layers !== undefined) s.layers = objects(s.layers, MAX_ITEMS);
   s.customFonts = strings(s.customFonts, 100);
   s.userFonts = objects(s.userFonts, 100);

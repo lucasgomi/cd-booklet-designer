@@ -109,11 +109,11 @@ Qué había antes de empezar Disc Studio:
 
 | Tarea | Estado | Notas |
 |---|---|---|
-| Vista previa 3D | ✅ | «Ver en 3D» (`src/renderer/preview3d.js`): caja slim cerrada y abierta, disco con su pegatina y librito abierto, con texturas sacadas del diseño. Three.js se carga sólo al abrirla; sin WebGL se avisa. |
+| Vista previa 3D | ✅ | «Ver en 3D» (`src/renderer/preview3d.js`): caja negra con la lista por dentro, transparente con su trasera, o fina; cerrada, abierta, disco, librito y todo junto. Imagen de 3000 px con fondo transparente, blanco u oscuro. Three.js se carga sólo al abrirla. |
 | Libretos multipágina con imposición | ✅ | 4, 8, 12 o 16 páginas (`src/shared/pages.js`, tests en `test/pages.test.js`): la lista en la página que se elija, páginas libres con capas y PDF ya montado a caballete para imprimir a doble cara. |
 | Formatos: jewel, slim, digipak, OBI, DVD… | 🟡 | Hay librito slim/jewel (120 × 120) y trasera de jewel. |
 | Plantillas nuevas | 🟡 | 95 plantillas. Faltan las de la lista nueva (OBI, Frutiger Aero, Ruta del Bakalao…). |
-| Colecciones multidisco | 🟡 | «Grabar» ya reparte en varios CDs y pasa cada uno a «Canciones». Falta que un proyecto guarde varios discos. |
+| Colecciones multidisco | ✅ | Herramienta «Proyecto»: añadir discos con el mismo diseño, pasar de uno a otro, llevar el diseño a los demás (con copia de lo anterior) y `{coleccion}`, `{disco}`, `{discos}` en los textos. Pegatinas de varios discos en una hoja. Cada disco es un proyecto (`src/shared/collection.js`, `test/collection.test.js`). |
 
 ## Fase 4: impresión
 

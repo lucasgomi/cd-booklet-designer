@@ -54,6 +54,16 @@ const freshId = () => newSheetId([...Object.keys(sheets), sheet?.id]);
 if (!sheet.id) sheet = { ...sheet, id: freshId() };
 saveSheet();
 
+// Otros discos de la colección en la misma hoja: hueco → { id, set, name, state, assets }. Sin apuntar, el abierto.
+let designs = {};
+export function setDesign(slot, design) { designs = { ...designs, [slot]: design || undefined }; emit(); }
+/** El disco que va en un hueco, si no es el abierto. */
+export function designAt(slot) {
+  const d = designs[slot];
+  return d && d.set === store.state.collection?.id && d.id !== store.projectId ? d : null;
+}
+export const otherDesigns = () => [...new Set(sheet.selected.map(designAt).filter(Boolean))];
+
 export function setSheet(patch) { sheet = { ...sheet, ...patch }; saveSheet(); emit(); }
 // Formatos propios: medidas de una marca que no viene en la app, con su nombre.
 let formats = (() => { const l = read(FORMATS_KEY); return (Array.isArray(l) ? l : []).filter((f) => f?.id && f.name && Array.isArray(f.slots) && f.slots.length); })();
@@ -163,7 +173,8 @@ export function markPrinted() {
 export function labelPayload(extra = {}) {
   const d = store.state.disc;
   const name = [d.artist, d.title].filter(Boolean).join(' - ') || 'disco';
-  return { state: store.state, assets: usedAssets(), suggestedName: name, sheet: { ...effectiveSheet(sheet, printer()), code: sheetCode(true) }, scale: printScale(), ...extra };
+  const others = sheet.selected.map((slot) => ({ slot, d: designAt(slot) })).filter((x) => x.d).map(({ slot, d }) => ({ slot, state: d.state, assets: d.assets }));
+  return { state: store.state, assets: usedAssets(), others, suggestedName: name, sheet: { ...effectiveSheet(sheet, printer()), code: sheetCode(true) }, scale: printScale(), ...extra };
 }
 
 const PDF_TIP = 'PDF guardado. Imprime al 100 % / tamaño real, sin «ajustar a la página».';

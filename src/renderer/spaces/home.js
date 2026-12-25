@@ -98,14 +98,15 @@ async function drawRecovery(host) {
 
 async function drawRecents(host, filter = '') {
   const all = await listProjects();
-  const items = all.filter((p) => !filter || (p.name || '').toLowerCase().includes(filter.toLowerCase()));
+  const items = all.filter((p) => !filter || `${p.name || ''} ${p.setName || ''}`.toLowerCase().includes(filter.toLowerCase()));
   const redraw = () => drawRecents(host, filter);
   const cards = items.map((p) => {
     const thumb = h('button', { type: 'button', class: 'home-thumb', title: `Abrir «${p.name}»` }, p.thumb ? h('img', { src: p.thumb, alt: '' }) : icon('disc', { size: 40 }));
     thumb.addEventListener('click', async () => { if ((await actions.openEntry(p)) !== false) actions.go('design'); });
     return h('article', { class: `home-card${p.id === store.projectId ? ' current' : ''}` }, thumb,
       h('div', { class: 'home-meta' }, h('b', { text: p.name || 'Sin título' }),
-        h('small', { class: 'muted', text: `${p.id === store.projectId ? 'Abierto ahora · ' : ''}${ago(p.at)}${p.path ? '' : ' · sin archivo'}` })),
+        h('small', { class: 'muted', text: `${p.id === store.projectId ? 'Abierto ahora · ' : ''}${ago(p.at)}${p.path ? '' : ' · sin archivo'}` }),
+        p.set ? h('small', { class: 'home-set' }, icon('disc', { size: 13 }), h('span', { text: `${p.disc ? `Disco ${p.disc} de ${p.discs}` : 'Colección'}${p.setName ? ` · ${p.setName}` : ''}` })) : null),
       h('div', { class: 'home-tools' },
         tool('history', 'Versiones anteriores', () => drawVersions(host, p)),
         tool('copy', 'Duplicar', async () => { await duplicateProject(p.id); toast('Proyecto duplicado.', 'ok'); redraw(); }),
@@ -141,7 +142,7 @@ async function drawVersions(host, p) {
     versions.length ? h('div', { class: 'home-versions' }, ...versions.map((v) => h('div', { class: 'home-version' },
       h('div', { class: 'home-vthumb' }, v.thumb ? h('img', { src: v.thumb, alt: '' }) : icon('disc', { size: 24 })),
       h('div', { class: 'home-meta' }, h('b', { text: new Date(v.at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) }),
-        h('small', { class: 'muted', text: v.original ? 'El archivo tal como venía' : v.saved ? 'Al guardar el archivo' : 'Copia automática' })),
+        h('small', { class: 'muted', text: v.note ? v.note : v.original ? 'El archivo tal como venía' : v.saved ? 'Al guardar el archivo' : 'Copia automática' })),
       button('Restaurar', async () => { if ((await actions.restore(p, v)) !== false) actions.go('design'); }, { class: 'small' }))))
       : h('p', { class: 'muted', text: 'Todavía no hay versiones de este proyecto.' }));
   refreshWaves();

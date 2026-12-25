@@ -338,6 +338,7 @@ export async function runSmoke({ commands, showTab, exportPdf, exportLabelsPdf, 
   setSheet({ rotated: true, selected: [0] });
   report.sheetRotated = { ...sheetConfig(), slots: undefined, page: undefined };
   report.steps.push({ name: 'export-pegatinas-girada', ok: !!(await window.api.exportLabels({ ...labelPayload(), suggestedName: 'girada' })) });
+  report.steps.push({ name: 'export-pegatinas-coleccion', ok: !!(await window.api.exportLabels({ ...labelPayload(), others: [{ slot: sheetConfig().selected[0], state: { ...store.state, templateId: 'jazz', label: { ...store.state.label, background: 'design' } }, assets: {} }], suggestedName: 'coleccion' })) });
   report.steps.push({ name: 'export-pegatinas-girada-prueba', ok: !!(await window.api.exportLabels({ ...labelPayload(), suggestedName: 'girada' }, { test: true })) });
   await step('07b2-hoja-usada', () => wait(600));
   setWorkspace('design');
