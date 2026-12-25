@@ -7,7 +7,6 @@ import { h, fontStack, rgba } from './dom.js';
 import { qrSvg } from './codes.js';
 import { tidyGroups } from './layer-ops.js';
 
-export const LAYER_TYPES = ['text', 'rect', 'ellipse', 'line', 'image', 'qr'];
 
 export const LAYER_NAMES = {
   text: 'Texto', rect: 'Rectángulo', ellipse: 'Círculo', line: 'Línea', image: 'Imagen', qr: 'Código QR',

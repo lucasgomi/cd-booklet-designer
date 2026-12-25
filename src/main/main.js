@@ -32,6 +32,7 @@ app.setPath('userData', SMOKE_DIR ? path.join(SMOKE_DIR, 'perfil') : path.join(a
 
 let mainWindow = null;
 if (SMOKE_DIR) console.log('[main] arrancando prueba en', SMOKE_DIR);
+if (SMOKE_DIR) app.commandLine.appendSwitch('lang', 'es'); // la prueba busca los textos en español
 let dirty = false;
 let forceClose = false;
 const printJobs = new Map(); // webContents.id -> { payload, resolve }
@@ -41,9 +42,6 @@ const grants = createGrants();
 // ------------------------------------------------------------- seguridad
 
 /** Atiende un canal sólo si lo pide la página de la app desde su ventana. */
-// La prueba automática busca los textos en español.
-if (SMOKE_DIR) app.commandLine.appendSwitch('lang', 'es');
-
 function handle(channel, fn, allowed = (e) => e.sender === mainWindow?.webContents) {
   ipcMain.handle(channel, (e, ...args) => {
     if (!allowed(e) || !e.senderFrame || e.senderFrame.parent || !isAppPage(e.senderFrame.url, SRC)) throw new Error('Petición no permitida.');

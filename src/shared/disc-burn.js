@@ -15,8 +15,6 @@ export const PREGAP_SECTORS = 150;
 /** Lo más corto que admite el estándar para una pista (4 s). */
 export const MIN_TRACK_SECTORS = 4 * SECTORS_PER_SEC;
 export const MAX_TRACKS = 99;
-/** CD de 80 min: 360 000 sectores. */
-export const CD80_SECTORS = 80 * 60 * SECTORS_PER_SEC;
 
 /** Bytes rellenados hasta un múltiplo de sector (y al menos `minSectors`). */
 export function paddedLength(bytes, minSectors = MIN_TRACK_SECTORS) {
@@ -51,7 +49,6 @@ export const sectorsToSeconds = (s) => Math.floor((s || 0) / SECTORS_PER_SEC);
 /** Velocidad «24x» → sectores por segundo para IMAPI. */
 export const speedToSectors = (x) => Math.round(x * SECTORS_PER_SEC);
 /** Bytes de PCM de CD que ocupan estos segundos. */
-export const secondsToBytes = (s) => Math.round(s * CD_RATE) * 4;
 
 // ------------------------------------------------------ protocolo JSON
 

@@ -149,16 +149,6 @@ export async function loadCustomFonts(families = []) {
   return results.every(Boolean);
 }
 
-export function fontCatalog(customFonts = []) {
-  const google = new Map(googleCatalog().map((f) => [f.family, f]));
-  return [
-    ...BUNDLED_FONTS,
-    ...customFonts.filter((family) => !isBundled(family)).map((family) => ({
-      family, category: 'Google Fonts (en línea)', weights: google.get(family)?.weights || [100, 200, 300, 400, 500, 600, 700, 800, 900],
-    })),
-  ];
-}
-
 /** Grosores disponibles de una familia (incluida, de Google o desconocida). */
 export function fontWeights(family) {
   return userFontWeights(family)

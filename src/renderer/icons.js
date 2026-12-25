@@ -126,4 +126,3 @@ export function hydrateIcons(root = document) {
   }
 }
 
-export const ICON_NAMES = Object.keys(ICONS);

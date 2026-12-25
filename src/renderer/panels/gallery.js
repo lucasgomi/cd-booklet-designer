@@ -25,7 +25,6 @@ onSurfaceChange(() => { face = null; });
 const seesCover = () => { const s = surface(); return s.face === 'cover' || !!s.spread?.includes(1); };
 const hasCover = () => store.state.booklet.enabled || !!store.state.booklet.pages;
 export const pickFace = () => (hasCover() ? face ?? (seesCover() ? 'cover' : '') : '');
-export function setPickFace(v) { face = v; }
 /** Tras elegir, se vuelve al lienzo por la cara que se estaba mirando. */
 function showPicked() {
   closePanel();

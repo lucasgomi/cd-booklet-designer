@@ -504,5 +504,3 @@ export function openStyleExplorer({ scope, q } = {}) {
   return { dlg, view };
 }
 
-export function totalStyles() { return allItems().length; }
-export function libraryCount() { return allItems().filter((x) => x.library).length; }

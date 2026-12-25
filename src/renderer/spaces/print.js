@@ -358,4 +358,3 @@ export function openStickerAssistant() {
   if (ui) paintAll();
   openAssistant();
 }
-export function choosePrint(id) { item = id; if (ui) paintAll(); }

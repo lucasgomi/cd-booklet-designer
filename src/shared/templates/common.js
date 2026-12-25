@@ -86,16 +86,6 @@ export function listColumns(s) {
   return Number(s.columns) === 2 ? 2 : 1;
 }
 
-/**
- * Coloca las filas en una o varias columnas. Con una columna devuelve un
- * único contenedor .fit-v; con más, una fila de contenedores .fit-v.
- */
-export function columnsBox(rows, cols, { gap = '5mm', style = {}, columnStyle = {} } = {}) {
-  if (cols <= 1) return fitList(rows, { flex: '1 1 auto', ...style, ...columnStyle });
-  return h('div', { style: { flex: '1 1 auto', minHeight: 0, display: 'flex', gap, ...style } },
-    ...splitColumns(rows, cols).map((part) => fitList(part, columnStyle)));
-}
-
 /** Reparte en columnas una lista .fit-v ya construida (sin tocar sus filas). */
 export function columnize(list, cols, gap = '5mm') {
   if (cols <= 1) return list;

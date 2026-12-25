@@ -36,13 +36,6 @@ export function spreads(state) {
   return out;
 }
 
-/** Nombre corto de un pliego («Portada», «2–3», «Contraportada»). */
-export function spreadLabel(state, spread) {
-  const n = pageCount(state);
-  if (spread.length === 1) return spread[0] === 1 ? 'Portada' : spread[0] === n ? 'Contraportada' : `Pág. ${spread[0]}`;
-  return `${spread[0]}–${spread[1]}`;
-}
-
 /** Panel de capas de cada página: 'cover' (1), 'list' (la de la lista) o 'pN'. */
 export function panelForPage(state, page) {
   if (page === 1) return 'cover';

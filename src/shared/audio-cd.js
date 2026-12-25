@@ -4,7 +4,6 @@
 import { toCdPcm } from './audio/dsp.js';
 
 export const CD_RATE = 44100;
-export const CD_LIMITS = [{ min: 80, label: 'CD de 80 min (700 MB)' }, { min: 74, label: 'CD de 74 min (650 MB)' }];
 
 /**
  * Reparte las canciones en discos por orden. Con `split`, cuando una no cabe
