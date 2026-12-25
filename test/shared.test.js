@@ -288,6 +288,13 @@ test('CD de audio: WAV con etiquetas, nombres y reparto en discos', async () => 
 test('herramientas para canciones descargadas', async () => {
   const { SONG_TOOLS } = await import('../src/shared/audio-cd.js');
   assert.equal(SONG_TOOLS.clean({ title: 'Canción Bonita (Official Music Video) [HD]' }).title, 'Canción Bonita');
+  const split = (file) => SONG_TOOLS.split({ title: '', artist: '', file });
+  assert.deepEqual(split('01 - Amanecer.wav'), { artist: '', title: '' }); // el número no es el artista
+  assert.deepEqual(split('01 - Artista X - Amanecer.wav'), { artist: 'Artista X', title: 'Amanecer' });
+  assert.deepEqual(split('02 Artista X - Amanecer.wav'), { artist: 'Artista X', title: 'Amanecer' });
+  assert.deepEqual(split('50 Artistas - Amanecer.wav'), { artist: '50 Artistas', title: 'Amanecer' });
+  assert.equal(SONG_TOOLS.fromFile({ file: '01 - Amanecer.wav' }).title, 'Amanecer');
+  assert.equal(SONG_TOOLS.fromFile({ file: '03 Verano Eterno.wav' }).title, 'Verano Eterno');
   assert.equal(SONG_TOOLS.clean({ title: 'Otra (Videoclip Oficial) | Canal Música' }).title, 'Otra');
   assert.equal(SONG_TOOLS.clean({ title: 'Tema (Remix) (Letra)' }).title, 'Tema (Remix)');
   assert.deepEqual(SONG_TOOLS.split({ title: 'Grupo Inventado - Mi Canción (Audio)' }), { artist: 'Grupo Inventado', title: 'Mi Canción' });

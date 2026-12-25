@@ -23,9 +23,10 @@ export function updateStatusbar() {
     + (total > CD_LIMIT_SECONDS ? ` · ${t('status.overCd')}` : '');
   $('sb-tracks').classList.toggle('bad', total > CD_LIMIT_SECONDS);
   const w = $('sb-warn');
-  const text = warnings.count ? (warnings.count === 1 ? t('status.warning1') : t('status.warnings', { n: warnings.count })) : t('status.ready');
-  w.replaceChildren(icon({ ok: 'ok', info: 'info' }[warnings.level] || 'alert', { size: 18 }), h('span', { text }));
-  w.className = `sb-warn ${warnings.level}`;
+  const text = warnings.count ? (warnings.count === 1 ? t('status.warning1') : t('status.warnings', { n: warnings.count })) : warnings.empty ? t('status.empty') : t('status.ready');
+  const level = warnings.empty && !warnings.count ? 'info' : warnings.level;
+  w.replaceChildren(icon({ ok: 'ok', info: 'info' }[level] || 'alert', { size: 18 }), h('span', { text }));
+  w.className = `sb-warn ${level}`;
   w.disabled = !warnings.count;
   updateSaveState();
 }

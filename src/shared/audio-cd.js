@@ -154,13 +154,15 @@ export const SONG_TOOLS = {
   /** «Artista - Título» (del título actual o del nombre del archivo). */
   split: ({ title, artist, file }) => {
     for (const src of [title, String(file || '').replace(/\.[a-z0-9]{2,5}$/i, '').replace(/_/g, ' ')]) {
-      const m = /^\s*(?:\d{1,3}\s*[-.)]\s*)?(.+?)\s+[-–—]\s+(.+?)\s*$/.exec(src || '');
+      // Primero fuera el número de pista: en «01 - Amanecer», «01» no es el artista.
+      const name = String(src || '').replace(/^\s*(?:\d{1,3}\s*[-–—.)]\s*|0\d\s+)(?=\S)/, '');
+      const m = /^\s*(.+?)\s+[-–—]\s+(.+?)\s*$/.exec(name);
       if (m) return { artist: m[1].trim(), ...SONG_TOOLS.clean({ title: m[2] }) };
     }
     return { artist, title };
   },
   /** Título sacado del nombre del archivo. */
-  fromFile: ({ file }) => ({ title: String(file || '').replace(/\.[a-z0-9]{2,5}$/i, '').replace(/_/g, ' ').replace(/^\s*\d{1,3}\s*[-.)]\s*/, '').trim() }),
+  fromFile: ({ file }) => ({ title: String(file || '').replace(/\.[a-z0-9]{2,5}$/i, '').replace(/_/g, ' ').replace(/^\s*(?:\d{1,3}\s*[-–—.)]\s*|0\d\s+)(?=\S)/, '').trim() }),
   swap: ({ title, artist }) => ({ title: artist || '', artist: title || '' }),
   /** Quita « - Topic» y «VEVO» del artista (canales de YouTube). */
   cleanArtist: ({ artist }) => ({ artist: String(artist || '').replace(/\s*-\s*Topic$/i, '').replace(/VEVO$/i, '').replace(/\s*(Official|Oficial)$/i, '').trim() }),

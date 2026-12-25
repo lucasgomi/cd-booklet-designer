@@ -69,19 +69,20 @@ async function thumbnail() {
   if (!sheet || document.hidden) return null;
   try {
     await loadHtmlToImage();
-    const w = sheet.offsetWidth;
-    const h = sheet.offsetHeight;
-    const ratio = 240 / Math.max(w, h);
     // Sin incrustar tipografías: para una miniatura basta y es mucho más rápido.
     const clone = sheet.cloneNode(true);
     clone.querySelectorAll('.cdb-safe, .cdb-fold, .cdb-handle, .cdb-guide').forEach((e) => e.remove());
     clone.querySelectorAll('.selected').forEach((e) => e.classList.remove('selected'));
     const host = document.createElement('div');
-    host.style.cssText = `position:fixed;left:-30000px;top:0;width:${w}px;height:${h}px`;
+    host.style.cssText = 'position:fixed;left:-30000px;top:0';
     host.appendChild(clone);
     document.body.appendChild(host);
+    // Se mide la copia: en Inicio, la hoja de verdad está oculta y mide cero.
+    const w = clone.offsetWidth;
+    const h = clone.offsetHeight;
     try {
-      return await window.htmlToImage.toJpeg(clone, { width: w, height: h, pixelRatio: ratio, quality: 0.72, skipFonts: true, backgroundColor: '#ffffff', cacheBust: false });
+      if (!w || !h) return null;
+      return await window.htmlToImage.toJpeg(clone, { width: w, height: h, pixelRatio: 240 / Math.max(w, h), quality: 0.72, skipFonts: true, backgroundColor: '#ffffff', cacheBust: false });
     } finally { host.remove(); }
   } catch { return null; }
 }

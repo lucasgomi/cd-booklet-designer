@@ -499,7 +499,7 @@ function renderWarnings() {
   warningsEl.replaceChildren(...items);
   warningsEl.hidden = !items.length;
   const level = ['bad', 'warn', 'info'].find((l) => items.some((i) => i.dataset.level === l)) || 'ok';
-  document.dispatchEvent(new CustomEvent('cdb-warnings', { detail: { count: items.length, level } }));
+  document.dispatchEvent(new CustomEvent('cdb-warnings', { detail: { count: items.length, level, empty: !state.tracks.length } }));
   markTrackRows();
 }
 
