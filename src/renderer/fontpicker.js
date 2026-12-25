@@ -1,10 +1,10 @@
 // Selector de tipografías: todo Google Fonts con buscador, filtros por tipo
 // y estilo, y vista previa con tu propio texto.
-import { store, commit, addAsset } from './store.js';
-import { h, toast } from './ui.js';
+import { store } from './store.js';
+import { h } from './ui.js';
 import { icon } from './icons.js';
-import { newId } from '../shared/tracklist.js';
-import { inspectFont, applyUserFonts, isUserFont, USER_FONT_ACCEPT, FORMAT_MIME } from '../shared/user-fonts.js';
+import { projectFamilies, deviceFamilies, devicePreview, useDeviceFont, removeFromProject, pickFontFiles, facesText } from './my-fonts.js';
+import { isUserFont } from '../shared/user-fonts.js';
 import { googleCatalog, FONT_CATEGORIES, FONT_TAGS, FONT_SOURCES, loadPreviewFont, previewFamily, loadCustomFonts, isBundled } from '../shared/fonts.js';
 
 const PAGE = 48;
@@ -110,67 +110,26 @@ function card(f, text) {
   return el;
 }
 
-/** Sube tipografías del equipo y las guarda dentro del proyecto. */
-async function uploadFonts() {
-  const input = h('input', { type: 'file', accept: USER_FONT_ACCEPT, multiple: true });
-  const files = await new Promise((resolve) => {
-    input.addEventListener('change', () => resolve([...input.files]));
-    input.addEventListener('cancel', () => resolve([]));
-    input.click();
-  });
-  const added = [];
-  const warnings = [];
-  for (const file of files) {
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    const info = inspectFont(bytes, file.name);
-    if (!info.format) { warnings.push(`«${file.name}» no es una tipografía TTF, OTF, WOFF ni WOFF2.`); continue; }
-    if (info.restricted) warnings.push(`La licencia de «${info.family}» no permite incrustarla en documentos: comprueba que puedes usarla antes de imprimir o compartir el proyecto.`);
-    const url = await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(new Blob([bytes], { type: FORMAT_MIME[info.format] })); });
-    const id = newId('font');
-    addAsset(id, url);
-    added.push({ family: info.family, weight: info.weight, style: info.style, format: info.format, asset: id, file: file.name });
-  }
-  if (added.length) {
-    commit((s) => {
-      s.userFonts = [...(s.userFonts || []).filter((f) => !added.some((a) => a.family === f.family && a.weight === f.weight && a.style === f.style)), ...added];
-    }, { rebuild: 'fonts' });
-    await applyUserFonts(store.state.userFonts, store.assets);
-    toast(`${added.length === 1 ? `«${added[0].family}» añadida` : `${added.length} tipografías añadidas`}: va dentro del proyecto.`, 'ok', 5000);
-  }
-  if (warnings.length) toast(warnings.join(' '), 'warn', 9000);
-  render();
-}
-
-/** Familias propias del proyecto con sus grosores. */
-function userFamilies() {
-  const map = new Map();
-  for (const f of store.state.userFonts || []) {
-    if (!map.has(f.family)) map.set(f.family, []);
-    map.get(f.family).push(f);
-  }
-  return [...map.entries()];
-}
-
 function renderMine() {
-  const fams = userFamilies();
+  const fams = projectFamilies();
+  const others = deviceFamilies();
   const upload = h('button', { type: 'button', class: 'with-icon small' }, icon('plus', { size: 16 }), h('span', { text: 'Subir tipografía (TTF, OTF, WOFF, WOFF2)…' }));
-  upload.addEventListener('click', uploadFonts);
+  upload.addEventListener('click', async () => { if (await pickFontFiles()) render(); });
+  const own = (family, css, faces, pick) => {
+    const b = h('button', { type: 'button', class: `chip fp-own${family === filters.current ? ' on' : ''}`, title: `${family} · ${facesText(faces)}` },
+      h('span', { text: family, style: { fontFamily: `'${css}'` } }));
+    b.addEventListener('click', async () => { await pick?.(); dlg.returnValue = family; dlg.close(family); });
+    return b;
+  };
   const items = fams.map(([family, faces]) => {
-    const b = h('button', { type: 'button', class: `chip fp-own${family === filters.current ? ' on' : ''}`, title: `${family} · ${faces.map((f) => `${f.weight}${f.style === 'italic' ? ' cursiva' : ''}`).join(', ')}` },
-      h('span', { text: family, style: { fontFamily: `'${family}'` } }));
-    b.addEventListener('click', () => { dlg.returnValue = family; dlg.close(family); });
     const del = h('button', { type: 'button', class: 'icon ghost', title: `Quitar «${family}» del proyecto`, 'aria-label': `Quitar ${family}` }, icon('x', { size: 15 }));
-    del.addEventListener('click', () => {
-      if (!confirm(`¿Quitar «${family}» del proyecto? Los textos que la usen pasarán a la tipografía por defecto.`)) return;
-      commit((s) => { s.userFonts = (s.userFonts || []).filter((f) => f.family !== family); }, { rebuild: 'fonts' });
-      render();
-    });
-    return h('span', { class: 'fp-own-wrap' }, b, del);
+    del.addEventListener('click', () => { if (removeFromProject(family)) render(); });
+    return h('span', { class: 'fp-own-wrap' }, own(family, family, faces), del);
   });
   ui.mine.replaceChildren(
     h('span', { class: 'muted fp-label', text: 'Tus tipografías:' }),
-    ...items, upload,
-    fams.length ? null : h('small', { class: 'muted', text: 'Se guardan dentro del proyecto, así se ven igual en otro equipo.' }));
+    ...items, ...others.map(([family, faces]) => own(family, devicePreview(family), faces, () => useDeviceFont(family))), upload,
+    fams.length || others.length ? '' : h('small', { class: 'muted', text: 'Van dentro del proyecto y se quedan en este equipo para los siguientes.' }));
 }
 
 function render() {

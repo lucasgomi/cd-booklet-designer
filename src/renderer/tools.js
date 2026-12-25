@@ -9,6 +9,7 @@ import { renderGalleryPanel } from './panels/gallery.js';
 import { renderImagesPanel, addStickers } from './panels/images.js';
 import { elementsSection, textSection, renderLayersPanel } from './panels/layers.js';
 import { templateControls, decorationToggles, moreFontsSection } from './panels/design.js';
+import { myFontsSection } from './my-fonts.js';
 import { identitySection } from './panels/identity.js';
 import {
   labelPresetsSection, labelBackgroundSection, labelTextsSection, labelListSection, labelRingsSection, labelFontsSection,
@@ -42,7 +43,7 @@ const booklet = {
     section('', button('Buscar otros colores…', () => import('./style-explorer.js').then((m) => m.openStyleExplorer({ scope: 'tpl' })), { icon: 'palette', class: 'wide-btn' })),
     identitySection(() => renderTool()),
   ],
-  fonts: () => [fields('Letra de la plantilla', templateControls(['font']), 'Esta plantilla no tiene letras que cambiar.'), moreFontsSection()],
+  fonts: () => [fields('Letra de la plantilla', templateControls(['font']), 'Esta plantilla no tiene letras que cambiar.'), myFontsSection(), moreFontsSection()],
 };
 
 let tool = 'templates';

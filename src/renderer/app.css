@@ -1100,3 +1100,10 @@ dialog.look-dialog { width: min(980px, 94vw); }
 .pack-list { max-height: 26vh; overflow-y: auto; margin-bottom: var(--s3); }
 .pack-pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: var(--s2); max-height: 40vh; margin: var(--s3) 0; padding: 0; overflow-y: auto; list-style: none; font-size: var(--fs-sm); }
 .pack-pics img { aspect-ratio: 1; height: auto; }
+
+/* Tus tipografías */
+.my-font { display: flex; align-items: center; gap: var(--s2); padding: 6px 0; border-bottom: 1px solid var(--line); }
+.mf-name { flex: 1; min-width: 0; }
+.mf-name b { display: block; overflow: hidden; font-size: 17px; font-weight: 400; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+.mf-name small { color: var(--text-2); }
+.mf-title { margin: var(--s3) 0 0; font-size: var(--fs-sm); color: var(--text-2); }

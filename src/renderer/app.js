@@ -7,6 +7,7 @@ import { renderHome, initHome } from './spaces/home.js';
 import { defaultState, FILE_FORMAT, FILE_VERSION } from '../shared/model.js';
 import { readProjectFile } from '../shared/project-file.js';
 import { loadCustomFonts } from '../shared/fonts.js';
+import { addFontFiles, isFontFile, refreshDeviceFonts } from './my-fonts.js';
 import { applyUserFonts } from '../shared/user-fonts.js';
 import { updateTracksSummary, setupPasteDialog, importCueResult, importAudioFiles } from './panels/tracks.js';
 import { refreshUserTemplates, installPack } from './user-templates.js';
@@ -503,6 +504,8 @@ function setupDrop() {
     }
     const pack = files.find((f) => ext(f) === 'cdtemplate');
     if (pack) { showTab('templates'); await installPack(pack); return; }
+    const fonts = files.filter(isFontFile);
+    if (fonts.length) { showTab('fonts'); await addFontFiles(fonts); return; }
     const cue = files.find((f) => ext(f) === 'cue');
     if (cue) {
       const res = await window.api.readCue(window.api.pathForFile(cue));
@@ -646,7 +649,7 @@ async function start() {
   window.api.updateStatus().then((s) => { if (s && s.state !== 'idle') renderUpdate(s); });
   window.api.appVersion().then((v) => { document.querySelector('.brand').title = `Disc Studio ${v}`; initStatusbar(v); });
   initPwa();
-  await refreshUserTemplates().catch(() => {});
+  await Promise.all([refreshUserTemplates(), refreshDeviceFonts()]).catch(() => {});
   const initial = await window.api.initialFile().catch(() => { toast('No se pudo abrir ese proyecto.', 'bad'); return null; });
   if (!initial || !(await openFromData(initial.data, initial.path))) {
     // Primer arranque: el ejemplo de las muestras, para ver la app en marcha.

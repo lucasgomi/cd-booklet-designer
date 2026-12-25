@@ -4,9 +4,17 @@
 
 export const USER_FONT_ACCEPT = '.ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2';
 
-const registered = new Set();
+const registered = new Map(); // familia → grosores
 /** ¿Es una tipografía subida por el usuario? (no hay que descargarla). */
 export const isUserFont = (family) => registered.has(family);
+/** Grosores que tiene una tipografía propia (o null si no lo es). */
+export const userFontWeights = (family) => registered.get(family) || null;
+
+/** ¿Algún texto del proyecto usa esa familia? */
+export function familyUsed(state, family) {
+  const name = JSON.stringify(family);
+  return JSON.stringify([state.styles, state.label, state.layers, state.tray]).includes(`:${name}`);
+}
 
 /** Formato por la firma del archivo: 'woff2' | 'woff' | 'opentype' | 'truetype' | null. */
 export function fontFormat(bytes) {
@@ -117,7 +125,8 @@ export function userFontCss(userFonts = [], assets = {}) {
 
 /** Inserta (o actualiza) las @font-face en la página y espera a que carguen. */
 export async function applyUserFonts(userFonts = [], assets = {}, doc = document) {
-  for (const f of userFonts) if (f.family) registered.add(f.family);
+  for (const f of userFonts) if (f.family) registered.set(f.family, []);
+  for (const f of userFonts) if (f.family) registered.set(f.family, [...new Set([...registered.get(f.family), Number(f.weight) || 400])].sort((a, b) => a - b));
   const css = userFontCss(userFonts, assets);
   let style = doc.getElementById('cdb-user-fonts');
   if (!style) {

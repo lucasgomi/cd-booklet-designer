@@ -221,7 +221,8 @@ importantes:
 - **Pantalla de inicio y versiones**: `spaces/home.js`, `library.js` e `idb.js`
   (IndexedDB `cdbook`: autosave, projects, versions).
 - **Tipografías propias**: `src/shared/user-fonts.js` (`state.userFonts`,
-  lee la tabla `name` y `OS/2`). `font-embed.js` incrusta las fuentes en
+  lee la tabla `name` y `OS/2`) y `src/renderer/my-fonts.js` (van en el proyecto y,
+  además, en IndexedDB `fonts` para otros proyectos). `font-embed.js` incrusta las fuentes en
   PNG/SVG de la web; `export-svg.js` exporta el SVG.
 - **Estilos**: los `presets` de cada plantilla más los de la biblioteca
   (`src/shared/style-library.js`: `PALETTES`, `FONT_PAIRS`; los reparte

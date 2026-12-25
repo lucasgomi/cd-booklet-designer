@@ -39,7 +39,8 @@ Además de las plantillas tiene:
   `{discos}`. En una hoja de pegatinas puede ir una de cada disco.
 - **Pantalla de inicio** con tus proyectos recientes, y versiones para
   volver atrás (se guardan en tu equipo).
-- **Tus tipografías**: sube un TTF, OTF, WOFF o WOFF2 y va dentro del proyecto.
+- **Tus tipografías**: sube un TTF, OTF, WOFF o WOFF2 (o suéltalo en la ventana). Va
+  dentro del proyecto y se queda en el equipo para los siguientes.
 - Exportar en **PDF, PNG, JPEG y SVG**.
 
 Funciona como un editor de plantillas: rellenas los campos, subes imágenes y

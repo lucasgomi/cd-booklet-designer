@@ -2,7 +2,7 @@
 // biblioteca de proyectos y versiones. Funciona igual en escritorio y web.
 const DB = 'cdbook';
 const VERSION = 3;
-export const STORES = ['autosave', 'projects', 'versions', 'designs'];
+export const STORES = ['autosave', 'projects', 'versions', 'designs', 'fonts'];
 
 let opening = null;
 export function openDb() {

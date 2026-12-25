@@ -2,7 +2,7 @@
 // se descargan al elegirlas de Google Fonts, Fontshare o Fontsource.
 import { BUNDLED_FONTS } from '../vendor/fonts.js';
 import { GOOGLE_FONTS_RAW } from './google-fonts.js';
-import { isUserFont } from './user-fonts.js';
+import { isUserFont, userFontWeights } from './user-fonts.js';
 
 export { BUNDLED_FONTS };
 
@@ -161,7 +161,8 @@ export function fontCatalog(customFonts = []) {
 
 /** Grosores disponibles de una familia (incluida, de Google o desconocida). */
 export function fontWeights(family) {
-  return BUNDLED_FONTS.find((f) => f.family === family)?.weights
+  return userFontWeights(family)
+    || BUNDLED_FONTS.find((f) => f.family === family)?.weights
     || googleCatalog().find((f) => f.family === family)?.weights
     || [400, 700];
 }

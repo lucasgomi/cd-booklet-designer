@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fontFormat, inspectFont, styleFromName, userFontCss } from '../src/shared/user-fonts.js';
+import { fontFormat, inspectFont, styleFromName, userFontCss, familyUsed } from '../src/shared/user-fonts.js';
 
 /** TrueType mínimo con tablas «name» (familia y estilo) y «OS/2» (grosor, fsType, cursiva). */
 function fakeTtf({ family = 'Letra Inventada', sub = 'Bold Italic', weight = 700, fsType = 0, italic = true } = {}) {
@@ -68,4 +68,10 @@ test('@font-face con el archivo incrustado', () => {
   const css = userFontCss([{ family: "Mi'Letra", weight: 700, style: 'normal', format: 'woff2', asset: 'f1' }], { f1: 'data:font/woff2;base64,AAAA' });
   assert.match(css, /font-family:'MiLetra';src:url\(data:font\/woff2;base64,AAAA\) format\('woff2'\);font-weight:700/);
   assert.equal(userFontCss([{ family: 'X', asset: 'nada' }], {}), '');
+});
+
+test('sabe si una familia se está usando', () => {
+  const state = { styles: { a: { titleFont: 'Mi "letra"' } }, label: { list: { font: 'Otra' } }, layers: [], tray: {} };
+  assert.ok(familyUsed(state, 'Mi "letra"') && familyUsed(state, 'Otra'));
+  assert.ok(!familyUsed(state, 'Mi') && !familyUsed(state, 'titleFont'));
 });
