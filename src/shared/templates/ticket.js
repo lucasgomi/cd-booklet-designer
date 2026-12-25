@@ -158,7 +158,12 @@ export default {
     const mono = { fontFamily: fontStack(s.listFont), fontSize: `${s.listSize}pt`, fontWeight: s.listWeight, color: s.textColor, fontVariantNumeric: 'tabular-nums' };
     const bold = { fontFamily: fontStack(s.titleFont), fontWeight: s.titleWeight };
     const center = { textAlign: 'center' };
-    const line = (text, extra = {}) => (text ? h('div', { text, style: { ...mono, ...center, whiteSpace: 'pre-wrap', lineHeight: 1.3, ...extra } }) : null);
+    // Con pocas canciones crece la letra de la lista: estos textos sólo hasta donde quepan en una línea.
+    const oneLine = (text) => {
+      const fits = (s.paperWidth - 2 * s.paperPadX) / (Math.max(...text.split('\n').map((l) => l.length)) * 0.63 * 0.3528);
+      return +Math.min(s.listSize, Math.max(fits, s._baseSize || s.listSize)).toFixed(2);
+    };
+    const line = (text, extra = {}) => (text ? h('div', { text, style: { ...mono, fontSize: `${oneLine(text)}pt`, ...center, whiteSpace: 'pre-wrap', lineHeight: 1.3, ...extra } }) : null);
     const sep = () => h('div', {
       text: (s.separatorChar || '-').repeat(400),
       style: { ...mono, whiteSpace: 'pre', overflow: 'hidden', lineHeight: 1, margin: '0.7mm 0', flex: 'none', textAlign: 'center' },

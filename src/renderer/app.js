@@ -174,9 +174,9 @@ async function openFromData(data, path) {
     parsed = JSON.parse(data);
   } catch {
     toast('El archivo no es un proyecto válido.', 'bad');
-    return;
+    return false;
   }
-  if (parsed.format !== FILE_FORMAT || !parsed.state) { toast('El archivo no es un proyecto de Disc Studio.', 'bad'); return; }
+  if (parsed.format !== FILE_FORMAT || !parsed.state) { toast('El archivo no es un proyecto de Disc Studio.', 'bad'); return false; }
   const state = normalizeState(parsed.state);
   await loadCustomFonts(state.customFonts);
   setSelectedSticker(null);
@@ -184,6 +184,14 @@ async function openFromData(data, path) {
   const known = (await listProjects()).find((p) => p.path && p.path === path);
   loadProject(state, parsed.assets || {}, path, known?.id);
   toast(`Abierto ${path.split(/[\\/]/).pop()}`, 'ok');
+  return true;
+}
+
+/** Abre el archivo elegido y lo deja unido al proyecto, para que «Guardar» escriba en él. */
+async function openPicked(res) {
+  const ok = await openFromData(res.data, res.path);
+  if (ok) window.api.bindProject?.(store.projectId); // sólo la web: el escritorio guarda por su ruta
+  return ok;
 }
 
 /** Abre un proyecto de los recientes, o una versión anterior suya. */
@@ -223,8 +231,7 @@ function setupHome() {
       if (!confirmDiscard()) return false;
       const res = await window.api.openProject();
       if (!res) return false;
-      await openFromData(res.data, res.path);
-      return true;
+      return openPicked(res);
     },
     example: () => { if (!confirmDiscard()) return false; commands.example(true); return true; },
     go: showTab,
@@ -238,7 +245,13 @@ function confirmDiscard() {
 }
 
 async function save(saveAs = false) {
-  const path = await window.api.saveProject({ path: store.filePath, data: serialize(), suggestedName: suggestedName(), saveAs });
+  let path;
+  try {
+    path = await window.api.saveProject({ id: store.projectId, path: store.filePath, data: serialize(), suggestedName: suggestedName(), saveAs });
+  } catch (err) {
+    toast(`No se ha podido guardar: ${String(err.message).replace(/^Error invoking remote method '[^']+': /, '')}. Prueba con «Guardar como…».`, 'bad', 9000);
+    return false;
+  }
   if (!path) return false;
   markSaved(path);
   versionOnSave();
@@ -344,7 +357,7 @@ const commands = {
   open: async () => {
     if (!confirmDiscard()) return;
     const res = await window.api.openProject();
-    if (res) { await openFromData(res.data, res.path); setWorkspace('design'); }
+    if (res && await openPicked(res)) setWorkspace('design');
   },
   save: () => save(false),
   'save-as': () => save(true),

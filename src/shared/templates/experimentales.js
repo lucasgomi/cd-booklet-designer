@@ -232,6 +232,8 @@ const salidas = template({
     let t0 = (hh * 60 + mm) * 60;
     const starts = tracks.map((t) => { const at = t0; t0 += t.seconds || 0; return at; });
     const hm = (sec) => `${String(Math.floor(sec / 3600) % 24).padStart(2, '0')}:${String(Math.floor(sec / 60) % 60).padStart(2, '0')}`;
+    const em = s.listSize * 0.3528; // las casillas crecen con la letra
+    const [timeW, gateW] = [`${(em * 3.8).toFixed(2)}mm`, `${Math.max(em * 1.9, 4).toFixed(2)}mm`];
     const cellStyle = { background: s.cell, padding: '0 0.8mm', borderRadius: '0.4mm' };
     const head = (label, style = {}) => text(label, [s.listFont, 700, 4.6], { color: s.accent, opacity: 0.8, letterSpacing: '0.1em', ...style });
     return layer({ background: s.bg },
@@ -242,11 +244,11 @@ const salidas = template({
             text(fill(s.artistText, values).toUpperCase(), [s.listFont, 500, 5.5], { color: s.accent, opacity: 0.7 })),
           text('SALIDAS\nDEPARTURES', [s.titleFont, 600, 7], { color: s.ink, whiteSpace: 'pre', textAlign: 'right', lineHeight: 1.1 })),
         h('div', { style: { display: 'flex', gap: '1.4mm', flex: 'none', marginBottom: '1mm' } },
-          head('HORA', { width: '8mm' }), head('DESTINO', { flex: 1 }), head('PTA', { width: '4mm' })),
+          head('HORA', { width: timeW, flex: 'none' }), head('DESTINO', { flex: 1 }), head('PTA', { width: gateW, flex: 'none' })),
         rows(s, tracks, (t) => [
-          h('span', { text: hm(starts[t.index]), style: { ...cellStyle, flex: 'none', width: '8mm', textAlign: 'center' } }),
+          h('span', { text: hm(starts[t.index]), style: { ...cellStyle, flex: 'none', width: timeW, textAlign: 'center' } }),
           fitTitle(t, { ...cellStyle }, (x) => x.toUpperCase()),
-          h('span', { text: String(t.number), style: { ...cellStyle, flex: 'none', width: '4mm', textAlign: 'center' } }),
+          h('span', { text: String(t.number), style: { ...cellStyle, flex: 'none', width: gateW, textAlign: 'center' } }),
         ], { gap: '3mm', minFactor: 1.4 }),
         text(fill(s.infoText, values).toUpperCase(), [s.listFont, 500, 5], { color: s.accent, opacity: 0.6, flex: 'none', marginTop: '2mm' })));
   },
@@ -306,7 +308,7 @@ const nutricion = template({
         rows(s, tracks, (t) => [
           fitTitle(t, { fontWeight: t.index % 3 === 0 ? 700 : 400 }),
           h('span', { text: t.duration, style: { flex: 'none', opacity: 0.7 } }),
-          h('span', { text: `${Math.round(((t.seconds || 0) / total) * 100)} %`, style: { flex: 'none', width: '7mm', textAlign: 'right', fontWeight: 700, color: s.accent } }),
+          h('span', { text: `${Math.round(((t.seconds || 0) / total) * 100)} %`, style: { flex: 'none', width: '3.3em', whiteSpace: 'nowrap', textAlign: 'right', fontWeight: 700, color: s.accent } }),
         ], { minFactor: 1.15, gap: '5mm' }),
         thick(1),
         text('* Porcentaje de la duración total. Contiene: ritmo. Puede contener trazas de estribillo.', [s.listFont, 400, 4.8], { color: s.ink, flex: 'none', marginTop: '1mm', lineHeight: 1.25 })));

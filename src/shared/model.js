@@ -57,6 +57,7 @@ export function defaultState() {
     label: defaultLabel(),    // pegatina del disco
     layers: [],               // editor libre: textos, formas, imágenes y QR (layers.js)
     autoFit: true,          // reducir la letra de la lista si no cabe
+    autoGrow: true,         // agrandarla si hay pocas canciones
     customFonts: [],          // familias de Google Fonts cargadas en línea
     userFonts: [],            // tipografías subidas: { family, weight, style, format, asset, file }
   };
@@ -71,6 +72,8 @@ export function normalizeState(state) {
   s.images.views = normalizeViews(s.images.views);
   s.booklet = { ...base.booklet, ...state.booklet };
   if (state.booklet?.enabled && state.booklet.coverDesign === undefined) s.booklet.coverDesign = 'legacy';
+  // Los proyectos de antes de «autoGrow» se quedan con la letra que tenían.
+  if (state.autoGrow === undefined && state.tracks?.length) s.autoGrow = false;
   s.tray = { ...base.tray, ...state.tray };
   s.guides = state.guides && typeof state.guides === 'object' ? state.guides : {};
   s.label = normalizeLabel(state.label);

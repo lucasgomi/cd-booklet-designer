@@ -33,14 +33,17 @@ function build() {
   dlg = h('dialog', { class: 'font-picker' });
   const search = h('input', { type: 'search', placeholder: 'Buscar tipografía…', class: 'fp-search' });
   const sample = h('input', { type: 'text', class: 'fp-sample', title: 'Texto de la vista previa' });
-  const size = h('input', { type: 'range', min: 14, max: 56, value: 30, title: 'Tamaño de la vista previa' });
-  const sort = h('select', {},
+  const size = h('input', { type: 'range', min: 14, max: 56, value: 30, class: 'fp-size', title: 'Tamaño de la vista previa' });
+  const sort = h('select', { class: 'fp-sort', 'aria-label': 'Orden' },
     h('option', { value: 'popular', text: 'Más populares' }),
     h('option', { value: 'az', text: 'A–Z' }),
     h('option', { value: 'new', text: 'Más nuevas' }));
   const cats = h('div', { class: 'fp-chips' });
   const tags = h('div', { class: 'fp-chips' });
-  const sources = h('div', { class: 'fp-chips' });
+  const sources = h('div', { class: 'fp-chips fp-sources' });
+  // En el móvil, el texto de prueba, el orden, el origen y las propias van plegados.
+  const more = h('button', { type: 'button', class: 'icon fp-more', title: 'Más opciones', 'aria-label': 'Más opciones', 'aria-expanded': 'false' }, icon('filter', { size: 18 }));
+  more.addEventListener('click', () => { const on = dlg.classList.toggle('more'); more.classList.toggle('on', on); more.setAttribute('aria-expanded', String(on)); });
   const grid = h('div', { class: 'fp-grid' });
   const mine = h('div', { class: 'fp-mine' });
   const count = h('span', { class: 'muted' });
@@ -48,7 +51,7 @@ function build() {
   dlg.append(
     h('div', { class: 'fp-head' },
       h('h2', { text: 'Elegir tipografía' }), count, h('div', { class: 'spacer' }), close),
-    h('div', { class: 'fp-tools' }, search, sample, size, sort),
+    h('div', { class: 'fp-tools' }, search, more, sample, size, sort),
     mine, cats, tags, sources,
     h('p', { class: 'help fp-note', text: 'Todas son libres para uso personal y comercial. Las marcadas «incluida» funcionan sin internet; el resto se descarga (de Google Fonts, Fontshare o Fontsource) la primera vez que la eliges.' }),
     grid);
@@ -233,7 +236,7 @@ export async function openFontPicker(current = '') {
   dlg.returnValue = '';
   render();
   dlg.showModal();
-  ui.search.focus();
+  if (matchMedia('(hover: hover)').matches) ui.search.focus(); // en el móvil saldría el teclado encima
   const family = await new Promise((r) => { resolveFn = r; });
   if (family && !isBundled(family) && !isUserFont(family)) await loadCustomFonts([family]);
   return family || null;

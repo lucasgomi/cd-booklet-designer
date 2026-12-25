@@ -557,6 +557,25 @@ dialog.about h3 { font-size: var(--fs-md); color: var(--text-2); margin: var(--s
 .fp-meta b { font-size: var(--fs-sm); color: var(--text); font-weight: 600; }
 .fp-sentinel { height: 1px; grid-column: 1 / -1; }
 .fp-src { color: var(--muted); font-size: 10.5px; width: 100%; }
+.fp-more { display: none; }
+@media (max-width: 820px) {
+  /* Lo importante son las letras: buscador, dos filas de fichas que se deslizan y el resto, plegado. */
+  .font-picker { width: 100vw; height: 100dvh; max-width: none; max-height: 100dvh; border-radius: 0; overflow: clip; }
+  .fp-head { padding: var(--s3) var(--s3) var(--s1); }
+  .fp-head h2 { font-size: var(--fs-lg); white-space: nowrap; }
+  .fp-tools { flex-wrap: wrap; padding: var(--s2) var(--s3); }
+  .fp-tools .fp-search { flex: 1 1 0; min-width: 0; }
+  .fp-more { display: inline-flex; flex: none; min-width: 44px; min-height: 44px; }
+  .fp-tools .fp-sample { flex: 1 1 100%; }
+  .fp-tools select { flex: 1; }
+  .fp-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 4px var(--s3); flex: none; }
+  .fp-chips > * { flex: none; }
+  .fp-mine { padding: var(--s2) var(--s3); order: 0; }
+  .fp-note { padding: 0 var(--s3); }
+  .font-picker:not(.more) :is(.fp-sample, .fp-size, .fp-sort, .fp-mine, .fp-sources, .fp-note) { display: none; }
+  .fp-grid { grid-template-columns: minmax(0, 1fr); padding: var(--s2) var(--s3) var(--s4); gap: var(--s2); }
+  .fp-card { min-height: 0; }
+}
 
 /* ------------------------------------------------------- pegatina */
 .label-stage {

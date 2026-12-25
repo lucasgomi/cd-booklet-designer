@@ -104,8 +104,10 @@ async function finishOutput(name) {
 }
 
 // Con la API de archivos del navegador (Chrome, Edge) «Guardar» sobrescribe
-// el mismo archivo; en los demás, descarga una copia.
-let projectHandle = null;
+// el mismo archivo; en los demás, descarga una copia. Cada archivo va unido a
+// su proyecto (por id): si no, guardar uno nuevo machacaría el anterior.
+const projectHandles = new Map();
+let openedHandle = null;
 const fsApi = typeof window.showSaveFilePicker === 'function';
 const CDBOOK = [{ description: 'Proyecto de librito', accept: { 'application/json': ['.cdbook'] } }];
 
@@ -113,7 +115,7 @@ async function openProject() {
   if (fsApi) {
     try {
       const [handle] = await window.showOpenFilePicker({ types: CDBOOK });
-      projectHandle = handle;
+      openedHandle = handle;
       const file = await handle.getFile();
       return { data: await file.text(), path: file.name };
     } catch { return null; }
@@ -122,16 +124,27 @@ async function openProject() {
   return file ? { data: await file.text(), path: file.name } : null;
 }
 
-async function saveProject({ data, suggestedName, saveAs }) {
+/** El último archivo abierto es el de este proyecto. */
+function bindProject(id) {
+  if (openedHandle) projectHandles.set(id, openedHandle);
+  openedHandle = null;
+}
+
+async function saveProject({ id, data, suggestedName, saveAs }) {
   const name = `${safeName(suggestedName) || 'librito'}.cdbook`;
   if (fsApi) {
+    let handle = saveAs ? null : projectHandles.get(id);
     try {
-      if (!projectHandle || saveAs) projectHandle = await window.showSaveFilePicker({ suggestedName: name, types: CDBOOK });
-      const w = await projectHandle.createWritable();
-      await w.write(data);
-      await w.close();
-      return projectHandle.name;
-    } catch { return null; }
+      handle ||= await window.showSaveFilePicker({ suggestedName: name, types: CDBOOK });
+    } catch (err) {
+      if (err.name === 'AbortError') return null; // ha cancelado
+      throw err;
+    }
+    const w = await handle.createWritable();
+    await w.write(data);
+    await w.close();
+    projectHandles.set(id, handle);
+    return handle.name;
   }
   download(new Blob([data], { type: 'application/json' }), name);
   return name;
@@ -386,6 +399,7 @@ const api = {
   initialFile: async () => null,
   openProject,
   saveProject,
+  bindProject,
   openCue: async () => {
     const f = await pickFile('.cue');
     return f ? { text: await f.text(), durations: {} } : null;

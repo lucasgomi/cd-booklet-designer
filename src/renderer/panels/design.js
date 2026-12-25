@@ -148,7 +148,8 @@ export function decorationToggles() {
 export function autoFitToggle() {
   return h('div', { class: 'field wide' },
     toggle(store.state.autoFit !== false, (v) => commit((s) => { s.autoFit = v; }), 'Ajustar la lista si no cabe'),
-    h('small', { class: 'help', text: 'Con discos largos reduce la letra de toda la lista por igual (hasta el 55 %). El tamaño elegido es el máximo.' }));
+    h('small', { class: 'help', text: 'Con discos largos reduce la letra de toda la lista por igual (hasta el 55 %).' }),
+    store.state.autoFit === false ? null : toggle(store.state.autoGrow !== false, (v) => commit((s) => { s.autoGrow = v; }), 'Agrandarla si hay pocas canciones'));
 }
 
 const SECTION_ICON = [[/color|fondo/i, 'palette'], [/letra|tipograf|título|texto/i, 'fonts'], [/lista|pista|canc/i, 'tracks'], [/image|foto|carátula|portada|encuadre/i, 'images'], [/medida|espacio|tamaño|margen/i, 'fit']];

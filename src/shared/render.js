@@ -224,6 +224,25 @@ export function verticalOverflow(sheet) {
 /** Escala mínima de la letra de la lista al ajustar (55 % del tamaño elegido). */
 export const FIT_MIN_SCALE = 0.55;
 
+/** Escala máxima al agrandar la letra de un disco con pocas canciones. */
+export const FIT_MAX_SCALE = 1.65;
+
+/**
+ * Hueco que deja la lista: lo que ocupa (0 a 1) la columna más llena y cuántos
+ * títulos se cortan a lo ancho. Sirve para agrandar sin apretar ni cortar.
+ */
+function roomIn(sheet) {
+  let used = 0;
+  for (const el of sheet.querySelectorAll('.fit-v')) {
+    const last = el.lastElementChild;
+    if (!last || !el.clientHeight) continue;
+    const top = last.offsetParent === el ? last.offsetTop : last.offsetTop - el.offsetTop;
+    used = Math.max(used, (top + last.offsetHeight) / el.clientHeight);
+  }
+  const cut = [...sheet.querySelectorAll('.fit')].filter((el) => el.scrollWidth > el.clientWidth + 1).length;
+  return { used, cut };
+}
+
 /** Copia del estado con la letra (y la altura fija de fila) de la lista
  * escalada y, opcionalmente, el número de columnas decidido. */
 export function scaledState(state, scale = 1, cols = undefined) {
@@ -231,6 +250,7 @@ export function scaledState(state, scale = 1, cols = undefined) {
   const style = currentStyle(state);
   const next = { ...style, listSize: +(style.listSize * (scale || 1)).toFixed(3) };
   if (typeof style.rowHeight === 'number') next.rowHeight = +(style.rowHeight * (scale || 1)).toFixed(3);
+  next._baseSize = style.listSize; // tamaño elegido, por si algo no debe crecer con la lista
   if (cols) next._cols = cols;
   return { ...state, styles: { ...state.styles, [state.templateId]: next } };
 }
@@ -248,6 +268,8 @@ function templateHasColumns(id) {
  *     el tamaño más grande que quepa, con un mínimo de FIT_MIN_SCALE;
  *  2. en plantillas con columnas en «Automático», si con una columna la letra
  *     bajaría de COLUMN_SWITCH_SCALE (o no cabría), prueba con dos.
+ *  3. con pocas canciones hace lo contrario: agranda la letra (`autoGrow`) hasta
+ *     FIT_MAX_SCALE mientras quede sitio y no se corte ningún título.
  * mount(sheet) debe insertar la hoja en el DOM (para poder medirla).
  * Devuelve { sheet, scale, cols, fits }.
  */
@@ -260,9 +282,27 @@ export function renderFitted(state, assets, opts, mount) {
   const autoCols = currentStyle(state).columns === 'auto' && templateHasColumns(state.templateId);
   if (state.autoFit === false || !state.tracks.length) return at(1, autoCols ? 1 : undefined);
 
+  const grow = (full, cols) => {
+    const start = roomIn(full.sheet);
+    if (!start.used || start.used > 0.8) return full; // ya está bastante llena
+    const ok = (scale) => {
+      const r = at(scale, cols);
+      const { used, cut } = roomIn(r.sheet);
+      return r.fits && used <= 0.9 && cut <= start.cut;
+    };
+    if (ok(FIT_MAX_SCALE)) return { scale: FIT_MAX_SCALE, cols, fits: true };
+    let lo = 1;
+    let hi = FIT_MAX_SCALE;
+    for (let i = 0; i < 5; i += 1) {
+      const mid = (lo + hi) / 2;
+      if (ok(mid)) lo = mid; else hi = mid;
+    }
+    return { scale: lo > 1.03 ? Math.floor(lo * 100) / 100 : 1, cols, fits: true };
+  };
+
   const search = (cols) => {
     const full = at(1, cols);
-    if (full.fits) return full;
+    if (full.fits) return state.autoGrow === false ? full : grow(full, cols);
     const low = at(FIT_MIN_SCALE, cols);
     if (!low.fits) return low;
     let lo = FIT_MIN_SCALE;
