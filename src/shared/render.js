@@ -224,6 +224,9 @@ export function verticalOverflow(sheet) {
 /** Escala mínima de la letra de la lista al ajustar (55 % del tamaño elegido). */
 export const FIT_MIN_SCALE = 0.55;
 
+/** Hasta cuántas canciones se prueba a poner en una sola columna. */
+const FEW_TRACKS = 10;
+
 /** Escala máxima al agrandar la letra de un disco con pocas canciones. */
 export const FIT_MAX_SCALE = 1.65;
 
@@ -269,7 +272,8 @@ function templateHasColumns(id) {
  *  2. en plantillas con columnas en «Automático», si con una columna la letra
  *     bajaría de COLUMN_SWITCH_SCALE (o no cabría), prueba con dos.
  *  3. con pocas canciones hace lo contrario: agranda la letra (`autoGrow`) hasta
- *     FIT_MAX_SCALE mientras quede sitio y no se corte ningún título.
+ *     FIT_MAX_SCALE mientras quede sitio y no se corte ningún título, y pasa a
+ *     una columna las plantillas que son siempre de dos.
  * mount(sheet) debe insertar la hoja en el DOM (para poder medirla).
  * Devuelve { sheet, scale, cols, fits }.
  */
@@ -319,6 +323,12 @@ export function renderFitted(state, assets, opts, mount) {
   if (autoCols && (!best.fits || best.scale < COLUMN_SWITCH_SCALE)) {
     const two = search(2);
     if (two.fits && (!best.fits || two.scale > best.scale)) best = two;
+  }
+  // Plantillas fijas a dos columnas con pocas canciones: si en una sola la letra
+  // sale más o menos igual de grande, mejor una que media hoja vacía.
+  if (state.autoGrow !== false && !autoCols && best.fits && !templateHasColumns(state.templateId) && state.tracks.length <= FEW_TRACKS) {
+    const one = search(1);
+    if (one.fits && one.scale >= best.scale * 0.9) best = one;
   }
   const final = at(best.scale, best.cols);
   return final.fits || !best.fits ? final : at(Math.min(1, best.scale / 0.97), best.cols);

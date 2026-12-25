@@ -48,7 +48,7 @@ export function trackNumber(n, kind) {
  */
 export function trackColumns(s, tracks, opts = {}) {
   const {
-    cols = 2, font, color, numberColor = color, numberKind = 'pad', upper = false, gap = '4mm', durations = true,
+    cols = s._cols || 2, font, color, numberColor = color, numberKind = 'pad', upper = false, gap = '4mm', durations = true,
     numberStyle = {}, rowStyle = {}, durationStyle = {}, minFactor = 1.1, maxFactor = 2.4, align = 'center', leader = null,
   } = opts;
   const [family, weight, size] = font;

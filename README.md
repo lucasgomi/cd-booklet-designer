@@ -406,7 +406,8 @@ discos. También se pueden exportar e importar como archivo
 - Si la lista no cabe, la letra de **toda** la lista se reduce por igual
   (nunca una sola fila) hasta el tamaño más grande que quepa, con un mínimo
   del 55 %. Con pocas canciones hace lo contrario: la agranda (hasta el 165 %)
-  mientras quede sitio y no se corte ningún título. Las dos cosas se pueden
+  mientras quede sitio y no se corte ningún título, y las plantillas de dos
+  columnas pasan a una si así se llena mejor la hoja. Las dos cosas se pueden
   desactivar en *Propiedades → Avanzado*.
 - Las plantillas de una columna (Cabecera + lista, Ticket, Notas, Coquette,
   Índice, Playlist, Setlist, Terminal, Carta) tienen **columnas en

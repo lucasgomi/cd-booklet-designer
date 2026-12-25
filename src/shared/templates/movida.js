@@ -52,7 +52,7 @@ export default {
           text(fill(s.artistText, values), [s.listFont, 800, s.listSize * 1.4], { color: s.card, background: s.c2, padding: '0.4mm 2mm', transform: 'rotate(-3deg)', marginBottom: '1mm' })),
         h('div', { style: { flex: '1 1 auto', minHeight: 0, marginTop: '3mm', background: s.card, border: `0.6mm solid ${s.ink}`, borderRadius: '2mm', boxShadow: `1.4mm 1.4mm 0 ${s.c3}`, padding: '2.4mm 3mm', display: 'flex' } },
           trackColumns(s, tracks, { font: [s.listFont, s.listWeight, s.listSize], color: s.ink, numberColor: s.c1, numberStyle: { fontWeight: 800 } })),
-        text(fill(s.infoText, values), [s.listFont, 700, s.listSize * 0.85], { color: s.ink, marginTop: '2mm', flex: 'none' })));
+        text(fill(s.infoText, values), [s.listFont, 700, s.listSize * 0.85], { color: s.ink, background: s.bg, alignSelf: 'flex-start', padding: '0.3mm 1.4mm', margin: '1.7mm 0 0 -1.4mm', borderRadius: '1mm', flex: 'none' }))); // con fondo: las formas no tapan el texto
   },
 
   renderCover(ctx) {
