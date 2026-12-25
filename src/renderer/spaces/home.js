@@ -6,7 +6,7 @@ import { icon } from '../icons.js';
 import { listProjects, listVersions, deleteProject, renameProject, duplicateProject } from '../library.js';
 import { pendingRecoveries, forget } from '../autosave.js';
 import { getPref, setPref } from '../prefs.js';
-import { t } from '../i18n.js';
+import { t, locale, tr } from '../i18n.js';
 import { store } from '../store.js';
 import { getTemplate } from '../../shared/templates/index.js';
 import { thumbObserver, thumbBox } from '../thumbs.js';
@@ -27,7 +27,7 @@ function ago(at) {
   if (s < 60) return 'hace un momento';
   if (s < 3600) return `hace ${Math.round(s / 60)} min`;
   if (s < 86400) return `hace ${Math.round(s / 3600)} h`;
-  return new Date(at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+  return new Date(at).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 function tool(name, title, fn, cls = '') {
@@ -74,7 +74,7 @@ export async function renderHome(root) {
     h('div', { class: 'sec-head' }, h('h2', { text: recentTemplates().length ? 'Plantillas' : 'Plantillas para empezar' }), button('Ver todas', () => actions.go('templates'), { class: 'link-btn' })),
     h('div', { class: 'home-tpls' }, ...ids.map((id) => {
       const tpl = getTemplate(id);
-      const b = h('button', { type: 'button', class: 'home-tpl', title: `Usar «${tpl.name}» en el proyecto abierto` },
+      const b = h('button', { type: 'button', class: 'home-tpl', title: `Usar «${tr(tpl.name)}» en el proyecto abierto` },
         thumbBox(id, { ...tpl.defaults, ...(store.state.styles[id] || {}) }, observer), h('span', { text: tpl.name }));
       b.addEventListener('click', () => { useTemplate(id); actions.go('design'); });
       return b;
@@ -89,7 +89,7 @@ export async function renderHome(root) {
 async function drawRecovery(host) {
   const [rec] = await pendingRecoveries();
   if (!rec) { host.replaceChildren(); return; }
-  const when = new Date(rec.at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  const when = new Date(rec.at).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' });
   host.replaceChildren(icon('history', { size: 20 }),
     h('span', {}, h('b', { text: 'Hay un trabajo sin guardar' }), h('small', { text: `${rec.name ? `«${rec.name}», ` : ''}del ${when}` })),
     button('Recuperar', async () => { if (await actions.recover(rec)) host.replaceChildren(); }, { class: 'primary' }),
@@ -104,7 +104,7 @@ async function drawRecents(host, filter = '') {
     const thumb = h('button', { type: 'button', class: 'home-thumb', title: `Abrir «${p.name}»` }, p.thumb ? h('img', { src: p.thumb, alt: '' }) : icon('disc', { size: 40 }));
     thumb.addEventListener('click', async () => { if ((await actions.openEntry(p)) !== false) actions.go('design'); });
     return h('article', { class: `home-card${p.id === store.projectId ? ' current' : ''}` }, thumb,
-      h('div', { class: 'home-meta' }, h('b', { text: p.name || 'Sin título' }),
+      h('div', { class: 'home-meta' }, h('b', { text: p.name || 'Sin título', 'data-raw': p.name ? '' : null }),
         h('small', { class: 'muted', text: `${p.id === store.projectId ? 'Abierto ahora · ' : ''}${ago(p.at)}${p.path ? '' : ' · sin archivo'}` }),
         p.set ? h('small', { class: 'home-set' }, icon('disc', { size: 13 }), h('span', { text: `${p.disc ? `Disco ${p.disc} de ${p.discs}` : 'Colección'}${p.setName ? ` · ${p.setName}` : ''}` })) : null),
       h('div', { class: 'home-tools' },
@@ -141,7 +141,7 @@ async function drawVersions(host, p) {
     h('p', { class: 'help', text: 'Se guarda una versión cada 10 minutos de trabajo y cada vez que guardas el archivo (las 15 últimas). Restaurar abre esa versión; lo de ahora sigue en la lista hasta que la guardes encima.' }),
     versions.length ? h('div', { class: 'home-versions' }, ...versions.map((v) => h('div', { class: 'home-version' },
       h('div', { class: 'home-vthumb' }, v.thumb ? h('img', { src: v.thumb, alt: '' }) : icon('disc', { size: 24 })),
-      h('div', { class: 'home-meta' }, h('b', { text: new Date(v.at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) }),
+      h('div', { class: 'home-meta' }, h('b', { text: new Date(v.at).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' }) }),
         h('small', { class: 'muted', text: v.note ? v.note : v.original ? 'El archivo tal como venía' : v.saved ? 'Al guardar el archivo' : 'Copia automática' })),
       button('Restaurar', async () => { if ((await actions.restore(p, v)) !== false) actions.go('design'); }, { class: 'small' }))))
       : h('p', { class: 'muted', text: 'Todavía no hay versiones de este proyecto.' }));

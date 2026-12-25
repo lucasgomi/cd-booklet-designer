@@ -213,6 +213,7 @@ export function initCanvasTools({ getZoom, onChange }) {
   }
   for (const b of document.querySelectorAll('[data-canvas-tool]')) b.addEventListener('click', () => setCanvasMode(b.dataset.canvasTool));
   for (const [id, axis] of [['ruler-x', 'y'], ['ruler-y', 'x']]) {
+    $(id).dataset.i18nTitle = 'canvas.rulerHint';
     $(id).title = t('canvas.rulerHint');
     $(id).addEventListener('pointerdown', (e) => dragGuide(e, axis));
   }

@@ -8,6 +8,7 @@ import { audioDuration } from './audio.js';
 import { withDpi } from './png.js';
 import { jpegWithDpi } from '../shared/image-dpi.js';
 import { fetchPlaylist } from '../shared/playlist.js';
+import { makeTranslator } from '../shared/i18n/translator.js';
 import { createBurner } from './burn.js';
 import { createGrants, readLimited, writeAtomic } from './files.js';
 import { checkPayload, cueAudioPath, externalUrl, isAppPage } from './guards.js';
@@ -40,6 +41,9 @@ const grants = createGrants();
 // ------------------------------------------------------------- seguridad
 
 /** Atiende un canal sólo si lo pide la página de la app desde su ventana. */
+// La prueba automática busca los textos en español.
+if (SMOKE_DIR) app.commandLine.appendSwitch('lang', 'es');
+
 function handle(channel, fn, allowed = (e) => e.sender === mainWindow?.webContents) {
   ipcMain.handle(channel, (e, ...args) => {
     if (!allowed(e) || !e.senderFrame || e.senderFrame.parent || !isAppPage(e.senderFrame.url, SRC)) throw new Error('Petición no permitida.');
@@ -91,11 +95,11 @@ function createWindow() {
     if (burner.isBusy() && !SMOKE_DIR) {
       const stop = dialog.showMessageBoxSync(mainWindow, {
         type: 'warning',
-        buttons: ['Seguir grabando', 'Parar y salir'],
+        buttons: ['Seguir grabando', 'Parar y salir'].map((b) => say(b)),
         defaultId: 0,
         cancelId: 0,
-        title: 'Grabando un CD',
-        message: 'Se está grabando un CD. Si sales ahora, el CD se queda a medias (un CD-R no se puede volver a usar).',
+        title: say('Grabando un CD'),
+        message: say('Se está grabando un CD. Si sales ahora, el CD se queda a medias (un CD-R no se puede volver a usar).'),
       });
       if (stop === 0) { e.preventDefault(); return; }
       burner.cleanup();
@@ -104,11 +108,11 @@ function createWindow() {
     e.preventDefault();
     const choice = dialog.showMessageBoxSync(mainWindow, {
       type: 'question',
-      buttons: ['Guardar', 'No guardar', 'Cancelar'],
+      buttons: ['Guardar', 'No guardar', 'Cancelar'].map((b) => say(b)),
       defaultId: 0,
       cancelId: 2,
-      title: 'Cambios sin guardar',
-      message: '¿Guardar los cambios del proyecto antes de salir?',
+      title: say('Cambios sin guardar'),
+      message: say('¿Guardar los cambios del proyecto antes de salir?'),
     });
     if (choice === 0) mainWindow.webContents.send('menu', 'save-and-close');
     else if (choice === 1) { forceClose = true; mainWindow.close(); }
@@ -118,8 +122,8 @@ function createWindow() {
     if (reason === 'clean-exit' || SMOKE_DIR || mainWindow.isDestroyed()) return;
     dirty = false;
     dialog.showMessageBoxSync(mainWindow, {
-      type: 'error', buttons: ['Volver a abrir'], title: 'Disc Studio',
-      message: 'La app ha tenido un fallo y hay que volver a abrirla. Te ofrecerá recuperar lo que no habías guardado.',
+      type: 'error', buttons: ['Volver a abrir'].map((b) => say(b)), title: 'Disc Studio',
+      message: say('La app ha tenido un fallo y hay que volver a abrirla. Te ofrecerá recuperar lo que no habías guardado.'),
     });
     mainWindow.reload();
   });
@@ -130,55 +134,64 @@ function send(cmd) {
   mainWindow?.webContents.send('menu', cmd);
 }
 
+// Idioma del menú y de los avisos: el que tenga puesto la interfaz.
+let say = (text) => text;
+handle('app:set-language', async (_e, lang) => {
+  const dict = lang === 'en' ? (await import('../shared/i18n/en.js')).default : lang === 'ca' ? (await import('../shared/i18n/ca.js')).default : null;
+  const translate = dict && makeTranslator(dict);
+  say = (text) => translate?.(text) ?? text;
+  buildMenu();
+});
+
 function buildMenu() {
   const template = [
-    { label: 'Archivo', submenu: [
-      { label: 'Nuevo proyecto', accelerator: 'CmdOrCtrl+N', click: () => send('new') },
-      { label: 'Abrir proyecto…', accelerator: 'CmdOrCtrl+O', click: () => send('open') },
-      { label: 'Proyectos recientes y versiones…', accelerator: 'CmdOrCtrl+Shift+O', click: () => send('home') },
-      { label: 'Guardar', accelerator: 'CmdOrCtrl+S', click: () => send('save') },
-      { label: 'Guardar como…', accelerator: 'CmdOrCtrl+Shift+S', click: () => send('save-as') },
+    { label: say('Archivo'), submenu: [
+      { label: say('Nuevo proyecto'), accelerator: 'CmdOrCtrl+N', click: () => send('new') },
+      { label: say('Abrir proyecto…'), accelerator: 'CmdOrCtrl+O', click: () => send('open') },
+      { label: say('Proyectos recientes y versiones…'), accelerator: 'CmdOrCtrl+Shift+O', click: () => send('home') },
+      { label: say('Guardar'), accelerator: 'CmdOrCtrl+S', click: () => send('save') },
+      { label: say('Guardar como…'), accelerator: 'CmdOrCtrl+Shift+S', click: () => send('save-as') },
       { type: 'separator' },
-      { label: 'Cargar ejemplo', click: () => send('example') },
+      { label: say('Cargar ejemplo'), click: () => send('example') },
       { type: 'separator' },
-      { label: 'Exportar PDF (A4, tamaño real)…', accelerator: 'CmdOrCtrl+P', click: () => send('export-pdf') },
-      { label: 'Exportar PNG…', accelerator: 'CmdOrCtrl+Shift+P', click: () => send('export-png') },
-      { label: 'Exportar JPEG…', click: () => send('export-jpg') },
-      { label: 'Exportar SVG…', click: () => send('export-svg') },
-      { label: 'Exportar pegatinas del CD (PDF)…', click: () => send('export-labels') },
-      { label: 'Exportar trasera de caja normal (PDF)…', click: () => send('export-tray') },
-      { label: 'Hoja de calibración de la impresora (PDF)…', click: () => send('calibration') },
+      { label: say('Exportar PDF (A4, tamaño real)…'), accelerator: 'CmdOrCtrl+P', click: () => send('export-pdf') },
+      { label: say('Exportar PNG…'), accelerator: 'CmdOrCtrl+Shift+P', click: () => send('export-png') },
+      { label: say('Exportar JPEG…'), click: () => send('export-jpg') },
+      { label: say('Exportar SVG…'), click: () => send('export-svg') },
+      { label: say('Exportar pegatinas del CD (PDF)…'), click: () => send('export-labels') },
+      { label: say('Exportar trasera de caja normal (PDF)…'), click: () => send('export-tray') },
+      { label: say('Hoja de calibración de la impresora (PDF)…'), click: () => send('calibration') },
       { type: 'separator' },
-      { label: 'Ajustes…', accelerator: 'CmdOrCtrl+,', click: () => send('settings') },
+      { label: say('Ajustes…'), accelerator: 'CmdOrCtrl+,', click: () => send('settings') },
       { type: 'separator' },
-      { role: 'quit', label: 'Salir' },
+      { role: 'quit', label: say('Salir') },
     ] },
-    { label: 'Editar', submenu: [
-      { label: 'Deshacer', accelerator: 'CmdOrCtrl+Z', click: () => send('undo') },
-      { label: 'Rehacer', accelerator: 'CmdOrCtrl+Y', click: () => send('redo') },
+    { label: say('Editar'), submenu: [
+      { label: say('Deshacer'), accelerator: 'CmdOrCtrl+Z', click: () => send('undo') },
+      { label: say('Rehacer'), accelerator: 'CmdOrCtrl+Y', click: () => send('redo') },
       { type: 'separator' },
-      { label: 'Explorar estilos…', accelerator: 'CmdOrCtrl+E', click: () => send('styles') },
+      { label: say('Explorar estilos…'), accelerator: 'CmdOrCtrl+E', click: () => send('styles') },
       { type: 'separator' },
-      { role: 'cut', label: 'Cortar' },
-      { role: 'copy', label: 'Copiar' },
-      { role: 'paste', label: 'Pegar' },
-      { role: 'selectAll', label: 'Seleccionar todo' },
+      { role: 'cut', label: say('Cortar') },
+      { role: 'copy', label: say('Copiar') },
+      { role: 'paste', label: say('Pegar') },
+      { role: 'selectAll', label: say('Seleccionar todo') },
     ] },
-    { label: 'Ayuda', submenu: [
-      { label: 'Buscar actualizaciones…', click: () => checkForUpdates(true) },
-      { label: 'Página del proyecto', click: () => shell.openExternal('https://github.com/lucasgomi/cd-booklet-designer') },
-      { label: 'Acerca de y licencias…', click: () => send('licenses') },
+    { label: say('Ayuda'), submenu: [
+      { label: say('Buscar actualizaciones…'), click: () => checkForUpdates(true) },
+      { label: say('Página del proyecto'), click: () => shell.openExternal('https://github.com/lucasgomi/cd-booklet-designer') },
+      { label: say('Acerca de y licencias…'), click: () => send('licenses') },
       { type: 'separator' },
-      { label: `Versión ${app.getVersion()}`, enabled: false },
+      { label: say(`Versión ${app.getVersion()}`), enabled: false },
     ] },
-    { label: 'Ver', submenu: [
-      { label: 'Acercar', accelerator: 'CmdOrCtrl+=', click: () => send('zoom-in') },
-      { label: 'Alejar', accelerator: 'CmdOrCtrl+-', click: () => send('zoom-out') },
-      { label: 'Ajustar a la ventana', accelerator: 'CmdOrCtrl+0', click: () => send('zoom-fit') },
+    { label: say('Ver'), submenu: [
+      { label: say('Acercar'), accelerator: 'CmdOrCtrl+=', click: () => send('zoom-in') },
+      { label: say('Alejar'), accelerator: 'CmdOrCtrl+-', click: () => send('zoom-out') },
+      { label: say('Ajustar a la ventana'), accelerator: 'CmdOrCtrl+0', click: () => send('zoom-fit') },
       { type: 'separator' },
-      { label: 'Mostrar/ocultar margen de seguridad', accelerator: 'CmdOrCtrl+M', click: () => send('toggle-safe') },
+      { label: say('Mostrar/ocultar margen de seguridad'), accelerator: 'CmdOrCtrl+M', click: () => send('toggle-safe') },
       { type: 'separator' },
-      { role: 'toggleDevTools', label: 'Herramientas de desarrollo' },
+      { role: 'toggleDevTools', label: say('Herramientas de desarrollo') },
     ] },
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
@@ -210,7 +223,7 @@ function safeName(s) {
 async function askSavePath(title, defaultName, filters) {
   if (SMOKE_DIR) return grants.add(path.join(SMOKE_DIR, defaultName));
   const res = await dialog.showSaveDialog(mainWindow, {
-    title,
+    title: say(title),
     defaultPath: path.join(app.getPath('documents'), defaultName),
     filters,
   });
@@ -339,8 +352,8 @@ handle('app:initial-file', async () => {
 
 handle('project:open', async () => {
   const res = await dialog.showOpenDialog(mainWindow, {
-    title: 'Abrir proyecto',
-    filters: [{ name: 'Proyecto de librito', extensions: ['cdbook', 'json'] }],
+    title: say('Abrir proyecto'),
+    filters: [{ name: say('Proyecto de librito'), extensions: ['cdbook', 'json'] }],
     properties: ['openFile'],
   });
   if (res.canceled || !res.filePaths[0]) return null;
@@ -352,7 +365,7 @@ handle('project:save', async (_e, { path: current, data, suggestedName, saveAs }
   let file = await grants.canSaveProject(current) ? current : null;
   if (!file || saveAs) {
     file = await askSavePath('Guardar proyecto', `${safeName(suggestedName) || 'librito'}.cdbook`,
-      [{ name: 'Proyecto de librito', extensions: ['cdbook'] }]);
+      [{ name: say('Proyecto de librito'), extensions: ['cdbook'] }]);
     if (!file) return null;
   }
   await writeAtomic(file, data);
@@ -435,8 +448,8 @@ handle('file:save-text', async (_e, { data, suggestedName, filterName, extension
 
 handle('cue:open', async () => {
   const res = await dialog.showOpenDialog(mainWindow, {
-    title: 'Importar archivo .cue',
-    filters: [{ name: 'Hoja CUE', extensions: ['cue'] }],
+    title: say('Importar archivo .cue'),
+    filters: [{ name: say('Hoja CUE'), extensions: ['cue'] }],
     properties: ['openFile'],
   });
   if (res.canceled || !res.filePaths[0]) return null;
@@ -521,7 +534,7 @@ handle('burn:pick-folder', async () => {
     fs.mkdirSync(burnDir, { recursive: true });
     return { name: burnDir };
   }
-  const r = await dialog.showOpenDialog(mainWindow, { title: 'Carpeta donde guardar los WAV', properties: ['openDirectory', 'createDirectory', 'promptToCreate'] });
+  const r = await dialog.showOpenDialog(mainWindow, { title: say('Carpeta donde guardar los WAV'), properties: ['openDirectory', 'createDirectory', 'promptToCreate'] });
   if (r.canceled || !r.filePaths[0]) return null;
   burnDir = r.filePaths[0];
   return { name: burnDir };

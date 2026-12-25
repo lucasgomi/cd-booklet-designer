@@ -34,7 +34,8 @@ import { icon, hydrateIcons } from './icons.js';
 import { initTheme } from './theme.js';
 import { brandMark, brandName } from './art.js';
 import { initWaves, refreshWaves } from './waves.js';
-import { t, applyI18n, onLangChange } from './i18n.js';
+import { t, applyI18n, onLangChange, currentLang, locale } from './i18n.js';
+import { startTranslator } from './translate.js';
 import { openSettings } from './settings.js';
 import { initStatusbar, updateStatusbar, updateSaveState } from './statusbar.js';
 import { initPwa } from './pwa.js';
@@ -46,6 +47,8 @@ const openPaste = setupPasteDialog();
 
 // ---------------------------------------------- espacios y herramientas
 
+startTranslator().then(() => window.api.setLanguage?.(currentLang()));
+onLangChange(() => window.api.setLanguage?.(currentLang()));
 applyPrefs();
 initTheme();
 initWaves();
@@ -213,7 +216,7 @@ async function openFromData(data, path) {
   // Si ya estaba en los recientes, sigue siendo el mismo proyecto (con sus versiones).
   const known = (await listProjects()).find((p) => p.path && p.path === path);
   if (!file.ok) {
-    if (file.reason !== 'other' && known && confirm(`${BAD_FILE[file.reason]} La app guarda una copia suya del ${new Date(known.at).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' })}. ¿Abrirla?`)) {
+    if (file.reason !== 'other' && known && confirm(`${BAD_FILE[file.reason]} La app guarda una copia suya del ${new Date(known.at).toLocaleString(locale(), { dateStyle: 'short', timeStyle: 'short' })}. ¿Abrirla?`)) {
       const ok = await openStored(known);
       if (ok) markDirty(); // el archivo sigue mal hasta que se guarde encima
       return ok;
@@ -622,7 +625,7 @@ async function offerRecovery() {
   if (!rec) return;
   const bar = document.createElement('div');
   bar.className = 'update-bar recover-bar';
-  const when = new Date(rec.at).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' });
+  const when = new Date(rec.at).toLocaleString(locale(), { dateStyle: 'short', timeStyle: 'short' });
   const text = document.createElement('span');
   text.textContent = `Tienes un trabajo sin guardar del ${when}${rec.name ? ` («${rec.name}»)` : ''}.`;
   bar.appendChild(icon('save', { size: 16 }));

@@ -2,6 +2,7 @@
 // la portada, la imagen de fondo o una foto, propone armonías y los reparte
 // entre los colores de la plantilla y de la pegatina. Comprueba el contraste
 // del texto sobre el fondo (WCAG). Todo se calcula en el equipo.
+import { tr } from '../i18n.js';
 import { store, commit } from '../store.js';
 import { h, section, button, toggle, toast } from '../ui.js';
 import { getTemplate } from '../../shared/templates/index.js';
@@ -87,7 +88,7 @@ function contrastReport() {
     const bgKey = backgroundFor(c.key, keys);
     if (!bgKey || !st[c.key] || !st[bgKey]) continue;
     const r = contrastRatio(st[c.key], st[bgKey]);
-    if (r < 4.5) rows.push(`«${c.label}» sobre «${label(bgKey)}»: ${ratioText(r)}`);
+    if (r < 4.5) rows.push(`«${tr(c.label)}» sobre «${tr(label(bgKey))}»: ${ratioText(r)}`);
   }
   return rows;
 }

@@ -6,14 +6,16 @@
 //   <span data-i18n="menu.save">       → applyI18n() pone el texto
 //   data-i18n-title / data-i18n-aria / data-i18n-placeholder para atributos
 //   tr('Añadir canciones')             → textos de los paneles: se escriben en
-//                                        español y se traducen por el propio texto
+//                                        español y se traducen por el propio texto.
+//                                        En pantalla no hace falta llamarla: lo hace
+//                                        solo translate.js.
 //
 // Si falta una clave en un idioma se usa el español, y si tampoco está, la
 // propia clave (así se ve enseguida lo que falta por traducir).
 // El idioma elegido se guarda en este equipo (localStorage «cdb-lang»).
 
 import shell from './i18n-shell.js';
-import panels from './i18n-panels.js';
+import { makeTranslator } from '../shared/i18n/translator.js';
 
 const KEY = 'cdb-lang';
 
@@ -106,7 +108,6 @@ const es = {
   'status.overCd': 'Más de 80 min',
   'settings.title': 'Ajustes',
   'settings.language': 'Idioma',
-  'settings.languageNote': 'Por ahora se traducen la barra superior, los menús, las pestañas y los avisos generales; el contenido de cada pestaña sigue en español.',
   'settings.theme': 'Tema',
   'settings.themeAuto': 'Automático (como el sistema)',
   'settings.themeLight': 'Claro',
@@ -216,7 +217,6 @@ const en = {
   'status.overCd': 'Over 80 min',
   'settings.title': 'Settings',
   'settings.language': 'Language',
-  'settings.languageNote': 'For now the top bar, menus, tabs and general messages are translated; the content of each tab is still in Spanish.',
   'settings.theme': 'Theme',
   'settings.themeAuto': 'Automatic (follow the system)',
   'settings.themeLight': 'Light',
@@ -324,7 +324,6 @@ const ca = {
   'status.overCd': 'Més de 80 min',
   'settings.title': 'Ajustos',
   'settings.language': 'Llengua',
-  'settings.languageNote': 'De moment es traduïxen la barra superior, els menús, les pestanyes i els avisos generals; el contingut de cada pestanya continua en castellà.',
   'settings.theme': 'Tema',
   'settings.themeAuto': 'Automàtic (com el sistema)',
   'settings.themeLight': 'Clar',
@@ -379,15 +378,25 @@ export function t(key, vars) {
   return s;
 }
 
-/**
- * Texto de un panel, escrito en español en el propio código: la traducción se
- * busca por ese texto en i18n-panels.js y, si falta, sale en español.
- *   tr('{n} canciones', { n: 3 })
- */
-export function tr(text, vars) {
-  const s = (lang !== 'es' && panels[lang]?.[text]) || text;
-  return vars ? s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] ?? m)) : s;
+// Los textos de los paneles sólo se cargan si hacen falta: pesan más que el resto.
+const PANELS = { en: () => import('../shared/i18n/en.js'), ca: () => import('../shared/i18n/ca.js') };
+const translators = {};
+async function loadPanels(id) {
+  if (!PANELS[id] || translators[id]) return;
+  try { translators[id] = makeTranslator((await PANELS[id]()).default); } catch (err) { console.warn('sin textos de los paneles', err); }
 }
+/** Se cumple cuando los textos del idioma de arranque están listos. */
+export const langReady = loadPanels(lang);
+
+/** Texto de un panel, escrito en español en el propio código, en el idioma actual. */
+export function tr(text) {
+  const out = translators[lang]?.(text) ?? text;
+  // Los decimales se escriben con coma en el código; en inglés van con punto.
+  return lang === 'en' && typeof out === 'string' ? out.replace(/(?<![\d,.])(\d+),(\d{1,2})(?![\d,])/g, '$1.$2') : out;
+}
+
+/** Para fechas y números: el idioma en el formato que entiende Intl. */
+export const locale = () => ({ es: 'es-ES', en: 'en-GB', ca: 'ca-ES' })[lang];
 
 /** Pone los textos de los elementos con data-i18n* dentro de `root`. */
 export function applyI18n(root = document) {
@@ -398,8 +407,9 @@ export function applyI18n(root = document) {
   for (const el of root.querySelectorAll('[data-i18n-placeholder]')) el.placeholder = t(el.dataset.i18nPlaceholder);
 }
 
-export function setLang(id) {
+export async function setLang(id) {
   if (!DICTS[id] || id === lang) return;
+  await loadPanels(id);
   lang = id;
   try { localStorage.setItem(KEY, id); } catch { /* sin almacenamiento */ }
   applyI18n();

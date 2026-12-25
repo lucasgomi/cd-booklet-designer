@@ -98,9 +98,8 @@ Para montarla en local: `npm run build:web` y servir la carpeta `dist-web/`.
 ## Qué hace
 
 **General**
-- **Idiomas**: español, inglés y valenciano/catalán (en *Ajustes*). Por ahora
-  se traducen la barra superior, los menús, las herramientas y los avisos
-  generales; el contenido de cada panel sigue en español.
+- **Idiomas**: español, inglés y valenciano (en *Ajustes*). Se traduce toda la
+  aplicación; tus títulos y tus diseños no se tocan.
 - **Ajustes**: idioma, tema (seis, o automático según el sistema), resolución de
   exportación (150, 300 o 600 ppp), calidad del JPEG y reducir animaciones.
 - **Lienzo** (ordenador): reglas y guías en milímetros, cuadrícula, mano para
@@ -673,8 +672,9 @@ src/renderer/brand/     logo (SVG) e iconos de la app y de la PWA
 ```
 
 Traducciones: `src/renderer/i18n.js` (`t('clave')` en JS, `data-i18n` en el
-HTML). El español es la base; si falta una clave en otro idioma, sale en
-español.
+HTML) para el armazón; los paneles se escriben en español y se traducen por su
+propio texto con `src/shared/i18n/en.js` y `ca.js`. `node scripts/ui-texts.js` dice
+qué falta.
 
 ### Añadir una plantilla nueva
 

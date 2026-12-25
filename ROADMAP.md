@@ -38,7 +38,7 @@ Antes y después, y dónde ha ido cada función:
 | Ilustraciones, texturas y fotogramas | 🟡 | Hechas las de la bienvenida, Inicio y Grabar vacíos, las dos fotos de la impresora y las ocho de voltear la hoja y meterla en el cajón. **Falta**: comparar al trasluz (PRT-003) y los gestos de doblar el librito y montar la caja (ANI-003 y ANI-004), en `ART_REQUESTS.md`. Mientras, provisionales con su identificador. |
 | Colecciones de plantillas con arte pintado | ⬜ | Solicitud 6 de `ART_REQUESTS.md`. |
 | Sangrado (margen de corte) en librito y trasera | ✅ | 3 mm por defecto (0, 2 o 3 en *Imprimir → Papel*): `addBleed()` en `src/print/pages.js` refleja el borde del diseño. Sólo con marcas de corte. |
-| Textos de los paneles en inglés y valenciano | ⬜ | Traducido el armazón. |
+| Textos de los paneles en inglés y valenciano | ✅ | Todos, también las hojas impresas y los menús de escritorio; un test avisa si falta alguno. |
 
 ---
 
@@ -82,7 +82,7 @@ Qué había antes de empezar Disc Studio:
 | Cambio de nombre a Disc Studio (título, marca, metadatos, README, escritorio) | ✅ | El repositorio y la dirección web no cambian (`/cd-booklet-designer/`). El `appId` de Electron y la extensión `.cdbook` se mantienen para que se actualicen las instalaciones y se abran los proyectos antiguos. Los datos del escritorio siguen en la carpeta de antes. |
 | Logotipo, favicon e icono propios | ✅ | `src/renderer/brand.js` (SVG); `scripts/make-icons.js` genera los PNG. |
 | Compatibilidad con proyectos antiguos | ✅ | `normalizeState()` rellena lo que falta; formato `cdbook` versión 1. |
-| Sistema de traducciones (es, en, ca) | 🟡 | `src/renderer/i18n.js`: barra superior, menú, pestañas, barra de estado, ajustes y diálogos generales. **Falta**: el texto de cada panel y de las plantillas, que sigue en español. |
+| Sistema de traducciones (es, en, ca) | ✅ | Armazón con claves (`i18n.js`) y paneles por su propio texto (`src/shared/i18n`, `translate.js`). |
 | Barra de estado inferior (zoom, medidas, resolución, estado, avisos) | ✅ | Escritorio. En el móvil se oculta. |
 | Nombre del proyecto e indicador de guardado en la barra superior | ✅ | |
 | Diálogo de ajustes (tema, idioma, resolución de exportación) | ✅ | |

@@ -20,7 +20,7 @@ export function openSettings() {
   dlg?.remove();
   const build = () => {
     const lang = h('select', { 'aria-label': t('settings.language') }, ...LANGS.map((l) => h('option', { value: l.id, text: l.name, selected: l.id === currentLang() })));
-    lang.addEventListener('change', () => { setLang(lang.value); fill(); });
+    lang.addEventListener('change', async () => { await setLang(lang.value); fill(); });
     const quality = h('input', { type: 'range', min: 60, max: 100, step: 1, value: getPref('jpgQuality') });
     const qOut = h('output', { text: `${getPref('jpgQuality')} %` });
     quality.addEventListener('input', () => { qOut.textContent = `${quality.value} %`; setPref('jpgQuality', Number(quality.value)); });
@@ -32,8 +32,7 @@ export function openSettings() {
     return [
       h('h2', { text: t('settings.title') }),
       h('div', { class: 'settings-grid' },
-        h('label', { class: 'field' }, h('span', { class: 'field-label', text: t('settings.language') }), lang,
-          currentLang() === 'es' ? null : h('small', { class: 'help', text: t('settings.languageNote') })),
+        h('label', { class: 'field' }, h('span', { class: 'field-label', text: t('settings.language') }), lang),
         h('div', { class: 'field' }, h('span', { class: 'field-label', text: t('settings.theme') }),
           themePicker(), h('small', { class: 'help', text: t('settings.themeNote') })),
         h('div', { class: 'field' }, h('span', { class: 'field-label', text: t('settings.dpi') }),

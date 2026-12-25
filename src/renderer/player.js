@@ -295,6 +295,7 @@ export function transport() {
     main.setAttribute('aria-label', main.title);
     const any = hooks.list().length > 0;
     for (const b of [main, prev, next, pos]) b.disabled = !any;
+    for (const el of [name, sub]) el.toggleAttribute('data-raw', !!song);
     name.textContent = song ? song.tags.title || song.name : any ? 'Nada sonando' : 'Sin canciones';
     sub.textContent = song ? song.tags.artist || song.name : any ? 'Pulsa el número de una canción para oírla' : 'Aún no hay audios';
     paintTime();

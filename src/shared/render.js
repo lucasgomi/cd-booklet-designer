@@ -96,7 +96,7 @@ export function renderSheet(state, assets, opts = {}) {
     if (useImage && coverUrl) {
       cover.appendChild(h('img', { src: coverUrl, style: { width: '100%', height: '100%', objectFit: 'cover', display: 'block' } }));
     } else if (useImage) {
-      if (opts.editor) cover.appendChild(h('div', { class: 'cdb-cover-placeholder', text: 'Portada 120 × 120 mm — súbela en «Librito»' }));
+      if (opts.editor) cover.appendChild(h('div', { class: 'cdb-cover-placeholder', text: 'Portada 120 × 120 mm — súbela en «Imágenes»' }));
     } else {
       cover.appendChild(drawCover(tpl, ctx));
     }

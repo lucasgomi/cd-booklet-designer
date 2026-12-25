@@ -100,7 +100,7 @@ function card(f, text) {
   const el = h('div', { class: `fp-card${f.family === filters.current ? ' current' : ''}`, title: f.family, role: 'button', tabindex: 0 },
     preview,
     h('div', { class: 'fp-meta' },
-      h('b', { text: f.family }),
+      h('b', { text: f.family, 'data-raw': '' }),
       h('span', { class: 'muted', text: `${FONT_CATEGORIES.find((c) => c.id === f.cat)?.label || ''} · ${f.weights.length} grosor${f.weights.length === 1 ? '' : 'es'}` }),
       f.offline ? h('span', { class: 'badge', text: 'incluida' }) : null,
       h('span', { class: 'fp-src', text: `${FONT_SOURCES.find((x) => x.id === f.src)?.label || 'Google Fonts'} · ${f.license}`, title: 'Origen y licencia' })));

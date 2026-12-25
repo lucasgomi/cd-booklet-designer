@@ -1,6 +1,7 @@
 // Espacio «Imprimir»: qué se imprime (izquierda), la hoja a escala (centro) y
 // sus opciones, la impresora y las comprobaciones (derecha). Lo de las
 // pegatinas, paso a paso, está en sticker-assistant.js.
+import { locale } from '../i18n.js';
 import { h, section, propSection, row, select, toggle, button, numberInput, toast, prompt } from '../ui.js';
 import { icon } from '../icons.js';
 import { store, commit } from '../store.js';
@@ -89,7 +90,7 @@ async function show() {
   const pages = await ui.view.show(j);
   if (!pages) return;
   const p = pages[0].style;
-  const mm = (v) => parseFloat(v).toLocaleString('es-ES', { maximumFractionDigits: 1 });
+  const mm = (v) => parseFloat(v).toLocaleString(locale(), { maximumFractionDigits: 1 });
   ui.paper.textContent = item === 'label' ? `${sheetFormats().find((s) => s.id === sheetConfig().sheetId)?.name || 'Hoja de pegatinas'} · ${mm(p.width)} × ${mm(p.height)} mm`
     : `${item === 'calibration' ? 'A4 vertical' : `${paperName()} ${parseFloat(p.width) > parseFloat(p.height) ? 'apaisado' : 'vertical'}`} · ${mm(p.width)} × ${mm(p.height)} mm${pages.length > 1 ? ` · ${pages.length} páginas` : ''}`;
   const checks = await checksFor(item, pages);

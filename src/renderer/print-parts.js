@@ -1,5 +1,6 @@
 // Piezas que comparten el espacio «Imprimir» y el asistente de pegatinas:
 // páginas a escala, mapa de la hoja y comprobaciones antes de imprimir.
+import { locale, tr } from './i18n.js';
 import { h, toast } from './ui.js';
 import { icon } from './icons.js';
 import { buildPages, printOptions } from '../print/pages.js';
@@ -199,7 +200,7 @@ export async function checksFor(kind, pages) {
   const out = [];
   if (kind === 'label') {
     out.push(...checkSheet(sheetConfig()));
-    out.push(isCalibrated(p) ? { level: 'ok', text: `Se sabe cómo meter la hoja en «${p.name}».` } : { level: 'warn', text: `Falta la prueba de las X en «${p.name}»: hazla antes de gastar pegatinas.` });
+    out.push(isCalibrated(p) ? { level: 'ok', text: `Se sabe cómo meter la hoja en «${tr(p.name)}».` } : { level: 'warn', text: `Falta la prueba de las X en «${tr(p.name)}»: hazla antes de gastar pegatinas.` });
   } else {
     if (!state.tracks.length) out.push({ level: 'warn', text: 'El proyecto no tiene canciones.' });
     else out.push(pages.some((x) => verticalOverflow(x)) ? { level: 'bad', text: 'La lista de canciones no cabe entera.' } : { level: 'ok', text: 'La lista de canciones cabe entera.' });
@@ -211,7 +212,7 @@ export async function checksFor(kind, pages) {
   return sortChecks(out);
 }
 
-const pct = (v) => `${v.toLocaleString('es-ES', { maximumFractionDigits: 2 })} %`;
+const pct = (v) => `${v.toLocaleString(locale(), { maximumFractionDigits: 2 })} %`;
 export const scaleText = (p) => (p.scaleX === p.scaleY ? pct(p.scaleX) : `${pct(p.scaleX)} a lo ancho y ${pct(p.scaleY)} a lo alto`);
 
 export function checkList(items) {

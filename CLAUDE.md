@@ -314,8 +314,17 @@ importantes:
 - **Traducciones**: `src/renderer/i18n.js` (es, en, ca). En JS `t('clave',
   { var })`; en el HTML `data-i18n`, `data-i18n-title`, `data-i18n-aria` y
   `data-i18n-placeholder`. Un texto nuevo de la barra, los menús o los avisos
-  generales va con clave en los tres idiomas. Los paneles aún no están
-  traducidos (ver `ROADMAP.md`).
+  generales va con clave en los tres idiomas.
+  - **Paneles**: se escriben en español, sin clave. `translate.js` los traduce al
+    aparecer, buscando el propio texto en `src/shared/i18n/en.js` y `ca.js` (`{0}`,
+    los huecos; `[canción|canciones]`, singular y plural; reglas en `translator.js`).
+    Un texto nuevo hay que añadirlo a los dos: `node scripts/ui-texts.js` dice cuáles
+    faltan y `npm test` falla si queda alguno. Lo que no se traduce (nombres,
+    unidades), en `SAME` de ese guion.
+  - Lo que es del usuario (títulos, nombres de archivos…) lleva `data-raw`, o va entre
+    «» dentro de la frase. Los diseños no se tocan nunca. Un texto que no pasa por la
+    pantalla (SVG a mano, hojas impresas, búsquedas) usa `tr('…')`; el escritorio,
+    `say('…')`. Fechas, con `locale()`.
 - **Ajustes y preferencias**: `settings.js` (diálogo) y `prefs.js`
   (`localStorage` `cdb-prefs`: `dpi`, `jpgQuality`, `reduceMotion`). Idioma en
   `cdb-lang`.

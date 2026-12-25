@@ -3,6 +3,7 @@
 // Todo sale de la hoja y del perfil de la impresora (docs/rediseno/
 // orientacion-papel.md): boca arriba se ven las pegatinas; boca abajo, el
 // dorso liso con las siluetas en espejo.
+import { tr } from './i18n.js';
 import { h } from '../shared/dom.js';
 import { designLayer } from './design-pics.js';
 
@@ -35,7 +36,7 @@ export function feedSteps(cfg, p) {
 
 /** Convierte «texto con **negrita**» en nodos. */
 export function richText(text) {
-  return text.split('**').map((part, i) => (i % 2 ? h('b', { text: part }) : document.createTextNode(part)));
+  return tr(text).split('**').map((part, i) => (i % 2 ? h('b', { text: part }) : document.createTextNode(part)));
 }
 
 function svgRoot(viewBox, label) {
@@ -153,7 +154,7 @@ export function feedDiagram(cfg, p) {
     // queda abajo y del revés, como se vería de verdad).
     const top = !cfg.rotated;
     const [ax, ay] = P(top ? 34 : pw - 34, top ? 14 : ph - 14);
-    add('text', { x: ax, y: ay + 4, 'text-anchor': 'middle', 'font-family': 'Caveat, cursive', 'font-size': 15, 'font-weight': 700, fill: C.pencil, transform: `rotate(${top ? -4 : 176} ${ax} ${ay})` }, sheet, 'ARRIBA');
+    add('text', { x: ax, y: ay + 4, 'text-anchor': 'middle', 'font-family': 'Caveat, cursive', 'font-size': 15, 'font-weight': 700, fill: C.pencil, transform: `rotate(${top ? -4 : 176} ${ax} ${ay})` }, sheet, tr('ARRIBA'));
   }
 
   // Ranura por delante del borde que entra, para que se vea «metida».

@@ -5,6 +5,7 @@
 // Windows también graba cada CD directamente (burn-dialog.js, con IMAPI2).
 // La vista previa grande muestra la lista y, al lado, los datos de lo elegido
 // (en el móvil los datos van debajo, con las opciones).
+import { locale } from '../i18n.js';
 import { store, commit } from '../store.js';
 import { h, section, row, button, toggle, select, toast } from '../ui.js';
 import { readAudioTags } from '../../shared/audio-tags.js';
@@ -58,7 +59,7 @@ function log(level, text) {
 function renderLog() {
   if (!logEl) return;
   logEl.replaceChildren(LOG.length
-    ? h('ol', { class: 'burn-log' }, ...LOG.map((x) => h('li', { class: x.level }, h('time', { text: x.time.toLocaleTimeString('es-ES') }), h('span', { text: x.text }))))
+    ? h('ol', { class: 'burn-log' }, ...LOG.map((x) => h('li', { class: x.level }, h('time', { text: x.time.toLocaleTimeString(locale()) }), h('span', { text: x.text }))))
     : h('p', { class: 'muted', text: 'Aquí se apunta lo que se lee, se convierte y se graba, con la hora y los fallos.' }));
   logEl.scrollTop = logEl.scrollHeight;
 }
@@ -220,7 +221,7 @@ function rowEl(s, num, over, end = 0) {
     h('span', { class: 'drag', text: '⋮⋮', title: 'Arrastra para cambiar el orden' }),
     h('input', { type: 'checkbox', checked: sel, 'aria-label': `Elegir ${s.tags.title}` }),
     playBtn(s, num),
-    h('span', { class: 't' }, h('b', { text: s.tags.title || '(sin título)' }), h('small', { text: sub || s.rel })),
+    h('span', { class: 't' }, h('b', { text: s.tags.title || '(sin título)', 'data-raw': s.tags.title ? '' : null }), h('small', { text: sub || s.rel, 'data-raw': '' })),
     over ? h('em', { class: 'tag bad', text: 'no entra' }) : null,
     s.dup ? h('em', { class: 'tag warn', text: 'repetida', title: 'Hay otra con el mismo título y artista' }) : null,
     s.error ? h('em', { class: 'tag bad', text: 'no se lee' }) : null,
@@ -538,7 +539,7 @@ function renderDetail() {
     add('Archivo', s.name);
     if (s.rel.includes('/')) add('Carpeta', s.rel.slice(0, s.rel.lastIndexOf('/')));
     const i = s.info || {};
-    add('Formato', [i.codec || s.ext, i.rate && `${(i.rate / 1000).toLocaleString('es-ES')} kHz`, i.bits && `${i.bits} bits`, i.kbps && `${i.kbps} kbps`].filter(Boolean).join(' · '));
+    add('Formato', [i.codec || s.ext, i.rate && `${(i.rate / 1000).toLocaleString(locale())} kHz`, i.bits && `${i.bits} bits`, i.kbps && `${i.kbps} kbps`].filter(Boolean).join(' · '));
     const a = analysisOf(s);
     if (a && Number.isFinite(a.loudness)) add('Volumen', `${a.loudness.toFixed(1).replace('.', ',').replace('-', '−')} LUFS`);
     add('Duración', s.duration == null ? 'desconocida' : clock(s.duration));

@@ -6,6 +6,7 @@ import { sheetWidth, PANEL_MM } from '../shared/model.js';
 import { isMultipage, imposition, listPage, pageCount } from '../shared/pages.js';
 import { renderLabel, guideSvg, normalizeSheetConfig } from '../shared/disc-label.js';
 import { renderTray, TRAY } from '../shared/tray.js';
+import { tr, langReady } from '../renderer/i18n.js';
 import { X_SIZE, X_STROKE, xColor, xPlace } from '../shared/print-trial.js';
 
 export const PAPERS = {
@@ -67,7 +68,7 @@ function note(page, text, css) {
   const n = document.createElement('div');
   n.className = 'print-note';
   n.style.cssText = `position:absolute;font:7pt/1.3 Inter,sans-serif;color:#444;${css}`;
-  n.textContent = text;
+  n.textContent = tr(text);
   page.appendChild(n);
   return n;
 }
@@ -387,7 +388,7 @@ function calibrationPage(root) {
   const page = newPage(root, size);
   const { el } = layer(page, size);
   const font = { 'font-family': 'Inter, sans-serif', fill: '#111' };
-  const text = (x, y, s, t, extra = {}) => el('text', { x, y, 'font-size': s, ...font, ...extra }, t);
+  const text = (x, y, s, t, extra = {}) => el('text', { x, y, 'font-size': s, ...font, ...extra }, tr(t));
   const mid = { 'text-anchor': 'middle' };
   text(15, 16, 6, 'Disc Studio · hoja de calibración', { 'font-weight': 700 });
   text(15, 22, 3.2, 'Imprímela al 100 % / «tamaño real», sin «ajustar a la página». Mide con una regla:');
@@ -446,6 +447,7 @@ function applyScale(pages, scale) {
  * `payload.scale`: corrección de la impresora (la calibración sale siempre sin ella: es la que mide).
  */
 export async function buildPages(root, payload, state) {
+  await langReady; // las notas impresas van en el idioma de la app
   const assets = payload.assets || {};
   const opt = printOptions(payload.print);
   const finish = async (list) => { await whenReady(root); if (payload.mode !== 'calibration') applyScale(list, payload.scale); return list; };

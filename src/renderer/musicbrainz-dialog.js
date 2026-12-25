@@ -114,8 +114,8 @@ export function openMusicBrainzDialog(opts = {}) {
       const b = h('button', { type: 'button', class: 'mb-result' },
         thumb(r, observer),
         h('span', { class: 'mb-r-text' },
-          h('b', { text: r.title + (r.disambiguation ? ` (${r.disambiguation})` : '') }),
-          h('span', { class: 'mb-r-artist', text: r.artist }),
+          h('b', { 'data-raw': '', text: r.title + (r.disambiguation ? ` (${r.disambiguation})` : '') }),
+          h('span', { class: 'mb-r-artist', 'data-raw': '', text: r.artist }),
           h('small', { text: meta(r) || '—' })),
         icon('chevron', { size: 16 }));
       b.addEventListener('click', () => pick(r));
@@ -175,8 +175,8 @@ export function openMusicBrainzDialog(opts = {}) {
     }
     const head = h('div', { class: 'mb-head' }, cover,
       h('div', { class: 'mb-head-text' },
-        h('b', { text: d.title }),
-        h('span', { text: d.artist }),
+        h('b', { text: d.title, 'data-raw': '' }),
+        h('span', { text: d.artist, 'data-raw': '' }),
         h('small', { text: [d.date, d.country, d.search?.format, d.label, d.catalog].filter(Boolean).join(' · ') }),
         d.barcode ? h('small', { class: 'muted', text: `Código de barras ${d.barcode}` }) : null));
 
@@ -194,7 +194,7 @@ export function openMusicBrainzDialog(opts = {}) {
     const total = tracks.reduce((n, t) => n + (t.duration || 0), 0);
     const list = h('ol', { class: 'pl-list mb-tracks' }, ...tracks.map((t, i) => h('li', { class: 'pl-row' },
       h('span', { class: 'pl-n', text: String(i + 1) }),
-      h('span', { class: 'pl-t' }, h('b', { text: t.title }), t.group && (i === 0 || tracks[i - 1].group !== t.group) ? h('small', { text: t.group }) : null),
+      h('span', { class: 'pl-t', 'data-raw': '' }, h('b', { text: t.title }), t.group && (i === 0 || tracks[i - 1].group !== t.group) ? h('small', { text: t.group }) : null),
       h('span', { class: 'pl-d', text: clock(t.duration) }))));
     const someArtist = d.discs.some((x) => x.tracks.some((t) => t.artist));
 

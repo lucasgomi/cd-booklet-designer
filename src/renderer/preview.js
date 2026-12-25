@@ -2,7 +2,7 @@
 import { photoFrames } from '../shared/photo-view.js';
 import { icon } from './icons.js';
 import { store, commit } from './store.js';
-import { t } from './i18n.js';
+import { t, tr } from './i18n.js';
 import { renderFitted, renderSheet, scaledState, mountSheet, analyzeSheet, FIT_MIN_SCALE, h } from '../shared/render.js';
 import { isMultipage, spreads, listPage } from '../shared/pages.js';
 import { PANEL_MM, currentStyle } from '../shared/model.js';
@@ -148,6 +148,7 @@ function render() {
     else if (s.kind === 'sheet') mountSheet(host, renderSheet(scaled, assets, opts));
     else host.replaceChildren();
   }
+  for (const el of host.querySelectorAll('.cdb-cover-placeholder')) el.textContent = tr(el.textContent);
   // Varias capas elegidas: se marcan todas, con una caja común para agrandarlas o girarlas.
   if (many.length > 1) {
     for (const id of many) host.querySelector(`[data-layer-id="${id}"]`)?.classList.add('selected', 'multi');

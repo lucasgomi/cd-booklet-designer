@@ -119,7 +119,7 @@ export function openPlaylistDialog(opts) {
       const conf = p ? (p.score > 0.8 ? 'hi' : p.score > 0.6 ? 'mid' : 'lo') : 'none';
       return h('li', { class: `pl-row ${mode === 'sort' ? conf : ''}` },
         h('span', { class: 'pl-n', text: String(i + 1) }),
-        h('span', { class: 'pl-t' }, h('b', { text: t.title }), t.artist ? h('small', { text: t.artist }) : null),
+        h('span', { class: 'pl-t', 'data-raw': '' }, h('b', { text: t.title }), t.artist ? h('small', { text: t.artist }) : null),
         mode === 'sort'
           ? h('span', { class: 'pl-m', title: p ? `Parecido: ${Math.round(p.score * 100)} %` : 'No está en tus ' + itemLabel, text: p ? (p.item.title || p.item.file || '') : '—' })
           : null,

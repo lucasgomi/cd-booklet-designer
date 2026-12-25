@@ -1,6 +1,7 @@
 // Herramienta «Plantillas»: biblioteca visual con miniaturas en vivo (con tus
 // datos). Arriba, buscador, filtros y categorías; debajo, las plantillas y, al
 // final, los estilos de la elegida y las plantillas propias.
+import { tr } from '../i18n.js';
 import { store, commit } from '../store.js';
 import { h, section, button, toast } from '../ui.js';
 import { icon } from '../icons.js';
@@ -60,7 +61,7 @@ let filterCat = '';
 let filtersOpen = false;
 
 function card({ templateId, style, label, sub, active, onClick, title, fav = false, cat = '', words = '', swatches = null, isNew = false, side = '' }) {
-  const el = h('div', { class: `gallery-card${active ? ' active' : ''}`, role: 'button', tabindex: 0, title: title || label, 'data-search': searchText(`${label} ${title || ''} ${cat} ${words}`) },
+  const el = h('div', { class: `gallery-card${active ? ' active' : ''}`, role: 'button', tabindex: 0, title: title || label, 'data-search': searchText(`${label} ${title || ''} ${cat} ${words} ${words.split(' ').map((w) => tr(w)).join(' ')} ${tr(label)} ${tr(title || '')} ${tr(cat)}`) },
     thumbBox(templateId, style, side),
     h('span', { class: 'gallery-label' }, h('b', { text: label }), sub ? h('small', { text: sub }) : null, swatches ? swatchStrip(swatches) : null));
   if (isNew) el.appendChild(h('span', { class: 'sx-new', text: 'Nuevo' }));
@@ -116,7 +117,7 @@ function applyPreset(tpl, preset) {
     s.styles[tpl.id] = { ...tpl.defaults, ...preset.style };
   }, { rebuild: true });
   remember(tpl.id);
-  toast(`«${tpl.name} · ${preset.name}» aplicado. Ctrl+Z para deshacer.`, 'ok');
+  toast(`«${tr(tpl.name)} · ${preset.name}» aplicado. Ctrl+Z para deshacer.`, 'ok');
 }
 
 function surprise() {
@@ -195,7 +196,7 @@ export function renderGalleryPanel(root) {
     return on(a) - on(b);
   }).slice(0, 8);
   root.appendChild(h('section', { class: 'panel-section style-rail' },
-    h('div', { class: 'sec-head' }, h('h3', { text: `Estilos de «${tpl.name}»` }),
+    h('div', { class: 'sec-head' }, h('h3', { text: `Estilos de «${tr(tpl.name)}»` }),
       button(`Ver los ${presets.length}`, () => openExplorer('tpl'), { class: 'link-btn', title: 'Todos los estilos de esta plantilla, en grande' })),
     h('div', { class: 'style-row' }, ...ordered.map((p) => {
       const st = { ...tpl.defaults, ...p.style };

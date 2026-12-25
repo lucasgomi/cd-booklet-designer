@@ -281,7 +281,7 @@ export function layerList() {
     const on = selected.includes(l.id);
     const main = h('button', { type: 'button', class: 'layer-main ghost', 'aria-pressed': String(on) },
       h('span', { class: 'layer-ico' }, icon(TYPE_ICON[l.type], { size: 18 })),
-      h('span', { class: 'layer-name' }, h('b', { text: layerLabel(l) }), h('small', { class: 'muted', text: `${LAYER_NAMES[l.type]}${booklet ? ` · ${panelShort(state, l.panel)}` : ''}${l.group ? ' · en grupo' : ''}` })));
+      h('span', { class: 'layer-name' }, h('b', { text: layerLabel(l), 'data-raw': '' }), h('small', { class: 'muted', text: `${LAYER_NAMES[l.type]}${booklet ? ` · ${panelShort(state, l.panel)}` : ''}${l.group ? ' · en grupo' : ''}` })));
     main.addEventListener('click', (e) => {
       const add = picking || e.shiftKey || e.ctrlKey || e.metaKey;
       if (!add) showPanel(l.panel);

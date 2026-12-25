@@ -2,6 +2,7 @@
 // todas) en grande, con filtros por ambiente y por color, buscador,
 // favoritos, vista previa grande al pasar el ratón (o al tocar en el móvil),
 // comparar con el actual y aplicar todo, sólo los colores o sólo las letras.
+import { tr } from './i18n.js';
 import { store, commit } from './store.js';
 import { h, toast } from './ui.js';
 import { icon } from './icons.js';
@@ -50,7 +51,7 @@ function allItems() {
       items.push({
         key: `${tpl.id}::${p.name}`, tpl, preset: p, index: i, style, ...d,
         fonts: changesFonts, library: !!p.library,
-        search: searchText(`${p.name} ${tpl.name} ${tpl.category || ''} ${[...d.tags].join(' ')} ${colorNames(d).join(' ')} ${pal?.name || ''}`),
+        search: searchText(`${p.name} ${tpl.name} ${tpl.category || ''} ${[...d.tags].join(' ')} ${colorNames(d).join(' ')} ${pal?.name || ''} ${tr(tpl.name)} ${tr(tpl.category || '')} ${colorNames(d).map((c) => tr(c)).join(' ')} ${MOODS.filter((m) => d.tags.has(m.id)).map((m) => tr(m.name)).join(' ')}`),
       });
     });
   }
@@ -113,7 +114,7 @@ function apply(it, mode = 'all') {
   commit((s) => { if (s.templateId !== tpl.id && s.booklet.coverDesign === 'legacy') s.booklet.coverDesign = ''; s.templateId = tpl.id; s.styles[tpl.id] = next; }, { rebuild: true });
   if (isMobile()) dlg.close(); // a verlo en grande
   const what = mode === 'colors' ? 'Colores de' : mode === 'fonts' ? 'Letras de' : '';
-  toast(`${what ? `${what} ` : ''}«${it.tpl.name} · ${it.preset.name}» aplicado. Ctrl+Z para deshacer.`, 'ok');
+  toast(`${what ? `${what} ` : ''}«${tr(it.tpl.name)} · ${it.preset.name}» aplicado. Ctrl+Z para deshacer.`, 'ok');
   if (!dlg.open) { if (surface().kind === 'sheet') showPanel(pickFace() === 'cover' ? 'cover' : 'list'); return; }
   refreshActive();
   renderPreview();
@@ -165,7 +166,7 @@ function renderPreview() {
   p.favBtn.lastChild.textContent = fav ? 'En favoritos' : 'Favorito';
   const cur = isCurrent(it);
   p.info.replaceChildren(
-    h('div', { class: 'sx-p-title' }, h('b', { text: it.preset.name }), cur ? h('span', { class: 'sx-badge', text: 'El actual' }) : null, it.library ? h('span', { class: 'sx-badge new', text: 'Nuevo' }) : null),
+    h('div', { class: 'sx-p-title' }, h('b', { text: it.preset.name, 'data-raw': '' }), cur ? h('span', { class: 'sx-badge', text: 'El actual' }) : null, it.library ? h('span', { class: 'sx-badge new', text: 'Nuevo' }) : null),
     h('small', { class: 'muted', text: `${it.tpl.name}${it.tpl.id !== store.state.templateId ? ' · otra plantilla' : ''}${it.fonts ? ' · cambia la letra' : ''}` }),
     swatchStrip(it.swatches, 'swatches big'),
     h('div', { class: 'sx-tags' }, ...MOODS.filter((m) => it.tags.has(m.id)).map((m) => h('span', { class: 'sx-tag', text: m.name }))));
@@ -191,7 +192,7 @@ function card(it) {
   const el = h('div', { class: `sx-card${isCurrent(it) ? ' active' : ''}${selected?.key === it.key ? ' sel' : ''}`, role: 'option', tabindex: -1, 'data-key': it.key, 'aria-label': `${it.preset.name}, ${it.tpl.name}` },
     thumbBox(it.tpl.id, it.style, observer, isMobile() ? pickFace() : ''),
     h('span', { class: 'sx-label' },
-      h('b', { text: it.preset.name }),
+      h('b', { text: it.preset.name, 'data-raw': '' }),
       view.scope === 'all' ? h('small', { text: it.tpl.name }) : null,
       swatchStrip(it.swatches)));
   if (it.library) el.appendChild(h('span', { class: 'sx-new', text: 'Nuevo' }));

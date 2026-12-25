@@ -1,6 +1,7 @@
 // «Mis plantillas»: guardar el diseño abierto, volver a usarlo en otro disco y compartirlo
 // en un archivo. Viven en IndexedDB (igual en Windows y en la web); las que guardaban las
 // versiones anteriores se siguen leyendo de donde estaban.
+import { tr } from './i18n.js';
 import { store, commit, addAsset, savedAssets, usedAssets } from './store.js';
 import { h, button, row, select, textInput, textArea, toggle, toast } from './ui.js';
 import { icon } from './icons.js';
@@ -39,7 +40,7 @@ export function saveCurrentDesign() {
   const v = { name: '', photos: true, layers: true };
   const { state } = store;
   form('Guardar como plantilla', [
-    h('p', { text: `Guarda el diseño entero de este disco («${getTemplate(state.templateId).name}» con tus colores, letras, caja y pegatina), sin las canciones ni los datos.` }),
+    h('p', { text: `Guarda el diseño entero de este disco («${tr(getTemplate(state.templateId).name)}» con tus colores, letras, caja y pegatina), sin las canciones ni los datos.` }),
     row('Nombre', textInput('', (x) => { v.name = x; }, { placeholder: 'Mis recopilatorios' })),
     hasPhotos(state) ? toggle(true, (x) => { v.photos = x; }, 'Con sus fotos') : null,
     state.layers.length ? toggle(true, (x) => { v.layers = x; }, 'Con los elementos añadidos') : null,
@@ -133,7 +134,7 @@ export function userTemplatesSection() {
   const cards = mine.map((d) => {
     const by = [d.pack?.author && `de ${d.pack.author}`, d.pack?.license].filter(Boolean).join(' · ');
     const use = h('button', { type: 'button', class: 'mine-use', title: [d.name, by].filter(Boolean).join(', ') },
-      h('span', { class: 'mine-pic' }, d.thumb ? h('img', { src: d.thumb, alt: '' }) : icon('template', { size: 28 })), h('b', { text: d.name }), h('small', { text: by || getTemplate(d.state.templateId).name }));
+      h('span', { class: 'mine-pic' }, d.thumb ? h('img', { src: d.thumb, alt: '' }) : icon('template', { size: 28 })), h('b', { text: d.name, 'data-raw': '' }), h('small', { text: by || getTemplate(d.state.templateId).name }));
     use.addEventListener('click', () => useDesign(d));
     return h('div', { class: 'gallery-card mine', 'data-search': searchText(`${d.name} ${by} ${d.pack?.name || ''} mis plantillas`) }, use,
       button('Borrar', () => removeDesign(d), { class: 'icon small ghost icon-only mine-x', icon: 'trash', title: `Borrar «${d.name}»` }));

@@ -1,5 +1,6 @@
 // «Sonido»: escuchar cada canción como es y como quedará, igualar el volumen y, si se
 // quiere, ajustar a mano. Todo son ajustes que se guardan aparte: los archivos no cambian.
+import { locale } from './i18n.js';
 import { h, button, row, select, toggle, numberInput, propSection, toast } from './ui.js';
 import { icon } from './icons.js';
 import { clock } from '../shared/audio-cd.js';
@@ -210,7 +211,7 @@ export function openSound({ songs, song, onChange = () => {}, onClose = () => {}
     const b = after?.after;
     const line = (name, help, get) => h('tr', {}, h('th', { scope: 'row', title: help, text: name }), h('td', { text: a ? get(a) : '…' }), h('td', { text: b ? get(b) : '…' }));
     const i = cur.info || {};
-    const format = [i.codec || cur.ext, i.rate && `${(i.rate / 1000).toLocaleString('es-ES')} kHz`, i.bits && `${i.bits} bits`, i.kbps && `${i.kbps} kbps`, i.channels && (i.channels === 1 ? 'mono' : i.channels === 2 ? 'estéreo' : `${i.channels} canales`), clock(cur.duration)].filter(Boolean).join(' · ');
+    const format = [i.codec || cur.ext, i.rate && `${(i.rate / 1000).toLocaleString(locale())} kHz`, i.bits && `${i.bits} bits`, i.kbps && `${i.kbps} kbps`, i.channels && (i.channels === 1 ? 'mono' : i.channels === 2 ? 'estéreo' : `${i.channels} canales`), clock(cur.duration)].filter(Boolean).join(' · ');
     const notes = [];
     if (a?.clipping.count) notes.push(['warn', `La original ya viene saturada en ${a.clipping.count} punto${a.clipping.count === 1 ? '' : 's'} (el primero, en ${clock(a.clipping.first)}): eso no se puede arreglar aquí.`]);
     if (a && !a.silence.all && (a.silence.head > 1.5 || a.silence.tail > 4) && !soundOf(cur).trim) notes.push(['info', `Tiene ${a.silence.head.toFixed(1).replace('.', ',')} s de silencio al principio y ${a.silence.tail.toFixed(1).replace('.', ',')} al final. Se pueden quitar en «A mano».`]);
