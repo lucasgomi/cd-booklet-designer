@@ -33,7 +33,8 @@ Antes y después, y dónde ha ido cada función:
 | Espacio Imprimir con vista a escala y comprobaciones | ✅ | `spaces/print.js`; la vista y el PDF salen del mismo código (`src/print/pages.js`). |
 | Asistente de pegatinas y perfiles de impresora | ✅ | `spaces/sticker-assistant.js`: modo guiado o «ya sé lo que hago», prueba de las X (`src/shared/print-trial.js`), código de hoja (`src/shared/sheet-code.js`) y fotos con las pegatinas reales encima (`feed-photo.js`). **Falta probarlo en impresoras reales.** |
 | Espacio Grabar: reproductor, onda, medidores y registro | ✅ | `player.js`, `panels/burn.js`. |
-| Bienvenida y ayuda por herramienta | ✅ | `help.js`. |
+| Bienvenida y ayuda por herramienta | ✅ | `help.js`, con enlace al manual. |
+| Manuales (uso, imprimir y calibrar, problemas, desarrollo) | ✅ | En `docs/`. Sólo en español. |
 | Marca | ✅ | Símbolo «ds», nombre, icono y favicon (BRD-001 a BRD-004). |
 | Ilustraciones, texturas y fotogramas | 🟡 | Hechas las de la bienvenida, Inicio y Grabar vacíos, las dos fotos de la impresora y las ocho de voltear la hoja y meterla en el cajón. **Falta**: comparar al trasluz (PRT-003) y los gestos de doblar el librito y montar la caja (ANI-003 y ANI-004), en `ART_REQUESTS.md`. Mientras, provisionales con su identificador. |
 | Colecciones de plantillas con arte pintado | ⬜ | Solicitud 6 de `ART_REQUESTS.md`. |

@@ -45,7 +45,8 @@ export function openHelp(id = null) {
       h('ul', {}, ...items.map((x) => h('li', { text: x }))),
       inDesign && isCd() ? h('p', { class: 'context-note', text: 'Con el CD a la vista, estas herramientas cambian la pegatina. Los textos en curva giran al arrastrarlos alrededor del disco.' }) : null,
       inDesign && isMobile() ? h('p', { class: 'help', text: 'En el lienzo, separa dos dedos para acercarte y arrastra para moverte.' }) : null,
-      inDesign ? h('div', { class: 'desk-only' }, h('h3', { text: 'En el lienzo' }), h('dl', { class: 'help-keys' }, ...CANVAS.flatMap(([a, b]) => [h('dt', { text: a }), h('dd', { text: b })]))) : null),
+      inDesign ? h('div', { class: 'desk-only' }, h('h3', { text: 'En el lienzo' }), h('dl', { class: 'help-keys' }, ...CANVAS.flatMap(([a, b]) => [h('dt', { text: a }), h('dd', { text: b })]))) : null,
+      h('p', { class: 'help' }, h('a', { href: 'https://github.com/lucasgomi/cd-booklet-designer/blob/main/docs/manual.md', target: '_blank', rel: 'noopener', text: 'Manual completo' }), ' · ', h('a', { href: 'https://github.com/lucasgomi/cd-booklet-designer/blob/main/docs/problemas.md', target: '_blank', rel: 'noopener', text: 'Problemas frecuentes' }))),
     h('footer', { class: 'dialog-actions' }, button('Ver la introducción', () => { dlg.close(); openWelcome(); }), button('Cerrar', () => dlg.close(), { class: 'primary' })));
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
   document.body.appendChild(dlg);

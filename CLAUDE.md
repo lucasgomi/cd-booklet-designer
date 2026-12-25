@@ -5,7 +5,9 @@ audio). Antes se llamaba CD Booklet Designer: el repositorio, la dirección
 web, el `appId` de Electron, la extensión `.cdbook` y las claves `cdb-` de
 `localStorage` conservan el nombre antiguo a propósito (compatibilidad). El
 estado de cada parte del plan grande está en `ROADMAP.md`: actualízalo al
-terminar algo. Hay **dos versiones de la misma app**, y las dos son igual de
+terminar algo. Los manuales de usuario están en `docs/` (`manual.md`, `imprimir.md`,
+`problemas.md`, `plantillas.md`) y el `README.md` es corto: si cambia algo que se ve,
+cámbialo ahí. Hay **dos versiones de la misma app**, y las dos son igual de
 importantes:
 
 - **Escritorio (Windows)**: Electron. Su código está en `src/main` (proceso

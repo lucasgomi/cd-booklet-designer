@@ -2609,4 +2609,6 @@ export default {
   'Carta (EE. UU.) ({0} × {1} mm)': 'Letter (US) ({0} × {1} mm)',
   '{0}, favorita': '{0}, favourite',
   'Acerca de y licencias': 'About and licences',
+  'Manual completo': 'Full manual (in Spanish)',
+  'Problemas frecuentes': 'Common problems (in Spanish)',
 };
