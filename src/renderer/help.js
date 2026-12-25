@@ -75,6 +75,7 @@ export function openWelcome() {
   dlg.addEventListener('close', () => setPref('welcomed', true));
   document.body.appendChild(dlg);
   dlg.showModal();
+  dlg.scrollTop = 0; // el foco va a los botones, que están abajo: que no se pierda el principio
 }
 
 /** La primera vez que se abre la app, y nunca más. */

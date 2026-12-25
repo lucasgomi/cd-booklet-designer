@@ -118,8 +118,10 @@ dialog.help-dlg { width: min(480px, 94vw); }
 .help-keys dt { color: var(--muted); }
 dialog.welcome { width: min(860px, 94vw); padding: 0; overflow: hidden auto; }
 dialog.welcome[open] { display: grid; grid-template-columns: 1fr 1.15fr; }
-.welcome-art { border: 0; border-radius: 0; background: var(--stage); color: var(--ink); }
+.welcome-art { display: grid; align-items: center; padding: var(--s4); border: 0; border-radius: 0; background: var(--stage); color: var(--ink); }
 .welcome-body { padding: var(--s5); } .welcome-body h2 { font-size: 26px; }
+/* Los botones, siempre a mano aunque la ventana no quepa entera. */
+.welcome-body .dialog-actions { position: sticky; bottom: 0; padding-bottom: var(--s2); background: var(--panel); }
 .welcome-body ol { list-style: none; margin: var(--s4) 0 0; padding: 0; } .welcome-body li { display: flex; gap: var(--s3); padding: 9px 0; }
 .welcome-body li .ico { color: var(--ink); margin-top: 2px; } .welcome-body li span { display: flex; flex-direction: column; line-height: 1.4; } .welcome-body small { color: var(--muted); }
 
@@ -365,6 +367,8 @@ dialog.sticker-assistant[open] { display: grid; grid-template: auto minmax(0, 1f
   dialog.wizard[open] { height: 94dvh; }
   .wz-steps { padding: 0 var(--s2) var(--s2); } .wz-steps button { flex: 1; padding: 0 4px; flex-direction: column; gap: 3px; font-size: var(--fs-xs); min-height: 50px; } .wz-steps li { flex: 1; display: flex; }
   .wz-body { padding: var(--s4); } .wz-choices, .wz-fields { grid-template-columns: 1fr; }
-  dialog.welcome[open] { display: block; } .welcome-art { display: none; }
+  dialog.welcome[open] { display: block; } .welcome-art { padding: var(--s3); } .welcome-art img { height: 21dvh; object-fit: contain; }
+  .welcome-body { padding: var(--s4) var(--s4) 0; } .welcome-body h2 { font-size: var(--fs-2xl); } .welcome-body ol { margin-top: var(--s2); } .welcome-body li { padding: 7px 0; }
+  .welcome-body .dialog-actions { margin: var(--s3) calc(-1 * var(--s4)) 0; padding: var(--s3) var(--s4); } .welcome-body .dialog-actions button { flex: 1 1 auto; }
 }
 @media (max-width: 359px) { .print-item { font-size: var(--fs-xs); } }

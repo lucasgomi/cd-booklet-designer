@@ -29,11 +29,12 @@ export const RESOURCES = [
   { ...PRINT('PRT-002', 'front-cassette', 'Impresora con un folio tumbado en el cajón de delante'), ready: true },
   PRINT('PRT-003', 'against-light', 'Dos hojas superpuestas contra una ventana para comparar su alineación'),
   // Impresión: gestos por fotogramas
-  ANIM('ANI-002', 'side-guides', 3, 2, 'Unos dedos arriman las guías de la bandeja a los lados de la hoja'),
+  { ...ANIM('ANI-005', 'flip-sheet', 4, 3, 'Unas manos voltean la hoja como la página de un libro'), w: 768, h: 512 },
+  { ...ANIM('ANI-002', 'load-cassette', 4, 2, 'Unas manos meten la hoja en el cajón y arriman las guías del papel'), w: 768, h: 512 },
   ANIM('ANI-003', 'fold-booklet', 5, 3, 'Unas manos doblan una hoja apaisada por el centro'),
   ANIM('ANI-004', 'case-assembly', 5, 4, 'El librito entra bajo las pestañas de la tapa de una caja de CD'),
   // Introducción y estados vacíos
-  { id: 'ONB-001', file: 'onboarding/welcome.webp', use: 'onb.welcome', w: 1200, h: 800, alt: '', ready: false },
-  { id: 'EMP-001', file: 'illustrations/empty-projects.webp', use: 'empty.projects', w: 720, h: 480, alt: '', ready: false },
-  { id: 'EMP-002', file: 'illustrations/empty-burn.webp', use: 'empty.burn', w: 720, h: 480, alt: '', ready: false },
+  { id: 'ONB-001', file: 'onboarding/welcome.webp', use: 'onb.welcome', w: 1200, h: 800, alt: '', ready: true },
+  { id: 'EMP-001', file: 'illustrations/empty-projects.webp', use: 'empty.projects', w: 720, h: 480, alt: '', ready: true },
+  { id: 'EMP-002', file: 'illustrations/empty-burn.webp', use: 'empty.burn', w: 720, h: 480, alt: '', ready: true },
 ];

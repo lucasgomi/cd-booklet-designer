@@ -111,7 +111,7 @@ const ASSEMBLY = {
         : ['Recorta por las marcas de las esquinas.', 'Mete la hoja bajo las pestañas de la tapa.']];
   },
   tray: () => [['print.case-assembly'], ['Recorta por las marcas de las esquinas.', 'Dobla los dos lomos **hacia atrás**, por las marcas discontinuas.', 'Suelta con cuidado la bandeja negra o transparente del disco.', 'Pon la trasera con lo impreso hacia fuera y vuelve a encajar la bandeja.']],
-  label: () => [['print.side-guides', 'guias'], ['Imprime en la hoja adhesiva y deja secar la tinta unos minutos.', 'Despega la pegatina y céntrala por el agujero del disco.', 'Alisa desde el centro hacia fuera.']],
+  label: () => [['print.load-cassette', 'guias'], ['Imprime en la hoja adhesiva y deja secar la tinta unos minutos.', 'Despega la pegatina y céntrala por el agujero del disco.', 'Alisa desde el centro hacia fuera.']],
   calibration: () => null,
 };
 

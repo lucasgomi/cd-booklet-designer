@@ -35,7 +35,7 @@ Antes y después, y dónde ha ido cada función:
 | Espacio Grabar: reproductor, onda, medidores y registro | ✅ | `player.js`, `panels/burn.js`. |
 | Bienvenida y ayuda por herramienta | ✅ | `help.js`. |
 | Marca | ✅ | Símbolo «ds», nombre, icono y favicon (BRD-001 a BRD-004). |
-| Ilustraciones, texturas y fotogramas | ⬜ | Encargados en `ART_REQUESTS.md`. Mientras, provisionales con su identificador. |
+| Ilustraciones, texturas y fotogramas | 🟡 | Hechas las de la bienvenida, Inicio y Grabar vacíos y las dos fotos de la impresora. **Falta**: comparar al trasluz (PRT-003), los gestos (ANI-002 a ANI-005) y las ondas de cuatro temas, encargados en `ART_REQUESTS.md`. Mientras, provisionales con su identificador. |
 | Colecciones de plantillas con arte pintado | ⬜ | Solicitud 6 de `ART_REQUESTS.md`. |
 | Sangrado (margen de corte) en librito y trasera | ✅ | 3 mm por defecto (0, 2 o 3 en *Imprimir → Papel*): `addBleed()` en `src/print/pages.js` refleja el borde del diseño. Sólo con marcas de corte. |
 | Textos de los paneles en inglés y valenciano | ⬜ | Traducido el armazón. |

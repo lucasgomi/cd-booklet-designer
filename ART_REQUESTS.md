@@ -18,11 +18,13 @@ Validado · Requiere correcciones.
 | Solicitud | Recursos | Prioridad | Depende de | Estado |
 | --- | --- | --- | --- | --- |
 | 1. Marca | BRD-001 a BRD-004 | Alta | — | Integrado |
-| 2. Texturas de los temas | THM-001, THM-002 | Media | — | Pendiente de solicitar |
+| 2. Texturas de los temas | THM-001, THM-002 | — | — | Descartada: la sustituye la 8 |
 | 3. Láminas de impresión | PRT-001 a PRT-003 | Alta | — | PRT-001 y PRT-002, integrado; PRT-003, pendiente |
-| 4. Gestos por fotogramas | ANI-002 a ANI-004 | Alta | Solicitud 3 (mismo estilo) | Pendiente de solicitar |
-| 5. Bienvenida y pantallas vacías | ONB-001, EMP-001, EMP-002 | Media | Solicitud 1 (símbolo) | Pendiente de solicitar |
+| 4. Gestos por fotogramas | ANI-003 y ANI-004 | Media | Solicitud 3 (mismo estilo) | Pendiente de solicitar |
+| 5. Bienvenida y pantallas vacías | ONB-001, EMP-001, EMP-002 | Media | Solicitud 1 (símbolo) | Integrado |
 | 6. Fondos para plantillas nuevas | TPL-001 a TPL-006 | Baja | — | Pendiente de solicitar |
+| 7. Voltear la hoja y meterla en el cajón | ANI-002 y ANI-005 | Alta | Solicitud 3 (misma impresora) | Solicitado |
+| 8. Ondas de los temas | THM-003 a THM-006 | Media | — | Solicitado |
 
 | ID | Archivo previsto (en `src/renderer/assets/`) | Dónde se ve | Estado |
 | --- | --- | --- | --- |
@@ -31,24 +33,29 @@ Validado · Requiere correcciones.
 | BRD-002b | `brand/wordmark.svg` | Barra superior: el nombre dibujado | Integrado |
 | BRD-003 | `../brand/logo.svg`, `icon-512.png` y demás tamaños (`scripts/make-icons.js`) | Icono de Windows y de la app instalada | Integrado |
 | BRD-004 | `../brand/favicon.svg` | Pestaña del navegador | Integrado |
-| THM-001 | `themes/acid-topbar.webp` | Fondo de la barra superior, tema Acid Disc | Pendiente de solicitar |
-| THM-002 | `themes/analog-surface.webp` | Grano de los paneles, tema Analog | Pendiente de solicitar |
+| THM-001 | `themes/acid-topbar.webp` | — | Descartado: lo sustituye THM-003 |
+| THM-002 | `themes/analog-surface.webp` | — | Descartado: lo sustituye THM-004 |
+| THM-003 | `themes/acid-waves.webp` | Cabecera de Inicio (PC) y barra superior (móvil), tema Acid Disc | Solicitado |
+| THM-004 | `themes/analog-waves.webp` | Los mismos sitios, tema Analog | Solicitado |
+| THM-005 | `themes/titanium-waves.webp` | Los mismos sitios, tema Titanium | Solicitado |
+| THM-006 | `themes/pearl-waves.webp` | Los mismos sitios, tema Pearl | Solicitado |
 | PRT-001 | `printing/rear-feed.webp` | Asistente de pegatinas: bandeja, prueba de las X y cómo meter la hoja | Integrado |
 | PRT-002 | `printing/front-cassette.webp` | Los mismos sitios, con el cajón de delante | Integrado |
 | PRT-003 | `printing/against-light.webp` | Asistente de pegatinas, ajuste fino | Pendiente de solicitar |
 | ANI-001 | `mark-sheet-{n}.webp` | — | Descartado: ya no se marca nada a lápiz |
-| ANI-002 | `animations/side-guides-1.webp` … `-3` (`side-guides-{n}.webp`) | Montaje de la pegatina | Pendiente de solicitar |
+| ANI-002 | `animations/load-cassette-1.webp` … `-4` (`load-cassette-{n}.webp`) | Asistente de pegatinas y montaje de la pegatina | Solicitado |
 | ANI-003 | `animations/fold-booklet-1.webp` … `-5` (`fold-booklet-{n}.webp`) | Imprimir, montaje del librito | Pendiente de solicitar |
 | ANI-004 | `animations/case-assembly-1.webp` … `-5` (`case-assembly-{n}.webp`) | Imprimir, montaje en la caja | Pendiente de solicitar |
-| ONB-001 | `onboarding/welcome.webp` | Bienvenida | Pendiente de solicitar |
-| EMP-001 | `illustrations/empty-projects.webp` | Inicio, sin proyectos | Pendiente de solicitar |
-| EMP-002 | `illustrations/empty-burn.webp` | Grabar, sin canciones | Pendiente de solicitar |
+| ANI-005 | `animations/flip-sheet-1.webp` … `-4` (`flip-sheet-{n}.webp`) | Asistente de pegatinas: «Ver cómo se coloca» | Solicitado |
+| ONB-001 | `onboarding/welcome.webp` | Bienvenida | Integrado |
+| EMP-001 | `illustrations/empty-projects.webp` | Inicio, sin proyectos | Integrado |
+| EMP-002 | `illustrations/empty-burn.webp` | Grabar, sin canciones | Integrado |
 | TPL-001 a 006 | `templates/…` (ver la solicitud 6) | Plantillas nuevas | Pendiente de solicitar |
 
 ### Notas de lo recibido
 
 - **PRT-001 y PRT-002** llegaron en estilo fotográfico, no en ilustración. Lo
-  que falta de las solicitudes 3 y 4 (PRT-003 y ANI-002 a ANI-004) tiene que ir
+  que falta de las solicitudes 3, 4 y 7 (PRT-003 y ANI-002 a ANI-005) tiene que ir
   igual: la misma impresora, mesa y luz.
 - A las fotos se les ha quitado el logotipo del fabricante (retoque o recorte) y
   las pegatinas dibujadas. La hoja va en blanco y la app pinta encima las
@@ -58,6 +65,11 @@ Validado · Requiere correcciones.
 - **Impresora de referencia**: la HP OfficeJet Pro 9010, que carga por el cajón de
   delante. Toda imagen con impresora toma su forma, siempre sin logotipo, nombre
   ni modelo a la vista. Le toca a ANI-002; PRT-003 no enseña ninguna impresora.
+- **ONB-001, EMP-001 y EMP-002** llegaron con fondo transparente las tres (la
+  bienvenida también, y así vale para cualquier tema). En un visor que no respete
+  la transparencia se ven halos y manchas negras: están en la parte invisible, no
+  es un fallo. Al integrarlas se ha quitado la neblina de la tapa de EMP-001,
+  recortado el aire sobrante y añadido una sombra suave.
 - La foto de la cruz a lápiz no se usa: la prueba de las X la sustituye.
 
 ## Lo que no se encarga, y por qué
@@ -124,7 +136,9 @@ Antes de entregar los archivos finales, enséñame tres direcciones distintas de
 
 ---
 
-## Solicitud 2 · Texturas de los temas
+## Solicitud 2 · Texturas de los temas (descartada)
+
+No la pidas: la sustituye la solicitud 8. Se conserva como registro.
 
 ```text
 SOLICITUD DE RECURSO GRÁFICO — CHATGPT
@@ -237,19 +251,17 @@ Criterios de aceptación: a 130 px de ancho nadie confunde PRT-001 con PRT-002; 
 ```text
 SOLICITUD DE RECURSO GRÁFICO — CHATGPT
 
-Identificador: ANI-002, ANI-003 y ANI-004 (tres series de fotogramas)
+Identificador: ANI-003 y ANI-004 (dos series de fotogramas)
 
 Nombre del archivo:
-- ANI-002: side-guides-1 a side-guides-3
 - ANI-003: fold-booklet-1 a fold-booklet-5
 - ANI-004: case-assembly-1 a case-assembly-5
 
-Finalidad: enseñar tres gestos manuales al imprimir y montar un CD. La aplicación pasa los fotogramas uno detrás de otro y pone los botones de pausa y de repetir, así que NO hace falta un GIF: necesito cada fotograma como imagen suelta.
+Finalidad: enseñar dos gestos manuales al imprimir y montar un CD. La aplicación pasa los fotogramas uno detrás de otro y pone los botones de pausa y de repetir, así que NO hace falta un GIF: necesito cada fotograma como imagen suelta.
 
-Ubicación dentro de la aplicación: ANI-002, asistente de pegatinas; ANI-002, ANI-003 y ANI-004, apartado «Cómo se monta» del espacio Imprimir. Se ven a unos 300–400 px de ancho.
+Ubicación dentro de la aplicación: apartado «Cómo se monta» del espacio Imprimir. Se ven a unos 300–400 px de ancho.
 
 Descripción visual detallada:
-- ANI-002, ajustar las guías: la impresora es una HP OfficeJet Pro 9010 (úsala de referencia para la forma, SIN logotipo, nombre ni modelo). Vista desde arriba de su cajón de papel, el de delante, sacado del todo: una hoja A4 en blanco, tumbada en vertical, y una guía de plástico gris claro a cada lado. Dos manos las acercan.
 - ANI-003, doblar el librito: una hoja apaisada el doble de ancha que alta (240 × 120 mm), con la mitad izquierda gris claro y la mitad derecha azul. La mitad azul es la portada. Unas manos doblan la hoja por el centro y la portada queda por FUERA.
 - ANI-004, montar en la caja: una caja de CD transparente abierta como un libro, con la tapa a la izquierda. El librito cuadrado azul, ya doblado, entra en la tapa deslizándose por debajo de las pestañas semicirculares.
 
@@ -257,11 +269,11 @@ Elementos obligatorios: mismo encuadre, misma luz y mismos objetos en todos los 
 
 Elementos que deben evitarse: texto, números, flechas y líneas de movimiento; relojes, anillos o mangas llamativas; marcas; cambios de color o de tamaño entre fotogramas; fondo que varíe.
 
-Perspectiva: ANI-002 y ANI-003, desde arriba con unos 60° de inclinación. ANI-004, tres cuartos desde arriba, unos 45°.
+Perspectiva: ANI-003, desde arriba con unos 60° de inclinación. ANI-004, tres cuartos desde arriba, unos 45°.
 
-Estilo artístico: fotografía de producto realista, con la misma impresora, mesa de madera clara y luz suave que la foto adjunta (`front-cassette`). Nada de ilustración.
+Estilo artístico: fotografía de producto realista, con la misma mesa de madera clara y la misma luz suave que la foto adjunta (`front-cassette`). Nada de ilustración.
 
-Paleta: la de la foto adjunta: impresora blanca y gris oscuro, papel blanco, madera clara. En ANI-003 y ANI-004, la portada del librito es azul #1592D0. Piel de tono medio.
+Paleta: papel blanco y madera clara, como en la foto adjunta. La portada del librito es azul #1592D0. Piel de tono medio.
 
 Dimensiones: 1200 × 900 px cada fotograma.
 
@@ -277,14 +289,13 @@ Variantes necesarias: ninguna.
 
 Requisitos de coherencia con otros recursos: tienen que parecer de la misma sesión que la foto adjunta.
 
-Consideraciones técnicas: el objeto fijo (folio, bandeja, mesa, caja) debe caer en los mismos píxeles en toda la serie; si no, la animación tiembla.
+Consideraciones técnicas: el objeto fijo (mesa, caja) debe caer en los mismos píxeles en toda la serie; si no, la animación tiembla.
 
 Duración: 1 segundo por fotograma; el último se queda 2 segundos.
 
-Número de fotogramas: ANI-002, 3. ANI-003, 5. ANI-004, 5.
+Número de fotogramas: ANI-003, 5. ANI-004, 5.
 
 Etapas del movimiento:
-- ANI-002: 1) guías separadas unos 3 cm de la hoja; 2) a medio camino; 3) tocando los bordes de la hoja sin doblarla.
 - ANI-003: 1) hoja abierta, las dos mitades a la vista; 2) la mitad izquierda se levanta por DETRÁS; 3) hoja en forma de tienda, con la portada azul hacia fuera; 4) doblada del todo, con la portada azul arriba; 5) un dedo repasa el pliegue.
 - ANI-004: 1) caja abierta y vacía, librito a la derecha; 2) librito alineado con la tapa; 3) entra hasta la mitad por debajo de las pestañas; 4) entra del todo; 5) caja cerrada, con la portada azul vista a través de la tapa.
 
@@ -292,15 +303,15 @@ Posición inicial: la del fotograma 1 de cada serie.
 
 Posición final: la del último fotograma de cada serie.
 
-Elementos inmóviles: la cámara, la mesa y la luz en todas; la bandeja y la hoja en ANI-002; el pliegue central en ANI-003; la mitad derecha de la caja en ANI-004, salvo al cerrarla en el fotograma 5.
+Elementos inmóviles: la cámara, la mesa y la luz en todas; el pliegue central en ANI-003; la mitad derecha de la caja en ANI-004, salvo al cerrarla en el fotograma 5.
 
 Tipo de bucle: vuelve del último fotograma al primero, sin transición.
 
-Acciones que deben mostrarse con precisión: las guías tocan la hoja, no la montan; el librito se dobla con la portada hacia FUERA; el librito pasa por DEBAJO de las pestañas, no por encima.
+Acciones que deben mostrarse con precisión: el librito se dobla con la portada hacia FUERA; el librito pasa por DEBAJO de las pestañas, no por encima.
 
 Errores visuales a evitar: dedos de más o fundidos; la hoja doblada por el lado que no es; el librito atravesando el plástico; pestañas que aparecen o desaparecen entre fotogramas.
 
-Criterios de aceptación: vistos seguidos, el objeto fijo no se mueve; el gesto se entiende sin texto; el fotograma 3 de ANI-002, el 4 de ANI-003 y el 5 de ANI-004 explican el gesto por sí solos, porque son los que se enseñan quietos a quien prefiere no ver animaciones.
+Criterios de aceptación: vistos seguidos, el objeto fijo no se mueve; el gesto se entiende sin texto; el fotograma 4 de ANI-003 y el 5 de ANI-004 explican el gesto por sí solos, porque son los que se enseñan quietos a quien prefiere no ver animaciones.
 ```
 
 ---
@@ -421,11 +432,98 @@ Criterios de aceptación: un título grande en blanco o en negro se lee sobre la
 
 ---
 
+## Solicitud 7 · Voltear la hoja y meterla en el cajón
+
+Sale de un GIF que trajo el usuario: el recorrido es bueno (se voltea por el lado
+largo, las pegatinas quedan en espejo y la de arriba entra primero), pero venía a
+356 px, con el logotipo del fabricante y con las pegatinas dibujadas. Se pide en
+láminas de 2 × 2, porque así las cuatro fotos salen con la misma cámara, y con la
+hoja en blanco: la app pinta encima las pegatinas reales, como en `feed-photo.js`,
+y sirve para cualquier formato. Hay que medir las cuatro esquinas de la hoja en cada
+foto. Se adjuntan el GIF y `front-cassette`. Sustituye al antiguo «ajustar las guías».
+
+- ANI-005: `flip-sheet-1` a `-4`. La que se ve quieta es la 4.
+- ANI-002: `load-cassette-1` a `-4`. La que se ve quieta es la 3.
+
+```text
+Quiero rehacer el GIF que te adjunto con más calidad, para las instrucciones de mi app. Te adjunto también una foto de la impresora.
+
+Esta vez no hagas un GIF. Dame 2 imágenes PNG de 1536 × 1024, en archivos separados: flip-sheet y load-cassette. Cada una es una cuadrícula de 2 × 2, con 4 fotos del mismo tamaño pegadas entre sí, sin bordes, separación ni números. Mi programa las recorta y las pasa seguidas, de izquierda a derecha y de arriba abajo.
+
+IGUAL EN LAS 8 FOTOS
+- Fotografía realista, con las mismas manos, la mesa de madera clara y la luz suave de la foto de la impresora.
+- La hoja es un A4 COMPLETAMENTE EN BLANCO por las dos caras: sin círculos, líneas ni marcas. Los dibujos los pone después mi programa encima.
+- La hoja está siempre plana, como una cartulina rígida: no se curva ni se arruga.
+- Las manos sólo la tocan por el borde, sin tapar las esquinas.
+- Dentro de cada imagen la cámara no se mueve: el fondo cae exactamente en el mismo sitio en sus 4 fotos.
+
+IMAGEN 1: flip-sheet (voltear la hoja)
+Vista desde arriba. La hoja, en vertical, ocupa casi todo el alto de la foto. Dos manos la sujetan por los lados largos y le dan la vuelta como se pasa la página de un libro, siempre en el mismo sentido. El borde de arriba sigue arriba todo el rato.
+1) De frente, plana.
+2) Girada unos 50°: se ve la cara de delante, estrecha por la perspectiva.
+3) Girada unos 130°: ya se ve la cara de detrás, también estrecha.
+4) Vuelta del todo: plana otra vez, por la cara de detrás.
+
+IMAGEN 2: load-cassette (meterla en el cajón)
+La impresora es la de la foto adjunta, una HP OfficeJet Pro 9010, pero SIN logotipo, nombre ni modelo. Usa el mismo encuadre que esa foto: de cerca y desde arriba, con el cajón de papel ocupando casi toda la imagen. No hace falta que salga la impresora entera.
+1) El cajón abierto y vacío, con las dos guías del papel separadas.
+2) Dos manos meten la hoja, tumbada y con un lado corto hacia la impresora. Va por la mitad.
+3) La hoja, ya dentro del todo. Las manos arriman las dos guías hasta tocar sus bordes, sin doblarla.
+4) Una mano empuja el cajón hacia dentro, a medio cerrar. Se sigue viendo el trozo de hoja que asoma.
+
+EVITA: logotipos, letras y números; la pantalla encendida; flechas; hoja impresa o varias hojas; dedos de más; anillos y relojes; plantas y otros objetos; que algo aparezca o desaparezca de una foto a la siguiente.
+```
+
+---
+
+## Solicitud 8 · Ondas de los temas
+
+Dónde van, probado con bocetos en los cuatro temas:
+
+- **En el ordenador**, una franja de unos 150 px de alto en la cabecera de Inicio, a
+  la derecha del título y difuminada hacia él y hacia abajo. Inicio baja unos 50 px.
+- **En el móvil**, dentro de la barra superior, atenuada, a la derecha del nombre. No
+  ocupa sitio.
+- **Nunca** en el lienzo ni detrás de un texto: detrás del texto no se lee, y detrás de
+  los proyectos recientes tapa los nombres.
+
+Graphite Studio se queda liso, porque es el de serie y tiene que mandar el diseño del
+usuario. El de Swiss Edition (círculos y barras) es geometría simple: se dibuja con
+código. Al integrarlas, quitar THM-001 y THM-002 del manifiesto y cambiar
+`applyThemeArt` (`art.js`), `--art-topbar` y `--art-surface` por una sola variable.
+
+```text
+Necesito 4 fondos abstractos de ondas, uno para cada tema de color de mi app. Hazlos de uno en uno, en archivos separados: PNG de 1536 × 1024.
+
+IGUAL EN LOS 4
+- El dibujo llena toda la imagen, de borde a borde, sin motivo central ni viñeteado. Los difuminados los hago yo después.
+- Los voy a recortar en tiras horizontales muy anchas y bajas, así que tienen que quedar bien también en una franja de 1536 × 300.
+- Las ondas cruzan la imagen de lado a lado, grandes y fluidas, sin detalles pequeños.
+- Usa exactamente los colores que te doy, sobre todo el del fondo: tiene que fundirse con el de la app.
+
+1) acid-waves
+Líneas gruesas que serpentean en paralelo, hipnóticas, como en un flyer de fiesta rave de los 90. Se ensanchan y se estrechan al curvarse. Sólo dos tintas planas: fondo #101010 y líneas #D0FA39. Bordes nítidos, sin degradados ni relieve.
+
+2) analog-waves
+Franjas anchas y paralelas que se curvan juntas en una onda amplia, como en la publicidad de equipos de música de los años 70. Colores, en este orden: #EBA65D, #D9793F, #A94F2F, #6F3A2A y #46382C, sobre fondo #211F1B. El grupo se repite, con un hueco de fondo entre medias, hasta llenar la imagen. Colores planos, con un grano de papel impreso casi imperceptible.
+
+3) titanium-waves
+Líneas finas y muy juntas, como las curvas de nivel de un mapa o las ondas que salen de un altavoz. Azul acero #68B8F5, unas más intensas que otras, sobre fondo #111820. Precisas y técnicas, sin brillos ni neón.
+
+4) pearl-waves
+Pliegues suaves de seda nacarada, muy claros y con poco contraste. Fondo #F7F8FA, con reflejos lavanda #C5CAF0, rosa #F0D3E6 y aguamarina #C6EAEC. Delicado y luminoso, sin zonas oscuras.
+
+EVITA: texto, letras, logotipos, caras y símbolos; discos, notas musicales y ecualizadores; efecto 3D brillante; marcas de agua.
+```
+
+---
+
 ## Registro
 
 - Primera versión: seis solicitudes redactadas.
 - Las solicitudes 2 a 6, juntas en un solo prompt para ChatGPT, con el orden y la
-  forma de trabajar: `docs/rediseno/prompt-chatgpt.txt`. Entregado al usuario.
+  forma de trabajar: `docs/rediseno/prompt-chatgpt.txt`. Entregado al usuario. Se
+  conserva como estaba; lo que vale ahora son las solicitudes de este archivo.
 - Marca recibida (símbolo «ds» en PNG transparente y lámina de usos). El símbolo se ha
   vectorizado a partir del PNG; coincide al 99 %. El nombre pasa de «disc studio.» a
   «Disc Studio», como en la lámina, con contornos de DM Sans 800. Pendiente de que
