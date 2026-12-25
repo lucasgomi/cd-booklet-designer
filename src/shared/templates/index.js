@@ -59,6 +59,7 @@ import basicas from './basicas.js';
 import foto from './foto.js';
 import collage from './collage.js';
 import experimentales from './experimentales.js';
+import generativas from './generativas.js';
 import { addLibraryPresets } from '../style-library.js';
 import { BUNDLED_FONTS } from '../fonts.js';
 
@@ -66,7 +67,7 @@ import { BUNDLED_FONTS } from '../fonts.js';
 export const TEMPLATES = [headerList, ticket, twoColumns, setlist, lineup, terminal, notes, coquette, acid, bookIndex, playlist, y2k, vinyl, cassette, polaroid,
   fanzine, brutalist, artdeco, synthwave, bauhaus, newspaper, boarding, gameboy, postcard, menu, trapGotico, flyerBarrio, radioPop, collageLs, pop3d, comic, goldRecord,
   rockDuroTpl, heavyTpl, movidaTpl, popModernoTpl, flamencoTpl, urbanoTpl, jazzTpl, raveTpl, lofiTpl, westernTpl, clasicaTpl, hiphop90Tpl, indieTpl, boleroTpl, verbenaTpl,
-  ...transgresivo, ...basicas, ...foto, ...collage, ...experimentales];
+  ...transgresivo, ...basicas, ...foto, ...collage, ...experimentales, ...generativas];
 
 // Estilos de la biblioteca (paletas y parejas de letras) para cada plantilla.
 addLibraryPresets(TEMPLATES, new Map(BUNDLED_FONTS.map((f) => [f.family, f])));

@@ -51,7 +51,7 @@ Qué había antes de empezar Disc Studio:
 | Electron (Windows, NSIS y portable) con actualización automática | ✅ | `src/main`, `build.yml` |
 | Versión web en GitHub Pages, carpeta por versión | ✅ | `scripts/build-web.js` |
 | Diseño para móvil | ✅ | bloque `@media (max-width: 820px)` de `app.css` |
-| 95 plantillas editables (HTML/CSS, medidas en mm) con estilos de un clic | ✅ | `src/shared/templates`. 817 estilos: 344 hechos a mano y 473 de la biblioteca (`src/shared/style-library.js`: 78 paletas con nombre y 16 parejas de letras, repartidas por plantilla con el contraste comprobado). |
+| 103 plantillas editables (HTML/CSS, medidas en mm) con estilos de un clic | ✅ | `src/shared/templates`. 817 estilos: 344 hechos a mano y 473 de la biblioteca (`src/shared/style-library.js`: 78 paletas con nombre y 16 parejas de letras, repartidas por plantilla con el contraste comprobado). |
 | Galería con buscador, categorías y favoritas | ✅ | `panels/gallery.js` |
 | Explorador de estilos | ✅ | `src/renderer/style-explorer.js` (Ctrl+E): todos los estilos en grande, filtros por ambiente y color con recuento, buscador, favoritos, vista previa grande al pasar el ratón, comparar con el actual, aplicar todo / sólo colores / sólo letras, teclado y versión móvil. |
 | Guardar ajustes como plantilla propia (archivo) | ✅ | `panels/design.js` |
@@ -114,7 +114,7 @@ Qué había antes de empezar Disc Studio:
 | Vista previa 3D | ✅ | «Ver en 3D» (`src/renderer/preview3d.js`): caja negra con la lista por dentro, transparente con su trasera, o fina; cerrada, abierta, disco, librito y todo junto. Imagen de 3000 px con fondo transparente, blanco u oscuro. Three.js se carga sólo al abrirla. |
 | Libretos multipágina con imposición | ✅ | 4, 8, 12 o 16 páginas (`src/shared/pages.js`, tests en `test/pages.test.js`): la lista en la página que se elija, páginas libres con capas y PDF ya montado a caballete para imprimir a doble cara. |
 | Formatos: jewel, slim, digipak, OBI, DVD… | 🟡 | Hay librito slim/jewel (120 × 120) y trasera de jewel. |
-| Plantillas nuevas | 🟡 | 95 plantillas. Faltan las de la lista nueva (OBI, Frutiger Aero, Ruta del Bakalao…). |
+| Plantillas nuevas | 🟡 | 103 plantillas. Faltan las de la lista nueva (OBI, Frutiger Aero, Ruta del Bakalao…). |
 | Colecciones multidisco | ✅ | Herramienta «Proyecto»: añadir discos con el mismo diseño, pasar de uno a otro, llevar el diseño a los demás (con copia de lo anterior) y `{coleccion}`, `{disco}`, `{discos}` en los textos. Pegatinas de varios discos en una hoja. Cada disco es un proyecto (`src/shared/collection.js`, `test/collection.test.js`). |
 
 ## Fase 4: impresión

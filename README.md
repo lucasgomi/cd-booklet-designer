@@ -339,6 +339,10 @@ de salidas (hora a la que empieza cada canción), Prospecto, Información
 nutricional (% del disco de cada canción), Constelación, Ecualizador, Pixel
 (un bicho de píxeles distinto para cada título), Carta mística y Anillos.
 
+**Generativas** (el dibujo sale de una fórmula y de tu disco; cada título tiene el
+suyo y con «Dibujo» sacas otro): curvas de nivel, trama de puntos, corrientes, moaré,
+espirógrafo, vidriera, azulejo y ciudad isométrica.
+
 Cada plantilla trae **estilos incluidos**: combinaciones de colores y
 letras que se aplican con un clic y se deshacen con Ctrl+Z.
 
@@ -699,4 +703,4 @@ Las plantillas sencillas se escriben más cortas con `template()` de
 grosor, tamaño]]`) y la fábrica crea los valores por defecto, los
 controles, las columnas automáticas y dos estilos. Trae también
 `photoBox()`, `bgPhoto()` y `photoList()` para las fotos. Mira
-`basicas.js`, `foto.js`, `collage.js` y `experimentales.js`.
+`basicas.js`, `foto.js`, `collage.js`, `experimentales.js` y `generativas.js`.

@@ -176,10 +176,11 @@ importantes:
 - **Plantillas con fábrica**: `templates/factory.js` (`template()`) crea
   defaults, controles, columnas automáticas y estilos a partir de
   `colors`/`fonts`. Las usan `basicas.js`, `foto.js`, `collage.js` (con
-  `collageRects()` y las fotos de `state.images.photos`) y
+  `collageRects()` y las fotos de `state.images.photos`),
   `experimentales.js` (dibujos en SVG en línea; los atributos SVG no
-  admiten `var()`). En la prueba automática entran solas (ids `b-`, `f-`,
-  `c-`, `x-`).
+  admiten `var()`) y `generativas.js` (el dibujo sale de una fórmula, con el
+  título de semilla). En la prueba automática entran solas (ids `b-`, `f-`,
+  `c-`, `x-`, `g-`).
 - **Rock transgresivo**: `templates/transgresivo.js` crea las 7 plantillas
   con `make()`. Las escenas (carretera, luna, hongo, naíf, alambrada y
   árbol) están en `templates/transgresivo-kit.js` como SVG. La pegatina las
