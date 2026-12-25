@@ -5,12 +5,15 @@
 //   t('status.tracks', { n: 12 })      → con variables {n}
 //   <span data-i18n="menu.save">       → applyI18n() pone el texto
 //   data-i18n-title / data-i18n-aria / data-i18n-placeholder para atributos
+//   tr('Añadir canciones')             → textos de los paneles: se escriben en
+//                                        español y se traducen por el propio texto
 //
 // Si falta una clave en un idioma se usa el español, y si tampoco está, la
 // propia clave (así se ve enseguida lo que falta por traducir).
 // El idioma elegido se guarda en este equipo (localStorage «cdb-lang»).
 
 import shell from './i18n-shell.js';
+import panels from './i18n-panels.js';
 
 const KEY = 'cdb-lang';
 
@@ -368,6 +371,16 @@ export function t(key, vars) {
   let s = DICTS[lang]?.[key] ?? es[key] ?? key;
   if (vars) s = s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] ?? m));
   return s;
+}
+
+/**
+ * Texto de un panel, escrito en español en el propio código: la traducción se
+ * busca por ese texto en i18n-panels.js y, si falta, sale en español.
+ *   tr('{n} canciones', { n: 3 })
+ */
+export function tr(text, vars) {
+  const s = (lang !== 'es' && panels[lang]?.[text]) || text;
+  return vars ? s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] ?? m)) : s;
 }
 
 /** Pone los textos de los elementos con data-i18n* dentro de `root`. */

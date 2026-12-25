@@ -20,7 +20,9 @@ const PNG_DPI = 300;
 
 // La app se llamaba «CD Booklet Designer»: sus datos (plantillas propias,
 // hojas de pegatinas empezadas, favoritas…) siguen en la misma carpeta.
-app.setPath('userData', path.join(app.getPath('appData'), 'CD Booklet Designer'));
+// La prueba automática usa un perfil suyo: ni toca los datos de nadie ni choca
+// con otra prueba que esté en marcha a la vez.
+app.setPath('userData', SMOKE_DIR ? path.join(SMOKE_DIR, 'perfil') : path.join(app.getPath('appData'), 'CD Booklet Designer'));
 
 let mainWindow = null;
 if (SMOKE_DIR) console.log('[main] arrancando prueba en', SMOKE_DIR);
