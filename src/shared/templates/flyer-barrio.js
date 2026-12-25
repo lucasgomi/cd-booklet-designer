@@ -103,12 +103,13 @@ export default {
     // Título en bandas de tinta, una por palabra (o por línea si son muchas).
     const words = fillTemplate(s.titleText, values).toUpperCase().split(/\s+/).filter(Boolean);
     const lines = words.length > 4 ? words.reduce((acc, w, i) => { if (i % 2) acc[acc.length - 1] += ` ${w}`; else acc.push(w); return acc; }, []) : words;
+    const size = s.titleSize * Math.max(0.6, Math.min(1, 3 / lines.length)); // con muchas bandas, más pequeñas: la lista manda
     const rand = seeded(lines.join('').length + 3);
     const title = h('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '0.8mm', flex: 'none', marginTop: '1.4mm', paddingRight: sticker ? '24mm' : 0 } },
       ...lines.map((w, i) => h('div', {
         text: w,
         style: {
-          fontFamily: fontStack(s.titleFont), fontWeight: s.titleWeight, fontSize: `${s.titleSize}pt`, lineHeight: 0.98, background: s.inkColor, color: i % 3 === 1 ? s.accentColor : s.paperColor,
+          fontFamily: fontStack(s.titleFont), fontWeight: s.titleWeight, fontSize: `${size.toFixed(2)}pt`, lineHeight: 0.98, background: s.inkColor, color: i % 3 === 1 ? s.accentColor : s.paperColor,
           padding: '0.4mm 1.6mm 0.2mm', transform: `rotate(${(rand() - 0.5) * 3}deg) translateX(${(rand() * 3).toFixed(1)}mm)`, maxWidth: '100%', overflowWrap: 'anywhere',
         },
       })));

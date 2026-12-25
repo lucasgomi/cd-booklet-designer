@@ -135,12 +135,15 @@ const eco = (d) => {
   const rows = 7;
   const word = d.title.toUpperCase();
   const size = Math.min(34, 330 / Math.max(6, word.length));
+  // Un título largo no se lee entero en una fila: detrás va repetido y delante, completo.
+  const long = word.length > 18;
   return page(d.bg,
-    word ? h('div', { 'data-bleed': '', style: { position: 'absolute', left: '-6mm', top: '50%', transform: 'translateY(-50%) rotate(-7deg)', width: '134mm' } },
+    word ? h('div', { 'data-bleed': '', style: { position: 'absolute', left: '-6mm', top: long ? '34%' : '50%', transform: 'translateY(-50%) rotate(-7deg)', width: '134mm' } },
       ...Array.from({ length: rows }, (_, i) => h('div', {
         text: `${word} ${word} ${word} ${word}`,
-        style: { fontFamily: fontStack(d.font), fontWeight: d.weight, fontSize: `${n(Math.max(15, size))}pt`, lineHeight: 1.18, whiteSpace: 'nowrap', marginLeft: `${-(i % 3) * 13}mm`, color: i === 3 ? d.accentText : rgba(d.ink, 0.16) },
+        style: { fontFamily: fontStack(d.font), fontWeight: d.weight, fontSize: `${n(Math.max(15, size))}pt`, lineHeight: 1.18, whiteSpace: 'nowrap', marginLeft: `${-(i % 3) * 13}mm`, color: i === 3 && !long ? d.accentText : rgba(d.ink, 0.16) },
       }))) : null,
+    long ? column({ left: '9mm', right: '9mm', bottom: d.artist ? '24mm' : '10mm' }, big(d, 30, { height: 42, color: d.accentText })) : null,
     d.artist ? column({ left: '9mm', bottom: '9mm', maxWidth: '100mm', background: d.ink, padding: '1.6mm 3mm' }, small(d, d.artist, { color: over(d.ink, d.bg) }, 9)) : null);
 };
 

@@ -1,6 +1,7 @@
 // Plantillas con la imagen de fondo como protagonista (pestaña «Imágenes»).
 // Sin imagen se ven con un relleno de color, para probarlas antes.
 import { template, h, rgba, text, fill, layer, column, list, deco, bgPhoto, photoBox } from './factory.js';
+import { coverTitle } from './kit.js';
 
 const C = 'Con foto';
 
@@ -11,8 +12,8 @@ function photoCover(ctx, { shade = 0.55, align = 'flex-end' } = {}) {
     photoBox(bgPhoto(ctx), { style: { position: 'absolute', inset: 0 }, filter: s.photoFilter || '' }),
     h('div', { style: { position: 'absolute', inset: 0, background: `linear-gradient(transparent 40%, ${rgba('#000000', shade)})` } }),
     column({ inset: '9mm', justifyContent: align },
-      text(fill(s.artistText, values).toUpperCase(), [s.listFont, 700, 8], { color: '#FFFFFF', letterSpacing: '0.25em', opacity: 0.9 }),
-      text(fill(s.titleText, values), [s.titleFont, s.titleWeight, Math.max(26, s.titleSize * 1.2)], { color: '#FFFFFF', lineHeight: 0.95, textWrap: 'balance' })));
+      coverTitle(fill(s.artistText, values).toUpperCase(), [s.listFont, 700, 8], { color: '#FFFFFF', letterSpacing: '0.2em', lineHeight: 1.3, opacity: 0.9, marginBottom: '2.4mm', textWrap: 'balance' }, 2, 12),
+      coverTitle(fill(s.titleText, values), [s.titleFont, s.titleWeight, Math.max(26, s.titleSize * 1.2)], { color: '#FFFFFF', lineHeight: 0.98, textWrap: 'balance' }, 3, 50)));
 }
 
 const PHOTO_FILTER = { key: 'photoFilter', label: 'Filtro de la foto', type: 'select', options: [

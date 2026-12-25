@@ -33,7 +33,7 @@ export default {
       deco(s, 'decoBlocks', () => h('div', {}, block(s.c1, s.ink, { left: '-2mm', top: '-2mm', width: '50mm', height: '26mm', transform: 'rotate(-3deg)' }), block(s.c2, s.ink, { right: '-3mm', top: '8mm', width: '30mm', height: '16mm', transform: 'rotate(5deg)' }))),
       h('div', { style: { position: 'absolute', inset: '6mm 7mm 6mm', display: 'flex', flexDirection: 'column' } },
         text(fill(s.titleText, values).toUpperCase(), [s.titleFont, s.titleWeight, s.titleSize], { color: s.card, lineHeight: 0.95, textShadow: `1mm 1mm 0 ${s.ink}`, WebkitTextStroke: `0.3mm ${s.ink}`, paintOrder: 'stroke fill', flex: 'none', textWrap: 'balance' }),
-        text(fill(s.artistText, values), [s.tagFont, s.tagWeight, s.tagSize], { color: s.ink, transform: 'rotate(-4deg)', transformOrigin: '0 50%', margin: '1mm 0 2mm', flex: 'none' }),
+        text(fill(s.artistText, values), [s.tagFont, s.tagWeight, s.tagSize], { color: s.ink, transform: `rotate(${fill(s.artistText, values).length > 24 ? -1.5 : -4}deg)`, transformOrigin: '0 50%', margin: '1.6mm 0 2mm', flex: 'none' }),
         h('div', { style: { flex: '1 1 auto', minHeight: 0, background: s.card, border: `0.8mm solid ${s.ink}`, boxShadow: `1.4mm 1.4mm 0 ${s.ink}`, padding: '2.4mm 3mm', display: 'flex' } },
           trackColumns(s, tracks, { font: [s.listFont, s.listWeight, s.listSize], color: s.ink, numberColor: s.c1, upper: true, numberStyle: { fontWeight: 700 } })),
         text(fill(s.infoText, values).toUpperCase(), [s.listFont, 600, s.listSize * 0.85], { color: s.ink, marginTop: '2.4mm', letterSpacing: '0.1em', flex: 'none' })));

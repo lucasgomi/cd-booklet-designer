@@ -11,6 +11,8 @@ const LOGO = { logoFont: 'Kaushan Script', logoWeight: 400, logoSize: 22, listFo
 const FONTS = [['Logo (artista)', 'logo'], ['Lista', 'list']];
 const lum = (hex) => { const n = parseInt(String(hex).slice(1), 16) || 0; return ((n >> 16) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) / 255; };
 /** El color del logo o el de su contorno: el que más se vea sobre el panel. */
+/** El más claro de los dos colores del logo, para escenas oscuras. */
+const pale = (s) => (lum(s.logo) >= lum(s.logoEdge) ? s.logo : s.logoEdge);
 const contrast = (s) => (Math.abs(lum(s.logo) - lum(s.panel)) > Math.abs(lum(s.logoEdge) - lum(s.panel)) ? s.logo : s.logoEdge);
 
 /** El logo de la portada, que baja hasta caber en dos líneas. */
@@ -60,7 +62,7 @@ function make(cfg) {
         h('div', { style: { position: 'absolute', left: '7mm', right: '7mm', [top ? 'top' : 'bottom']: top ? '7mm' : '9mm', textAlign: 'center' } },
           coverLogo(artist, s)),
         title ? coverTitle(title.toUpperCase(), [s.listFont, 400, 11], {
-          position: 'absolute', left: '7mm', right: '7mm', [top ? 'bottom' : 'top']: '8mm', textAlign: 'center', color: s.logo, letterSpacing: '0.25em', textShadow: `0.4mm 0.4mm 0 ${s.logoEdge}`,
+          position: 'absolute', left: '7mm', right: '7mm', [top ? 'bottom' : 'top']: '8mm', textAlign: 'center', color: cfg.lightTitle ? pale(s) : s.logo, letterSpacing: '0.25em', textShadow: `0.4mm 0.4mm 0 ${cfg.lightTitle && pale(s) === s.logoEdge ? s.logo : s.logoEdge}`,
         }, 2, 11) : null);
     },
   };
@@ -130,6 +132,7 @@ export const naifTpl = make({
 
 export const alambrada = make({
   id: 'alambrada',
+  lightTitle: true,
   name: 'Alambrada',
   description: 'Foto sepia detrás de una alambrada en diagonal y rotulación roja.',
   defaults: { photo1: '#D9C8A8', photo2: '#5A4A38', wire: '#1A140E', logo: '#C41E1E', logoEdge: '#FFF3DC', panel: '#EFE6D6', ink: '#1A140E' },

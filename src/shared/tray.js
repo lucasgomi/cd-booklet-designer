@@ -2,7 +2,7 @@
 // lomos de 6,5 mm. La parte central es la plantilla del librito pintada a
 // ese tamaño; los lomos llevan artista y título con sus colores.
 import { applyPhotoViews } from './photo-view.js';
-import { fitHeadings } from './fit-headings.js';
+import { fitHeadings, fitBoxes } from './fit-headings.js';
 import { getTemplate } from './templates/index.js';
 import { currentStyle, placeholderValues } from './model.js';
 import { prepareTracks } from './render.js';
@@ -61,7 +61,7 @@ export function renderTray(state, assets, opts = {}) {
     // Pliegues de los lomos, sólo en la vista previa.
     for (const x of [TRAY.spine, TRAY.w - TRAY.spine]) out.appendChild(h('div', { style: { position: 'absolute', left: `${x}mm`, top: 0, bottom: 0, borderLeft: '0.3mm dashed rgba(0,0,0,.35)' } }));
   }
-  if (state.autoFit !== false) ctx.afterMount.push(() => fitHeadings(out));
+  ctx.afterMount.push(() => { fitBoxes(out); if (state.autoFit !== false) fitHeadings(out); });
   out._afterMount = ctx.afterMount;
   return out;
 }

@@ -37,7 +37,7 @@ export default {
         text(fill(s.artistText, values).toLowerCase(), [s.listFont, 600, s.listSize * 1.2], { color: s.ink, opacity: 0.8, marginTop: '1mm', flex: 'none' }),
         h('div', { style: { flex: '1 1 auto', minHeight: 0, marginTop: '5mm', background: rgba(s.card, 0.65), borderRadius: '4mm', padding: '3mm', display: 'flex' } },
           trackColumns(s, tracks, { font: [s.listFont, s.listWeight, s.listSize], color: s.ink, numberColor: s.moon })),
-        text(`♪ ${fill(s.infoText, values).toLowerCase()}`, [s.listFont, 500, s.listSize * 0.9], { color: s.ink, opacity: 0.8, marginTop: '2mm', flex: 'none' })));
+        text(`♪ ${fill(s.infoText, values).toLowerCase()}`, [s.listFont, 500, s.listSize * 0.9], { color: s.ink, opacity: 0.95, textShadow: '0 0 0.8mm rgba(0,0,0,.55), 0 0 0.3mm rgba(0,0,0,.4)', marginTop: '2mm', flex: 'none' })));
   },
 
   renderCover(ctx) {

@@ -70,7 +70,7 @@ export default {
     const shapes = [
       deco(s, 'decoCircle', () => h('div', { style: { position: 'absolute', left: '62mm', top: '-10mm', width: '52mm', height: '52mm', borderRadius: '50%', background: s.red } })),
       deco(s, 'decoTriangle', () => h('div', { style: { position: 'absolute', left: '86mm', top: '12mm', width: '28mm', height: '28mm', background: s.blue, clipPath: 'polygon(50% 0, 100% 100%, 0 100%)' } })),
-      deco(s, 'decoQuarter', () => h('div', { style: { position: 'absolute', left: '60mm', top: '17mm', width: '22mm', height: '22mm', background: s.yellow, borderRadius: '0 0 0 24mm' } })),
+      deco(s, 'decoQuarter', () => h('div', { style: { position: 'absolute', left: '64mm', top: '17mm', width: '22mm', height: '22mm', background: s.yellow, borderRadius: '0 0 0 24mm' } })),
       deco(s, 'decoBarH', () => h('div', { style: { position: 'absolute', left: '6mm', top: '41mm', width: '78mm', height: '2.2mm', background: s.inkColor } })),
       deco(s, 'decoBarV', () => h('div', { style: { position: 'absolute', left: '104mm', top: '4mm', width: '1.5mm', height: '36mm', background: s.inkColor } })),
     ].filter(Boolean);
