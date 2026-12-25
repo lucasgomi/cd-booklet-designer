@@ -29,7 +29,7 @@ export function newDisc(from, number, discs) {
 }
 
 /** Lo que es de la hoja del diseño y no de cada disco. */
-const LOOK = ['templateId', 'styles', 'booklet', 'box', 'autoFit', 'autoGrow', 'colorByGroup', 'customFonts', 'userFonts', 'guides'];
+const LOOK = ['templateId', 'styles', 'booklet', 'box', 'autoFit', 'autoGrow', 'colorByGroup', 'guides'];
 
 /**
  * Pone en `to` el diseño de `from`. Nunca toca canciones, datos del disco ni el texto del
@@ -38,6 +38,11 @@ const LOOK = ['templateId', 'styles', 'booklet', 'box', 'autoFit', 'autoGrow', '
 export function shareDesign(from, to, { photos = true, layers = true } = {}) {
   const s = copy(to);
   for (const k of LOOK) if (from[k] !== undefined) s[k] = copy(from[k]);
+  // Las tipografías se suman: `to` puede usar las suyas en sus elementos.
+  s.customFonts = [...new Set([...(to.customFonts || []), ...(from.customFonts || [])])];
+  const face = (f) => `${f.family}|${f.weight}|${f.style}`;
+  const news = copy(from.userFonts || []);
+  s.userFonts = [...(s.userFonts || []).filter((f) => !news.some((n) => face(n) === face(f))), ...news];
   s.tray = { ...copy(from.tray), spineText: to.tray?.spineText || '' };
   s.label = copy(from.label);
   if (photos) s.images = copy(from.images);

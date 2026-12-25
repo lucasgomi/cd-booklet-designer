@@ -1,8 +1,8 @@
 // Base de datos del navegador (IndexedDB) compartida: copias automáticas,
 // biblioteca de proyectos y versiones. Funciona igual en escritorio y web.
 const DB = 'cdbook';
-const VERSION = 2;
-export const STORES = ['autosave', 'projects', 'versions'];
+const VERSION = 3;
+export const STORES = ['autosave', 'projects', 'versions', 'designs'];
 
 let opening = null;
 export function openDb() {

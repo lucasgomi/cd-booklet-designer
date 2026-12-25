@@ -359,6 +359,10 @@ importantes:
   `objectFit: 'cover'` o fondo CSS `cover`), así que una plantilla nueva con foto
   sólo tiene que pintarla de una de esas dos formas y recortar el hueco
   (`overflow: hidden`). El editor es `src/renderer/panels/cropper.js`.
+- **Plantillas propias y paquetes** (`src/shared/template-pack.js`, puro;
+  `src/renderer/user-templates.js`): un diseño es un proyecto sin canciones ni datos
+  (`makeDesign`), y se pone con `applyDesign`. Lo que viene de fuera pasa siempre por
+  `readPack`, que usa la limpieza de `readProjectFile`: sólo datos, nunca código.
 - **Retoque de fotos**: `src/shared/photo-look.js` (puro: ajustes por id de asset en
   `state.images.looks` y los píxeles, `applyLook`) y `src/renderer/photo-looks.js` (los
   calcula en `look-worker.js` y abre «Retocar»). `store.assets` lleva lo que se ve;

@@ -172,6 +172,7 @@ async function saveProject({ id, data, suggestedName, saveAs }) {
 }
 
 // --------------------------------------------------------- plantillas
+// Las de versiones anteriores: sólo se leen y se borran (las nuevas, en user-templates.js).
 
 const TPL_KEY = 'cdb.userTemplates';
 const readTemplates = () => { try { return JSON.parse(localStorage.getItem(TPL_KEY) || '[]'); } catch { return []; } };
@@ -486,20 +487,7 @@ const api = {
   showInFolder: async () => {},
   openPath: async () => {},
   listTemplates: async () => readTemplates().sort((a, b) => a.name.localeCompare(b.name)),
-  saveTemplate: async (tpl) => {
-    const file = `${safeName(tpl.name) || 'plantilla'}.json`;
-    writeTemplates([...readTemplates().filter((t) => t.file !== file), { ...tpl, file }]);
-    return file;
-  },
   deleteTemplate: async (file) => writeTemplates(readTemplates().filter((t) => t.file !== file)),
-  exportTemplate: async (tpl) => {
-    download(new Blob([JSON.stringify(tpl, null, 2)], { type: 'application/json' }), `${safeName(tpl.name) || 'plantilla'}.cdtemplate`);
-    return tpl.name;
-  },
-  importTemplate: async () => {
-    const f = await pickFile('.cdtemplate,.json');
-    return f ? JSON.parse(await f.text()) : null;
-  },
   printPayload: async () => null,
   printReady: async () => {},
   smokeCapture: async () => {},

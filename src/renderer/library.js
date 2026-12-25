@@ -7,7 +7,7 @@ import { tx } from './idb.js';
 import { FILE_FORMAT, FILE_VERSION } from '../shared/model.js';
 import { renderSheet, mountSheet } from '../shared/render.js';
 import { bakeAssets } from './photo-looks.js';
-import { loadHtmlToImage } from './font-embed.js';
+import { loadHtmlToImage, fontCss } from './font-embed.js';
 
 const MAX_PROJECTS = 40; // con archivo propio; los que sólo están aquí se guardan bastantes más
 const MAX_LOOSE = 200;
@@ -67,11 +67,11 @@ export async function duplicateProject(id) {
 }
 
 /** Miniatura JPEG pequeña de la hoja que se ve en la vista previa. */
-async function thumbnail(sheet = document.querySelector('#sheet-host .cdb-sheet')) {
+async function thumbnail(sheet = document.querySelector('#sheet-host .cdb-sheet'), fonts = null) {
   if (!sheet || document.hidden) return null;
   try {
     await loadHtmlToImage();
-    // Sin incrustar tipografías: para una miniatura basta y es mucho más rápido.
+    // Sin incrustar tipografías (salvo las de «Mis plantillas»): basta y es mucho más rápido.
     const clone = sheet.cloneNode(true);
     clone.querySelectorAll('.cdb-safe, .cdb-fold, .cdb-handle, .cdb-guide').forEach((e) => e.remove());
     clone.querySelectorAll('.selected').forEach((e) => e.classList.remove('selected'));
@@ -84,7 +84,7 @@ async function thumbnail(sheet = document.querySelector('#sheet-host .cdb-sheet'
     const h = clone.offsetHeight;
     try {
       if (!w || !h) return null;
-      return await window.htmlToImage.toJpeg(clone, { width: w, height: h, pixelRatio: 240 / Math.max(w, h), quality: 0.72, skipFonts: true, backgroundColor: '#ffffff', cacheBust: false });
+      return await window.htmlToImage.toJpeg(clone, { width: w, height: h, pixelRatio: 240 / Math.max(w, h), quality: 0.72, ...(fonts ? { fontEmbedCSS: await fontCss(clone, fonts) } : { skipFonts: true }), backgroundColor: '#ffffff', cacheBust: false });
     } finally { host.remove(); }
   } catch { return null; }
 }
@@ -96,14 +96,14 @@ const discInfo = (state) => ({ set: state.collection?.id || null, setName: state
 export const projectName = (state) => [state.disc.artist, state.disc.title, state.disc.discNumber && `n${state.disc.discNumber}`].filter(Boolean).join(' - ') || 'librito';
 
 /** Miniatura de un proyecto que no está abierto. */
-async function thumbOf(state, assets) {
+export async function thumbOf(state, assets, { fonts = false } = {}) {
   const host = document.createElement('div');
   host.style.cssText = 'position:fixed;left:-30000px;top:0';
   document.body.appendChild(host);
   try {
     const el = renderSheet(state, await bakeAssets(state, assets), { editor: false });
     mountSheet(host, el);
-    return await thumbnail(el);
+    return await thumbnail(el, fonts ? state.customFonts : null);
   } catch { return null; } finally { host.remove(); }
 }
 

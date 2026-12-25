@@ -594,10 +594,14 @@ export async function runSmoke({ commands, showTab, exportPdf, exportLabelsPdf, 
   });
   report.burn.booklet = store.state.tracks.map((t) => t.title);
   // Plantillas propias: guardar, listar y borrar.
+  const ut = await import('./user-templates.js');
+  const packs = await import('../shared/template-pack.js');
   const name = `Prueba ${Date.now()}`;
-  const file = await window.api.saveTemplate({ name, templateId: store.state.templateId, style: currentStyle(store.state), customFonts: [] });
-  const listed = (await window.api.listTemplates()).some((t) => t.name === name);
-  await window.api.deleteTemplate(file);
+  const text = packs.writePack({ name, designs: [packs.makeDesign(store.state, usedAssets(), { name })] });
+  await ut.installPack(new File([text], 'prueba.cdtemplate'));
+  document.querySelector('dialog.small-dialog .primary').click();
+  await wait(500);
+  const listed = ut.userTemplates().some((t) => t.name === name);
   report.steps.push({ name: 'plantillas-propias', ok: listed });
   report.undoWorks = undo();
   report.state = { tracks: store.state.tracks.length, template: store.state.templateId };

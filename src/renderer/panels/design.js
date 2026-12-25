@@ -1,20 +1,12 @@
 // Ajustes de la plantilla: se generan solos a partir de sus `controls`. El
 // inspector los enseña todos por secciones; las herramientas «Colores»,
-// «Tipografías», «Texto» y «Elementos», sólo los suyos. También gestiona las
-// plantillas propias.
+// «Tipografías», «Texto» y «Elementos», sólo los suyos.
 import { store, commit } from '../store.js';
-import { h, section, propSection, row, nameControls, textInput, textArea, toggle, select, colorInput, numberInput, opacityInput, button, toast, prompt } from '../ui.js';
+import { h, section, propSection, row, nameControls, textInput, textArea, toggle, select, colorInput, numberInput, opacityInput, button, toast } from '../ui.js';
 import { getTemplate } from '../../shared/templates/index.js';
 import { currentStyle } from '../../shared/model.js';
-import { cleanStyle } from '../../shared/project-file.js';
 import { loadCustomFonts, BUNDLED_FONTS, fontWeights, withCustomFont } from '../../shared/fonts.js';
 import { fontButton } from '../fontpicker.js';
-
-let userTemplates = [];
-
-export async function refreshUserTemplates() {
-  userTemplates = await window.api.listTemplates();
-}
 
 function setStyle(key, value, opts = {}) {
   commit((s) => {
@@ -59,56 +51,6 @@ function control(item, style) {
     case 'font': return fontControl(item, style);
     default: return null;
   }
-}
-
-export function userTemplatesSection() {
-  const tpl = getTemplate(store.state.templateId);
-  const mine = userTemplates;
-  const list = mine.length
-    ? h('div', { class: 'user-templates' }, ...mine.map((t) => h('div', { class: 'user-template' },
-      h('div', { class: 'ut-name' }, h('b', { text: t.name }), h('small', { class: 'muted', text: getTemplate(t.templateId)?.name || t.templateId })),
-      button('Aplicar', () => applyUserTemplate(t)),
-      button('Exportar', () => window.api.exportTemplate(t), { title: 'Guardar como archivo para compartir', class: 'ghost' }),
-      button('✕', async () => {
-        if (!confirm(`¿Borrar la plantilla «${t.name}»?`)) return;
-        await window.api.deleteTemplate(t.file);
-        await refreshUserTemplates();
-        commit(() => {}, { rebuild: 'design' });
-      }, { class: 'icon danger', title: 'Borrar' }))))
-    : h('p', { class: 'muted', text: 'Guarda aquí tus ajustes visuales para reutilizarlos en otros discos.' });
-  return section('Mis plantillas',
-    list,
-    h('div', { class: 'toolbar' },
-      button('Guardar ajustes actuales…', async () => {
-        const name = await prompt('Guardar como plantilla', `Se guardarán los colores, tipografías, textos y espaciado de «${tpl.name}» (no las canciones ni las imágenes).`, '');
-        if (!name) return;
-        await window.api.saveTemplate({
-          name, templateId: store.state.templateId, style: currentStyle(store.state),
-          customFonts: store.state.customFonts, created: new Date().toISOString(),
-        });
-        await refreshUserTemplates();
-        commit(() => {}, { rebuild: 'design' });
-        toast(`Plantilla «${name}» guardada.`, 'ok');
-      }, { class: 'primary' }),
-      button('Importar…', async () => {
-        const t = await window.api.importTemplate().catch(() => null);
-        if (!t?.templateId || !t.style) { if (t !== null) toast('Archivo de plantilla no válido.', 'bad'); return; }
-        await window.api.saveTemplate(t);
-        await refreshUserTemplates();
-        commit(() => {}, { rebuild: 'design' });
-        toast(`Plantilla «${t.name}» importada.`, 'ok');
-      })));
-}
-
-export async function applyUserTemplate(t) {
-  if (!getTemplate(t.templateId)) { toast('Esa plantilla usa un diseño que no existe en esta versión.', 'bad'); return; }
-  if (t.customFonts?.length) await loadCustomFonts(t.customFonts);
-  commit((s) => {
-    s.templateId = t.templateId;
-    s.styles[t.templateId] = { ...getTemplate(t.templateId).defaults, ...cleanStyle(t.templateId, t.style) };
-    s.customFonts = [...new Set([...(s.customFonts || []), ...(t.customFonts || [])])];
-  }, { rebuild: true });
-  toast(`Aplicada «${t.name}».`, 'ok');
 }
 
 /** Tipografías que se han añadido al proyecto y campo para añadir otra por su nombre. */

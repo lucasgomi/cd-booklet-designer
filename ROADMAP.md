@@ -109,6 +109,8 @@ Qué había antes de empezar Disc Studio:
 
 | Tarea | Estado | Notas |
 |---|---|---|
+| Retoque de fotos sin tocar la original | ✅ | `src/shared/photo-look.js`, `test/photo-look.test.js`: exposición, brillo, contraste, saturación, temperatura, desenfoque, opacidad y filtros. |
+| Plantillas propias y paquetes | ✅ | `.cdtemplate` con varios diseños, imágenes, tipografías, miniatura, autor y licencia (`src/shared/template-pack.js`, `test/template-pack.test.js`). |
 | Vista previa 3D | ✅ | «Ver en 3D» (`src/renderer/preview3d.js`): caja negra con la lista por dentro, transparente con su trasera, o fina; cerrada, abierta, disco, librito y todo junto. Imagen de 3000 px con fondo transparente, blanco u oscuro. Three.js se carga sólo al abrirla. |
 | Libretos multipágina con imposición | ✅ | 4, 8, 12 o 16 páginas (`src/shared/pages.js`, tests en `test/pages.test.js`): la lista en la página que se elija, páginas libres con capas y PDF ya montado a caballete para imprimir a doble cara. |
 | Formatos: jewel, slim, digipak, OBI, DVD… | 🟡 | Hay librito slim/jewel (120 × 120) y trasera de jewel. |

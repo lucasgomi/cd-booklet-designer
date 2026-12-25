@@ -580,7 +580,8 @@ handle('app:smoke-fixtures', () => {
 handle('shell:show', (_e, file) => { if (grants.has(file)) shell.showItemInFolder(path.resolve(file)); });
 handle('shell:open', (_e, file) => (grants.has(file) && /\.pdf$/i.test(file) ? shell.openPath(path.resolve(file)) : 'Archivo no permitido.'));
 
-// Plantillas propias: un JSON por plantilla en la carpeta de datos del usuario.
+// Plantillas propias de versiones anteriores, un JSON por plantilla: se leen y se borran.
+// Las nuevas las guarda la propia interfaz (src/renderer/user-templates.js).
 const MAX_TEMPLATE = 60 * 1024 * 1024;
 const readTemplate = async (file) => {
   const tpl = JSON.parse((await readLimited(file, MAX_TEMPLATE)).toString('utf8'));
@@ -594,34 +595,9 @@ handle('templates:list', async () => {
   return list.filter((t) => t?.name).sort((a, b) => String(a.name).localeCompare(String(b.name)));
 });
 
-handle('templates:save', async (_e, tpl) => {
-  const file = `${safeName(tpl.name) || 'plantilla'}.json`;
-  await fsp.mkdir(templatesDir(), { recursive: true });
-  await writeAtomic(path.join(templatesDir(), file), JSON.stringify(tpl, null, 2));
-  return file;
-});
-
 handle('templates:delete', async (_e, file) => {
   const name = path.basename(String(file));
   if (name.endsWith('.json')) await fsp.rm(path.join(templatesDir(), name), { force: true });
-});
-
-handle('templates:export', async (_e, tpl) => {
-  const file = await askSavePath('Exportar plantilla', `${safeName(tpl.name) || 'plantilla'}.cdtemplate`,
-    [{ name: 'Plantilla de librito', extensions: ['cdtemplate'] }]);
-  if (!file) return null;
-  await writeAtomic(file, JSON.stringify(tpl, null, 2));
-  return file;
-});
-
-handle('templates:import', async () => {
-  const res = await dialog.showOpenDialog(mainWindow, {
-    title: 'Importar plantilla',
-    filters: [{ name: 'Plantilla de librito', extensions: ['cdtemplate', 'json'] }],
-    properties: ['openFile'],
-  });
-  if (res.canceled || !res.filePaths[0]) return null;
-  return readTemplate(res.filePaths[0]);
 });
 
 // ---------------------------------------------------------------- arranque

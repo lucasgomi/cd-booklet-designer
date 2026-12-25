@@ -9,7 +9,7 @@ import { readProjectFile } from '../shared/project-file.js';
 import { loadCustomFonts } from '../shared/fonts.js';
 import { applyUserFonts } from '../shared/user-fonts.js';
 import { updateTracksSummary, setupPasteDialog, importCueResult, importAudioFiles } from './panels/tracks.js';
-import { refreshUserTemplates } from './panels/design.js';
+import { refreshUserTemplates, installPack } from './user-templates.js';
 import { setSelectedSticker, addStickerFiles } from './panels/images.js';
 import { refreshLabelPreview, onLabelSelection, selectText } from './panels/label.js';
 import { exportLabelsPdf, exportLabelPng, webPrintHint, printScale, otherDesigns } from './printing.js';
@@ -501,6 +501,8 @@ function setupDrop() {
       if (confirmDiscard()) await openFromData(await project.text(), window.api.pathForFile(project) || project.name);
       return;
     }
+    const pack = files.find((f) => ext(f) === 'cdtemplate');
+    if (pack) { showTab('templates'); await installPack(pack); return; }
     const cue = files.find((f) => ext(f) === 'cue');
     if (cue) {
       const res = await window.api.readCue(window.api.pathForFile(cue));

@@ -324,9 +324,6 @@ dialog.settings-dlg { width: min(560px, 94vw); max-height: 90vh; overflow: auto;
 .template-card.active { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); background: var(--ink-soft); }
 .template-category { color: var(--text-2); font: 600 var(--fs-sm)/1.3 var(--font-display); margin: var(--s4) 0 var(--s2); }
 .template-category:first-of-type { margin-top: 0; }
-.user-templates { display: flex; flex-direction: column; gap: 6px; margin-bottom: var(--s2); }
-.user-template { display: flex; align-items: center; gap: 6px; background: var(--raised); border: 1px solid var(--line); padding: 6px 8px; border-radius: var(--r-sm); }
-.ut-name { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .preset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 6px; }
 .preset { justify-content: flex-start; gap: 8px; text-align: left; padding: 6px 8px; white-space: normal; min-height: 40px; }
 .preset-swatches { display: flex; flex: none; border-radius: var(--r-xs); overflow: hidden; box-shadow: 0 0 0 1px var(--line-2); }
@@ -1091,3 +1088,15 @@ dialog.look-dialog { width: min(980px, 94vw); }
   .look-preset { flex: 0 0 72px; }
   .look-row { min-height: 44px; }
 }
+
+/* Mis plantillas y paquetes */
+.mine-use { flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; min-height: 0; padding: 0; border: 0; background: none; text-align: left; }
+.mine-use b, .mine-use small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mine-use small { color: var(--text-2); }
+.mine-pic { display: grid; place-items: center; width: 100%; aspect-ratio: 1; margin-bottom: 4px; overflow: hidden; background: var(--sunken); box-shadow: 0 0 0 1px var(--line); }
+.mine-pic img, .pack-pics img { width: 100%; height: 100%; object-fit: cover; }
+.mine .mine-x { position: absolute; right: 4px; top: 4px; width: 30px; min-height: 30px; padding: 0; justify-content: center; background: rgba(0, 0, 0, .6); color: #fff; border: 0; }
+@media (max-width: 820px) { .mine .mine-x { width: 40px; min-height: 40px; } }
+.pack-list { max-height: 26vh; overflow-y: auto; margin-bottom: var(--s3); }
+.pack-pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: var(--s2); max-height: 40vh; margin: var(--s3) 0; padding: 0; overflow-y: auto; list-style: none; font-size: var(--fs-sm); }
+.pack-pics img { aspect-ratio: 1; height: auto; }

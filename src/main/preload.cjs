@@ -57,10 +57,7 @@ contextBridge.exposeInMainWorld('api', {
   showInFolder: invoke('shell:show'),
   openPath: invoke('shell:open'),
   listTemplates: invoke('templates:list'),
-  saveTemplate: invoke('templates:save'),
   deleteTemplate: invoke('templates:delete'),
-  exportTemplate: invoke('templates:export'),
-  importTemplate: invoke('templates:import'),
   smokeCapture: invoke('smoke:capture'),
   smokeDone: invoke('smoke:done'),
 });

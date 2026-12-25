@@ -360,9 +360,10 @@ Los textos admiten campos: `{artista}`, `{titulo}`, `{disco}`, `{fecha}`,
 de sus campos está vacío u oculto. Por ejemplo, con
 `Éxitos[ · Nº {disco}]`, si el número de disco está oculto solo se ve `Éxitos`.
 
-*Mis plantillas* guarda tus ajustes visuales para reutilizarlos en otros
-discos. También se pueden exportar e importar como archivo
-`.cdtemplate`.
+*Mis plantillas* guarda el diseño entero de un disco (con o sin sus fotos) para
+usarlo en otros. *Compartir* mete una o varias en un archivo `.cdtemplate`, con sus
+imágenes, sus tipografías, miniatura, autor y licencia; para añadirlas en otro
+equipo, *Añadir de un archivo* o suéltalo en la ventana.
 
 **Portada del librito**
 - En *Proyecto* se elige la portada: *Automática* (tu imagen si la subes; si

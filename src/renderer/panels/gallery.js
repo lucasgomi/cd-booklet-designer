@@ -11,7 +11,8 @@ import { currentStyle } from '../../shared/model.js';
 import { isMobile, closePanel } from '../workspace.js';
 import { surface, showPanel, onSurfaceChange } from '../surfaces.js';
 import { openDesignViewer } from '../design-viewer.js';
-import { switchTemplate, userTemplatesSection } from './design.js';
+import { switchTemplate } from './design.js';
+import { userTemplates, userTemplatesSection, userTemplatesTools } from '../user-templates.js';
 
 let observer = null;
 const thumbBox = (templateId, style, face) => rawThumbBox(templateId, style, observer, face);
@@ -157,8 +158,8 @@ export function renderGalleryPanel(root) {
   };
   const favList = TEMPLATES.filter((t) => favs.has(t.id));
   const recentList = recentTemplates().map(getTemplate);
-  if ((filterCat === 'Favoritas' && !favList.length) || (filterCat === 'Recientes' && !recentList.length)) filterCat = '';
-  chips.append(chip('', 'Todas'), ...(favList.length ? [chip('Favoritas', 'Favoritas', 'heart')] : []), ...(recentList.length ? [chip('Recientes', 'Recientes', 'history')] : []), ...cats.map((c) => chip(c.name)));
+  if ((filterCat === 'Favoritas' && !favList.length) || (filterCat === 'Recientes' && !recentList.length) || (filterCat === 'Mías' && !userTemplates().length)) filterCat = '';
+  chips.append(chip('', 'Todas'), ...(favList.length ? [chip('Favoritas', 'Favoritas', 'heart')] : []), ...(recentList.length ? [chip('Recientes', 'Recientes', 'history')] : []), ...(userTemplates().length ? [chip('Mías', 'Mías', 'save')] : []), ...cats.map((c) => chip(c.name)));
   paintChips();
   chips.classList.toggle('open', filtersOpen);
   const filter = h('button', { type: 'button', class: 'icon', title: 'Ver todas las categorías', 'aria-label': 'Ver todas las categorías', 'aria-expanded': String(filtersOpen) }, icon('filter', { size: 18 }));
@@ -217,9 +218,10 @@ export function renderGalleryPanel(root) {
     sec.dataset.cat = cat.name;
     root.appendChild(sec);
   }
+  if (userTemplates().length) root.appendChild(userTemplatesSection());
   root.appendChild(h('p', { class: 'empty gallery-empty', hidden: true, text: 'Ninguna plantilla encaja con la búsqueda.' }));
   const more = button('', () => openExplorer('all', query.trim()), { icon: 'palette', class: 'wide-btn gallery-more' });
   root.appendChild(more);
-  root.appendChild(userTemplatesSection());
+  root.append(userTemplatesTools());
   applyFilter(root);
 }
