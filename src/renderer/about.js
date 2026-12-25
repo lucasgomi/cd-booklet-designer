@@ -21,15 +21,14 @@ export async function openAbout() {
   const close = h('button', { type: 'button', class: 'primary', text: 'Cerrar' });
   dlg = h('dialog', { class: 'about', 'aria-label': 'Acerca de y licencias' },
     h('h2', { class: 'about-title' }, h('img', { src: new URL('./brand/logo.svg', import.meta.url).href, alt: '', width: 32, height: 32 }), `Disc Studio ${version}`),
-    h('p', { text: 'Para diseñar, imprimir y grabar tus CDs: libritos, pegatinas y discos de audio. Gratis, sin cuentas, sin publicidad y sin subir tus archivos a ningún sitio: todo se hace en tu equipo. Antes se llamaba CD Booklet Designer. Código: ' },
+    h('p', { text: 'Diseña, imprime y graba CD: libretos, pegatinas y discos de audio. Gratis, sin cuentas, sin publicidad y sin subir archivos a Internet: todo se procesa en tu equipo. Antes se llamaba CD Booklet Designer. Código: ' },
       h('a', { href: 'https://github.com/lucasgomi/cd-booklet-designer', target: '_blank', rel: 'noopener', text: 'github.com/lucasgomi/cd-booklet-designer' })),
     h('p', { text: 'Código propio con licencia MIT.' }),
     h('h3', { text: 'Tipografías' }),
-    h('p', { text: `Incluidas en la app: ${fonts.length} tipografías libres (${fonts.filter((n) => /OFL/.test(n.license)).length} con licencia SIL Open Font License y ${fonts.filter((n) => !/OFL/.test(n.license)).length} con Apache 2.0), que se redistribuyen con su licencia. `
-      + 'Las que se descargan al elegirlas (Google Fonts, Fontshare y Fontsource) también son libres: se pueden usar gratis para diseñar e imprimir tus portadas, aunque las vendas; lo único que no se permite es vender las tipografías. El explorador muestra el origen y la licencia de cada una.' }),
+    h('p', { text: `Incluidas en la aplicación: ${fonts.length} tipografías libres (${fonts.filter((n) => /OFL/.test(n.license)).length} con licencia SIL Open Font License y ${fonts.filter((n) => !/OFL/.test(n.license)).length} con Apache 2.0), que se redistribuyen con su licencia. Las que se descargan al elegirlas (Google Fonts, Fontshare y Fontsource) también permiten diseñar e imprimir portadas gratis, incluso para venderlas; lo que no permiten es vender las propias tipografías. El explorador muestra el origen y la licencia de cada una.` }),
     h('h3', { text: 'Bibliotecas' }),
     h('p', {}, ...libs.flatMap((n, i) => [i ? ', ' : '', h('a', { href: n.url, target: '_blank', rel: 'noopener', text: n.name }), ` (${n.license})`]),
-      ' y ', h('a', { href: 'https://www.electronjs.org', target: '_blank', rel: 'noopener', text: 'Electron' }), ' (MIT, en la app de escritorio).'),
+      ' y ', h('a', { href: 'https://www.electronjs.org', target: '_blank', rel: 'noopener', text: 'Electron' }), ' (MIT, en la aplicación de escritorio).'),
     h('p', {}, h('a', { href: 'https://github.com/lucasgomi/cd-booklet-designer/blob/main/THIRD-PARTY-NOTICES.md', target: '_blank', rel: 'noopener', text: 'Lista completa de avisos de terceros' })),
     showFull, full,
     h('div', { class: 'toolbar about-actions' }, close));

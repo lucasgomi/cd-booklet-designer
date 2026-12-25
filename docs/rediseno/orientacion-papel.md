@@ -6,7 +6,7 @@ dibujo ni animación debe enseñar algo que no esté aquí.
 
 ## Qué se sabe y qué no
 
-La app **no puede saber** cómo mueve el papel una impresora concreta: ni el
+La aplicación **no puede saber** cómo mueve el papel una impresora concreta: ni el
 navegador ni Windows lo dicen. Depende del recorrido interno (recto o en «U»),
 del modelo y, en las multifunción, de la bandeja elegida. Por eso se averigua
 con la prueba de las X y se guarda en un perfil, no se deduce del tipo de bandeja.
@@ -15,10 +15,10 @@ con la prueba de las X y se guarda en un perfil, no se deduce del tipo de bandej
 
 | Dato | Valores | De dónde sale | Qué cambia |
 | --- | --- | --- | --- |
-| `feed` alimentación | `rear`, `front`, `manual` | Lo dice el usuario | Sólo la explicación y el dibujo |
+| `feed` alimentación | `rear`, `front`, `manual` | Lo dice el usuario | Solo la explicación y el dibujo |
 | `face` cara que recibe tinta | `up` (la que miras al meterla), `down` | Prueba de las X | Pegatinas visibles o hacia el otro lado |
-| `arrow` borde donde sale «▲ ARRIBA» | `first` (el que entró primero), `last` | Prueba de las X | La app gira la página 180° si es `last` |
-| `sheet.rotated` cómo metes la hoja | normal (ARRIBA entra primero), girada (ARRIBA entra la última) | Lo elige el usuario, para esa hoja | La app gira la página 180° si está girada |
+| `arrow` borde donde sale «▲ ARRIBA» | `first` (el que entró primero), `last` | Prueba de las X | La aplicación gira la página 180° si es `last` |
+| `sheet.rotated` cómo metes la hoja | normal (ARRIBA entra primero), girada (ARRIBA entra la última) | Lo elige el usuario, para esa hoja | La aplicación gira la página 180° si está girada |
 
 «ARRIBA» es el borde de la hoja más cercano a la pegatina 1.
 
@@ -28,7 +28,7 @@ La lógica está en `src/shared/print-trial.js` y la recorre
 `test/print-trial.test.js` con las cuatro impresoras posibles. No se dibuja nada
 a mano ni se gasta ninguna pegatina: se usa la propia hoja.
 
-1. La app enseña cómo meter la hoja y manda una página **sin giro ni ajuste** con
+1. La aplicación enseña cómo meter la hoja y manda una página **sin giro ni ajuste** con
    una X de 8 mm en una esquina (`xSpots`). Ese sitio no toca ningún CD ni como
    está la hoja ni girada 180°.
 2. Se mira la hoja con las pegatinas de frente y se dice dónde ha caído:
@@ -44,12 +44,12 @@ La primera forma que se prueba: con el cajón de delante, pegatinas hacia abajo;
 por detrás o por la ranura, a la vista, que es lo más corriente. ARRIBA entra primero.
 
 Las hojas simétricas (2 CD en fila, 1 centrado) sin estrenar no tienen un borde de
-arriba reconocible (`looksSameTurned`). En ellas la primera X sólo dice la cara y
+arriba reconocible (`looksSameTurned`). En ellas la primera X solo dice la cara y
 **marca ARRIBA**; la segunda se imprime metiendo primero ese borde.
 
 Al acertar se guarda `face`, `arrow` y `sheet.rotated` de forma que la página salga
 **igual que en la prueba**, sin girar (`wayResult`). Si después se mete la hoja por
-el otro borde, la app gira la página.
+el otro borde, la aplicación gira la página.
 
 ## El papel, en cada navegador
 
@@ -86,7 +86,7 @@ Giro de la página = `rotated` **o exclusivo** `arrow === 'last'`.
 | down | last | normal | ocultas | ARRIBA | girada 180° |
 | down | last | girada | ocultas | el de abajo | sin girar |
 
-Son 8 con la bandeja de atrás o la ranura. Con el **cajón de delante** son sólo las
+Son 8 con la bandeja de atrás o la ranura. Con el **cajón de delante** son solo las
 4 de `down`: el papel da la vuelta por dentro y se imprime la cara de abajo, así que
 las pegatinas van siempre hacia abajo (`facesDown` en `printers.js`). `test/printers.test.js` las recorre todas.
 

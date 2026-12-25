@@ -34,7 +34,7 @@ export function zipParts(files, date = new Date()) {
     const name = enc.encode(f.name);
     const crc = f.data ? crc32(f.data) : f.crc;
     const length = f.data ? f.data.length : f.size;
-    if (offset + length > 0xfffffff0) throw new Error('el ZIP pasaría de 4 GB: guarda menos CDs de una vez');
+    if (offset + length > 0xfffffff0) throw new Error('El archivo ZIP superaría los 4 GB. Guarda menos CD de una vez.');
     const head = new Uint8Array(30 + name.length);
     const v = new DataView(head.buffer);
     v.setUint32(0, 0x04034b50, true); v.setUint16(4, 20, true); v.setUint16(6, 0x0800, true); v.setUint16(8, 0, true);

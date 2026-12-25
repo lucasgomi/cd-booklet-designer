@@ -1,6 +1,6 @@
 # Disc Studio: notas para trabajar en el proyecto
 
-App para diseñar, imprimir y grabar CDs (libritos, pegatinas y discos de
+Aplicación para diseñar, imprimir y grabar CD (libretos, pegatinas y discos de
 audio). Antes se llamaba CD Booklet Designer: el repositorio, la dirección
 web, el `appId` de Electron, la extensión `.cdbook` y las claves `cdb-` de
 `localStorage` conservan el nombre antiguo a propósito (compatibilidad). El
@@ -73,7 +73,10 @@ importantes:
    (`src/renderer/example.js`) y los textos de muestra usan nombres
    inventados («Artista de Ejemplo», «Grandes Éxitos»), nunca artistas
    reales.
-5. **Interfaz, comentarios y commits en español.**
+5. **Interfaz, comentarios y commits en español.** Antes de escribir o cambiar un texto visible,
+   lee `LANGUAGE-GUIDE.md`: tono, glosario en los tres idiomas y convenciones.
+   `test/translator.test.js` comprueba el vocabulario, las claves y los huecos. Un error se
+   enseña con `errorText(err)` (`src/shared/error-text.js`), nunca con `err.message`.
 6. **Inspirarse, no copiar.** Las plantillas pueden inspirarse en el estilo
    de portadas reales (como la serie «Rock transgresivo»), pero sin
    reproducir portadas, logos ni nombres de grupos.
@@ -126,12 +129,12 @@ importantes:
   reducido; sin tarjeta gráfica se quedan quietas (en las pruebas pasa siempre).
 - **Imprimir**: `src/print/pages.js` monta las páginas en mm y lo usan la vista
   previa (`print-parts.js`) y el PDF (`print.js`), así que son iguales. El
-  sangrado del librito y la trasera es el propio diseño reflejado (`addBleed`).
+  sangrado del libreto y la contraportada es el propio diseño reflejado (`addBleed`).
   `printing.js` guarda la hoja de pegatinas y los perfiles de impresora
   (`src/shared/printers.js`). Antes de tocar la orientación lee
   `docs/rediseno/orientacion-papel.md`: girar no es voltear.
   El reparto en folios (`layouts()` en `spaces/print.js`, parte `pair` en
-  `pages.js`): `pair` (carátula y trasera en un A4 de pie, lo normal), `fold` o
+  `pages.js`): `pair` (carátula y contraportada en un A4 de pie, lo normal), `fold` o
   `single`.
 - **Inspector antes de imprimir**: lo que se deduce de los datos, en
   `src/shared/preflight.js`; lo que hay que medir ya pintado (fotos, letra pequeña), en
@@ -156,7 +159,7 @@ importantes:
   reales sobre la foto, el mapa de la hoja o la animación y
   `pieceThumb`, las carátulas en pequeño. Boca abajo van al trasluz.
 - **Asistente de pegatinas** (`spaces/sticker-assistant.js`): modos guiado y libre
-  (`stickerMode` en `prefs.js`). `print-trial.js` es la prueba de las X (modo
+  (`stickerMode` en `prefs.js`). `print-trial.js` es la prueba de orientación (modo
   `labels-x`), siempre en esquinas sin CDs; `sheet-code.js`, el código de la hoja;
   `feed-photo.js` pinta las pegatinas sobre las fotos (`feedPicture`, una; `feedGuide`,
   el gesto entero) con las esquinas medidas en `src/shared/feed-scenes.js`. Las hojas
@@ -169,14 +172,14 @@ importantes:
 
 ## Piezas principales
 
-- **Plantillas del librito**: `src/shared/templates/*.js`, registradas en
+- **Plantillas del libreto**: `src/shared/templates/*.js`, registradas en
   `index.js` y en la lista `ids` de `src/renderer/smoke.js`.
   - Medidas en mm.
   - Títulos con `fitTitle` y listas con `fitList`/`rowSizing`, para el
     ajuste automático.
   - Adornos con `deco()` y declarados en `decorations`.
   - Portada: una plantilla puede tener `renderCover(ctx)` (la usa el modo
-    librito). Las que no la tienen usan `genericCover` de `kit.js`, que
+    libreto). Las que no la tienen usan `genericCover` de `kit.js`, que
     deduce los colores con `palette()`.
   - Las plantillas de «Carátula + lista» usan las piezas de
     `templates/kit.js`: `trackColumns`, `text`, `grain`, `standardControls`
@@ -197,13 +200,13 @@ importantes:
   reutiliza con el fondo `scene`.
 - **Editor libre (capas)**: modelo y dibujo en `src/shared/layers.js`
   (`state.layers`; centro x, y en mm respecto a su página `panel`: `list`,
-  `cover` o `pN` en el librito de varias páginas). Herramienta e inspector en
+  `cover` o `pN` en el libreto de varias páginas). Herramienta e inspector en
   `src/renderer/panels/layers.js`; arrastres, imanes y teclado en
   `preview.js`. Se pintan en `renderSheet` encima de la plantilla. Las cuentas con
   varias (grupos `l.group`, alinear por piezas, repartir huecos, imanes `snapBox`,
   escalar y girar juntas) están en `src/shared/layer-ops.js`. En el lienzo un clic elige
   el grupo entero y dos, una sola capa.
-- **Librito de varias páginas**: `src/shared/pages.js` (4/8/12/16 páginas,
+- **Libreto de varias páginas**: `src/shared/pages.js` (4/8/12/16 páginas,
   `booklet.pages` = 0 es la hoja de siempre). `renderSheet(…, { spread })`
   pinta cualquier pliego; la vista previa elige pliego en `#spread-nav` y
   el PDF lo monta a caballete con `imposition()` (`imposedPages` en
@@ -212,7 +215,7 @@ importantes:
   cargado sólo al abrirla; texturas con html-to-image en `makeTextures`).
   `jewelCase` es la caja (`black` por defecto, `clear` o `slim`; `localStorage`
   `cdb-3d-case`), `discMesh` el disco (la cara de datos lleva su propio
-  sombreador) y `leaf`/`bookletOpen`, el librito.
+  sombreador) y `leaf`/`bookletOpen`, el libreto.
 - **Colecciones** (`src/shared/collection.js`, puro; `src/renderer/collection.js`): cada
   disco es un proyecto aparte, unido por `state.collection` = `{ id, name, discs }`. La
   ficha de la biblioteca lleva `set`, `disc` y `unsaved` (el archivo va por detrás). Los
@@ -246,7 +249,7 @@ importantes:
   Favoritos en `localStorage` `cdb-style-favs`. El buscador
   (`searchText`, `searchHit`, `colorNames`) lo comparten galería y explorador. Tests en
   `test/style-library.test.js`.
-- **Trasera de caja normal**: `src/shared/tray.js` (151 × 118 mm, lomos de
+- **Contraportada de caja estándar**: `src/shared/tray.js` (151 × 118 mm, lomos de
   6,5 mm). Pinta la plantilla a ese tamaño; se exporta con el modo `tray`
   de `src/print/print.js`.
 - **Pegatina del CD**:
@@ -259,8 +262,8 @@ importantes:
     impresora, en el espacio Imprimir.
   - Marco (`label.frame`): borde macizo desde el filo, línea fina y aro del
     agujero; se pinta en `renderLabel` justo encima del fondo.
-  - «Mete la hoja así»: `src/renderer/feed-diagram.js` dibuja la hoja como hay
-    que meterla, según el perfil de la impresora.
+  - «Coloca la hoja en esta posición»: `src/renderer/feed-diagram.js` dibuja cómo se
+    coloca, según el perfil de la impresora.
 - **Listas de Spotify, Deezer, Tidal y YouTube**: `src/shared/playlist.js`
   (enlaces, lectura de cada servicio, lista pegada, parecido y exportar a
   M3U8/CSV/texto; tests en `test/playlist.test.js`). El diálogo es

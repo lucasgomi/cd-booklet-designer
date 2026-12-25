@@ -63,17 +63,17 @@ const FILTER = { key: 'photoFilter', label: 'Filtro', type: 'select', options: [
   { value: '', label: 'Ninguno' }, { value: 'grayscale(1)', label: 'Blanco y negro' }, { value: 'sepia(.55) saturate(1.2)', label: 'Sepia' },
   { value: 'saturate(1.6) contrast(1.1)', label: 'Saturado' }, { value: 'contrast(.9) brightness(1.08) saturate(.75)', label: 'Lavado' },
 ] };
-const COUNT = (max = 16, label = 'Número de fotos') => ({ key: 'photoCount', label, type: 'number', min: 1, max, step: 1, help: 'Si hay menos fotos que huecos, se repiten. Con una sola, se trocea.' });
+const COUNT = (max = 16, label = 'Número de fotos') => ({ key: 'photoCount', label, type: 'number', min: 1, max, step: 1, help: 'Si hay menos fotos que huecos, se repiten. Con una sola foto, se divide entre los huecos.' });
 
 // ------------------------------------------------------------ Collage dinámico
 const dinamico = template({
   id: 'c-dinamico', category: C, name: 'Collage dinámico',
-  description: 'Tú eliges cuántas fotos, cómo se reparten y dónde va la lista.',
+  description: 'Permite elegir cuántas fotos se muestran, su distribución y la posición de la lista.',
   colors: [['bg', 'Fondo y separación', '#111111'], ['card', 'Fondo de la lista', '#111111'], ['ink', 'Texto', '#FFFFFF'], ['accent', 'Números', '#FF4D6D']],
   fonts: [['Título', 'title', 'Unbounded', 800, 18], ['Lista', 'list', 'Inter', 600, 6.2]],
   options: [
     COUNT(24),
-    { key: 'layout', label: 'Reparto', type: 'select', options: [{ value: 'mosaic', label: 'Mosaico' }, { value: 'grid', label: 'Rejilla' }, { value: 'strips', label: 'Tiras verticales' }, { value: 'rows', label: 'Bandas' }] },
+    { key: 'layout', label: 'Distribución', type: 'select', options: [{ value: 'mosaic', label: 'Mosaico' }, { value: 'grid', label: 'Rejilla' }, { value: 'strips', label: 'Tiras verticales' }, { value: 'rows', label: 'Bandas' }] },
     { key: 'seed', label: 'Barajar el mosaico', type: 'number', min: 1, max: 99, step: 1, when: (s) => s.layout === 'mosaic' },
     { key: 'place', label: 'La lista', type: 'select', options: [{ value: 'below', label: 'Debajo del collage' }, { value: 'side', label: 'Al lado' }, { value: 'over', label: 'Encima, en una tarjeta' }] },
     { key: 'share', label: 'Espacio del collage', type: 'number', min: 25, max: 75, step: 1, unit: '%', when: (s) => s.place !== 'over' },
@@ -120,7 +120,7 @@ const dinamico = template({
 // ------------------------------------------------------------ Polaroids
 const polaroids = template({
   id: 'c-polaroids', category: C, name: 'Polaroids esparcidas',
-  description: 'Fotos instantáneas tiradas sobre la mesa y la lista en una nota.',
+  description: 'Fotos instantáneas esparcidas sobre una mesa y la lista en una nota.',
   colors: [['bg', 'Mesa', '#C9B79C'], ['card', 'Nota', '#FFF8E1'], ['ink', 'Texto', '#2B2118'], ['accent', 'Números', '#C0392B']],
   fonts: [['Título', 'title', 'Permanent Marker', 400, 15], ['Lista', 'list', 'Caveat', 600, 8.8]],
   options: [COUNT(8), { key: 'seed', label: 'Barajar', type: 'number', min: 1, max: 99, step: 1 }, FILTER],
@@ -155,7 +155,7 @@ const polaroids = template({
 const RANSOM = [['Anton', 400, '#111111', '#FFFFFF'], ['Playfair Display', 900, '#FFFFFF', '#111111'], ['Bungee', 400, '#E63946', '#F1FAEE'], ['Courier Prime', 700, '#111111', '#FFE066'], ['Abril Fatface', 400, '#1D3557', '#A8DADC'], ['Archivo Black', 400, '#FFFFFF', '#E63946'], ['Special Elite', 400, '#111111', '#F4F1DE']];
 const recortes = template({
   id: 'c-recortes', category: C, name: 'Recortes',
-  description: 'Fanzine de tijera: fotos rasgadas, celo y título de letras recortadas.',
+  description: 'Fanzine recortado a mano: fotos rasgadas, celo y título de letras recortadas.',
   colors: [['bg', 'Fondo', '#EDE6D6'], ['ink', 'Texto', '#111111'], ['accent', 'Números', '#E63946']],
   fonts: [['Lista', 'list', 'Special Elite', 400, 6.6]],
   options: [COUNT(6), { key: 'seed', label: 'Barajar', type: 'number', min: 1, max: 99, step: 1 }, FILTER, { key: 'ransom', label: 'Título de letras recortadas', type: 'toggle' }],
@@ -207,7 +207,7 @@ const recortes = template({
 // ------------------------------------------------------------ Hoja de contactos
 const contactos = template({
   id: 'c-contactos', category: C, name: 'Hoja de contactos',
-  description: 'Los negativos en tiras, con números y la elegida marcada en rojo.',
+  description: 'Negativos en tiras numeradas, con la foto elegida marcada en rojo.',
   colors: [['bg', 'Papel', '#F3F1EC'], ['film', 'Película', '#1A1714'], ['marker', 'Rotulador', '#E0301E'], ['ink', 'Texto', '#1A1714'], ['accent', 'Números', '#E0301E']],
   fonts: [['Título', 'title', 'Permanent Marker', 400, 15], ['Lista', 'list', 'IBM Plex Mono', 500, 5.8]],
   options: [COUNT(18), { key: 'perRow', label: 'Fotos por tira', type: 'number', min: 2, max: 6, step: 1 }, { key: 'pick', label: 'Foto marcada', type: 'number', min: 0, max: 18, step: 1, help: '0 = ninguna' }, FILTER],
@@ -245,7 +245,7 @@ const contactos = template({
 // ------------------------------------------------------------ Bento
 const bento = template({
   id: 'c-bento', category: C, name: 'Bento',
-  description: 'Cajitas redondeadas: fotos, título y lista, como un panel de app.',
+  description: 'Recuadros redondeados con fotos, título y lista, como el panel de una aplicación.',
   colors: [['bg', 'Fondo', '#EDEBE6'], ['tile', 'Cajas', '#FFFFFF'], ['hero', 'Caja del título', '#1F1F1F'], ['heroInk', 'Texto del título', '#FFFFFF'], ['ink', 'Texto', '#1F1F1F'], ['accent', 'Números', '#FF6B35']],
   fonts: [['Título', 'title', 'Bricolage Grotesque', 800, 20], ['Lista', 'list', 'Inter', 500, 6]],
   options: [{ key: 'radius', label: 'Esquinas', type: 'number', min: 0, max: 8, step: 0.5, unit: 'mm' }, FILTER],
@@ -271,7 +271,7 @@ const bento = template({
 // ------------------------------------------------------------ Franjas diagonales
 const franjas = template({
   id: 'c-franjas', category: C, name: 'Franjas diagonales',
-  description: 'Las fotos en franjas inclinadas cruzando la parte de arriba.',
+  description: 'Las fotos en franjas inclinadas que cruzan la parte superior.',
   colors: [['bg', 'Fondo', '#0F0F12'], ['line', 'Separación', '#0F0F12'], ['ink', 'Texto', '#F5F5F5'], ['accent', 'Números', '#00E5A0']],
   fonts: [['Título', 'title', 'Big Shoulders Display', 800, 34], ['Lista', 'list', 'Space Grotesk', 500, 6.2]],
   options: [COUNT(8, 'Número de franjas'), { key: 'angle', label: 'Inclinación', type: 'number', min: -30, max: 30, step: 1, unit: '°' }, { key: 'bandH', label: 'Alto de las franjas', type: 'number', min: 30, max: 75, step: 1, unit: 'mm' }, FILTER],

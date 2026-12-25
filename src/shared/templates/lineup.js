@@ -51,7 +51,7 @@ export default {
       { key: 'bgColor1', label: 'Degradado: color 1', type: 'color' },
       { key: 'bgColor2', label: 'Degradado: color 2', type: 'color' },
       { key: 'gradientAngle', label: 'Ángulo del degradado', type: 'number', min: 0, max: 360, step: 5, unit: '°' },
-      { key: 'useBgImage', label: 'Usar la imagen de fondo (pestaña «Imágenes»)', type: 'toggle' },
+      { key: 'useBgImage', label: 'Usar la imagen de fondo (en «Imágenes»)', type: 'toggle' },
       { key: 'bgOverlay', label: 'Degradado sobre la imagen', type: 'opacity', when: (s) => s.useBgImage },
       { key: 'titleColor', label: 'Título', type: 'color' },
       { key: 'infoColor', label: 'Línea de datos y pie', type: 'color' },

@@ -86,6 +86,20 @@ function inPage() {
       const r = b.getBoundingClientRect();
       if (r.width && (r.bottom > H + 1 || r.top < 0)) out.add(`BOTÓN del pie fuera de la vista: ${name(b)}`);
     }
+    // Español a la vista con la aplicación en otro idioma. Lo del usuario lleva data-raw o va entre comillas.
+    const spanish = window.spanishWords;
+    if (spanish) {
+      const look = (text, e, where) => {
+        const own = text.replace(/«[^»]*»|“[^”]*”|\{\w+\}|Archivo Black|Heavy metal/g, '').trim();
+        const word = (own.toLowerCase().match(/\p{L}{3,}/gu) || []).find((w) => spanish.has(w));
+        if (word && !e.closest(`${DESIGN}, [data-raw], [translate=no], [lang], textarea, pre, code`.replace('[lang]', '[lang]:not(html)'))) out.add(`SIN TRADUCIR${where} (${word}): «${own.slice(0, 90)}» en ${name(e).slice(0, 40)}`);
+      };
+      const walk = document.createTreeWalker(dialog || document.body, NodeFilter.SHOW_TEXT);
+      while (walk.nextNode()) { const e = walk.currentNode.parentElement; if (walk.currentNode.data.trim() && !e.matches('script, style') && e.checkVisibility()) look(walk.currentNode.data, e, ''); }
+      for (const e of (dialog || document.body).querySelectorAll('[aria-label], [title], [placeholder], img[alt]')) {
+        if (e.checkVisibility()) for (const a of ['aria-label', 'title', 'placeholder', 'alt']) if (e.hasAttribute(a)) look(e.getAttribute(a), e, ` (${a})`);
+      }
+    }
     return [...out];
   };
   window.close_ = () => document.querySelectorAll('dialog[open]').forEach((d) => d.close());
@@ -98,6 +112,13 @@ async function prepare({ lang }) {
   window.close_();
   window.m = Object.fromEntries(await Promise.all(['store', 'workspace', 'surfaces', 'example', 'theme', 'i18n', 'help', 'settings', 'about', 'wizard', 'style-explorer', 'warnings', 'playlist-dialog', 'musicbrainz-dialog', 'preview3d', 'user-templates', 'spaces/print', 'panels/burn', 'fontpicker', 'printing', 'sound-dialog', 'panels/cropper', 'photo-looks'].map(async (f) => [f.split('/').pop(), await load(`${f}.js`)])));
   await window.m.i18n.setLang(lang);
+  if (lang !== 'es') {
+    // Palabras que están en los textos en español y nunca en los traducidos.
+    const { default: dict } = await import(`${B}shared/i18n/${lang}.js`);
+    const words = (list) => new Set(list.join(' ').toLowerCase().replace(/«[^»]*»|\{\w+\}/g, ' ').match(/\p{L}{3,}/gu));
+    const other = words(Object.values(dict));
+    window.spanishWords = new Set([...words(Object.keys(dict))].filter((w) => !other.has(w)));
+  }
   // Nombres larguísimos, sin espacios y muchas canciones: contenido de verdad, no la demo.
   const { state, assets } = window.m.example.exampleProject();
   state.disc.title = 'Un título de disco larguísimo que no se acaba nunca, edición especial de aniversario';
@@ -126,6 +147,8 @@ const states = {
   musicbrainz: ["m['musicbrainz-dialog'].openMusicBrainzDialog({})"],
   'mi-plantilla': ["m['user-templates'].saveCurrentDesign()"],
   'codigo-hoja': ["m.printing.openSheetCode('')"],
+  'grabar-canciones': ["m.workspace.setWorkspace('burn')"],
+  sonido: ["m.workspace.setWorkspace('burn'); [...document.querySelectorAll('#ws-burn .wide-btn')].find((b) => b.textContent.trim() === m.i18n.tr('Escuchar y ajustar…')).click(); setTimeout(() => { document.querySelectorAll('dialog[open] .snd-preset')[2]?.click(); unfold('dialog[open]'); }, 500)", 1500],
   '3d': ['m.preview3d.open3d()', 1500],
 };
 
@@ -151,6 +174,9 @@ for (const size of SIZES) {
     await page.waitForFunction(() => window.api && document.querySelector('#ws-home'), null, { timeout: 20000 });
     await page.waitForTimeout(600);
     await page.evaluate(prepare, { lang });
+
+    await page.evaluate(() => window.m.workspace.setWorkspace('burn')); // la lista se monta al entrar
+    await page.setInputFiles('#burn-files-input', ['tono.wav', 'tono.flac', 'tono-cbr.mp3'].map((f) => path.join(root, 'test', 'fixtures', f)));
 
     const seen = new Set();
     const check = async (theme, id) => {
@@ -184,7 +210,7 @@ for (const size of SIZES) {
           const now = d.querySelector('[aria-current=step]')?.dataset.step;
           const pick = see('.wz-choice');
           // Nada de imprimir aquí: se salta con «Ya está impresa».
-          const already = see('button').find((x) => x.textContent.trim() === window.m.i18n.tr('Ya está impresa'));
+          const already = see('button').find((x) => x.textContent.trim() === window.m.i18n.tr('Ya se ha impreso'));
           const next = already || (pick.length ? pick[now === 'feed' ? 1 : now === 'done' ? 1 : 0] : see('footer .primary').find((b) => !b.querySelector('svg')));
           if (next) next.click();
           return !!next;

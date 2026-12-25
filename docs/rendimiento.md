@@ -46,4 +46,4 @@ Con la web, el proyecto de ejemplo y la CPU sin frenar, en la máquina de desarr
 
 Los programas de Windows pesan más que los de la 3.3.0 (instalador de 96 a 122 MB, portátil
 de 96 a 112 MB) porque Electron pasa de la 33 a la 45, que es la que recibe arreglos de
-seguridad. La web ocupa 19 MB; de ellos, 14 son tipografías que sólo se bajan al usarse.
+seguridad. La web ocupa 19 MB; de ellos, 14 son tipografías que solo se bajan al usarse.

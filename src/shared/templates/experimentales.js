@@ -64,7 +64,7 @@ const onda = template({
 // ------------------------------------------------------------ Reloj
 const reloj = template({
   id: 'x-reloj', category: C, name: 'Reloj',
-  description: 'El disco como una esfera: cada canción, un sector de lo que dura.',
+  description: 'El disco como la esfera de un reloj: cada canción ocupa un sector según su duración.',
   colors: [['bg', 'Fondo', '#F2EEE3'], ['c1', 'Color 1', '#264653'], ['c2', 'Color 2', '#E76F51'], ['ink', 'Texto', '#1B1B1B'], ['accent', 'Números', '#E76F51']],
   fonts: [['Título', 'title', 'DM Serif Display', 400, 18], ['Lista', 'list', 'DM Sans', 500, 6]],
   options: [{ key: 'dial', label: 'Tamaño de la esfera', type: 'number', min: 30, max: 60, step: 1, unit: 'mm' }],
@@ -102,7 +102,7 @@ const reloj = template({
 // ------------------------------------------------------------ Código de barras
 const barras = template({
   id: 'x-barras', category: C, name: 'Código de barras',
-  description: 'Etiqueta de producto con código de barras sacado del título.',
+  description: 'Etiqueta de producto con un código de barras generado a partir del título.',
   colors: [['bg', 'Fondo', '#FFFFFF'], ['ink', 'Texto', '#000000'], ['accent', 'Franja', '#FF3B30']],
   fonts: [['Título', 'title', 'Archivo Black', 400, 22], ['Lista', 'list', 'Space Mono', 400, 5.8]],
   decorations: [{ key: 'decoStripe', label: 'Franja de color' }],
@@ -179,7 +179,7 @@ const metro = template({
 // ------------------------------------------------------------ Tipo gigante
 const gigante = template({
   id: 'x-gigante', category: C, name: 'Tipo gigante',
-  description: 'El título tan grande que se sale del panel; la lista, encima.',
+  description: 'Un título de gran tamaño que rebasa el panel, con la lista superpuesta.',
   colors: [['bg', 'Fondo', '#FF4F00'], ['big', 'Letras gigantes', '#FFB18A'], ['ink', 'Texto', '#120A05'], ['accent', 'Números', '#FFFFFF']],
   fonts: [['Letras gigantes', 'title', 'Anton', 400, 150], ['Lista', 'list', 'Inter', 700, 6.4]],
   options: [{ key: 'rotate', label: 'Giro de las letras', type: 'number', min: -90, max: 90, step: 1, unit: '°' }],
@@ -349,7 +349,7 @@ const constelacion = template({
 // ------------------------------------------------------------ Ecualizador
 const ecualizador = template({
   id: 'x-ecualizador', category: C, name: 'Ecualizador',
-  description: 'Una barra por canción, más alta cuanto más dura; con picos.',
+  description: 'Una barra por canción, de altura proporcional a su duración, con picos.',
   colors: [['bg', 'Fondo', '#0E0E14'], ['low', 'Barras (abajo)', '#00E676'], ['high', 'Barras (arriba)', '#FF1744'], ['ink', 'Texto', '#F1F1F1'], ['accent', 'Números', '#00E676']],
   fonts: [['Título', 'title', 'Audiowide', 400, 16], ['Lista', 'list', 'Rubik', 500, 6.2]],
   options: [{ key: 'eqH', label: 'Alto del ecualizador', type: 'number', min: 20, max: 60, step: 1, unit: 'mm' }, { key: 'segments', label: 'Segmentos por barra', type: 'number', min: 4, max: 20, step: 1 }],
@@ -384,10 +384,10 @@ const ecualizador = template({
 // ------------------------------------------------------------ Pixel
 const pixel = template({
   id: 'x-pixel', category: C, name: 'Pixel',
-  description: 'Un bicho de píxeles único, sacado del título del disco.',
+  description: 'Un personaje de píxeles único, generado a partir del título del disco.',
   colors: [['bg', 'Fondo', '#1B1B3A'], ['sprite', 'Bicho', '#7CFF6B'], ['ink', 'Texto', '#F4F4F4'], ['accent', 'Números', '#FF6BD6']],
   fonts: [['Título', 'title', 'Pixelify Sans', 700, 18], ['Lista', 'list', 'Pixelify Sans', 500, 7]],
-  options: [{ key: 'seed', label: 'Otro bicho', type: 'number', min: 0, max: 99, step: 1 }],
+  options: [{ key: 'seed', label: 'Cambiar el personaje', type: 'number', min: 0, max: 99, step: 1 }],
   defaults: { seed: 0 },
   presets: [{ name: 'Noche', style: {} }, { name: 'Consola', style: { bg: '#9BBC0F', sprite: '#0F380F', ink: '#0F380F', accent: '#306230' } }, { name: 'Rosa', style: { bg: '#FFE3F1', sprite: '#D6006E', ink: '#3A0020', accent: '#D6006E' } }],
   render({ style: s, tracks, values }) {
@@ -416,7 +416,7 @@ const pixel = template({
 const carta = template({
   id: 'x-carta', category: C, name: 'Carta mística',
   description: 'Una carta de adivinación con marco ornamental, sol y luna.',
-  colors: [['bg', 'Fondo', '#1B1430'], ['card', 'Carta', '#F2E6C9'], ['ink', 'Tinta', '#2A1E3F'], ['accent', 'Dorado', '#B8862B']],
+  colors: [['bg', 'Fondo', '#1B1430'], ['card', 'Naipe', '#F2E6C9'], ['ink', 'Tinta', '#2A1E3F'], ['accent', 'Dorado', '#B8862B']],
   fonts: [['Título', 'title', 'Cinzel', 700, 12], ['Lista', 'list', 'Cormorant Garamond', 600, 7.6]],
   texts: [['titleText', 'Título'], ['artistText', 'Artista'], ['infoText', 'Datos (pie)'], ['arcanaText', 'Número de arcano']],
   defaults: { arcanaText: '{pistas}' },
@@ -446,7 +446,7 @@ const carta = template({
 // ------------------------------------------------------------ Anillos
 const anillos = template({
   id: 'x-anillos', category: C, name: 'Anillos',
-  description: 'Anillos concéntricos, uno por canción, del largo de lo que dura.',
+  description: 'Un anillo concéntrico por canción, de longitud proporcional a su duración.',
   colors: [['bg', 'Fondo', '#FBF7F0'], ['c1', 'Color 1', '#0B6E4F'], ['c2', 'Color 2', '#F2A541'], ['ink', 'Texto', '#1C1C1C'], ['accent', 'Números', '#0B6E4F']],
   fonts: [['Título', 'title', 'Bricolage Grotesque', 800, 18], ['Lista', 'list', 'Inter', 500, 6]],
   presets: [{ name: 'Bosque', style: {} }, { name: 'Noche', style: { bg: '#101218', c1: '#8BE9FD', c2: '#FF79C6', ink: '#F8F8F2', accent: '#8BE9FD' } }, { name: 'Tierra', style: { bg: '#F3E9DC', c1: '#9C4221', c2: '#C08552', ink: '#3E2723', accent: '#9C4221' } }],

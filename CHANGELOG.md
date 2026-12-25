@@ -3,15 +3,30 @@
 Lo que cambia para quien usa Disc Studio. Escritorio y web salen siempre juntos con la misma
 versión. Los proyectos `.cdbook` de cualquier versión anterior se siguen abriendo.
 
+## Sin publicar
+
+**Textos**
+- Revisión de todos los textos de la interfaz, los avisos y los manuales en castellano, inglés y
+  valenciano, con los mismos términos en toda la aplicación ([guía](LANGUAGE-GUIDE.md)).
+- Instrucciones de colocación de la hoja adhesiva con referencias fijas: cara imprimible, dorso,
+  borde superior, borde inferior y borde de entrada.
+- Los errores explican qué ha ocurrido y qué hacer, sin mensajes internos del sistema.
+- **Corregido:** el asistente de pegatinas indicaba papel A4 en las hojas de tamaño Carta.
+- **Corregido:** el aviso de impresión de la web pedía una sola cara también en los libretos que se
+  imprimen a doble cara.
+- **Corregido:** algunos textos del asistente aparecían en español con la aplicación en inglés o
+  valenciano.
+
 ## 4.0.0 (25 de diciembre de 2026)
 
-La versión en la que Disc Studio se da por terminado: a partir de aquí, arreglos y
-mantenimiento. Qué se ha comprobado y qué no, en [AUDIT-4.0.md](AUDIT-4.0.md).
+A partir de esta versión, el proyecto recibe correcciones y mantenimiento. Comprobaciones
+realizadas y pendientes: [AUDIT-4.0.md](AUDIT-4.0.md).
 
 **Grabar**
-- «Sonido»: mide cada canción (volumen, pico real, contraste, saturación y silencios) y, si
-  quieres, iguala el volumen, ecualiza, comprime, limita, funde y recorta. Se compara con el
-  original al mismo volumen y los archivos no se tocan. Sin ajustes, el audio de CD va tal cual.
+- «Sonido»: mide cada canción (sonoridad, pico real, rango de sonoridad, clipping y silencios) y
+  permite normalizar, ecualizar, comprimir, limitar, fundir y recortar. La comparación con el
+  original usa la misma sonoridad y los archivos no se modifican. Sin ajustes, el audio de CD
+  se conserva sin cambios.
 - Discos sin pausas entre canciones o con mezcla, reparto equilibrado, e imágenes BIN + CUE y
   WAV + CUE.
 - **Arreglado:** «Grabar CD» en Windows no podía funcionar en las versiones 2.1 a 3.3: el
@@ -24,7 +39,7 @@ mantenimiento. Qué se ha comprobado y qué no, en [AUDIT-4.0.md](AUDIT-4.0.md).
   fondo si no se marcaba a mano «Gráficos de fondo».
 - **Arreglado:** en el iPhone, el asistente de pegatinas se salía por un lado.
 - Corrección de escala por impresora, formatos de hoja propios, lista de hojas empezadas y un
-  repaso antes de imprimir que distingue lo que impide imprimir de lo que sólo conviene mirar.
+  repaso antes de imprimir que distingue lo que impide imprimir de lo que solo conviene mirar.
 
 **Diseñar**
 - Grupos, recuadro de selección, copiar y pegar entre páginas y proyectos, agrandar y girar
@@ -38,16 +53,16 @@ mantenimiento. Qué se ha comprobado y qué no, en [AUDIT-4.0.md](AUDIT-4.0.md).
 
 **General**
 - Toda la aplicación en castellano, inglés y valenciano.
-- Autoguardado sin tirones con fotos grandes, y arranque y cambio de plantilla más rápidos.
-- Los proyectos se guardan de golpe: un corte no estropea el archivo. Los cortados se reparan
-  y los dañados se recuperan de la copia de la app.
+- Guardado automático más fluido con fotos grandes, y arranque y cambio de plantilla más rápidos.
+- Los proyectos se guardan en una sola operación: una interrupción no daña el archivo. Los cortados se reparan
+  y los dañados se recuperan de la copia de la aplicación.
 - La web funciona sin conexión desde la primera visita, también con las tipografías usadas.
 - Teclado, lectores de pantalla, contraste alto y móviles tumbados o de 320 px.
-- Escritorio más cerrado: ventanas aisladas y comprobación de todo lo que pide la interfaz.
+- Más seguridad en el escritorio: ventanas aisladas y validación de las peticiones de la interfaz.
 - Manuales nuevos en `docs/`.
 
 ## 3.3.0 (25 de diciembre de 2026)
-- Cómo se mete la hoja de pegatinas, con fotos paso a paso y tu diseño encima.
+- Instrucciones con fotos para colocar la hoja de pegatinas, con el diseño superpuesto.
 - Ondas animadas en cinco temas, ilustraciones nuevas e interfaz del móvil rehecha.
 
 ## 3.2.0 (25 de diciembre de 2026)
@@ -57,24 +72,24 @@ mantenimiento. Qué se ha comprobado y qué no, en [AUDIT-4.0.md](AUDIT-4.0.md).
 - **Arreglado:** en Chrome y Edge, guardar un proyecto nuevo podía escribir encima del anterior.
 
 ## 3.1.0 (25 de diciembre de 2026)
-- Dos carátulas en un folio, asistente de pegatinas nuevo con la prueba de las X y código en
+- Portada y contraportada en una hoja, asistente de pegatinas con prueba de orientación y código en
   las hojas empezadas.
 
 ## 3.0.0 (24 de diciembre de 2026)
 - Interfaz nueva: cuatro espacios, seis temas, Imprimir guiado y Grabar con reproductor.
-- Sangrado en el librito y la trasera. Logotipo nuevo.
+- Sangrado en el libreto y la contraportada. Logotipo nuevo.
 
 ## 2.2.0 (24 de diciembre de 2026)
 - 473 estilos nuevos y explorador de estilos.
 
 ## 2.1.0 (24 de diciembre de 2026)
 - Editor libre con capas, proyectos recientes con versiones, tipografías propias, SVG, vista
-  3D, librito de 4 a 16 páginas, MusicBrainz y grabación directa en Windows.
+  3D, libreto de 4 a 16 páginas, MusicBrainz y grabación directa en Windows.
 
 ## 2.0.0 (24 de diciembre de 2026)
-- La app pasa a llamarse Disc Studio. Idiomas, ajustes, colores de la portada, PNG y JPEG
+- La aplicación pasa a llamarse Disc Studio. Idiomas, ajustes, colores de la portada, PNG y JPEG
   hasta 600 ppp, hoja de calibración y web instalable.
 
 ## 1.x (octubre a diciembre de 2026)
-- CD Booklet Designer: plantillas, pegatinas, trasera, listas de música y grabar a WAV. El
+- CD Booklet Designer: plantillas, pegatinas, contraportada, listas de música y grabar a WAV. El
   detalle está en las [publicaciones de GitHub](https://github.com/lucasgomi/cd-booklet-designer/releases).

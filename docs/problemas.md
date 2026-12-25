@@ -2,82 +2,88 @@
 
 ## Instalar y abrir
 
-**Windows dice «Windows protegió su PC».** Los programas no llevan firma de pago, y Windows
-avisa con los que conoce poco. Descárgalos sólo de la
-[página de versiones](https://github.com/lucasgomi/cd-booklet-designer/releases/latest). Si
-quieres seguir: *Más información → Ejecutar de todas formas*. Si prefieres no hacerlo, la
-versión web hace todo menos grabar.
+**Windows muestra «Windows protegió su PC».** Los programas no llevan firma digital de pago y
+Windows avisa antes de abrirlos. Descárgalos solo de la
+[página de versiones](https://github.com/lucasgomi/cd-booklet-designer/releases/latest). Para
+continuar: *Más información → Ejecutar de todas formas*. La versión web ofrece las mismas
+funciones, excepto la grabación.
 
-**¿Instalador o portable?** El instalador se actualiza solo y abre los `.cdbook` con doble
-clic. La portable no instala nada; cuando hay versión nueva, avisa.
+**Instalador o versión portátil.** El instalador se actualiza automáticamente y asocia los
+archivos `.cdbook`. La versión portátil no instala nada y avisa cuando hay una versión nueva.
 
-**La web enseña una versión antigua.** Cierra todas sus pestañas y vuelve a abrirla. Cuando hay
-una versión nueva sale un aviso para recargar.
+**La web muestra una versión anterior.** Cierra todas sus pestañas y vuelve a abrirla. Cuando
+hay una versión nueva, aparece un aviso para recargar la página.
 
-**Sin conexión falta alguna letra.** Las que vienen incluidas se guardan al usarlas por
-primera vez; las del catálogo necesitan Internet la primera vez.
+**Falta alguna tipografía sin conexión.** En la web, las tipografías incluidas se guardan la
+primera vez que se usan. Las del catálogo necesitan conexión la primera vez.
 
 ## Proyectos
 
-**He cerrado sin guardar.** Al abrir la app te ofrece recuperarlo. También en
-*Inicio → Proyectos recientes*, con versiones anteriores de cada uno.
+**La aplicación se ha cerrado sin guardar.** Al abrirla de nuevo, ofrece recuperar el proyecto.
+También está en *Inicio → Proyectos recientes*, con sus versiones anteriores.
 
-**No encuentro mis proyectos en otro equipo.** Se guardan sólo en el equipo (o en el navegador)
-donde los hiciste. Para llevarlos, guarda el archivo `.cdbook`. Ojo: borrar los datos del
-navegador borra también los que sólo estén ahí.
+**Los proyectos no aparecen en otro equipo.** Se guardan solo en el equipo o el navegador donde
+se crearon. Para trasladarlos, guarda el archivo `.cdbook`. Al borrar los datos del navegador
+también se borran los proyectos que no se hayan guardado como archivo.
 
-**Un proyecto no se abre bien.** La app repara lo que puede y dice qué falta. El original queda
-guardado como versión.
+**Un proyecto no se abre correctamente.** La aplicación recupera los datos válidos e indica qué
+falta. El original se conserva como versión anterior.
 
 ## Imprimir
 
-**Sale más grande o más pequeño.** El diálogo está en «ajustar a la página». Ponlo al 100 %. Si
-sigue, [calibra la escala](imprimir.md#1-comprobar-la-escala-una-vez-por-impresora).
+**El tamaño impreso no es correcto.** Comprueba que la escala del diálogo de impresión sea del
+100 %. Si la diferencia continúa,
+[calibra la escala](imprimir.md#1-comprobar-la-escala-una-vez-por-impresora).
 
-**La pegatina sale por el otro lado, o boca abajo.** Haz la *prueba de las X* en el asistente:
-[cómo va](imprimir.md#3-pegatinas).
+**La pegatina se imprime en el dorso o girada.** Haz la *prueba de orientación* del asistente:
+[instrucciones](imprimir.md#3-pegatinas).
 
-**Sale un poco movida.** *Imprimir → Ajuste fino*.
+**La impresión sale desplazada.** Corrígela en *Imprimir → Desplazamiento*.
 
-**No llega al borde del papel.** Casi ninguna impresora de casa imprime hasta el filo. Las
-piezas caben con margen; lo que se pierde es papel sobrante.
+**La impresión no llega al borde del papel.** La mayoría de las impresoras domésticas no
+imprimen hasta el borde. Las piezas quedan dentro de la zona imprimible.
 
-**En el iPhone recorta o pone la dirección de la web.** Eso pasa si se imprime la página desde
-Safari. Usa el botón *Imprimir* de la app y, en el menú que sale, *Imprimir*.
+**En iPhone, la impresión sale recortada o incluye la dirección de la web.** Ocurre al imprimir
+la página desde el menú de Safari. Usa el botón *Imprimir* de la aplicación y, en el menú del
+sistema, selecciona *Imprimir*.
 
-**La foto sale borrosa.** Es pequeña para ese tamaño. En *Antes de imprimir* pone cuántos
-puntos por pulgada tiene; a partir de 200 se ve bien y con 300, perfecta.
+**La foto sale borrosa.** Tiene poca resolución para ese tamaño. *Antes de imprimir* indica los
+puntos por pulgada (ppp): se recomiendan 300 y, como mínimo, 200.
 
 ## Canciones y sonido
 
-**Una canción sale sin duración o no se convierte.** El navegador no sabe leer ese formato, o el
-archivo tiene protección. Conviértela a MP3, FLAC o WAV.
+**Una canción no muestra su duración o no se convierte.** El formato no es compatible, o el
+archivo está dañado o protegido. Conviértela a MP3, FLAC o WAV.
 
-**Spotify, Tidal o YouTube no funcionan en la web.** No dejan que otra página los lea. Usa la
-app de Windows o pega la lista como texto. Deezer sí va en las dos.
+**Las listas de Spotify, Tidal o YouTube no se importan en la web.** Estos servicios no permiten
+que otra página web lea sus listas. Usa la aplicación de Windows o pega la lista como texto. Las
+de Deezer se importan en ambas versiones.
 
-**Unas canciones suenan más fuerte que otras.** En *Grabar → Sonido*, elige «Recopilatorio». Si
-es un álbum entero, «Un álbum» respeta las diferencias que tenía. No es obligatorio tocar nada.
+**La sonoridad varía de una canción a otra.** En *Grabar → Sonido*, elige «Recopilatorio». Para
+un álbum completo, «Álbum» conserva las diferencias entre sus canciones. Este procesamiento es
+opcional.
 
-**Hay cortes entre canciones de un directo.** Pon la pausa en 0 y graba *Del tirón*, o usa la
-imagen BIN + CUE.
+**Hay cortes entre las canciones de un directo.** Configura la pausa en 0 segundos y graba con
+*Sin interrupciones (Disc-At-Once)*, o usa la imagen BIN + CUE.
 
 ## Grabar
 
-**No sale «Grabar CD…».** Sólo está en la app de Windows. En la web, *Convertir y guardar* y
-graba con otro programa: CDBurnerXP (arrastra `Lista en orden.m3u8` a un disco de audio) o
-ImgBurn (abre el `.cue`).
+**No aparece «Grabar CD…».** La grabación directa solo está disponible en la aplicación de
+Windows. En la web, usa *Convertir y guardar* y graba el disco con otro programa: CDBurnerXP
+(arrastra `Lista en orden.m3u8` a un disco de audio) o ImgBurn (abre el `.cue`).
 
-**El reproductor no lee el disco.** Usa CD-R, no CD-RW, y prueba a menos velocidad.
+**El reproductor no lee el disco.** Usa CD-R en lugar de CD-RW y reduce la velocidad de
+grabación.
 
-**El coche no enseña los títulos.** La grabación directa no puede escribir CD-Text. Guarda la
-imagen BIN + CUE y grábala con un programa que lo admita.
+**El reproductor del automóvil no muestra los títulos.** La grabación directa no escribe
+CD-Text. Guarda la imagen BIN + CUE y grábala con un programa compatible con CD-Text.
 
-**El CD se ha quedado a medias.** Un CD-R interrumpido a mitad de una canción no se puede
-aprovechar. Entre canciones, la app lo cierra con las que ya estén.
+**La grabación se ha interrumpido.** Si se interrumpe durante una canción, el CD-R no se puede
+reutilizar. Si se cancela entre dos canciones, la aplicación finaliza el disco con las ya
+grabadas.
 
-## Avisar de un fallo
+## Comunicar un error
 
-En [Issues](https://github.com/lucasgomi/cd-booklet-designer/issues): qué hacías, qué
-esperabas, la versión (en *Acerca de*) y, si es de imprimir, el modelo de impresora. La app
-no envía nada sola.
+En [Issues](https://github.com/lucasgomi/cd-booklet-designer/issues), indica qué hacías, qué
+resultado esperabas, la versión (en *Acerca de*) y, si el error es de impresión, el modelo de
+impresora. La aplicación no envía informes automáticamente.

@@ -32,18 +32,18 @@ const booklet = {
   templates: (root) => renderGalleryPanel(root),
   elements: () => [
     elementsSection(),
-    section('Stickers', h('p', { class: 'help', text: 'PNG con transparencia que se colocan libremente sobre el diseño.' }), h('div', { class: 'toolbar' }, button('Añadir stickers…', addStickers, { icon: 'sticker' }))),
-    fields('Adornos de la plantilla', decorationToggles(), 'Esta plantilla no tiene adornos sueltos.'),
+    section('Stickers', h('p', { class: 'help', text: 'Imágenes PNG con transparencia que se colocan libremente sobre el diseño.' }), h('div', { class: 'toolbar' }, button('Añadir stickers…', addStickers, { icon: 'sticker' }))),
+    fields('Adornos de la plantilla', decorationToggles(), 'Esta plantilla no tiene adornos independientes.'),
   ],
   images: (root) => renderImagesPanel(root),
-  text: () => [textSection(), fields('Textos de la plantilla', templateControls(['text', 'textarea']), 'Esta plantilla sólo usa los datos del disco (en «Proyecto»).')],
+  text: () => [textSection(), fields('Textos de la plantilla', templateControls(['text', 'textarea']), 'Esta plantilla solo usa los datos del disco, que se editan en «Proyecto».')],
   layers: (root) => renderLayersPanel(root),
   colors: () => [
-    fields('Colores de la plantilla', templateControls(['color']), 'Esta plantilla no tiene colores que cambiar.'),
-    section('', button('Buscar otros colores…', () => import('./style-explorer.js').then((m) => m.openStyleExplorer({ scope: 'tpl' })), { icon: 'palette', class: 'wide-btn' })),
+    fields('Colores de la plantilla', templateControls(['color']), 'Esta plantilla no tiene colores modificables.'),
+    section('', button('Explorar otros colores…', () => import('./style-explorer.js').then((m) => m.openStyleExplorer({ scope: 'tpl' })), { icon: 'palette', class: 'wide-btn' })),
     identitySection(() => renderTool()),
   ],
-  fonts: () => [fields('Letra de la plantilla', templateControls(['font']), 'Esta plantilla no tiene letras que cambiar.'), myFontsSection(), moreFontsSection()],
+  fonts: () => [fields('Tipografía de la plantilla', templateControls(['font']), 'Esta plantilla no tiene tipografías modificables.'), myFontsSection(), moreFontsSection()],
 };
 
 let tool = 'templates';
@@ -65,9 +65,9 @@ export function renderTool(id = tool) {
   else {
     const out = (isCd() ? label : booklet)[id](root);
     if (Array.isArray(out)) root.replaceChildren(...out);
-    if (isCd()) root.prepend(h('p', { class: 'context-note' }, 'Estás diseñando la ', h('b', { text: 'pegatina del CD' }), '. Para el librito, elige arriba la portada o el interior.'));
+    if (isCd()) root.prepend(h('p', { class: 'context-note' }, 'Estás diseñando la ', h('b', { text: 'pegatina del CD' }), '. Para el libreto, elige arriba la portada o el interior.'));
     else if (['tray', 'spine'].includes(surface().kind) && ['elements', 'text', 'layers'].includes(id)) {
-      root.prepend(h('p', { class: 'context-note', text: 'La trasera usa el diseño de la plantilla. Los elementos sueltos se añaden al librito.' }));
+      root.prepend(h('p', { class: 'context-note', text: 'La contraportada usa el diseño de la plantilla. Los elementos añadidos solo se aplican al libreto.' }));
     }
   }
   root.scrollTop = top;

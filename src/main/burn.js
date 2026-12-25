@@ -60,7 +60,7 @@ export function createBurner({ script, tmpRoot, platform = process.platform, spa
     if (res.spawnError) return fail('powershell', res.stderr.trim());
     const done = [...res.messages].reverse().find((m) => m.type === 'done' || m.type === 'drives');
     if (done && res.code === 0) return { ok: true, ...done };
-    return fail('write', (res.stderr || '').trim().split(/\r?\n/).slice(-3).join(' ') || `PowerShell terminó con el código ${res.code}`);
+    return fail('write', (res.stderr || '').trim().split(/\r?\n/).slice(-3).join(' ') || `El proceso de grabación ha terminado con un error (código ${res.code} de PowerShell). Vuelve a intentarlo.`);
   }
 
   const notWindows = () => platform !== 'win32';

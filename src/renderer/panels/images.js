@@ -37,7 +37,7 @@ export async function addStickerFiles(files) {
   selectedSticker = added[added.length - 1].id;
   commit(() => {}, { rebuild: 'images' });
   document.dispatchEvent(new CustomEvent('cdb-added'));
-  toast('Arrastra el sticker en la vista previa; las esquinas escalan y el círculo de arriba rota.', 'info', 5000);
+  toast('Arrastra el sticker en la vista previa. Las esquinas cambian el tamaño y el control circular lo gira.', 'info', 5000);
 }
 
 const stickerAt = (id) => store.state.images.stickers.findIndex((x) => x.id === id);
@@ -69,8 +69,8 @@ function stickerCard(st, i) {
     h('div', { class: 'sticker-head' },
       thumb(store.assets[st.asset]),
       h('div', { class: 'sticker-name' }, h('b', { text: st.name || `Sticker ${i + 1}` }), h('small', { class: 'muted', text: `${st.w.toFixed(1)} mm · ${Math.round(st.rot)}°` })),
-      button('↑', () => moveSticker(st.id, 1), { class: 'icon', title: 'Traer adelante' }),
-      button('↓', () => moveSticker(st.id, -1), { class: 'icon', title: 'Enviar atrás' }),
+      button('↑', () => moveSticker(st.id, 1), { class: 'icon', title: 'Traer hacia delante' }),
+      button('↓', () => moveSticker(st.id, -1), { class: 'icon', title: 'Enviar hacia atrás' }),
       button('⧉', () => duplicateSticker(st.id), { class: 'icon', title: 'Duplicar' }),
       button('✕', () => removeSticker(st.id), { class: 'icon danger', title: 'Quitar' })));
   card.addEventListener('click', (e) => {
@@ -114,10 +114,10 @@ export function renderImagesPanel(root) {
   const off = bg && !crop && currentStyle(state).useBgImage === false; // la plantilla la tiene como opción
   root.replaceChildren(coverSection());
   root.appendChild(section('Imagen de fondo',
-    h('p', { class: 'help', text: crop ? 'Arrastra la foto para encuadrarla. Lo apagado queda fuera.'
-      : off ? `«${name}» puede llevar esta foto, pero ahora la tiene apagada.`
-        : bg ? `«${name}» no enseña esta imagen: se verá en las plantillas con foto.` : 'La enseñan las plantillas con foto. Al subirla podrás encuadrarla.' }),
-    off ? h('div', { class: 'toolbar' }, button('Usar la foto en esta plantilla', () => commit((s) => { s.styles[s.templateId] = { ...currentStyle(s), useBgImage: true }; }, { rebuild: true }), { icon: 'images', class: 'primary' })) : null,
+    h('p', { class: 'help', text: crop ? 'Arrastra la foto para encuadrarla. La parte atenuada queda fuera.'
+      : off ? `«${name}» admite esta foto, pero la opción está desactivada.`
+        : bg ? `«${name}» no muestra esta imagen. Aparecerá en las plantillas con foto.` : 'Se muestra en las plantillas con foto. Después de subirla podrás encuadrarla.' }),
+    off ? h('div', { class: 'toolbar' }, button('Mostrar la foto en esta plantilla', () => commit((s) => { s.styles[s.templateId] = { ...currentStyle(s), useBgImage: true }; }, { rebuild: true }), { icon: 'images', class: 'primary' })) : null,
     crop,
     h('div', { class: 'image-pick' }, crop ? null : thumb(assets[bg]),
       h('div', { class: `toolbar${crop ? '' : ' col'}` },
@@ -133,7 +133,7 @@ export function renderImagesPanel(root) {
   root.appendChild(photosSection());
 
   root.appendChild(section('Stickers (PNG con transparencia)',
-    h('p', { class: 'help', text: `Arrástralos para moverlos; la esquina de abajo a la derecha los escala y el círculo de arriba los gira.${matchMedia('(pointer: coarse)').matches ? '' : ' Supr borra el elegido y las flechas lo mueven 0,5 mm (con Mayús, 5 mm).'}` }),
+    h('p', { class: 'help', text: `Arrastra un sticker para moverlo; usa la esquina inferior derecha para cambiar su tamaño y el control circular para girarlo.${matchMedia('(pointer: coarse)').matches ? '' : ' Supr borra el seleccionado y las flechas lo mueven 0,5 mm (con Mayús, 5 mm).'}` }),
     h('div', { class: 'toolbar' }, button('Añadir stickers…', addStickers, { icon: 'plus' })),
     ...state.images.stickers.map((st, i) => stickerCard(st, i)).reverse()));
 }
@@ -150,7 +150,7 @@ function photosSection() {
     if (!files.length) return;
     const ids = files.map((f) => { const id = newId('img'); addAsset(id, f.url); return id; });
     commit((s) => { s.images.photos = [...(s.images.photos || []), ...ids]; }, { rebuild: 'images' });
-    toast(`${ids.length} foto${ids.length === 1 ? '' : 's'} añadida${ids.length === 1 ? '' : 's'}. Elige una plantilla de «Collage» para verlas.`, 'ok', 5000);
+    toast(`${ids.length} foto${ids.length === 1 ? '' : 's'} añadida${ids.length === 1 ? '' : 's'}. Elige una plantilla de «Collage» para mostrarlas.`, 'ok', 5000);
   };
   const pick = (id) => { chosenPhoto = chosenPhoto === id ? null : id; commit(() => {}, { rebuild: 'images' }); };
   const grid = h('div', { class: 'photo-grid' }, ...photos.map((id, i) => h('div', { class: `photo-tile${id === chosenPhoto ? ' on' : ''}`, 'data-i': i },
@@ -168,9 +168,9 @@ function photosSection() {
     });
   }
   return section('Fotos para collages',
-    h('p', { class: 'help', text: 'Las plantillas de «Collage» las reparten solas; en «Propiedades» eliges cuántas se ven y cómo. Arrastra para cambiar el orden y toca el recuadro de una para encuadrarla.' }),
-    photos.length ? grid : h('div', { class: 'empty', text: 'Todavía no hay fotos. Sube unas cuantas (sirven las del móvil).' }),
-    crop || (chosenPhoto ? h('p', { class: 'help', text: 'La plantilla de ahora no enseña esa foto.' }) : null),
+    h('p', { class: 'help', text: 'Las plantillas de «Collage» distribuyen las fotos automáticamente; en «Propiedades» se elige cuántas se muestran y cómo. Arrastra para cambiar el orden y toca el icono de encuadre de una foto para ajustarla.' }),
+    photos.length ? grid : h('div', { class: 'empty', text: 'No hay fotos. Añade varias para usarlas en los collages.' }),
+    crop || (chosenPhoto ? h('p', { class: 'help', text: 'La plantilla actual no muestra esa foto.' }) : null),
     h('div', { class: 'toolbar' },
       button('Añadir fotos…', add, { icon: 'images' }),
       photos.length ? button('Quitar todas', () => commit((s) => { s.images.photos = []; }, { rebuild: 'images' }), { class: 'danger' }) : null));

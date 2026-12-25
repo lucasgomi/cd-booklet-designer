@@ -121,7 +121,7 @@ export default {
     { section: 'Textos', items: [
       { key: 'titleText', label: 'Título', type: 'text', help: PLACEHOLDER_HELP },
       { key: 'titleCase', label: 'Mayúsculas del título', type: 'select', options: [
-        { value: 'capitalize', label: 'Primera letra (queda mejor en caligrafía)' }, { value: 'as-is', label: 'Tal cual' }, { value: 'lower', label: 'minúsculas' }] },
+        { value: 'capitalize', label: 'Primera letra (recomendado con caligrafía)' }, { value: 'as-is', label: 'Sin cambios' }, { value: 'lower', label: 'minúsculas' }] },
       { key: 'infoText', label: 'Línea de datos', type: 'text' },
       { key: 'footerText', label: 'Pie', type: 'text' },
       { key: 'numberStyle', label: 'Números', type: 'select', options: [

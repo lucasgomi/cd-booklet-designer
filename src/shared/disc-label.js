@@ -12,6 +12,9 @@ import transgresivo from './templates/transgresivo.js';
 
 export { defaultLabel, newLabelText, normalizeLabel, LABEL_PRESETS, applyLabelPreset } from './label-model.js';
 
+/** Papel de la hoja, como hay que elegirlo en el diálogo de impresión. */
+export const paperName = (cfg) => (cfg.page.w > 212 ? 'Carta' : 'A4');
+
 /**
  * Formatos de hoja. `slots` son los centros de cada pegatina medidos desde
  * la esquina superior izquierda de la hoja. Cada marca coloca los discos a

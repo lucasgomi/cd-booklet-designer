@@ -51,10 +51,10 @@ const track = (title, artist = '', duration = null, album = '') => ({ title: Str
 /** Spotify: la página «embed» trae un JSON con la lista. */
 export function parseSpotifyEmbed(html) {
   const m = /<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/.exec(html);
-  if (!m) throw new Error('Spotify no ha devuelto la lista (¿es privada?).');
+  if (!m) throw new Error('Spotify no ha devuelto la lista. Comprueba que es pública.');
   const data = JSON.parse(m[1]);
   const entity = data?.props?.pageProps?.state?.data?.entity;
-  if (!entity) throw new Error('Spotify no ha devuelto la lista (¿es privada?).');
+  if (!entity) throw new Error('Spotify no ha devuelto la lista. Comprueba que es pública.');
   const list = entity.trackList || (entity.title ? [entity] : []);
   return {
     name: entity.name || entity.title || '',
@@ -65,7 +65,7 @@ export function parseSpotifyEmbed(html) {
 
 /** Deezer: JSON de su API (la lista y, si hay más páginas, las siguientes). */
 export function parseDeezer(json, extraPages = []) {
-  if (json?.error) throw new Error(json.error.message || 'Deezer no ha encontrado la lista.');
+  if (json?.error) throw new Error(json.error.message || 'Deezer no ha encontrado la lista. Comprueba el enlace.');
   const items = [...(json.tracks?.data || []), ...extraPages.flatMap((p) => p.data || [])];
   return {
     name: json.title || '',
@@ -77,7 +77,7 @@ export function parseDeezer(json, extraPages = []) {
 /** Tidal: la página «embed» trae la lista en HTML. */
 export function parseTidalEmbed(html) {
   const items = [...html.matchAll(/<list-item[^>]*product-type="track"[^>]*>([\s\S]*?)<\/list-item>/g)];
-  if (!items.length) throw new Error('Tidal no ha devuelto la lista (¿es privada?).');
+  if (!items.length) throw new Error('Tidal no ha devuelto la lista. Comprueba que es pública.');
   const slot = (body, name) => {
     const r = new RegExp(`slot="${name}"[^>]*>([\\s\\S]*?)</(?:span|time)>`).exec(body);
     if (!r) return '';
@@ -112,7 +112,7 @@ export function parseYouTube(html) {
     const m = /ytInitialData\s*=\s*(\{[\s\S]*?\});\s*<\/script>/.exec(html);
     raw = m?.[1];
   }
-  if (!raw) throw new Error('YouTube no ha devuelto la lista (¿es privada?).');
+  if (!raw) throw new Error('YouTube no ha devuelto la lista. Comprueba que es pública.');
   const data = JSON.parse(raw);
   const text = (t) => t?.simpleText || t?.runs?.map((r) => r.text).join('') || t?.content || '';
   const tracks = [];
@@ -128,7 +128,7 @@ export function parseYouTube(html) {
       tracks.push(track(text(md.title), text(parts[0]?.text), clockToSeconds(badge?.text)));
     }
   }
-  if (!tracks.length) throw new Error('YouTube no ha devuelto canciones.');
+  if (!tracks.length) throw new Error('YouTube no ha devuelto ninguna canción. Copia la lista como texto y pégala.');
   const header = findAll(data, 'pageHeaderViewModel')[0];
   const meta = data?.metadata?.playlistMetadataRenderer;
   return { name: meta?.title || text(header?.title?.dynamicTextViewModel?.text) || '', owner: '', tracks: tracks.map(cleanYouTube) };
@@ -237,12 +237,12 @@ export function sourceUrl(info) {
  */
 export async function fetchPlaylist(url, get) {
   let info = detectService(url);
-  if (!info) throw new Error('No reconozco el enlace. Sirven los de Spotify, Deezer, Tidal y YouTube.');
-  if (!SUPPORTED.includes(info.service)) throw new Error(`${SERVICE_NAMES[info.service]} no deja leer sus listas desde fuera. Copia la lista como texto y pégala.`);
+  if (!info) throw new Error('Enlace no reconocido. Se admiten enlaces de Spotify, Deezer, Tidal y YouTube.');
+  if (!SUPPORTED.includes(info.service)) throw new Error(`${SERVICE_NAMES[info.service]} no permite leer sus listas desde otras aplicaciones. Copia la lista como texto y pégala.`);
   if (info.service === 'deezer' && info.kind === 'short') {
     const page = await get(info.id);
     const real = /deezer\.com\/(?:[a-z]{2}\/)?(playlist|album)\/(\d+)/i.exec(page);
-    if (!real) throw new Error('No he podido abrir el enlace corto de Deezer.');
+    if (!real) throw new Error('No se ha podido abrir el enlace corto de Deezer. Usa el enlace completo de la lista.');
     info = { service: 'deezer', kind: real[1].toLowerCase(), id: real[2] };
   }
   const body = await get(sourceUrl(info));

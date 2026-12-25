@@ -7,7 +7,7 @@ export const TOTAL_FORMAT_CONTROL = {
   key: 'totalFormat',
   label: 'Formato del total ({total})',
   type: 'select',
-  options: [{ value: '', label: 'Como en la pestaña «Disco»' }, ...TOTAL_FORMATS.map((f) => ({ value: f.id, label: f.label }))],
+  options: [{ value: '', label: 'Como en «Datos del disco»' }, ...TOTAL_FORMATS.map((f) => ({ value: f.id, label: f.label }))],
 };
 
 // ------------------------------------------------------------------
@@ -77,7 +77,7 @@ export function hashSeed(text) {
 
 export const COLUMNS_CONTROL = {
   key: 'columns', label: 'Columnas de la lista', type: 'select',
-  options: [{ value: 'auto', label: 'Automático (dos si son muchas)' }, { value: 1, label: 'Una' }, { value: 2, label: 'Dos' }],
+  options: [{ value: 'auto', label: 'Automático (dos columnas en listas largas)' }, { value: 1, label: 'Una' }, { value: 2, label: 'Dos' }],
 };
 
 /** Número de columnas que debe pintar la plantilla. */

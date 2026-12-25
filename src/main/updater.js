@@ -8,6 +8,7 @@
 import { app, net } from 'electron';
 import updaterPkg from 'electron-updater';
 import { isNewer } from '../shared/version.js';
+import { errorText } from '../shared/error-text.js';
 
 const { autoUpdater } = updaterPkg;
 
@@ -29,7 +30,7 @@ async function checkPortable() {
     const res = await net.fetch(`https://api.github.com/repos/${REPO.owner}/${REPO.repo}/releases/latest`, {
       headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'cd-booklet-designer' },
     });
-    if (!res.ok) throw new Error(`GitHub respondió ${res.status}`);
+    if (!res.ok) throw new Error(`GitHub ha devuelto un error (${res.status})`);
     const rel = await res.json();
     if (isNewer(rel.tag_name, app.getVersion())) {
       const asset = (rel.assets || []).find((a) => /portable/i.test(a.name) && a.name.endsWith('.exe'));
@@ -38,7 +39,7 @@ async function checkPortable() {
       emit({ state: 'latest', version: app.getVersion() });
     }
   } catch (err) {
-    if (manual) emit({ state: 'error', message: String(err?.message || err) });
+    if (manual) emit({ state: 'error', message: errorText(err) });
   }
 }
 
@@ -51,7 +52,7 @@ export function checkForUpdates(isManual = false) {
   if (isPortable()) { checkPortable(); return; }
   if (isManual) emit({ state: 'checking' });
   autoUpdater.checkForUpdates().catch((err) => {
-    if (manual) emit({ state: 'error', message: String(err?.message || err) });
+    if (manual) emit({ state: 'error', message: errorText(err) });
   });
 }
 
@@ -65,7 +66,7 @@ export function initUpdates(sender) {
     autoUpdater.on('download-progress', (p) => emit({ ...lastStatus, state: 'downloading', percent: Math.round(p.percent) }));
     autoUpdater.on('update-downloaded', (info) => emit({ state: 'ready', version: info.version }));
     autoUpdater.on('update-not-available', () => { if (manual) emit({ state: 'latest', version: app.getVersion() }); });
-    autoUpdater.on('error', (err) => { if (manual) emit({ state: 'error', message: String(err?.message || err) }); });
+    autoUpdater.on('error', (err) => { if (manual) emit({ state: 'error', message: errorText(err) }); });
   }
   setTimeout(() => checkForUpdates(false), 5000);
   setInterval(() => checkForUpdates(false), CHECK_EVERY_MS);

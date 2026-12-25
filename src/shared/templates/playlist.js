@@ -28,7 +28,7 @@ export default {
   id: 'playlist',
   category: 'White girl music',
   name: 'Playlist',
-  description: 'Pantalla de playlist: portada, botón de play y canciones.',
+  description: 'Pantalla de un reproductor: portada, botón de reproducción y canciones.',
 
   defaults: {
     topColor: '#8E5A7E',
@@ -71,7 +71,7 @@ export default {
       { key: 'bgColor', label: 'Fondo', type: 'color' },
       { key: 'textColor', label: 'Texto', type: 'color' },
       { key: 'dimColor', label: 'Texto secundario', type: 'color' },
-      { key: 'accentColor', label: 'Botón de play', type: 'color' },
+      { key: 'accentColor', label: 'Botón de reproducción', type: 'color' },
       { key: 'coverColor1', label: 'Portada (sin imagen): color 1', type: 'color' },
       { key: 'coverColor2', label: 'Portada (sin imagen): color 2', type: 'color' },
       { key: 'coverTextColor', label: 'Texto de la portada', type: 'color' },

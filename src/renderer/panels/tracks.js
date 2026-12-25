@@ -73,12 +73,12 @@ function groupsSection() {
   const used = [...new Set(state.tracks.map((t) => t.group.trim()).filter(Boolean))];
   return section('Grupos (colores de los números)',
     toggle(state.colorByGroup, (v) => commit((s) => { s.colorByGroup = v; syncGroups(s); }, { rebuild: 'groups' }), 'Colorear los números según el grupo'),
-    h('p', { class: 'help', text: 'Escribe un grupo en cada canción (por ejemplo, el álbum de origen) y elige un color para cada grupo.' }),
+    h('p', { class: 'help', text: 'Escribe un grupo en cada canción (por ejemplo, el álbum de origen) y asigna un color a cada uno.' }),
     used.length
       ? h('div', { class: 'group-list' }, ...used.map((g) => h('div', { class: 'group-item' },
         h('span', { text: g }),
         colorInput(state.groups[g] || '#888888', (v) => commit((s) => { s.groups[g] = v; }, { key: `gcolor.${g}` })))))
-      : h('p', { class: 'muted', text: 'Todavía no hay grupos.' }));
+      : h('p', { class: 'muted', text: 'No hay grupos.' }));
 }
 
 let importOpen = false;
@@ -101,20 +101,20 @@ export function renderTracksPanel(root, { openPaste }) {
       }, { icon: 'plus', class: 'primary' }),
       button('Pegar lista…', openPaste, { icon: 'copy' })),
     h('details', { class: 'import-box', open: !state.tracks.length || importOpen },
-      h('summary', {}, icon('download', { size: 18 }), h('span', { text: 'Traer canciones de…' }), icon('chevron', { size: 16, cls: 'insp-chev' })),
+      h('summary', {}, icon('download', { size: 18 }), h('span', { text: 'Importar canciones de…' }), icon('chevron', { size: 16, cls: 'insp-chev' })),
       h('div', { class: 'import-list', onclick: (e) => { if (e.target.closest('button')) e.currentTarget.parentElement.open = false; } },
-        button('Spotify, Tidal, Deezer o YouTube', importPlaylist, { icon: 'link', class: 'ghost', title: 'Importa una lista pública, u ordena tus canciones como ella' }),
-        button('MusicBrainz', searchMusicBrainz, { icon: 'search', class: 'ghost', title: 'Busca el disco y trae sus canciones, sus duraciones y la portada' }),
-        button('Mis archivos de audio', pickAudioFiles, { icon: 'tracks', class: 'ghost', title: 'Wav, mp3, flac, m4a, ogg…: se crea la lista con sus duraciones' }),
-        button('Un archivo .cue', importCue, { icon: 'open', class: 'ghost' }))),
+        button('Spotify, Tidal, Deezer o YouTube', importPlaylist, { icon: 'link', class: 'ghost', title: 'Importa una lista pública u ordena tus canciones según ella' }),
+        button('MusicBrainz', searchMusicBrainz, { icon: 'search', class: 'ghost', title: 'Busca el disco e importa sus canciones, sus duraciones y la portada' }),
+        button('Archivos de audio', pickAudioFiles, { icon: 'tracks', class: 'ghost', title: 'WAV, MP3, FLAC, M4A, OGG…: crea la lista con las duraciones' }),
+        button('Una hoja .cue', importCue, { icon: 'open', class: 'ghost' }))),
     state.tracks.length ? h('div', { class: 'track-actions' }, toolsMenu(),
       button('Vaciar', () => {
-        if (state.tracks.length && confirm('¿Borrar todas las canciones?')) commit((s) => { s.tracks = []; }, { rebuild: 'tracks' });
+        if (state.tracks.length && confirm('¿Quieres borrar todas las canciones de la lista?')) commit((s) => { s.tracks = []; }, { rebuild: 'tracks' });
       }, { class: 'danger' })) : null,
     summaryEl,
     state.tracks.length
       ? h('div', { class: 'track-head' }, h('span'), h('span', { text: 'Nº' }), h('span', { text: 'Título' }), h('span', { text: 'Duración' }), h('span', { text: 'Grupo' }), h('span'))
-      : h('p', { class: 'empty', text: 'Añade canciones, pega una lista o importa un .cue.' }),
+      : h('p', { class: 'empty', text: 'No hay canciones. Añádelas, pega una lista o importa una hoja .cue.' }),
     list, datalist,
     state.tracks.length ? exportRow() : null));
   root.querySelector('.import-box')?.addEventListener('toggle', (e) => { importOpen = e.target.open; });
@@ -136,19 +136,19 @@ export function renderTracksPanel(root, { openPaste }) {
 /** Desplegable con herramientas para toda la lista. */
 function toolsMenu() {
   const actions = [
-    { value: 'title', label: 'Títulos en «Tipo Título»' },
+    { value: 'title', label: 'Títulos Con Mayúsculas Iniciales' },
     { value: 'upper', label: 'TÍTULOS EN MAYÚSCULAS' },
     { value: 'lower', label: 'títulos en minúsculas' },
     { value: 'noFeat', label: 'Quitar «feat.» y colaboraciones' },
-    { value: 'noParens', label: 'Quitar lo que va entre paréntesis' },
-    { value: 'noNumbers', label: 'Quitar números del principio' },
+    { value: 'noParens', label: 'Quitar el texto entre paréntesis' },
+    { value: 'noNumbers', label: 'Quitar los números iniciales' },
     { value: 'sort', label: 'Ordenar de la A a la Z' },
     { value: 'reverse', label: 'Invertir el orden' },
-    { value: 'shuffle', label: 'Mezclar (orden aleatorio)' },
+    { value: 'shuffle', label: 'Orden aleatorio' },
     { value: 'dedupe', label: 'Quitar canciones repetidas' },
     { value: 'copy', label: 'Copiar la lista como texto' },
   ];
-  const sel = h('select', { class: 'tools-menu', title: 'Herramientas para toda la lista' },
+  const sel = h('select', { class: 'tools-menu', title: 'Herramientas de la lista' },
     h('option', { value: '', text: 'Herramientas…' }), ...actions.map((a) => h('option', { value: a.value, text: a.label })));
   sel.addEventListener('change', async () => {
     const k = sel.value;
@@ -156,7 +156,7 @@ function toolsMenu() {
     if (!k || !store.state.tracks.length) return;
     if (k === 'copy') {
       const text = tracksToText(store.state.tracks, (d) => formatDuration(d, 'm:ss'));
-      try { await navigator.clipboard.writeText(text); toast('Lista copiada: pégala donde quieras.', 'ok'); } catch { toast('No se pudo copiar al portapapeles.', 'bad'); }
+      try { await navigator.clipboard.writeText(text); toast('Lista copiada al portapapeles.', 'ok'); } catch { toast('No se ha podido copiar al portapapeles.', 'bad'); }
       return;
     }
     commit((s) => {
@@ -172,7 +172,7 @@ function toolsMenu() {
         s.tracks = s.tracks.filter((t) => { const key = t.title.trim().toLowerCase(); if (seen.has(key)) return false; seen.add(key); return true; });
       }
     }, { rebuild: 'tracks' });
-    toast(`${actions.find((a) => a.value === k).label}: hecho (Ctrl+Z para deshacer).`, 'ok');
+    toast(`${actions.find((a) => a.value === k).label}: cambio aplicado (Ctrl+Z para deshacer).`, 'ok');
   });
   return sel;
 }
@@ -234,21 +234,21 @@ export async function importAudioFiles(files) {
     addAsset(coverId, await toDataUrl(new Blob([picture.data], { type: picture.mime })));
   }
 
-  const replace = !store.state.tracks.length || confirm(`${tracks.length} canciones leídas. ¿Sustituir la lista actual?\n(Cancelar = añadirlas al final)`);
+  const replace = !store.state.tracks.length || confirm(`${tracks.length} canciones leídas. ¿Quieres sustituir la lista actual? (Cancelar las añade al final)`);
   const filled = [];
   commit((s) => {
     s.tracks = replace ? tracks : [...s.tracks, ...tracks];
     if (artist && (!s.disc.artist || replace)) { s.disc.artist = artist; filled.push('artista'); }
     if (album && (!s.disc.title || replace)) { s.disc.title = album; filled.push('título del disco'); }
     if (year && !s.disc.date) { s.disc.date = year; filled.push('fecha'); }
-    if (coverId) { s.images.cover = coverId; filled.push('portada (de la carátula)'); }
+    if (coverId) { s.images.cover = coverId; filled.push('portada (carátula del archivo)'); }
   }, { rebuild: true });
   const fromTags = items.filter((i) => i.tags.title).length;
   toast([
     `${tracks.length} canciones añadidas con su duración.`,
-    fromTags ? `${fromTags} con el título de sus etiquetas.` : 'Títulos sacados del nombre del archivo: revísalos por si sobra algo.',
-    filled.length ? `También: ${filled.join(', ')}.` : '',
-    missing ? `${missing} sin duración (formato que este navegador no lee): complétala a mano.` : '',
+    fromTags ? `${fromTags} con el título de sus metadatos.` : 'Los títulos proceden del nombre de los archivos: revísalos.',
+    filled.length ? `También se han importado: ${filled.join(', ')}.` : '',
+    missing ? `${missing} sin duración (este navegador no puede leer el formato): añádela manualmente.` : '',
   ].filter(Boolean).join(' '), missing ? 'warn' : 'ok', 9000);
 }
 
@@ -261,8 +261,8 @@ async function importCue() {
 export function importCueResult(res) {
   const cue = parseCue(res.text);
   const { disc, tracks, missing } = cueToTracks(cue, res.durations);
-  if (!tracks.length) { toast('El .cue no contiene pistas.', 'bad'); return; }
-  const replace = !store.state.tracks.length || confirm(`Se han encontrado ${tracks.length} pistas. ¿Sustituir la lista actual?\n(Cancelar = añadirlas al final)`);
+  if (!tracks.length) { toast('La hoja .cue no contiene pistas.', 'bad'); return; }
+  const replace = !store.state.tracks.length || confirm(`${tracks.length} pistas encontradas. ¿Quieres sustituir la lista actual? (Cancelar las añade al final)`);
   commit((s) => {
     s.tracks = replace ? tracks : [...s.tracks, ...tracks];
     if (disc.artist && !s.disc.artist) s.disc.artist = disc.artist;
@@ -271,8 +271,8 @@ export function importCueResult(res) {
     syncGroups(s);
   }, { rebuild: true });
   toast(missing
-    ? `Importadas ${tracks.length} pistas. ${missing} sin duración (no se encontró el audio para calcularla): complétala a mano.`
-    : `Importadas ${tracks.length} pistas desde el .cue.`, missing ? 'warn' : 'ok', 6000);
+    ? `${tracks.length} pistas importadas. ${missing} sin duración, porque no se ha encontrado el audio: añádela manualmente.`
+    : `${tracks.length} pistas importadas de la hoja .cue.`, missing ? 'warn' : 'ok', 6000);
 }
 
 /** Diálogo de pegar texto. */
@@ -331,7 +331,7 @@ export function importPlaylist() {
         }
       }, { rebuild: true });
       toast(mode === 'sort'
-        ? `Ordenadas ${result.pairs.length} canciones como en «${playlist.name || 'la lista'}».`
+        ? `${result.pairs.length} canciones ordenadas según «${playlist.name || 'la lista'}».`
         : `${playlist.tracks.length} canciones importadas${playlist.name ? ` de «${playlist.name}»` : ''}.`, 'ok', 5000);
     },
   });
@@ -359,8 +359,8 @@ export function searchMusicBrainz() {
       }, { rebuild: true });
       toast([
         `${fresh.length} canciones ${mode === 'append' ? 'añadidas' : 'importadas'} de «${release.title}».`,
-        coverId ? 'También la portada.' : '',
-        'Ctrl+Z lo deshace.',
+        coverId ? 'También se ha importado la portada.' : '',
+        'Ctrl+Z para deshacer.',
       ].filter(Boolean).join(' '), 'ok', 5000);
     },
   });
@@ -379,7 +379,7 @@ function exportRow() {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(playlistToText(projectPlaylist()));
-      toast('Lista copiada: pégala donde quieras.', 'ok');
+      toast('Lista copiada al portapapeles.', 'ok');
     } catch { toast('No se ha podido copiar.', 'bad'); }
   };
   return h('div', { class: 'pl-files track-export' }, h('span', { class: 'muted', text: 'Guardar la lista:' }),

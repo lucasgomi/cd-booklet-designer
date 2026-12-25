@@ -53,7 +53,7 @@ export default {
   controls: [
     { section: 'Colores', items: [
       { key: 'bgColor', label: 'Fondo', type: 'color' },
-      { key: 'useBgImage', label: 'Usar la imagen de fondo (pestaña «Imágenes»)', type: 'toggle' },
+      { key: 'useBgImage', label: 'Usar la imagen de fondo (en «Imágenes»)', type: 'toggle' },
       { key: 'bgOverlay', label: 'Velo de color sobre la imagen', type: 'opacity', when: (s) => s.useBgImage },
       { key: 'titleColor', label: 'Título', type: 'color' },
       { key: 'infoColor', label: 'Línea de datos', type: 'color' },

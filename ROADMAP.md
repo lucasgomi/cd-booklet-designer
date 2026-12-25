@@ -11,7 +11,7 @@ Leyenda:
 - 🚫 **Limitado por la plataforma**: se explica por qué y qué alternativa hay.
 
 Las pruebas que existen son `npm test` (unitarias de `src/shared`),
-`npm run smoke` (recorre la app de escritorio con xvfb, exporta PDF y PNG en
+`npm run smoke` (recorre la aplicación de escritorio con xvfb, exporta PDF y PNG en
 todas las plantillas) y las pruebas de la web con Playwright en escritorio y
 en un iPhone emulado (sin errores de consola, sin scroll horizontal).
 
@@ -19,17 +19,17 @@ en un iPhone emulado (sin errores de consola, sin scroll horizontal).
 
 ## Desde la 4.0: mantenimiento
 
-Disc Studio se da por terminado. Ya no crece porque sí: lo que hace tiene que hacerlo bien
-durante muchos años. A partir de aquí sólo entran, y sin calendario:
+El desarrollo principal de Disc Studio ha terminado. Los cambios previstos, sin calendario, son:
 
 - errores corregidos y actualizaciones de seguridad;
 - compatibilidad con sistemas, navegadores e impresoras nuevos;
-- mejoras pequeñas de uso, o las que pida gente que lo usa;
-- rendimiento, si se mide que hace falta;
-- documentación al día.
+- mejoras pequeñas de uso;
+- rendimiento, si las mediciones lo justifican;
+- documentación.
 
-Lo marcado ⬜ más abajo son ideas, no promesas. Sigue siendo gratis, local, sin publicidad,
-sin telemetría y sin cuentas. Estado comprobado de cada cosa: [AUDIT-4.0.md](AUDIT-4.0.md).
+Los elementos ⬜ son ideas sin compromiso. La aplicación es gratuita, local, sin publicidad,
+telemetría ni cuentas. Comprobaciones de la 4.0: [AUDIT-4.0.md](AUDIT-4.0.md). Revisión de
+textos: [LINGUISTIC-AUDIT.md](LINGUISTIC-AUDIT.md) y [LANGUAGE-GUIDE.md](LANGUAGE-GUIDE.md).
 
 ---
 
@@ -45,16 +45,17 @@ Antes y después, y dónde ha ido cada función:
 | Cuatro espacios: Inicio, Diseñar, Imprimir y Grabar | ✅ | `workspace.js` y `spaces/`. |
 | Inicio y asistente de proyecto | ✅ | `spaces/home.js`, `wizard.js`. |
 | Editor: raíl, panel, partes del disco, reglas, guías, propiedades y barra inferior | ✅ | `tools.js`, `inspector.js`, `surfaces.js`, `strip.js`, `canvas-tools.js`. |
-| Interfaz del móvil: diseño a pantalla completa, herramientas abajo, hojas, visor de plantillas y estilos con el dedo, acciones de lo elegido y zoom con dos dedos | ✅ | `workspace.js`, `design-viewer.js`, `selection-bar.js`. Probada con Chromium emulando 390 × 664 y 320 × 568; falta en un iPhone de verdad. |
+| Interfaz del móvil: diseño a pantalla completa, herramientas abajo, hojas, visor de plantillas y estilos con el dedo, acciones de lo elegido y zoom con dos dedos | ✅ | `workspace.js`, `design-viewer.js`, `selection-bar.js`. Probada con Chromium emulando 390 × 664 y 320 × 568; falta en un iPhone real. |
 | Espacio Imprimir con vista a escala y comprobaciones | ✅ | `spaces/print.js`; la vista y el PDF salen del mismo código (`src/print/pages.js`). |
-| Asistente de pegatinas y perfiles de impresora | ✅ | `spaces/sticker-assistant.js`: modo guiado o «ya sé lo que hago», prueba de las X (`src/shared/print-trial.js`), código de hoja (`src/shared/sheet-code.js`) y fotos con las pegatinas reales encima (`feed-photo.js`). **Falta probarlo en impresoras reales.** |
+| Asistente de pegatinas y perfiles de impresora | ✅ | `spaces/sticker-assistant.js`: modos «Guiado» y «Directo», prueba de orientación (`src/shared/print-trial.js`), código de hoja (`src/shared/sheet-code.js`) y fotos con las pegatinas reales encima (`feed-photo.js`). **Falta probarlo en impresoras reales.** |
 | Espacio Grabar: reproductor, onda, medidores y registro | ✅ | `player.js`, `panels/burn.js`. |
 | Bienvenida y ayuda por herramienta | ✅ | `help.js`, con enlace al manual. |
-| Manuales (uso, imprimir y calibrar, problemas, desarrollo) | ✅ | En `docs/`. Sólo en español. |
+| Manuales (uso, imprimir y calibrar, problemas, desarrollo) | ✅ | En `docs/`. Solo en español. |
+| Revisión lingüística en los tres idiomas | ✅ | `LANGUAGE-GUIDE.md` (criterios y glosario) y `LINGUISTIC-AUDIT.md`. Falta la revisión de una persona especialista en valenciano y en inglés. |
 | Marca | ✅ | Símbolo «ds», nombre, icono y favicon (BRD-001 a BRD-004). |
-| Ilustraciones, texturas y fotogramas | 🟡 | Hechas las de la bienvenida, Inicio y Grabar vacíos, las dos fotos de la impresora y las ocho de voltear la hoja y meterla en el cajón. **Falta**: comparar al trasluz (PRT-003) y los gestos de doblar el librito y montar la caja (ANI-003 y ANI-004), en `ART_REQUESTS.md`. Mientras, provisionales con su identificador. |
+| Ilustraciones, texturas y fotogramas | 🟡 | Hechas las de la bienvenida, Inicio y Grabar vacíos, las dos fotos de la impresora y las ocho de voltear la hoja y meterla en el cajón. **Falta**: comparar al trasluz (PRT-003) y los gestos de doblar el libreto y montar la caja (ANI-003 y ANI-004), en `ART_REQUESTS.md`. Mientras, provisionales con su identificador. |
 | Colecciones de plantillas con arte pintado | ⬜ | Solicitud 6 de `ART_REQUESTS.md`. |
-| Sangrado (margen de corte) en librito y trasera | ✅ | 3 mm por defecto (0, 2 o 3 en *Imprimir → Papel*): `addBleed()` en `src/print/pages.js` refleja el borde del diseño. Sólo con marcas de corte. |
+| Sangrado (margen de corte) en libreto y contraportada | ✅ | 3 mm por defecto (0, 2 o 3 en *Imprimir → Papel*): `addBleed()` en `src/print/pages.js` refleja el borde del diseño. Solo con marcas de corte. |
 | Textos de los paneles en inglés y valenciano | ✅ | Todos, también las hojas impresas y los menús de escritorio; un test avisa si falta alguno. |
 
 ---
@@ -70,10 +71,10 @@ Qué había antes de empezar Disc Studio:
 | Diseño para móvil | ✅ | bloque `@media (max-width: 820px)` de `app.css` |
 | 103 plantillas editables (HTML/CSS, medidas en mm) con estilos de un clic | ✅ | `src/shared/templates`. 889 estilos: los hechos a mano y los de la biblioteca (`src/shared/style-library.js`: 78 paletas con nombre y 16 parejas de letras, repartidas por plantilla con el contraste comprobado). |
 | Galería con buscador, categorías y favoritas | ✅ | `panels/gallery.js` |
-| Explorador de estilos | ✅ | `src/renderer/style-explorer.js` (Ctrl+E): todos los estilos en grande, filtros por ambiente y color con recuento, buscador, favoritos, vista previa grande al pasar el ratón, comparar con el actual, aplicar todo / sólo colores / sólo letras, teclado y versión móvil. |
+| Explorador de estilos | ✅ | `src/renderer/style-explorer.js` (Ctrl+E): todos los estilos en grande, filtros por ambiente y color con recuento, buscador, favoritos, vista previa grande al pasar el ratón, comparar con el actual, aplicar todo / solo colores / solo letras, teclado y versión móvil. |
 | Guardar ajustes como plantilla propia (archivo) | ✅ | `panels/design.js` |
-| Librito de 2 caras (portada + lista, 240 × 120 mm) | ✅ | `panels/booklet.js` |
-| Trasera de caja normal con lomos (151 × 118 mm) | ✅ | `src/shared/tray.js` |
+| Libreto de 2 caras (portada + lista, 240 × 120 mm) | ✅ | `panels/booklet.js` |
+| Contraportada de caja normal con lomos (151 × 118 mm) | ✅ | `src/shared/tray.js` |
 | Pegatina del CD, hojas de etiquetas, calibración, hoja de prueba | ✅ | `disc-label.js`, `panels/label.js` |
 | Stickers PNG (mover, girar, escalar, sombra, volteo) | ✅ | `preview.js` |
 | Textos de la pegatina movibles y en arco | ✅ | `panels/label.js` |
@@ -86,7 +87,7 @@ Qué había antes de empezar Disc Studio:
 | Tipografías: incluidas sin conexión + catálogo de Google, Fontshare y Fontsource | ✅ | `fonts.js`, `fontpicker.js` |
 | Canciones: pegar lista, `.cue`, audios con etiquetas, herramientas | ✅ | `panels/tracks.js` |
 | Listas de Spotify, Deezer, Tidal y YouTube; exportar M3U8/CSV/TXT | ✅ | `src/shared/playlist.js` |
-| Grabar: WAV de CD 44,1 kHz/16 bits con etiquetas, reparto en CDs 74/80 min, `.m3u8`, ZIP | ✅ | `panels/burn.js`, `audio-cd.js` |
+| Grabar: WAV de CD 44,1 kHz/16 bits con etiquetas, reparto en CD 74/80 min, `.m3u8`, ZIP | ✅ | `panels/burn.js`, `audio-cd.js` |
 | Licencias de terceros | ✅ | `prepare-vendor.js`, `about.js` |
 
 ---
@@ -110,7 +111,7 @@ Qué había antes de empezar Disc Studio:
 
 | Tarea | Estado | Notas |
 |---|---|---|
-| Editor libre con capas (texto, formas, imágenes, QR…) | ✅ | `src/shared/layers.js` (modelo y dibujo, tests en `test/layers.test.js`) y `panels/layers.js`: texto con campos (`{artista}`…), rectángulo, círculo, línea, imagen y QR; mover, escalar, cambiar ancho y alto y girar con ratón o dedo; ocultar, bloquear, duplicar, ordenar y atajos de teclado. Van en cualquier página del librito y salen en PDF, PNG y SVG. |
+| Editor libre con capas (texto, formas, imágenes, QR…) | ✅ | `src/shared/layers.js` (modelo y dibujo, tests en `test/layers.test.js`) y `panels/layers.js`: texto con campos (`{artista}`…), rectángulo, círculo, línea, imagen y QR; mover, escalar, cambiar ancho y alto y girar con ratón o dedo; ocultar, bloquear, duplicar, ordenar y atajos de teclado. Van en cualquier página del libreto y salen en PDF, PNG y SVG. |
 | Inspector contextual | ✅ | El de la capa elegida (o de varias). |
 | Alineación, distribución, guías magnéticas | ✅ | Imanes con el centro, los bordes, el margen de seguridad y las demás capas (Alt los quita); giro a 90° (Mayús, 15°). |
 | Convertir una plantilla en objetos editables | ⬜ | Las plantillas son HTML generado; habría que exponer sus bloques como capas. |
@@ -119,7 +120,7 @@ Qué había antes de empezar Disc Studio:
 | Identidad visual automática: colores de la portada | ✅ | `src/shared/palette.js` (k-medias local, sin servicios externos) y sección «Colores de la portada» en *Diseño*. |
 | Paletas complementaria, análoga y monocroma | ✅ | |
 | Detección de contraste insuficiente (WCAG) | ✅ | |
-| Aplicar la paleta al librito y a la pegatina a la vez | ✅ | Asigna fondo, texto y acentos según los controles de color de cada plantilla. |
+| Aplicar la paleta al libreto y a la pegatina a la vez | ✅ | Asigna fondo, texto y acentos según los controles de color de cada plantilla. |
 | Bloquear elementos frente a cambios globales | ⬜ | Necesita el editor libre. |
 
 ## Fase 3: diseño físico
@@ -129,9 +130,9 @@ Qué había antes de empezar Disc Studio:
 | Retoque de fotos sin tocar la original | ✅ | `src/shared/photo-look.js`, `test/photo-look.test.js`: exposición, brillo, contraste, saturación, temperatura, desenfoque, opacidad y filtros. |
 | Tipografías propias guardadas en el equipo | ✅ | Se suben una vez y sirven en todos los proyectos, con sus grosores y si están en uso (`src/renderer/my-fonts.js`). |
 | Plantillas propias y paquetes | ✅ | `.cdtemplate` con varios diseños, imágenes, tipografías, miniatura, autor y licencia (`src/shared/template-pack.js`, `test/template-pack.test.js`). |
-| Vista previa 3D | ✅ | «Ver en 3D» (`src/renderer/preview3d.js`): caja negra con la lista por dentro, transparente con su trasera, o fina; cerrada, abierta, disco, librito y todo junto. Imagen de 3000 px con fondo transparente, blanco u oscuro. Three.js se carga sólo al abrirla. |
-| Libretos multipágina con imposición | ✅ | 4, 8, 12 o 16 páginas (`src/shared/pages.js`, tests en `test/pages.test.js`): la lista en la página que se elija, páginas libres con capas y PDF ya montado a caballete para imprimir a doble cara. |
-| Formatos: jewel, slim, digipak, OBI, DVD… | 🟡 | Hay librito slim/jewel (120 × 120) y trasera de jewel. |
+| Vista previa 3D | ✅ | «Ver en 3D» (`src/renderer/preview3d.js`): caja negra con la lista por dentro, transparente con su contraportada, o fina; cerrada, abierta, disco, libreto y todo junto. Imagen de 3000 px con fondo transparente, blanco u oscuro. Three.js se carga solo al abrirla. |
+| Libretos de varias páginas con imposición | ✅ | 4, 8, 12 o 16 páginas (`src/shared/pages.js`, tests en `test/pages.test.js`): la lista en la página que se elija, páginas libres con capas y PDF ya montado a caballete para imprimir a doble cara. |
+| Formatos: jewel, slim, digipak, OBI, DVD… | 🟡 | Hay libreto slim/jewel (120 × 120) y contraportada de jewel. |
 | Plantillas nuevas | ✅ | 103 plantillas y 889 estilos. |
 | Colecciones multidisco | ✅ | Herramienta «Proyecto»: añadir discos con el mismo diseño, pasar de uno a otro, llevar el diseño a los demás (con copia de lo anterior) y `{coleccion}`, `{disco}`, `{discos}` en los textos. Pegatinas de varios discos en una hoja. Cada disco es un proyecto (`src/shared/collection.js`, `test/collection.test.js`). |
 
@@ -156,8 +157,8 @@ Qué había antes de empezar Disc Studio:
 | Metadatos avanzados (compositor, ISRC, sello…) | ⬜ | |
 | MusicBrainz / Cover Art Archive / Discogs | 🟡 | MusicBrainz y Cover Art Archive hechos («Buscar en MusicBrainz» en *Canciones*, `src/shared/musicbrainz.js` y `src/renderer/musicbrainz-dialog.js`): busca ediciones, trae pistas con duración (elige disco si hay varios), artista, título, año y portada; escritorio y web (CORS), una petición por segundo y User-Agent propio en escritorio. Falta Discogs: pide un token del usuario. |
 | Reproductor | ✅ | Forma de onda real, medidores de nivel por canal, anterior y siguiente. Sigue sonando al cambiar de espacio. |
-| Medir: LUFS, pico real, contraste, saturación y silencios | ✅ | `src/shared/audio/measure.js`; comparado con ffmpeg (`scripts/check-audio.mjs`). |
-| Masterizar: volumen por canción o álbum, ecualizador, compresor, limitador, fundidos y recorte | ✅ | «Sonido» (`sound-dialog.js`), con comparación al mismo volumen. Ver `docs/audio.md`. |
+| Medir: LUFS, pico real, rango de sonoridad, clipping y silencios | ✅ | `src/shared/audio/measure.js`; comparado con ffmpeg (`scripts/check-audio.mjs`). |
+| Procesar: normalización por canción o álbum, ecualizador, compresor, limitador, fundidos y recorte | ✅ | «Sonido» (`sound-dialog.js`), con comparación al mismo volumen. Ver `docs/audio.md`. |
 | Pausas y mezclas entre canciones | ✅ | `discTracks` en `disc-audio.js`. |
 | WAV de CD 44,1 kHz/16 bits | ✅ | Exacto si el archivo ya es de CD. |
 | BIN/CUE y WAV/CUE | ✅ | `src/shared/disc-image.js`. El `.cue` lleva los títulos (CD-Text). |
@@ -167,10 +168,10 @@ Qué había antes de empezar Disc Studio:
 | Tarea | Estado | Notas |
 |---|---|---|
 | PWA (manifest, instalación) | ✅ | `manifest.webmanifest` generado por `build-web.js`. |
-| Funcionamiento sin conexión (Service Worker) | ✅ | `sw.js`: guarda la app de la versión actual al instalarse; las tipografías se guardan al usarse. Las listas de música y las fuentes del catálogo en línea necesitan conexión. |
+| Funcionamiento sin conexión (Service Worker) | ✅ | `sw.js`: guarda la aplicación de la versión actual al instalarse; las tipografías se guardan al usarse. Las listas de música y las fuentes del catálogo en línea necesitan conexión. |
 | Canal de pruebas (beta) | ⬜ | Para probar los cambios antes de que lleguen a `main` y a la web de todos. Aplazado a petición del autor. |
 | Escritorio en Linux y macOS | ⬜ | Electron ya lo permite; falta configurarlo en `build.yml` y probarlo. |
-| Grabación nativa en escritorio | 🟡 | App de Windows, con IMAPI2 (`src/main/burn.js`, `burn/imapi-burn.ps1`, `burn-dialog.js`): del tirón sin pausas o canción a canción, y comprobación del índice. El montaje de la imagen se prueba en Windows sin grabadora (`windows-check.yml`) y el diálogo, con una simulada; **falta probarlo con una grabadora de verdad**. Pendiente: borrar CD-RW; Linux/macOS. |
+| Grabación nativa en escritorio | 🟡 | App de Windows, con IMAPI2 (`src/main/burn.js`, `burn/imapi-burn.ps1`, `burn-dialog.js`): Disc-At-Once sin pausas o Track-At-Once, y verificación del índice. El montaje de la imagen se prueba en Windows sin grabadora (`windows-check.yml`) y el diálogo, con una simulada; **falta probarlo con una grabadora real**. Pendiente: borrar CD-RW; Linux/macOS. |
 | Grabación en la web | 🚫 | El navegador no tiene acceso a la grabadora: la web guarda los WAV y la lista (carpeta o ZIP). |
 | Intercambio de plantillas | ✅ | Paquetes `.cdtemplate` con autor, licencia y miniatura. |
 
@@ -180,13 +181,13 @@ Qué había antes de empezar Disc Studio:
 
 - **La web no puede grabar discos** ni leer la grabadora. Exporta los WAV y
   la lista para un programa de grabación.
-- **Grabación directa (Windows)**: canción a canción, IMAPI2 pone siempre 2 s
-  entre pistas; sin pausas hace falta una grabadora que admita grabar del
-  tirón. IMAPI2 no escribe CD-Text: para eso está la imagen BIN + CUE.
-- **Listas de música en la web**: sólo Deezer (JSONP). Spotify, Tidal y
+- **Grabación directa (Windows)**: en Track-At-Once, IMAPI2 añade siempre 2 s
+  entre pistas; sin pausas se necesita una grabadora compatible con
+  Disc-At-Once. IMAPI2 no escribe CD-Text: para eso está la imagen BIN + CUE.
+- **Listas de música en la web**: solo Deezer (JSONP). Spotify, Tidal y
   YouTube no envían cabeceras CORS: hay que usar el escritorio o pegar la
   lista.
-- **PDF/X y CMYK**: Chromium sólo genera PDF en RGB. No se ofrece la opción
+- **PDF/X y CMYK**: Chromium solo genera PDF en RGB. No se ofrece la opción
   hasta tener un motor que lo haga de verdad.
 
 ---
@@ -200,9 +201,9 @@ Qué había antes de empezar Disc Studio:
 | Historial de versiones y copias de seguridad | ✅ | Una versión cada 10 minutos de trabajo y otra al guardar (hasta 15 por proyecto), y se restaura desde la pantalla de inicio. Se quedan en el navegador o en el equipo, nunca se suben. |
 | Importar fuentes TTF/OTF/WOFF/WOFF2 propias | ✅ | `src/shared/user-fonts.js`. |
 | Ajustes de imagen no destructivos (brillo, contraste…) | ✅ | «Retocar», en cualquier foto. |
-| Accesibilidad: foco visible, etiquetas, teclado | ✅ | Recorrido con el tabulador y comprobación automática de nombres, foco y botones anidados en todos los espacios y diálogos; contraste alto de Windows; móvil tumbado. Falta oírla con un lector de pantalla de verdad (NVDA, VoiceOver). |
+| Accesibilidad: foco visible, etiquetas, teclado | ✅ | Recorrido con el tabulador y comprobación automática de nombres, foco y botones anidados en todos los espacios y diálogos; contraste alto de Windows; móvil tumbado. Falta oírla con un lector de pantalla real (NVDA, VoiceOver). |
 | Reducir animaciones | ✅ | Sigue al sistema y se puede forzar en Ajustes. |
-| Privacidad: sin cuentas, sin telemetría, todo local | ✅ | Explicado en Ajustes y en el README. Conexiones externas: tipografías del catálogo, listas de música y MusicBrainz / Cover Art Archive, sólo cuando se piden. |
+| Privacidad: sin cuentas, sin telemetría, todo local | ✅ | Explicado en Ajustes y en el README. Conexiones externas: tipografías del catálogo, listas de música y MusicBrainz / Cover Art Archive, solo cuando se piden. |
 | Formatos de proyecto portables | ✅ | `.cdbook` es JSON con las imágenes dentro. |
 
 El historial de versiones está en [CHANGELOG.md](CHANGELOG.md).

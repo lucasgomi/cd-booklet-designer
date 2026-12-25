@@ -148,7 +148,7 @@ const pack = (state, assets) => JSON.stringify({ format: FILE_FORMAT, version: F
 /** Colección y número, para agrupar sin leer el proyecto entero. */
 const discInfo = (state) => ({ set: state.collection?.id || null, setName: state.collection?.name || '', discs: state.collection?.discs || 0, disc: state.disc.discNumber || '' });
 /** Nombre de un proyecto que no está abierto, como lo pone la app. */
-export const projectName = (state) => [state.disc.artist, state.disc.title, state.disc.discNumber && `n${state.disc.discNumber}`].filter(Boolean).join(' - ') || 'librito';
+export const projectName = (state) => [state.disc.artist, state.disc.title, state.disc.discNumber && `n${state.disc.discNumber}`].filter(Boolean).join(' - ') || 'libreto';
 
 /** Miniatura de un proyecto que no está abierto. */
 export async function thumbOf(state, assets, { fonts = false } = {}) {

@@ -7,10 +7,10 @@ Las capturas de partida (v2.2.0) están en `docs/rediseno/antes/`.
 1. **Doce destinos al mismo nivel.** Una sola fila de pestañas mezclaba datos,
    diseño, piezas del disco, impresión y grabación. No se veía por dónde
    empezar ni qué iba después.
-2. **La pegatina, la trasera y el librito se editaban en sitios distintos**, cada
+2. **La pegatina, la contraportada y el libreto se editaban en sitios distintos**, cada
    uno con su vista previa y sus reglas. Con la hoja del CD a la vista no se
-   podían usar las herramientas del librito.
-3. **Imprimir estaba repartido** entre «Librito», «Pegatina», el menú y un aviso
+   podían usar las herramientas del libreto.
+3. **Imprimir estaba repartido** entre «Libreto», «Pegatina», el menú y un aviso
    que salía al exportar. La calibración vivía dentro del diseño.
 4. **Diseño y Plantilla se pisaban**: los colores y las letras estaban a tres
    niveles de profundidad.
@@ -20,7 +20,7 @@ Las capturas de partida (v2.2.0) están en `docs/rediseno/antes/`.
 
 ## Cómo es ahora
 
-Cuatro espacios. Cada uno enseña sólo lo suyo; el proyecto, la selección y los
+Cuatro espacios. Cada uno enseña solo lo suyo; el proyecto, la selección y los
 cambios se conservan al pasar de uno a otro.
 
 | Espacio | Qué hay |
@@ -28,7 +28,7 @@ cambios se conservan al pasar de uno a otro.
 | **Inicio** | Nuevo (asistente), abrir, recientes con miniatura y versiones, recuperar, plantillas, temas, accesos a imprimir y grabar |
 | **Diseñar** | Raíl de herramientas, panel de la herramienta, tira con las partes del disco, lienzo con reglas y propiedades |
 | **Imprimir** | Qué se imprime, vista a escala de la hoja real, papel, impresora, comprobaciones y montaje. Asistente de pegatinas en diez pasos |
-| **Grabar** | Reproductor con onda y medidores, lista repartida en CDs, datos y registro |
+| **Grabar** | Reproductor con onda y medidores, lista repartida en CD, datos y registro |
 
 Las partes del disco (portada, interior, páginas, CD, trasera y lomos) son la
 misma idea: una **superficie** (`src/renderer/surfaces.js`). La herramienta
@@ -47,8 +47,8 @@ elegida trabaja sobre la superficie que se ve.
 | Pestaña Diseño: textos | Diseñar → Texto, y Propiedades |
 | Pestaña Diseño: adornos | Diseñar → Elementos |
 | Pestaña Diseño: Mis plantillas | Diseñar → Plantillas |
-| Pestaña Librito | Diseñar → Proyecto (páginas y portada) y la tira de partes |
-| Trasera con lomos | Partes «Trasera» y «Lomos»; ahora se pueden cambiar sus textos y colores |
+| Pestaña Libreto | Diseñar → Proyecto (páginas y portada) y la tira de partes |
+| Contraportada con lomos | Partes «Contraportada» y «Lomos»; ahora se pueden cambiar sus textos y colores |
 | Pestaña Imágenes | Diseñar → Imágenes |
 | Pestaña Capas | Diseñar → Elementos (añadir), Capas (orden) y Propiedades |
 | Pestaña Pegatina: diseño | Parte «CD», con las mismas herramientas |
@@ -89,4 +89,4 @@ Dos colores pedidos se han repartido de otra manera para que se lea:
 | Acid Disc: titulares muy pesados y lima | Hecho, con ondas animadas en vez de la textura |
 | Analog: bloques separados y vúmetro | Hecho; el vúmetro mide el audio de verdad. Ondas de los setenta en vez del grano |
 | Logotipo | Hecho |
-| Sangrado | Hecho en pegatina, librito y trasera; se elige en Imprimir → Papel |
+| Sangrado | Hecho en pegatina, libreto y contraportada; se elige en Imprimir → Papel |

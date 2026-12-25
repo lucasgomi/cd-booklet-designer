@@ -10,7 +10,7 @@ export default {
   id: 'hiphop90',
   category: 'Carátula + lista',
   name: 'Hip hop 90',
-  description: 'Bloques de color con borde grueso, letra gorda y firma a rotulador.',
+  description: 'Bloques de color con borde grueso, letra ancha y firma a rotulador.',
   defaults: {
     bg: '#FFD23F', c1: '#7B2CBF', c2: '#00A6A6', ink: '#111111', card: '#FFFFFF',
     titleFont: 'Bowlby One', titleWeight: 400, titleSize: 22,

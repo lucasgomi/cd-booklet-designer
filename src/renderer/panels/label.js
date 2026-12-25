@@ -245,7 +245,7 @@ export function labelPresetsSection() {
     mini.appendChild(inner);
     requestAnimationFrame(() => mountSheet(inner, el));
   }
-  return section('Estilos rápidos', host, h('p', { class: 'help', text: 'Un punto de partida: luego cambia lo que quieras abajo.' }));
+  return section('Estilos rápidos', host, h('p', { class: 'help', text: 'Un punto de partida que puedes modificar con los controles siguientes.' }));
 }
 
 export function labelBackgroundSection() {
@@ -255,10 +255,10 @@ export function labelBackgroundSection() {
   const photo = kind === 'cover' || kind === 'image';
   return section('Fondo',
     row('Tipo', select(kind, [
-      { value: 'cover', label: hasCover ? 'La portada' : 'La portada (sin foto: a juego con la plantilla)' },
-      { value: 'design', label: 'A juego con la plantilla' },
-      { value: 'image', label: 'Una imagen tuya' },
-      { value: 'template', label: 'La hoja de la lista, sin canciones' },
+      { value: 'cover', label: hasCover ? 'La portada' : 'La portada (sin foto, un diseño acorde con la plantilla)' },
+      { value: 'design', label: 'Acorde con la plantilla' },
+      { value: 'image', label: 'Una imagen propia' },
+      { value: 'template', label: 'El diseño del interior, sin canciones' },
       { value: 'color', label: 'Color liso' },
       { value: 'gradient', label: 'Degradado' },
       { value: 'cdr', label: 'CD-R plateado' },
@@ -272,7 +272,7 @@ export function labelBackgroundSection() {
     kind === 'scene' ? row('Escena', select(L.scene || 'carretera', [
       { value: 'carretera', label: 'Carretera del desierto' }, { value: 'luna-llena', label: 'Luna llena' }, { value: 'hongo', label: 'Hongo atómico' },
       { value: 'naif', label: 'Pintura naíf' }, { value: 'alambrada', label: 'Alambrada' }, { value: 'arbol-rojo', label: 'Árbol rojo' }, { value: 'ley-latina', label: 'Papel de «Ley latina»' },
-    ], (v) => setL((l) => { l.scene = v; }, { rebuild: true })), { help: 'Usa los colores de esa plantilla (cámbialos en «Colores» con la plantilla elegida).' }) : null,
+    ], (v) => setL((l) => { l.scene = v; }, { rebuild: true })), { help: 'Usa los colores de esa plantilla. Se cambian en «Colores», con la plantilla aplicada.' }) : null,
     kind === 'image' ? h('div', { class: 'toolbar' },
       button(L.image ? 'Cambiar imagen…' : 'Subir imagen…', async () => {
         const [f] = await pickImages();
@@ -288,10 +288,10 @@ export function labelBackgroundSection() {
     ['gradient', 'rays', 'rings'].includes(kind) ? row('Color 2', colorInput(L.color2, (v) => setL((l) => { l.color2 = v; }, { key: 'label.color2' }))) : null,
     kind === 'rays' ? row('Girar los rayos', numberInput(L.angle || 0, { min: 0, max: 15, step: 0.5, unit: '°' }, (v) => setL((l) => { l.angle = v; }, { key: 'label.angle' }))) : null,
     kind === 'gradient' ? row('Forma', select(L.gradient, [
-      { value: 'linear', label: 'Lineal' }, { value: 'radial', label: 'Del centro hacia fuera' }, { value: 'conic', label: 'Girando (cónico)' },
+      { value: 'linear', label: 'Lineal' }, { value: 'radial', label: 'Radial' }, { value: 'conic', label: 'Cónico' },
     ], (v) => setL((l) => { l.gradient = v; }, { rebuild: true }))) : null,
     kind === 'gradient' && L.gradient !== 'radial' ? row('Ángulo', numberInput(L.angle, { min: 0, max: 360, step: 1, unit: '°' }, (v) => setL((l) => { l.angle = v; }, { key: 'label.angle' }))) : null,
-    row('Oscurecer', opacityInput(L.dim, (v) => setL((l) => { l.dim = v; }, { key: 'label.dim' })), { help: 'Para que los textos se lean mejor sobre fotos.' }));
+    row('Oscurecer', opacityInput(L.dim, (v) => setL((l) => { l.dim = v; }, { key: 'label.dim' })), { help: 'Mejora la lectura de los textos sobre fotos.' }));
 }
 
 export function labelRingsSection() {
@@ -308,7 +308,7 @@ export function labelRingsSection() {
     F.show && F.line > 0 ? row('Color de la línea', colorInput(F.lineColor, (v) => frame({ lineColor: v })), { half: true }) : null,
     F.show ? row('Aro junto al agujero', numberInput(F.inner, { min: 0, max: 30, step: 0.5, unit: 'mm' }, (v) => frame({ inner: v }, true)), { half: true, help: '0 = sin aro' }) : null,
     F.show && F.inner > 0 ? row('Color del aro', colorInput(F.innerColor, (v) => frame({ innerColor: v })), { half: true }) : null,
-    F.show ? h('div', { class: 'toolbar' }, button('Mismo color en los dos', () => frame({ innerColor: F.color }, true))) : null,
+    F.show ? h('div', { class: 'toolbar' }, button('Mismo color en ambos', () => frame({ innerColor: F.color }, true))) : null,
     h('div', { class: 'field' }, toggle(L.hub.show, (v) => hub({ show: v }, true), 'Círculo central (como la etiqueta de un vinilo)')),
     L.hub.show ? row('Color', colorInput(L.hub.color, (v) => hub({ color: v }))) : null,
     L.hub.show ? row('Diámetro', numberInput(L.hub.size, { min: 20, max: 100, step: 0.5, unit: 'mm' }, (v) => hub({ size: v }))) : null,
@@ -325,7 +325,7 @@ function fontPick(current, onPick) {
   return fontButton(current || style.titleFont, (f) => onPick(f), {});
 }
 
-const PATHS = [{ value: 'free', label: 'Recto' }, { value: 'top', label: 'Curva arriba' }, { value: 'bottom', label: 'Curva abajo' }];
+const PATHS = [{ value: 'free', label: 'Recto' }, { value: 'top', label: 'Curva superior' }, { value: 'bottom', label: 'Curva inferior' }];
 
 /** Textos de la pegatina (herramientas «Texto» y «Capas»). */
 export function labelTextsSection() {
@@ -342,14 +342,14 @@ export function labelTextsSection() {
       b.addEventListener('click', () => selectText(T.id));
       return h('div', { class: `layer-row lt-card${T.id === selected ? ' selected' : ''}`, 'data-ltext-row': T.id }, b);
     })),
-    L.texts.length ? null : h('p', { class: 'empty', text: 'La pegatina no lleva textos sueltos.' }),
-    h('p', { class: 'help', text: `Arrástralos en el disco: los rectos se mueven y los curvos giran alrededor. ${PLACEHOLDER_HELP}` }));
+    L.texts.length ? null : h('p', { class: 'empty', text: 'La pegatina no contiene textos añadidos.' }),
+    h('p', { class: 'help', text: `Arrastra los textos en el disco: los rectos se desplazan y los curvos giran alrededor del centro. ${PLACEHOLDER_HELP}` }));
 }
 
 /** Tipografía de cada texto y de la lista, juntas (herramienta «Tipografías»). */
 export function labelFontsSection() {
   const L = label();
-  return section('Letra de la pegatina',
+  return section('Tipografía de la pegatina',
     ...L.texts.map((T) => h('div', { class: 'field wide' }, h('span', { class: 'field-label', text: T.text.split('\n')[0].slice(0, 40) || 'Texto' }), textFont(T))),
     L.list.show ? h('div', { class: 'field wide' }, h('span', { class: 'field-label', text: 'Lista de canciones' }),
       fontPick(L.list.font, (f) => setL((l, s) => { l.list.font = f; s.customFonts = withCustomFont(s.customFonts, f); }, { rebuild: true }))) : null);
@@ -404,7 +404,7 @@ export function labelTextSections() {
         row('Texto', textArea(T.text, (v) => set({ text: v }), { rows: 2, 'data-label-text': '1', placeholder: 'Texto o {titulo}, {artista}…' }), { wide: true }),
         row('Forma', select(T.path, PATHS, (v) => set({ path: v }, true)), { wide: true })], { icon: 'text', open: true }),
       propSection('Tipografía', [
-        row('Letra', textFont(T), { wide: true }),
+        row('Tipografía', textFont(T), { wide: true }),
         row('Tamaño', numberInput(T.size, { min: 4, max: 60, step: 0.5, unit: 'pt' }, (v) => set({ size: v })), { half: true }),
         row('Grosor', select(T.weight, fontWeights(T.font || currentStyle(store.state).titleFont).map((w) => ({ value: w, label: String(w) })), (v) => set({ weight: Number(v) })), { half: true }),
         h('div', { class: 'field half' }, h('span', { class: 'field-label', text: 'Estilo' }), h('div', { class: 'btn-seg' }, flag('italic', 'I', 'Cursiva', 'st-i'), flag('uppercase', 'AA', 'Mayúsculas', 'st-u'))),
@@ -437,7 +437,7 @@ export function labelTextSections() {
     ],
     actions: h('div', { class: 'insp-actions' },
       button('Duplicar', () => duplicateText(T.id), { icon: 'copy', class: 'small' }),
-      i > 0 ? button('Atrás', () => moveText(T.id, -1), { icon: 'down', class: 'small', title: 'Dibujarlo por debajo de los demás' }) : null,
+      i > 0 ? button('Detrás', () => moveText(T.id, -1), { icon: 'down', class: 'small', title: 'Colocarlo detrás de los demás' }) : null,
       i < L.texts.length - 1 ? button('Delante', () => moveText(T.id, 1), { icon: 'up', class: 'small' }) : null,
       button('Borrar', () => removeText(T.id), { icon: 'x', class: 'small danger' })),
   };
@@ -448,8 +448,8 @@ export function labelListSection() {
   const Ls = L.list;
   const set = (patch, rebuild = false) => setL((l) => { Object.assign(l.list, patch); }, { key: `label.list.${Object.keys(patch)}`, rebuild });
   return section('Lista de canciones',
-    h('div', { class: 'field' }, toggle(Ls.show, (v) => set({ show: v }, true), 'Poner la lista en la pegatina')),
-    Ls.show ? row('Dónde', select(Ls.place, [
+    h('div', { class: 'field' }, toggle(Ls.show, (v) => set({ show: v }, true), 'Incluir la lista en la pegatina')),
+    Ls.show ? row('Posición', select(Ls.place, [
       { value: 'ring', label: 'En un anillo alrededor del agujero' },
       { value: 'sides', label: 'A los lados del agujero' },
       { value: 'below', label: 'Debajo del agujero (para discos cortos)' },
@@ -459,7 +459,7 @@ export function labelListSection() {
       h('div', { class: 'font-line' },
         fontPick(Ls.font, (f) => setL((l, s) => { l.list.font = f; s.customFonts = withCustomFont(s.customFonts, f); }, { rebuild: true })),
         nameControls(select(Ls.weight, fontWeights(Ls.font || currentStyle(store.state).titleFont).map((w) => ({ value: w, label: String(w) })), (v) => set({ weight: Number(v) })), 'Grosor de la letra'))) : null,
-    Ls.show ? row('Tamaño máximo', numberInput(Ls.size, { min: 3, max: 10, step: 0.1, unit: 'pt' }, (v) => set({ size: v })), { help: 'Si no caben, se hacen más pequeñas solas.' }) : null,
+    Ls.show ? row('Tamaño máximo', numberInput(Ls.size, { min: 3, max: 10, step: 0.1, unit: 'pt' }, (v) => set({ size: v })), { help: 'Si no caben, la letra se reduce automáticamente.' }) : null,
     Ls.show ? row('Color', colorInput(Ls.color, (v) => set({ color: v }))) : null,
     Ls.show ? h('div', { class: 'field inline-toggles' },
       toggle(Ls.durations, (v) => set({ durations: v }), 'Duraciones'),

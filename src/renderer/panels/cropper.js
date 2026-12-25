@@ -85,7 +85,7 @@ export function cropper(id, { slot: fixed = null, big = false } = {}) {
   const ghost = h('img', { class: 'crop-ghost', src: url, alt: '', draggable: false });
   const solid = h('img', { src: url, alt: '', draggable: false });
   const frame = h('div', { class: 'crop-frame' }, solid, h('i', { class: 'crop-grid' }));
-  const stage = h('div', { class: 'crop-stage', tabindex: 0, role: 'group', 'aria-label': 'Encuadre de la foto. Flechas para moverla; más y menos para el zoom.' }, ghost, frame);
+  const stage = h('div', { class: 'crop-stage', tabindex: 0, role: 'group', 'aria-label': 'Encuadre de la foto. Usa las flechas para moverla y las teclas más y menos para el zoom.' }, ghost, frame);
   const range = h('input', { type: 'range', min: 100, max: MAX_ZOOM * 100, step: 1, 'aria-label': 'Zoom de la foto' });
   const pct = h('output', { class: 'crop-pct' });
 
@@ -174,7 +174,7 @@ export function cropper(id, { slot: fixed = null, big = false } = {}) {
       button('Alejar', () => view && zoom(view.z / 1.15), { class: 'icon ghost icon-only', icon: 'minus', title: 'Alejar' }), range,
       button('Acercar', () => view && zoom(view.z * 1.15), { class: 'icon ghost icon-only', icon: 'plus', title: 'Acercar' }), pct),
     h('div', { class: 'toolbar crop-actions' },
-      big ? null : button('En grande', () => openCropper(id, { slot: fixed }), { icon: 'expand', class: 'small' }),
+      big ? null : button('Ampliar', () => openCropper(id, { slot: fixed }), { icon: 'expand', class: 'small' }),
       big ? null : lookButton(id),
       button('Restablecer', reset, { icon: 'rotate', class: 'small ghost' })));
   new ResizeObserver(layout).observe(stage);
@@ -189,7 +189,7 @@ export function openCropper(id, opts = {}) {
   if (!body) return;
   const dlg = h('dialog', { class: 'crop-dialog', 'aria-label': 'Encuadrar la foto' },
     h('header', {}, h('h2', { text: 'Encuadrar la foto' }), button('Cerrar', () => dlg.close(), { class: 'icon ghost icon-only', icon: 'x', title: 'Cerrar' })),
-    h('p', { class: 'help', text: 'Arrastra para moverla y pellizca (o usa la rueda) para ampliarla. Lo que se ve apagado queda fuera.' }),
+    h('p', { class: 'help', text: 'Arrastra para mover la foto y pellizca o usa la rueda para ampliarla. La parte atenuada queda fuera.' }),
     body, h('footer', { class: 'dialog-actions' }, button('Hecho', () => dlg.close(), { class: 'primary' })));
   dlg.addEventListener('close', () => dlg.remove());
   document.body.appendChild(dlg);

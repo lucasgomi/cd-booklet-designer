@@ -71,7 +71,7 @@ export function loadHtmlToImage() {
     const s = document.createElement('script');
     s.src = new URL('../vendor/html-to-image.js', import.meta.url).href;
     s.onload = () => resolve(window.htmlToImage);
-    s.onerror = () => { htmlToImage = null; reject(new Error('No se pudo cargar el generador de imágenes')); };
+    s.onerror = () => { htmlToImage = null; reject(new Error('No se ha podido cargar el generador de imágenes. Recarga la página y vuelve a intentarlo')); };
     document.head.appendChild(s);
   });
   return htmlToImage;

@@ -230,7 +230,7 @@ function city(ctx, [top, left, right]) {
 
 // --------------------------------------------------------- maquetación
 
-const SEED = { key: 'seed', label: 'Dibujo', type: 'number', min: 0, max: 99, step: 1, help: 'Cambia el número para que salga otro.' };
+const SEED = { key: 'seed', label: 'Dibujo', type: 'number', min: 0, max: 99, step: 1, help: 'Cambia el número para generar otro dibujo.' };
 const head = (s, values, style = {}) => [
   text(fill(s.artistText, values), [s.listFont, 700, 7], { color: s.accent, letterSpacing: '0.12em', textTransform: 'uppercase', flex: 'none', ...style }),
   text(fill(s.titleText, values), [s.titleFont, s.titleWeight, s.titleSize], { color: s.ink, lineHeight: 1.02, textWrap: 'balance', flex: 'none', margin: '0.8mm 0 3mm', ...style }),
@@ -260,7 +260,7 @@ const side = (w, right = false) => ({ style: s, tracks, values }, draw) => layer
   column({ [right ? 'left' : 'right']: '7mm', [right ? 'right' : 'left']: `${w + 7}mm`, top: '8mm', bottom: '7mm' }, ...head(s, values), list(s, tracks), foot(s, values)));
 
 export default [
-  make({ id: 'g-relieve', name: 'Curvas de nivel', description: 'El mapa de un relieve inventado, distinto para cada título.',
+  make({ id: 'g-relieve', name: 'Curvas de nivel', description: 'El mapa de un relieve imaginario, distinto para cada título.',
     colors: [['bg', 'Fondo', '#F3EEDF'], ['card', 'Hoja', '#FBF8EF'], ['line', 'Curvas', '#B7A67F'], ['strong', 'Curvas maestras', '#7A5C2E'], ['ink', 'Texto', '#2C2A21'], ['accent', 'Números', '#A2461F']],
     fonts: [['Título', 'title', 'Fraunces', 700, 20], ['Lista', 'list', 'DM Sans', 400, 6.2]],
     presets: [{ name: 'Mapa', style: {} }, { name: 'Marino', style: { bg: '#0D2B45', card: '#123757', line: '#2F6690', strong: '#81C3D7', ink: '#EAF4F8', accent: '#FFD166' } }, { name: 'Bosque', style: { bg: '#DDE5D0', card: '#F1F5E9', line: '#9BB08A', strong: '#3F6B4B', ink: '#1E2F23', accent: '#B4532A' } }, { name: 'Noche', style: { bg: '#101114', card: '#181A1F', line: '#3B3F4A', strong: '#FF6B4A', ink: '#F2F2F2', accent: '#FF6B4A' } }] },
@@ -286,7 +286,7 @@ export default [
     presets: [{ name: 'Blanco y negro', style: {} }, { name: 'Rojo y azul', style: { bg: '#F7F3EA', c1: '#E63946', c2: '#1D4E9E', ink: '#14213D', accent: '#D02F3D' } }, { name: 'Eléctrico', style: { bg: '#0B0B12', c1: '#00E5FF', c2: '#FF2BD6', ink: '#F2F5FF', accent: '#00E5FF' } }, { name: 'Oro', style: { bg: '#1C1A17', c1: '#C9A227', c2: '#8C6D1F', ink: '#F3E9D2', accent: '#D9B64A' } }] },
   (ctx) => moire(ctx, ctx.style.c1, ctx.style.c2), side(38, true), { bottom: 'auto', top: '10mm' }),
 
-  make({ id: 'g-espiro', name: 'Espirógrafo', description: 'Las curvas de aquel juego de ruedas dentadas.',
+  make({ id: 'g-espiro', name: 'Espirógrafo', description: 'Curvas dibujadas como con ruedas dentadas.',
     colors: [['bg', 'Fondo', '#FBF4E6'], ['c1', 'Boli 1', '#1F4E9C'], ['c2', 'Boli 2', '#D0342C'], ['c3', 'Boli 3', '#2E8B57'], ['ink', 'Texto', '#23262E'], ['accent', 'Números', '#D0342C']],
     fonts: [['Título', 'title', 'Righteous', 400, 20], ['Lista', 'list', 'Quicksand', 700, 6.2]],
     presets: [{ name: 'Bolígrafos', style: {} }, { name: 'Neón', style: { bg: '#0F0F1A', c1: '#39FF14', c2: '#FF2079', c3: '#00F0FF', ink: '#F5F5FF', accent: '#FF5C9A' } }, { name: 'Sepia', style: { bg: '#EFE3CB', c1: '#6B4226', c2: '#A86B3C', c3: '#3E2A1A', ink: '#3A2817', accent: '#95501F' } }, { name: 'Pastel', style: { bg: '#FFF1F5', c1: '#7FB7E6', c2: '#F48FB1', c3: '#9CCC9C', ink: '#4A3B52', accent: '#C2577F' } }] },
@@ -309,7 +309,7 @@ export default [
   ({ style: s, tracks, values }, draw) => layer({ background: s.t1, overflow: 'hidden' }, art(120, 120, draw, { left: 0, top: 0 }),
     column({ inset: '10mm', padding: '6mm 7mm 5mm', background: s.bg, boxSizing: 'border-box' }, ...head(s, values), list(s, tracks), foot(s, values)))),
 
-  make({ id: 'g-ciudad', name: 'Ciudad isométrica', description: 'Un edificio por canción, tan alto como dura.',
+  make({ id: 'g-ciudad', name: 'Ciudad isométrica', description: 'Un edificio por canción, de altura proporcional a su duración.',
     colors: [['bg', 'Fondo', '#FCE9D8'], ['top', 'Tejados', '#FFB38A'], ['left', 'Fachada con sol', '#E8615A'], ['right', 'Fachada en sombra', '#6D3B6B'], ['ink', 'Texto', '#3B1F3F'], ['accent', 'Números', '#C5443F']],
     fonts: [['Título', 'title', 'Montserrat', 800, 18], ['Lista', 'list', 'Montserrat', 500, 5.8]],
     presets: [{ name: 'Tarde', style: {} }, { name: 'Azul', style: { bg: '#E3EEF9', top: '#BBD8F2', left: '#5B9BD5', right: '#23507F', ink: '#14304D', accent: '#23669F' } }, { name: 'Noche', style: { bg: '#14142B', top: '#F9F871', left: '#7B5EA7', right: '#352F63', ink: '#F4F2FF', accent: '#F9F871' } }, { name: 'Hormigón', style: { bg: '#EFEFEC', top: '#D6D6D0', left: '#9C9C95', right: '#55554F', ink: '#2A2A27', accent: '#B8432F' } }] },

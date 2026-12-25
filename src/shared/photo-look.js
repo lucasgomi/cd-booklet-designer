@@ -16,12 +16,12 @@ export const LOOK_PRESETS = [
   { id: 'soft', name: 'Suave', look: { exposure: 0.15, contrast: -22, saturation: -18 } },
   { id: 'warm', name: 'Cálida', look: { warmth: 34, saturation: 6 } },
   { id: 'cold', name: 'Fría', look: { warmth: -34, contrast: 8 } },
-  { id: 'old', name: 'Revelado antiguo', look: { warmth: 26, contrast: -20, saturation: -34, light: 10 } },
+  { id: 'old', name: 'Película antigua', look: { warmth: 26, contrast: -20, saturation: -34, light: 10 } },
   { id: 'gray', name: 'Blanco y negro', look: { tone: 'gray' } },
   { id: 'noir', name: 'Contraste duro', look: { tone: 'gray', contrast: 48, exposure: -0.1 } },
   { id: 'sepia', name: 'Sepia', look: { tone: 'sepia' } },
   { id: 'duo', name: 'Dos tintas', look: { tone: 'duo', contrast: 45 } },
-  { id: 'back', name: 'De fondo', look: { blur: 34, exposure: -0.55, saturation: -10 } },
+  { id: 'back', name: 'Atenuada para fondo', look: { blur: 34, exposure: -0.55, saturation: -10 } },
 ];
 
 /** Ajustes válidos, o null si dejan la foto como está. */

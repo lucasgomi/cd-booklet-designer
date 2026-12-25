@@ -61,7 +61,7 @@ export function moreFontsSection() {
     if (!family) return;
     const ok = await loadCustomFonts([family]);
     const available = ok && document.fonts.check(`16px '${family}'`);
-    if (!available) { toast(`No se pudo cargar «${family}». Revisa el nombre y la conexión a Internet.`, 'bad', 6000); return; }
+    if (!available) { toast(`No se ha podido cargar «${family}». Comprueba el nombre y la conexión a Internet.`, 'bad', 6000); return; }
     commit((s) => { s.customFonts = [...new Set([...(s.customFonts || []), family])]; }, { rebuild: 'design' });
     toast(`«${family}» añadida a la lista de tipografías.`, 'ok');
   };
@@ -71,7 +71,7 @@ export function moreFontsSection() {
     h('div', { class: 'inline' }, input, button('Añadir', add)),
     custom.length ? h('div', { class: 'chips' }, ...custom.map((f) => h('span', { class: 'chip' }, f,
       button('×', () => commit((s) => { s.customFonts = s.customFonts.filter((x) => x !== f); }, { rebuild: 'design' }), { class: 'chip-x', title: `Quitar «${f}» de la lista` })))) : null,
-    h('p', { class: 'help', text: `${BUNDLED_FONTS.length} tipografías vienen incluidas y funcionan sin conexión; las demás se descargan al elegirlas.` }));
+    h('p', { class: 'help', text: `${BUNDLED_FONTS.length} tipografías están incluidas y funcionan sin conexión; las demás se descargan al elegirlas.` }));
 }
 
 /** Controles de la plantilla de esos tipos, sin agrupar por secciones. */
@@ -90,9 +90,9 @@ export function decorationToggles() {
 
 export function autoFitToggle() {
   return h('div', { class: 'field wide' },
-    toggle(store.state.autoFit !== false, (v) => commit((s) => { s.autoFit = v; }), 'Ajustar la lista si no cabe'),
-    h('small', { class: 'help', text: 'Con discos largos reduce la letra de toda la lista por igual (hasta el 55 %).' }),
-    store.state.autoFit === false ? null : toggle(store.state.autoGrow !== false, (v) => commit((s) => { s.autoGrow = v; }), 'Agrandarla si hay pocas canciones'));
+    toggle(store.state.autoFit !== false, (v) => commit((s) => { s.autoFit = v; }), 'Reducir la lista si no cabe'),
+    h('small', { class: 'help', text: 'En discos largos, reduce la letra de toda la lista por igual (hasta el 55 %).' }),
+    store.state.autoFit === false ? null : toggle(store.state.autoGrow !== false, (v) => commit((s) => { s.autoGrow = v; }), 'Ampliar la lista si hay pocas canciones'));
 }
 
 const SECTION_ICON = [[/color|fondo/i, 'palette'], [/letra|tipograf|título|texto/i, 'fonts'], [/lista|pista|canc/i, 'tracks'], [/image|foto|carátula|portada|encuadre/i, 'images'], [/medida|espacio|tamaño|margen/i, 'fit']];
@@ -105,13 +105,13 @@ export function templateSections() {
   const decos = decorationToggles();
   return [
     ...tpl.controls.map((sec, i) => propSection(sec.section, sec.items.map((it) => control(it, style)), { icon: iconFor(sec.section), open: i === 0, id: `tpl.${sec.section}` })),
-    decos.length ? propSection('Adornos', [h('p', { class: 'help', text: 'También puedes pinchar un adorno en el lienzo para ocultarlo.' }), ...decos], { icon: 'shapes' }) : null,
+    decos.length ? propSection('Adornos', [h('p', { class: 'help', text: 'También puedes hacer clic en un adorno del lienzo para ocultarlo.' }), ...decos], { icon: 'shapes' }) : null,
     propSection('Avanzado', [autoFitToggle(), h('div', { class: 'field wide' }, button('Restablecer la plantilla', resetTemplate, { icon: 'undo' }))], { icon: 'sliders', id: 'tpl.Avanzado' }),
   ].filter(Boolean);
 }
 
 function resetTemplate() {
-  if (!confirm('¿Volver a los ajustes por defecto de esta plantilla?')) return;
+  if (!confirm('¿Quieres restablecer los ajustes de esta plantilla? Se perderán los cambios hechos en ella (Ctrl+Z para deshacer).')) return;
   commit((s) => { s.styles[s.templateId] = { ...getTemplate(s.templateId).defaults }; }, { rebuild: 'design' });
 }
 

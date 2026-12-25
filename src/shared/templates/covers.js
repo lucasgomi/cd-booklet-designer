@@ -244,7 +244,7 @@ export const COVER_DESIGNS = [
   { id: 'sol', name: 'Arcos', draw: sol },
   { id: 'formas', name: 'Formas', draw: formas },
   { id: 'barras', name: 'Barras de canciones', draw: barras },
-  { id: 'papel', name: 'A mano', draw: papel },
+  { id: 'papel', name: 'Ajustes manuales', draw: papel },
 ];
 
 export const BY_TEMPLATE = {

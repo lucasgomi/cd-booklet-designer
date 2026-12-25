@@ -8,7 +8,7 @@ export default {
   id: 'acid',
   category: 'White girl music',
   name: 'Verde ácido',
-  description: 'Un color chillón, minúsculas estiradas y nada más.',
+  description: 'Un color ácido, minúsculas estiradas y composición mínima.',
 
   defaults: {
     bgColor: '#8ACE00',

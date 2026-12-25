@@ -27,7 +27,7 @@ function properties() {
     return h('div', { class: 'inspector-body insp-label' }, inspHead('disc', 'Pegatina del CD'), labelBackgroundSection(), labelRingsSection(), labelListSection());
   }
   if (s.kind === 'spine') return block({ icon: 'spine', title: 'Lomos de la caja', sections: spineSections() });
-  if (s.kind === 'tray') return block({ icon: 'tray', title: 'Trasera de la caja', sections: [...spineSections(), ...templateSections()] });
+  if (s.kind === 'tray') return block({ icon: 'tray', title: 'Contraportada de la caja', sections: [...spineSections(), ...templateSections()] });
   const layer = layerInspector();
   if (layer) return layer;
   const sticker = stickerSections();

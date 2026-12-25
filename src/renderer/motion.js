@@ -62,7 +62,7 @@ export function frameSequence({ frames, key = frames.length - 1, w, h: height, l
   function paint() {
     const on = timer && stop < 0;
     play.replaceChildren(icon(on ? 'pause' : 'play', { size: 18 }));
-    play.title = on ? 'Pausa' : 'Ver el movimiento';
+    play.title = on ? 'Pausa' : 'Reproducir';
     play.setAttribute('aria-label', play.title);
   }
   const box = h('div', { class: 'mo-seq', role: 'group', 'aria-label': [label && `${label}.`, ...steps.map(([i], n) => frames[i].text && `${n + 1}: ${frames[i].text}`)].filter(Boolean).join(' ') || null },

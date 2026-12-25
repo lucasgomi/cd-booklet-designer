@@ -1,15 +1,14 @@
 # Plantillas y estilos
 
-En *Diseñar → Plantillas* están todas, en miniatura y con tus datos. Se buscan por nombre,
-color o ambiente («rosa», «oscuras», «neón») y se guardan en favoritas.
+*Diseñar → Plantillas* muestra todas las plantillas con los datos del proyecto. Se buscan por
+nombre, color o ambiente («rosa», «oscuras», «neón») y se pueden marcar como favoritas.
 
-**Estilos**: hay más de 800 (*Explorar estilos* o Ctrl+E). El
-explorador los enseña en grande con tus datos: filtra por ambiente (claros,
-oscuros, vivos, pastel, neón, retro…) y por color, busca por nombre, guarda
-favoritos ★ y, al pasar el ratón, ves el estilo en grande, con la portada si
-es librito, y lo puedes comparar con el que tienes. En el móvil se ven a
-pantalla completa y pasas de uno a otro con el dedo, igual que las plantillas.
-Se aplica entero, sólo los colores o sólo las letras, y Ctrl+Z lo deshace.
+**Estilos**: 889 combinaciones de colores y tipografías (*Explorar estilos…* o Ctrl+E). El
+explorador los filtra por ambiente (claros, oscuros, vivos, pastel, neón, retro…) y por color,
+y permite buscarlos, marcarlos como favoritos y compararlos con el actual. Al situar el ratón
+sobre un estilo se amplía la vista previa. En el móvil se muestran a pantalla completa y se
+cambia de uno a otro deslizando el dedo.
+Un estilo se puede aplicar completo, solo con sus colores o solo con sus tipografías.
 
 ## Lista
 
@@ -32,7 +31,7 @@ Se aplica entero, sólo los colores o sólo las letras, y Ctrl+Z lo deshace.
 
 Estética *white girl music*:
 
-7. **Notas del móvil**: la lista apuntada en la app de notas, con casillas
+7. **Notas del móvil**: la lista escrita en una aplicación de notas, con casillas
    (algunas marcadas, si quieres), fecha y barra superior.
 8. **Coquette**: tarjeta rosa con borde festoneado, perlas, lazo y título
    caligráfico. Los números van en romanos y la lista en cursiva.
@@ -101,7 +100,7 @@ Pop y objetos:
 32. **Disco de oro**: certificado enmarcado con el disco dorado y la lista
     grabada en una placa. Estilos Oro, Platino, Diamante y Terciopelo rojo.
 
-Carátula + lista (cada una diseña también la portada del librito, a juego):
+Carátula + lista (cada una diseña también la portada del libreto, a juego):
 
 33. **Rock duro**: negro sucio, letras de estarcido, cinta y rayones.
 34. **Heavy metal**: logo cromado con resplandor de fuego, rayos y llamas.
@@ -121,7 +120,7 @@ Carátula + lista (cada una diseña también la portada del librito, a juego):
 46. **Bolero**: cartel latino antiguo con rayos y trama de imprenta.
 47. **Verbena**: fiesta de pueblo con guirnaldas de banderines.
 
-Todas traen 4 estilos de color incluidos.
+Todas incluyen 4 estilos de color incluidos.
 
 Rock transgresivo (inspiradas en las portadas del rock urbano de los 90,
 con logo escrito a brocha, carátula y contracarátula):
@@ -138,7 +137,7 @@ con logo escrito a brocha, carátula y contracarátula):
 53. **Alambrada**: foto sepia detrás de una alambrada y rotulación roja.
 54. **Árbol rojo**: un árbol desnudo sobre un cielo encendido.
 
-Cada una trae 4 estilos de color.
+Cada una incluye 4 estilos de color.
 
 **Básicas** (limpias, sin imagen): Blanco, Suiza, Editorial, Ficha técnica,
 Centrada, Bloque de color, Cuaderno, Archivo, Degradado suave, Números
@@ -175,15 +174,15 @@ espirógrafo, vidriera, azulejo y ciudad isométrica.
 
 ## Ajustarlas
 
-Cada plantilla trae **estilos incluidos**: combinaciones de colores y
-letras que se aplican con un clic y se deshacen con Ctrl+Z.
+Cada plantilla incluye **estilos**: combinaciones de colores y tipografías que se
+aplican con un clic.
 
 **Adornos modulares**: los adornos de cada plantilla (cintas, tachones,
-estrellas, sellos, el lazo, el abanico, las formas de Bauhaus…) se quitan o
-se dejan **uno a uno** en *Elementos*. También se puede pinchar un
-adorno en la vista previa y pulsar «Ocultar» (Ctrl+Z lo recupera).
+estrellas, sellos, el lazo, el abanico, las formas de Bauhaus…) se muestran u
+ocultan **uno a uno** en *Elementos*. También se puede hacer clic en un
+adorno en la vista previa y pulsar «Ocultar».
 
-Todo lo visual se ajusta desde la interfaz:
+Ajustes disponibles:
 - colores, con selector y campo hexadecimal;
 - tipografías de título y de lista, con grosor y tamaño. Se incluyen 122
   familias de Google Fonts (con cursivas, manuscritas, góticas y de píxeles) que funcionan sin conexión, y se puede añadir
@@ -197,6 +196,6 @@ de sus campos está vacío u oculto. Por ejemplo, con
 `Éxitos[ · Nº {disco}]`, si el número de disco está oculto solo se ve `Éxitos`.
 
 *Mis plantillas* guarda el diseño entero de un disco (con o sin sus fotos) para
-usarlo en otros. *Compartir* mete una o varias en un archivo `.cdtemplate`, con sus
+usarlo en otros. *Compartir…* guarda una o varias en un archivo `.cdtemplate`, con sus
 imágenes, sus tipografías, miniatura, autor y licencia; para añadirlas en otro
-equipo, *Añadir de un archivo* o suéltalo en la ventana.
+equipo, usa *Añadir desde un archivo…* o arrástralo a la ventana.

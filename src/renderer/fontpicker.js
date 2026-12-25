@@ -6,6 +6,7 @@ import { icon } from './icons.js';
 import { projectFamilies, deviceFamilies, devicePreview, useDeviceFont, removeFromProject, pickFontFiles, facesText } from './my-fonts.js';
 import { isUserFont } from '../shared/user-fonts.js';
 import { googleCatalog, FONT_CATEGORIES, FONT_TAGS, FONT_SOURCES, loadPreviewFont, previewFamily, loadCustomFonts, isBundled } from '../shared/fonts.js';
+import { tr } from './i18n.js';
 
 const PAGE = 48;
 const PREVIEW_KEY = 'cdb.fontPreview';
@@ -20,7 +21,7 @@ function previewText() {
     const saved = localStorage.getItem(PREVIEW_KEY);
     if (saved) return saved;
   } catch { /* sin almacenamiento */ }
-  return store.state.disc.title || store.state.disc.artist || 'Tu disco, tu portada';
+  return store.state.disc.title || store.state.disc.artist || 'Título de ejemplo';
 }
 
 function chip(label, active, onClick) {
@@ -37,7 +38,7 @@ function build() {
   const sort = h('select', { class: 'fp-sort', 'aria-label': 'Orden' },
     h('option', { value: 'popular', text: 'Más populares' }),
     h('option', { value: 'az', text: 'A–Z' }),
-    h('option', { value: 'new', text: 'Más nuevas' }));
+    h('option', { value: 'new', text: 'Más recientes' }));
   const cats = h('div', { class: 'fp-chips' });
   const tags = h('div', { class: 'fp-chips' });
   const sources = h('div', { class: 'fp-chips fp-sources' });
@@ -53,7 +54,7 @@ function build() {
       h('h2', { text: 'Elegir tipografía' }), count, h('div', { class: 'spacer' }), close),
     h('div', { class: 'fp-tools' }, search, more, sample, size, sort),
     mine, cats, tags, sources,
-    h('p', { class: 'help fp-note', text: 'Todas son libres para uso personal y comercial. Las marcadas «incluida» funcionan sin internet; el resto se descarga (de Google Fonts, Fontshare o Fontsource) la primera vez que la eliges.' }),
+    h('p', { class: 'help fp-note', text: 'Todas permiten el uso personal y comercial. Las marcadas como «incluida» funcionan sin conexión; las demás se descargan de Google Fonts, Fontshare o Fontsource la primera vez que se eligen.' }),
     grid);
   document.body.appendChild(dlg);
 
@@ -89,7 +90,7 @@ function matches() {
 
 let observer = null;
 function card(f, text) {
-  const preview = h('div', { class: 'fp-preview', text });
+  const preview = h('div', { class: 'fp-preview', 'data-raw': '', 'data-off': tr('sin conexión'), text });
   if (f.offline) {
     preview.style.fontFamily = `'${f.family}'`;
   } else {
@@ -127,9 +128,9 @@ function renderMine() {
     return h('span', { class: 'fp-own-wrap' }, own(family, family, faces), del);
   });
   ui.mine.replaceChildren(
-    h('span', { class: 'muted fp-label', text: 'Tus tipografías:' }),
+    h('span', { class: 'muted fp-label', text: 'Tipografías propias:' }),
     ...items, ...others.map(([family, faces]) => own(family, devicePreview(family), faces, () => useDeviceFont(family))), upload,
-    fams.length || others.length ? '' : h('small', { class: 'muted', text: 'Van dentro del proyecto y se quedan en este equipo para los siguientes.' }));
+    fams.length || others.length ? '' : h('small', { class: 'muted', text: 'Se incluyen en el proyecto y quedan disponibles en este equipo para otros proyectos.' }));
 }
 
 function render() {
@@ -140,7 +141,7 @@ function render() {
     ...FONT_SOURCES.map((x) => chip(x.label, filters.src === x.id, () => { filters.src = filters.src === x.id ? '' : x.id; render(); })));
   cats.replaceChildren(
     chip('Todas', !filters.cat, () => { filters.cat = ''; render(); }),
-    chip('Incluidas (sin internet)', filters.cat === 'offline', () => { filters.cat = 'offline'; render(); }),
+    chip('Incluidas (sin conexión)', filters.cat === 'offline', () => { filters.cat = 'offline'; render(); }),
     chip('En este proyecto', filters.cat === 'used', () => { filters.cat = 'used'; render(); }),
     ...FONT_CATEGORIES.map((c) => chip(c.label, filters.cat === c.id, () => { filters.cat = filters.cat === c.id ? '' : c.id; render(); })));
   tags.replaceChildren(
@@ -179,7 +180,7 @@ function render() {
   };
   const sentinel = h('div', { class: 'fp-sentinel' });
   grid.appendChild(sentinel);
-  if (!list.length) grid.prepend(h('p', { class: 'muted', text: 'Ninguna tipografía coincide.' }));
+  if (!list.length) grid.prepend(h('p', { class: 'muted', text: 'Ninguna tipografía coincide con la búsqueda.' }));
   new IntersectionObserver((entries, obs) => {
     if (!sentinel.isConnected) { obs.disconnect(); return; }
     if (entries.some((e) => e.isIntersecting)) more();

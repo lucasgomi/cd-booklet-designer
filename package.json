@@ -2,7 +2,7 @@
   "name": "cd-booklet",
   "productName": "Disc Studio",
   "version": "4.0.0",
-  "description": "Diseño, impresión y grabación de CDs: libritos, pegatinas y discos de audio",
+  "description": "Diseño, impresión y grabación de CD: libretos, pegatinas y discos de audio",
   "author": "lucasgomi",
   "license": "MIT",
   "type": "module",

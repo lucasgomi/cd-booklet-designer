@@ -187,9 +187,7 @@ async function bookletPages(root, state, assets, payload, opt) {
       const L = layer(page, size);
       if (opt.marks) marks(L, x0, y0, W, PANEL_MM, [x0 + W / 2]);
       if (i === 0) ruler(L, x0, size.h - 9);
-      note(page, `Hoja ${face.sheet} de ${n / 4} · cara ${face.side === 'fuera' ? 'de fuera' : 'de dentro'} (páginas ${face.pages[0]} y ${face.pages[1]}). `
-        + (i === 0 ? 'IMPRIMIR AL 100 %, A DOBLE CARA, GIRANDO POR EL LADO CORTO. La regla debe medir 50 mm. ' : '')
-        + 'Recorta por las marcas, dobla todas las hojas juntas por el centro y grápalas por el pliegue.', `left:${i === 0 ? x0 + 56 : x0}mm;top:${size.h - 11}mm`);
+      note(page, `Hoja ${face.sheet} de ${n / 4} · cara ${face.side === 'fuera' ? 'de fuera' : 'de dentro'} (páginas ${face.pages[0]} y ${face.pages[1]}). ${i === 0 ? 'IMPRIMIR AL 100 %, A DOBLE CARA, CON GIRO POR EL LADO CORTO. La regla debe medir 50 mm. ' : ''}Recorta por las marcas de corte, dobla todas las hojas juntas por el centro y grápalas por el pliegue.`, `left:${i === 0 ? x0 + 56 : x0}mm;top:${size.h - 11}mm`);
       page.dataset.label = `Hoja ${face.sheet} · ${face.side === 'fuera' ? 'fuera' : 'dentro'}`;
       faces.push(page);
     }
@@ -211,10 +209,9 @@ async function bookletPages(root, state, assets, payload, opt) {
   const top = layer(page, size);
   if (opt.marks) for (const x of L) marks(top, x, y0, W, PANEL_MM, state.booklet.enabled ? [x + W / 2] : []);
   ruler(top, x0, size.h - 9);
-  note(page, 'IMPRIMIR AL 100 % / TAMAÑO REAL (sin «ajustar a la página»). '
-    + `Hoja ${W} × ${PANEL_MM} mm. ${opt.marks ? `Recorta por las marcas de las esquinas${state.booklet.enabled ? ' y dobla por la marca central' : ''}. ` : ''}La regla de la izquierda debe medir 50 mm.`,
+  note(page, `IMPRIMIR AL 100 % (TAMAÑO REAL), sin «ajustar a la página». Hoja de ${W} × ${PANEL_MM} mm. ${opt.marks ? `Recorta por las marcas de corte${state.booklet.enabled ? ' y dobla por la marca central' : ''}. ` : ''}La regla de la izquierda debe medir 50 mm.`,
   `left:${x0 + 56}mm;top:${size.h - 11}mm;right:10mm`);
-  page.dataset.label = state.booklet.enabled ? 'Librito' : 'Hoja interior';
+  page.dataset.label = state.booklet.enabled ? 'Libreto' : 'Hoja interior';
   return [page];
 }
 
@@ -248,9 +245,9 @@ async function trayPages(root, state, assets, payload, opt) {
   const L = layer(page, size);
   if (opt.marks) marks(L, x0, y0, TRAY.w, TRAY.h, trayFolds(x0));
   ruler(L, x0, size.h - 9);
-  note(page, `IMPRIMIR AL 100 % / TAMAÑO REAL. Trasera de caja de CD normal (${TRAY.w} × ${TRAY.h} mm). ${opt.marks ? 'Recorta por las marcas de las esquinas y dobla los lomos por las marcas discontinuas. ' : ''}La regla debe medir 50 mm.`,
+  note(page, `IMPRIMIR AL 100 % (TAMAÑO REAL). Contraportada de caja de CD estándar (${TRAY.w} × ${TRAY.h} mm). ${opt.marks ? 'Recorta por las marcas de corte y dobla los lomos por las marcas discontinuas. ' : ''}La regla debe medir 50 mm.`,
     `left:${x0 + 56}mm;top:${size.h - 11}mm;right:10mm`);
-  page.dataset.label = 'Trasera y lomos';
+  page.dataset.label = 'Contraportada y lomos';
   return [page];
 }
 
@@ -277,8 +274,8 @@ async function pairPage(root, state, assets, payload, opt) {
     marks(L, xb, yb, TRAY.w, TRAY.h, trayFolds(xb));
   }
   ruler(L, xa, size.h - 6);
-  note(page, 'IMPRIMIR AL 100 % / TAMAÑO REAL. La regla debe medir 50 mm.', `left:${xa + 54}mm;top:${size.h - 8.5}mm;width:78mm`);
-  page.dataset.label = `${cover ? 'Portada' : 'Interior'} y trasera`;
+  note(page, 'IMPRIMIR AL 100 % (TAMAÑO REAL). La regla debe medir 50 mm.', `left:${xa + 54}mm;top:${size.h - 8.5}mm;width:78mm`);
+  page.dataset.label = `${cover ? 'Portada' : 'Interior'} y contraportada`;
   return [page];
 }
 
@@ -303,7 +300,7 @@ export function codeSpot(cfg) {
 /** Prueba de las X (print-trial.js): una X pequeña en una esquina sin CDs, sin giro ni ajuste. */
 function trialPage(root, n, cfg) {
   const at = xPlace(n, cfg);
-  if (!at) throw new Error('en esta hoja no queda ninguna esquina libre de pegatinas para la X');
+  if (!at) throw new Error('Esta hoja no tiene ninguna esquina sin pegatinas para imprimir la marca');
   const page = newPage(root, cfg.page);
   const { id, color } = xColor(n);
   const { el } = layer(page, cfg.page);
@@ -338,7 +335,7 @@ function labelsPage(root, state, assets, cfg, test, others = []) {
     if (test) {
       holder.style.opacity = used ? '0.35' : '1';
       holder.appendChild(guideSvg(S, cfg.diameter, cfg.hole, { cross: true }));
-      note(holder, `Pegatina ${i + 1}${used ? ' (usada)' : chosen ? ' (elegida)' : ''}`, `left:0;right:0;top:${S / 2 + cfg.hole / 2 + 3}mm;text-align:center;font-size:10pt`);
+      note(holder, `Pegatina ${i + 1}${used ? ' (usada)' : chosen ? ' (seleccionada)' : ''}`, `left:0;right:0;top:${S / 2 + cfg.hole / 2 + 3}mm;text-align:center;font-size:10pt`);
     } else {
       const own = others.find((o) => o.slot === i); // otro disco de la misma colección
       mountSheet(holder, renderLabel(own?.state || state, own?.assets || assets, { diameter: cfg.diameter, hole: cfg.hole, bleed: cfg.bleed }));
@@ -366,12 +363,11 @@ function labelsPage(root, state, assets, cfg, test, others = []) {
     });
     const spots = [[8, top0, w - 16], [8, top0, 72], [w - 80, top0, 72], [8, hgt - 40, 72], [w - 80, hgt - 40, 72]];
     const [nx, ny, nw] = spots.find(([x, y, bw]) => free(x, y, bw, bw > 100 ? 8 : 16)) || spots[0];
-    note(page, 'HOJA DE PRUEBA: imprímela al 100 % en papel normal, ponla encima de la hoja de pegatinas y mírala a contraluz. '
-      + 'Si los círculos no coinciden, corrígelo en la app (Imprimir > Ajuste fino) y repite.', `left:${nx}mm;width:${nw}mm;top:${ny}mm;text-align:${nw > 100 ? 'center' : 'left'}`);
+    note(page, 'HOJA DE PRUEBA. Imprímela al 100 % en papel normal, superponla a la hoja adhesiva y míralas a contraluz. Si los contornos no coinciden, corrige el valor en Imprimir > Desplazamiento y repite la prueba.', `left:${nx}mm;width:${nw}mm;top:${ny}mm;text-align:${nw > 100 ? 'center' : 'left'}`);
     ruler(layer(page, cfg.page), 10, hgt - 6, 0.15);
     note(page, '← mide 50 mm', `left:62mm;top:${hgt - 8.2}mm`);
   }
-  page.dataset.label = test ? 'Hoja de prueba' : 'Hoja de pegatinas';
+  page.dataset.label = test ? 'Hoja de prueba' : 'Pegatinas del disco';
   return [page];
 }
 
@@ -391,8 +387,8 @@ function calibrationPage(root) {
   const text = (x, y, s, t, extra = {}) => el('text', { x, y, 'font-size': s, ...font, ...extra }, tr(t));
   const mid = { 'text-anchor': 'middle' };
   text(15, 16, 6, 'Disc Studio · hoja de calibración', { 'font-weight': 700 });
-  text(15, 22, 3.2, 'Imprímela al 100 % / «tamaño real», sin «ajustar a la página». Mide con una regla:');
-  text(15, 26.5, 3.2, 'si la regla de 150 mm no mide 150 mm, la impresora está escalando y los libritos no encajarán en la caja.');
+  text(15, 22, 3.2, 'Imprímela al 100 % («tamaño real»), sin «ajustar a la página». Mide con una regla:');
+  text(15, 26.5, 3.2, 'si la regla de 150 mm no mide 150 mm, la impresora altera la escala y las carátulas no encajarán en la caja.');
   const scale = (x, y, len, vertical) => {
     const L = (a1, a2, sw) => el('line', { ...a1, ...a2, stroke: '#000', 'stroke-width': sw });
     L({ x1: x, y1: y }, vertical ? { x2: x, y2: y + len } : { x2: x + len, y2: y }, 0.2);
@@ -415,14 +411,14 @@ function calibrationPage(root) {
   el('circle', { cx: sx + 60, cy: sy + 60, r: 58.5, ...blue, 'stroke-width': 0.3 });
   el('circle', { cx: sx + 60, cy: sy + 60, r: 7.5, ...blue, 'stroke-width': 0.3 });
   el('line', { x1: sx + 1.5, y1: sy + 60, x2: sx + 118.5, y2: sy + 60, ...blue, 'stroke-width': 0.15, 'stroke-dasharray': '1 1' });
-  text(sx + 60, sy + 126, 3.2, 'Cuadrado: 120 × 120 mm (librito de CD)', mid);
+  text(sx + 60, sy + 126, 3.2, 'Cuadrado: 120 × 120 mm (libreto de CD)', mid);
   text(sx + 60, sy + 82, 3, 'Círculo: 117 mm · agujero 15 mm (pegatina)', { ...mid, fill: '#1f7fa8' });
   el('rect', { x: 45, y: 205, width: 50, height: 50, fill: 'none', stroke: '#000', 'stroke-width': 0.25 });
   text(70, 231, 3.2, '50 × 50 mm', mid);
   // Margen de 5 mm hasta el borde: si no se ve entero, la impresora no llega.
   el('rect', { x: 5, y: 5, width: W - 10, height: H - 10, fill: 'none', stroke: '#999', 'stroke-width': 0.15, 'stroke-dasharray': '2 1.5' });
-  ['El recuadro discontinuo está a 5 mm del borde:', 'si no sale entero, tu impresora no llega tan cerca', 'del borde (deja ese margen en tus diseños).'].forEach((t, i) => text(105, 213 + i * 4.5, 3, t));
-  ['Para las pegatinas, usa además la «Hoja de prueba»', 'del espacio Imprimir de la app.'].forEach((t, i) => text(105, 233 + i * 4.5, 3, t));
+  ['El recuadro discontinuo está a 5 mm del borde:', 'si no aparece completo, la impresora no alcanza ese margen', 'del borde (deja ese margen en tus diseños).'].forEach((t, i) => text(105, 213 + i * 4.5, 3, t));
+  ['Para las pegatinas, usa además la «Hoja de prueba»', 'del espacio Imprimir de la aplicación.'].forEach((t, i) => text(105, 233 + i * 4.5, 3, t));
   page.dataset.label = 'Hoja de calibración';
   return [page];
 }

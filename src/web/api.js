@@ -13,6 +13,7 @@ import { imagePdfParts } from '../shared/image-pdf.js';
 import { buildPages } from '../print/pages.js';
 import { readOthers } from '../print/others.js';
 import { browserKind } from './browser.js';
+import { errorText } from '../shared/error-text.js';
 
 const RELEASES = 'https://github.com/lucasgomi/cd-booklet-designer/releases/latest';
 const DPI = 300;
@@ -26,7 +27,7 @@ function deezerJsonp(url) {
   const u = new URL(url);
   if (u.hostname !== 'api.deezer.com') {
     const info = detectService(url);
-    const err = new Error(`Desde la web no se pueden leer las listas de ${SERVICE_NAMES[info?.service] || 'ese servicio'}: el servicio no lo permite. Pega la lista como texto, o usa la app de escritorio, que sí puede.`);
+    const err = new Error(`Las listas de ${SERVICE_NAMES[info?.service] || 'ese servicio'} no se pueden leer desde la web porque el servicio no lo permite. Pega la lista como texto o usa la aplicación de escritorio.`);
     err.needsDesktop = true;
     return Promise.reject(err);
   }
@@ -36,9 +37,9 @@ function deezerJsonp(url) {
     u.searchParams.set('callback', cb);
     const script = document.createElement('script');
     const done = () => { delete window[cb]; script.remove(); clearTimeout(timer); };
-    const timer = setTimeout(() => { done(); reject(new Error('Deezer no responde.')); }, 15000);
+    const timer = setTimeout(() => { done(); reject(new Error('Deezer no responde. Vuelve a intentarlo más tarde.')); }, 15000);
     window[cb] = (data) => { done(); resolve(JSON.stringify(data)); };
-    script.onerror = () => { done(); reject(new Error('No hay conexión con Deezer.')); };
+    script.onerror = () => { done(); reject(new Error('No se ha podido conectar con Deezer. Comprueba la conexión.')); };
     script.src = u.toString();
     document.head.appendChild(script);
   });
@@ -130,7 +131,7 @@ async function finishOutput(name) {
 const projectHandles = new Map();
 let openedHandle = null;
 const fsApi = typeof window.showSaveFilePicker === 'function';
-const CDBOOK = [{ description: 'Proyecto de librito', accept: { 'application/json': ['.cdbook'] } }];
+const CDBOOK = [{ description: 'Proyecto de Disc Studio', accept: { 'application/json': ['.cdbook'] } }];
 
 async function openProject() {
   if (fsApi) {
@@ -152,7 +153,7 @@ function bindProject(id) {
 }
 
 async function saveProject({ id, data, suggestedName, saveAs }) {
-  const name = `${safeName(suggestedName) || 'librito'}.cdbook`;
+  const name = `${safeName(suggestedName) || 'libreto'}.cdbook`;
   if (fsApi) {
     let handle = saveAs ? null : projectHandles.get(id);
     try {
@@ -206,7 +207,7 @@ function loadHtmlToImage() {
     const s = document.createElement('script');
     s.src = new URL('../vendor/html-to-image.js', import.meta.url).href;
     s.onload = () => resolve(window.htmlToImage);
-    s.onerror = () => reject(new Error('No se pudo cargar el generador de imágenes'));
+    s.onerror = () => reject(new Error('No se ha podido cargar el generador de imágenes. Recarga la página y vuelve a intentarlo'));
     document.head.appendChild(s);
   });
   return htmlToImage;
@@ -261,7 +262,7 @@ async function exportPng(payload) {
   await loadCustomFonts(state.customFonts);
   const el = renderSheet(scaledState(state, payload.fitScale || 1, payload.fitCols), payload.assets || {}, { editor: false, spread: payload.spread });
   const res = await elementImage(el, sheetWidth(state, payload.spread), PANEL_MM, state.customFonts, payload);
-  download(new Blob([res.data], { type: res.type }), `${safeName(payload.suggestedName) || 'librito'}.${res.ext}`);
+  download(new Blob([res.data], { type: res.type }), `${safeName(payload.suggestedName) || 'libreto'}.${res.ext}`);
   return { path: '', width: res.width, height: res.height };
 }
 
@@ -313,7 +314,7 @@ async function jpegSize(bytes) {
   try { img.src = url; await img.decode(); return { width: img.naturalWidth, height: img.naturalHeight }; } finally { URL.revokeObjectURL(url); }
 }
 
-const PDF_NAMES = { labels: 'pegatinas', 'labels-test': 'hoja de prueba', 'labels-x': 'prueba X', tray: 'trasera', calibration: 'calibración', pdf: 'carátulas' };
+const PDF_NAMES = { labels: 'pegatinas', 'labels-test': 'hoja de prueba', 'labels-x': 'prueba de orientación', tray: 'contraportada', calibration: 'calibración', pdf: 'carátulas' };
 
 const pdfName = (payload, mode) => `${[safeName(payload.suggestedName), PDF_NAMES[mode]].filter(Boolean).join(' - ')}.pdf`;
 
@@ -385,7 +386,7 @@ function printJob(payload, mode) {
   return new Promise((resolve, reject) => {
     const frame = document.createElement('iframe');
     frame.style.cssText = 'position:fixed;left:-30000px;top:0;width:1200px;height:900px;border:0';
-    const timer = setTimeout(() => { frame.remove(); reject(new Error('Tiempo de espera agotado al preparar la impresión')); }, 30000);
+    const timer = setTimeout(() => { frame.remove(); reject(new Error('La preparación de la impresión ha tardado demasiado. Vuelve a intentarlo.')); }, 30000);
     window.__cdbPrintApi = {
       printPayload: async () => ({ ...payload, mode }),
       printReady: async (error) => {
@@ -407,7 +408,7 @@ function printJob(payload, mode) {
 
 // ------------------------------------------------------------ puente
 
-const NO_BURN = { ok: false, error: { code: 'web', message: 'La web no puede grabar CDs: usa la app de Windows o guarda los WAV.' } };
+const NO_BURN = { ok: false, error: { code: 'web', message: 'La versión web no puede grabar CD. Usa la aplicación de Windows o guarda los WAV.' } };
 
 let menuHandler = () => {};
 let dirty = false;
@@ -441,7 +442,7 @@ const api = {
     try {
       return { ok: true, playlist: await fetchPlaylist(url, deezerJsonp) };
     } catch (err) {
-      return { ok: false, error: err.message, needsDesktop: !!err.needsDesktop };
+      return { ok: false, error: errorText(err), needsDesktop: !!err.needsDesktop };
     }
   },
   canFetchPlaylist: (service) => service === 'deezer',

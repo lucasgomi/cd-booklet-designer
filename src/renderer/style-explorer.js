@@ -114,7 +114,7 @@ function apply(it, mode = 'all') {
   }
   commit((s) => { if (s.templateId !== tpl.id && s.booklet.coverDesign === 'legacy') s.booklet.coverDesign = ''; s.templateId = tpl.id; s.styles[tpl.id] = next; }, { rebuild: true });
   if (isMobile()) dlg.close(); // a verlo en grande
-  const what = mode === 'colors' ? 'Colores de' : mode === 'fonts' ? 'Letras de' : '';
+  const what = mode === 'colors' ? 'Colores:' : mode === 'fonts' ? 'Tipografías:' : '';
   toast(`${what ? `${what} ` : ''}«${tr(it.tpl.name)} · ${it.preset.name}» aplicado. Ctrl+Z para deshacer.`, 'ok');
   if (!dlg.open) { if (surface().kind === 'sheet') showPanel(pickFace() === 'cover' ? 'cover' : 'list'); return; }
   refreshActive();
@@ -153,7 +153,7 @@ function renderPreview() {
   const it = selected;
   const p = ui.preview;
   if (!it) {
-    p.info.replaceChildren(h('p', { class: 'muted', text: 'Pasa el ratón por un estilo (o tócalo) para verlo en grande.' }));
+    p.info.replaceChildren(h('p', { class: 'muted', text: 'Coloca el puntero sobre un estilo o tócalo para ampliarlo.' }));
     p.stage.replaceChildren();
     p.actions.hidden = true;
     return;
@@ -167,8 +167,8 @@ function renderPreview() {
   p.favBtn.lastChild.textContent = fav ? 'En favoritos' : 'Favorito';
   const cur = isCurrent(it);
   p.info.replaceChildren(
-    h('div', { class: 'sx-p-title' }, h('b', { text: it.preset.name, 'data-raw': '' }), cur ? h('span', { class: 'sx-badge', text: 'El actual' }) : null, it.library ? h('span', { class: 'sx-badge new', text: 'Nuevo' }) : null),
-    h('small', { class: 'muted', text: `${it.tpl.name}${it.tpl.id !== store.state.templateId ? ' · otra plantilla' : ''}${it.fonts ? ' · cambia la letra' : ''}` }),
+    h('div', { class: 'sx-p-title' }, h('b', { text: it.preset.name, 'data-raw': '', 'data-now': tr('actual') }), cur ? h('span', { class: 'sx-badge', text: 'Actual' }) : null, it.library ? h('span', { class: 'sx-badge new', text: 'Nuevo' }) : null),
+    h('small', { class: 'muted', text: `${it.tpl.name}${it.tpl.id !== store.state.templateId ? ' · otra plantilla' : ''}${it.fonts ? ' · cambia la tipografía' : ''}` }),
     swatchStrip(it.swatches, 'swatches big'),
     h('div', { class: 'sx-tags' }, ...MOODS.filter((m) => it.tags.has(m.id)).map((m) => h('span', { class: 'sx-tag', text: m.name }))));
   const mine = stateWith(store.state.templateId, currentStyle(store.state), { booklet });
@@ -176,7 +176,7 @@ function renderPreview() {
   p.stage.className = `sx-p-stage mode-${view.compare}`;
   const boxes = [];
   if (view.compare !== 'cur') boxes.push(['Este estilo', theirs]);
-  if (view.compare !== 'new') boxes.push(['Lo que tienes ahora', mine]);
+  if (view.compare !== 'new') boxes.push(['Diseño actual', mine]);
   p.stage.replaceChildren(...boxes.map(([label]) => h('figure', { class: 'sx-big' }, h('div', { class: 'sx-big-host' }), view.compare === 'both' ? h('figcaption', { text: label }) : '')));
   // Medir ya montado.
   requestAnimationFrame(() => {
@@ -190,7 +190,7 @@ function renderPreview() {
 // ------------------------------------------------------------------ rejilla
 
 function card(it) {
-  const el = h('div', { class: `sx-card${isCurrent(it) ? ' active' : ''}${selected?.key === it.key ? ' sel' : ''}`, role: 'option', tabindex: -1, 'data-key': it.key, 'aria-label': `${it.preset.name}, ${it.tpl.name}` },
+  const el = h('div', { class: `sx-card${isCurrent(it) ? ' active' : ''}${selected?.key === it.key ? ' sel' : ''}`, role: 'option', tabindex: -1, 'data-key': it.key, 'aria-label': `«${it.preset.name}», ${it.tpl.name}` },
     thumbBox(it.tpl.id, it.style, observer, isMobile() ? pickFace() : ''),
     h('span', { class: 'sx-label' },
       h('b', { text: it.preset.name, 'data-raw': '' }),
@@ -254,11 +254,11 @@ function renderGrid() {
   rendered = 0;
   if (!shown.length) {
     ui.grid.appendChild(h('div', { class: 'sx-empty' },
-      h('b', { text: 'Ningún estilo encaja con estos filtros.' }),
+      h('b', { text: 'Ningún estilo coincide con estos filtros.' }),
       h('button', { type: 'button', class: 'small', text: 'Quitar los filtros', onclick: clearFilters })));
   }
   more();
-  ui.count.textContent = `${shown.length} ${shown.length === 1 ? 'estilo' : 'estilos'}`;
+  ui.count.textContent = `${shown.length} estilo${shown.length === 1 ? '' : 's'}`;
   updateCounts();
   const first = ui.grid.querySelector('.sx-card');
   if (first) first.tabIndex = 0;
@@ -338,7 +338,7 @@ function renderFilters() {
     b.addEventListener('click', () => { if (on) view.hues.delete(c.id); else view.hues.add(c.id); renderFilters(); renderGrid(); });
     return b;
   }));
-  const origin = h('div', { class: 'seg sx-origin', role: 'radiogroup', 'aria-label': 'Origen' }, ...[['', 'Todos'], ['new', 'Nuevos'], ['orig', 'De la plantilla']].map(([v, l]) => {
+  const origin = h('div', { class: 'seg sx-origin', role: 'radiogroup', 'aria-label': 'Origen' }, ...[['', 'Todos'], ['new', 'Nuevos'], ['orig', 'La de la plantilla']].map(([v, l]) => {
     const b = h('button', { type: 'button', class: `seg-btn${view.origin === v ? ' on' : ''}`, role: 'radio', 'aria-checked': String(view.origin === v), text: l });
     b.addEventListener('click', () => { view.origin = v; renderFilters(); renderGrid(); });
     return b;
@@ -353,7 +353,7 @@ function renderFilters() {
     h('div', { class: 'sx-f-sec' }, h('h4', { text: 'Ambiente' }), moods),
     h('div', { class: 'sx-f-sec' }, h('h4', { text: 'Color' }), hues),
     h('div', { class: 'sx-f-sec' }, h('h4', { text: 'Origen' }), origin),
-    h('div', { class: 'sx-f-sec sx-f-checks' }, check('Sólo los que cambian la letra', 'onlyFonts')),
+    h('div', { class: 'sx-f-sec sx-f-checks' }, check('Solo los que cambian la tipografía', 'onlyFonts')),
     ...(anyFilter ? [h('button', { type: 'button', class: 'ghost small sx-clear', onclick: clearFilters }, icon('x', { size: 14 }), h('span', { text: 'Quitar filtros' }))] : []));
   ui.favToggle.classList.toggle('on', view.onlyFavs);
   ui.favToggle.setAttribute('aria-pressed', String(view.onlyFavs));
@@ -432,7 +432,7 @@ function build() {
   scopeTpl.addEventListener('click', () => { view.scope = 'tpl'; paintScope(); renderGrid(); });
   scopeAll.addEventListener('click', () => { view.scope = 'all'; paintScope(); renderGrid(); });
   const favCount = h('small', { text: '0' });
-  const favToggle = h('button', { type: 'button', class: 'chip sx-favs', 'aria-pressed': 'false', title: 'Sólo favoritos' }, icon('star', { size: 14 }), h('span', { text: 'Favoritos' }), favCount);
+  const favToggle = h('button', { type: 'button', class: 'chip sx-favs', 'aria-pressed': 'false', title: 'Solo favoritos' }, icon('star', { size: 14 }), h('span', { text: 'Favoritos' }), favCount);
   favToggle.addEventListener('click', () => { view.onlyFavs = !view.onlyFavs; renderFilters(); renderGrid(); });
   const sizeSeg = seg([['s', 'S', 'Miniaturas pequeñas'], ['m', 'M', 'Miniaturas medianas'], ['l', 'L', 'Miniaturas grandes']], () => view.size, (v) => {
     view.size = v; try { localStorage.setItem(SIZE_KEY, v); } catch { /* */ }
@@ -456,25 +456,25 @@ function build() {
   favBtn.addEventListener('click', () => selected && toggleFav(selected));
   const applyAll = h('button', { type: 'button', class: 'primary', text: 'Aplicar este estilo' });
   applyAll.addEventListener('click', () => apply(selected));
-  const applyColors = h('button', { type: 'button', class: 'small', text: 'Sólo los colores' });
+  const applyColors = h('button', { type: 'button', class: 'small', text: 'Solo los colores' });
   applyColors.addEventListener('click', () => apply(selected, 'colors'));
-  const applyFonts = h('button', { type: 'button', class: 'small', text: 'Sólo las letras' });
+  const applyFonts = h('button', { type: 'button', class: 'small', text: 'Solo las tipografías' });
   applyFonts.addEventListener('click', () => apply(selected, 'fonts'));
   const compare = seg([['new', 'Nuevo'], ['both', 'Comparar'], ['cur', 'Actual']], () => view.compare, (v) => { view.compare = v; renderPreview(); }, 'Comparar con el estilo actual');
   const coverInput = h('input', { type: 'checkbox', checked: view.cover });
   coverInput.addEventListener('change', () => { view.cover = coverInput.checked; renderPreview(); });
-  const coverToggle = h('label', { class: 'check' }, coverInput, h('span', { text: 'Con la portada' }));
+  const coverToggle = h('label', { class: 'check' }, coverInput, h('span', { text: 'Mostrar la portada' }));
   const actions = h('div', { class: 'sx-p-actions' },
     applyAll,
     h('div', { class: 'sx-p-row' }, applyColors, applyFonts, favBtn),
     h('div', { class: 'sx-p-row' }, compare, coverToggle),
-    h('p', { class: 'help', text: 'Doble clic o Intro aplica · flechas para moverte · F marca favorito. Tus textos y canciones no cambian.' }));
+    h('p', { class: 'help', text: 'Doble clic o Intro para aplicar · flechas para moverse · F para marcar como favorito. Los textos y las canciones no cambian.' }));
   const previewPane = h('section', { class: 'sx-preview', 'aria-label': 'Vista previa' }, stage, info, actions);
 
   dlg.append(
     h('header', { class: 'sx-head' },
       h('div', { class: 'sx-title' }, icon('palette', { size: 20 }), h('b', { text: 'Estilos' }), count),
-      h('div', { class: 'seg sx-scope', role: 'radiogroup', 'aria-label': 'Qué estilos ver' }, scopeTpl, scopeAll),
+      h('div', { class: 'seg sx-scope', role: 'radiogroup', 'aria-label': 'Filtro de estilos' }, scopeTpl, scopeAll),
       h('label', { class: 'sx-search-wrap' }, icon('search', { size: 16 }), search),
       favToggle, filterBtn, sizeSeg, closeBtn),
     h('div', { class: 'sx-body' }, filters, grid, previewPane));

@@ -5,6 +5,7 @@
 
 import { CD_RATE } from './audio-cd.js';
 import { toCdPcm } from './audio/dsp.js';
+import { errorText } from './error-text.js';
 
 /** Un sector de CD de audio: 588 muestras estéreo de 16 bits. */
 export const SECTOR = 2352;
@@ -121,7 +122,7 @@ export function checkDriveId(id) {
  */
 export function makeBurnJob({ drive, tracks, mode = 'tao', verify = false, speed = 0, eject = true, cancelFile }) {
   if (!Array.isArray(tracks) || !tracks.length) throw new Error('no hay pistas');
-  if (tracks.length > MAX_TRACKS) throw new Error(`un CD de audio admite como mucho ${MAX_TRACKS} pistas`);
+  if (tracks.length > MAX_TRACKS) throw new Error(`Un CD de audio admite como máximo ${MAX_TRACKS} pistas.`);
   const x = Number(speed) || 0;
   if (!Number.isInteger(x) || x < 0 || x > 100) throw new Error('velocidad no válida');
   if (!['dao', 'tao'].includes(mode)) throw new Error('modo de grabación no válido');
@@ -144,44 +145,44 @@ export const MEDIA_TEXT = {
   blank: 'CD vacío, listo para grabar',
   none: 'No hay ningún disco en la grabadora',
   busy: 'La grabadora está leyendo el disco…',
-  upsideDown: 'El disco está del revés',
-  full: 'El CD ya tiene cosas grabadas y está cerrado: mete uno vacío',
-  appendable: 'El CD ya tiene algo grabado: para música hace falta uno vacío',
-  rewritableUsed: 'Es un CD regrabable con cosas: bórralo antes (desde el Explorador de Windows, «Borrar este disco»)',
-  notCd: 'No es un CD grabable (¿un DVD o un CD de fábrica?)',
-  unsupported: 'Esta grabadora no puede grabar CDs de audio en ese disco',
-  unknown: 'No se sabe qué disco hay',
+  upsideDown: 'El disco está insertado al revés',
+  full: 'El CD contiene datos y está finalizado: inserta uno vacío',
+  appendable: 'El CD contiene datos: un CD-Audio necesita un disco vacío',
+  rewritableUsed: 'El CD regrabable contiene datos: bórralo antes desde el Explorador de Windows, con «Borrar este disco»',
+  notCd: 'El disco no es un CD grabable (puede ser un DVD o un CD prensado)',
+  unsupported: 'Esta grabadora no puede grabar un CD-Audio en ese disco',
+  unknown: 'No se ha podido identificar el disco',
 };
 
 /** Códigos de error del script → texto para la interfaz. */
 const ERROR_TEXT = {
-  platform: 'La grabación directa sólo funciona en la app de Windows.',
-  noimapi: 'Este Windows no tiene el servicio de grabación (IMAPI2).',
-  nodrives: 'No se encuentra ninguna grabadora de CD.',
-  drive: 'No se puede usar esa grabadora (¿la ha quitado o la está usando otro programa?).',
-  noaudio: 'Esta grabadora no puede grabar CDs de audio.',
-  media: 'El disco no vale para grabar música: hace falta un CD-R o CD-RW vacío.',
+  platform: 'La grabación directa solo está disponible en la aplicación de Windows.',
+  noimapi: 'El servicio de grabación de Windows (IMAPI2) no está disponible en este equipo.',
+  nodrives: 'No se ha encontrado ninguna grabadora de CD.',
+  drive: 'No se puede acceder a la grabadora. Puede estar desconectada o en uso por otro programa.',
+  noaudio: 'Esta grabadora no puede grabar CD-Audio.',
+  media: 'El disco no admite la grabación de un CD-Audio: inserta un CD-R o CD-RW vacío.',
   notblank: 'El CD no está vacío.',
-  nospace: 'Las canciones no caben en el CD.',
-  nodao: 'Esta grabadora no puede grabar este disco del tirón. Elige «Canción a canción».',
-  image: 'Windows no ha podido montar el disco sin pausas. No se ha grabado nada: prueba «Canción a canción».',
+  nospace: 'Las canciones superan la capacidad del CD.',
+  nodao: 'Esta grabadora no admite la grabación sin interrupciones con este disco. Elige «Pista a pista».',
+  image: 'Windows no ha podido preparar la grabación sin interrupciones. El CD no se ha modificado. Prueba con «Pista a pista».',
   job: 'Los datos de la grabación no son válidos.',
   track: 'Una de las pistas preparadas no es válida.',
-  helper: 'No se ha podido preparar la lectura de las pistas (PowerShell sin Add-Type).',
+  helper: 'No se han podido preparar las pistas para la grabación (PowerShell sin Add-Type).',
   cancelled: 'Grabación cancelada.',
-  write: 'Ha fallado la grabación.',
-  powershell: 'No se ha podido abrir PowerShell.',
-  busy: 'Ya hay una grabación en marcha.',
+  write: 'La grabación ha fallado.',
+  powershell: 'No se ha podido iniciar PowerShell, necesario para la grabación.',
+  busy: 'Ya hay una grabación en curso.',
 };
 
 /** Texto de un error del script ({ code, message, hresult }). */
 export function burnErrorText(err) {
   if (!err) return 'Error desconocido.';
-  const base = ERROR_TEXT[err.code] || err.message || 'Error desconocido.';
+  const base = ERROR_TEXT[err.code] || (err.message ? errorText(err.message) : 'Error desconocido.');
   const extra = err.code === 'nospace' && err.needed && err.free != null
-    ? ` Hacen falta ${Math.ceil(err.needed / SECTORS_PER_SEC / 60)} min y quedan ${Math.floor(err.free / SECTORS_PER_SEC / 60)}.`
+    ? ` Se necesitan ${Math.ceil(err.needed / SECTORS_PER_SEC / 60)} min y hay ${Math.floor(err.free / SECTORS_PER_SEC / 60)} disponibles.`
     : '';
-  const detail = err.code && ERROR_TEXT[err.code] && err.message && err.code !== 'cancelled' && err.code !== 'nospace' ? ` (${err.message}${err.hresult ? `, ${err.hresult}` : ''})` : '';
+  const detail = err.code && ERROR_TEXT[err.code] && err.message && err.code !== 'cancelled' && err.code !== 'nospace' ? (err.hresult ? ` Código de error de Windows: ${err.hresult}.` : '') : '';
   return base + extra + detail;
 }
 
@@ -197,7 +198,7 @@ export const PHASE_TEXT = {
   decoding: 'Preparando las pistas',
   preparing: 'Preparando el CD',
   writing: 'Grabando',
-  closing: 'Cerrando el CD (puede tardar un par de minutos)',
-  verifying: 'Comprobando el CD',
-  ejecting: 'Expulsando',
+  closing: 'Finalizando el disco (puede tardar varios minutos)',
+  verifying: 'Verificando las pistas',
+  ejecting: 'Expulsando el disco',
 };

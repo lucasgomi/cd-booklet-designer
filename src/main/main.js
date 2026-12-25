@@ -14,6 +14,7 @@ import { createGrants, readLimited, writeAtomic } from './files.js';
 import { checkPayload, cueAudioPath, externalUrl, isAppPage } from './guards.js';
 import { isAllowedMbUrl, userAgent as mbUserAgent } from '../shared/musicbrainz.js';
 import { initUpdates, checkForUpdates, installUpdateNow, lastUpdateStatus } from './updater.js';
+import { errorText } from '../shared/error-text.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.resolve(here, '..');
@@ -93,11 +94,11 @@ function createWindow() {
     if (burner.isBusy() && !SMOKE_DIR) {
       const stop = dialog.showMessageBoxSync(mainWindow, {
         type: 'warning',
-        buttons: ['Seguir grabando', 'Parar y salir'].map((b) => say(b)),
+        buttons: ['Continuar la grabación', 'Detener y salir'].map((b) => say(b)),
         defaultId: 0,
         cancelId: 0,
         title: say('Grabando un CD'),
-        message: say('Se está grabando un CD. Si sales ahora, el CD se queda a medias (un CD-R no se puede volver a usar).'),
+        message: say('Hay una grabación en curso. Si sales ahora, el CD quedará incompleto y un CD-R no se podrá volver a usar.'),
       });
       if (stop === 0) { e.preventDefault(); return; }
       burner.cleanup();
@@ -110,7 +111,7 @@ function createWindow() {
       defaultId: 0,
       cancelId: 2,
       title: say('Cambios sin guardar'),
-      message: say('¿Guardar los cambios del proyecto antes de salir?'),
+      message: say('¿Quieres guardar los cambios del proyecto antes de salir?'),
     });
     if (choice === 0) mainWindow.webContents.send('menu', 'save-and-close');
     else if (choice === 1) { forceClose = true; mainWindow.close(); }
@@ -120,8 +121,8 @@ function createWindow() {
     if (reason === 'clean-exit' || SMOKE_DIR || mainWindow.isDestroyed()) return;
     dirty = false;
     dialog.showMessageBoxSync(mainWindow, {
-      type: 'error', buttons: ['Volver a abrir'].map((b) => say(b)), title: 'Disc Studio',
-      message: say('La app ha tenido un fallo y hay que volver a abrirla. Te ofrecerá recuperar lo que no habías guardado.'),
+      type: 'error', buttons: ['Reiniciar la aplicación'].map((b) => say(b)), title: 'Disc Studio',
+      message: say('Se ha producido un error y la aplicación debe reiniciarse. Al abrirla podrás recuperar el trabajo no guardado.'),
     });
     mainWindow.reload();
   });
@@ -150,15 +151,15 @@ function buildMenu() {
       { label: say('Guardar'), accelerator: 'CmdOrCtrl+S', click: () => send('save') },
       { label: say('Guardar como…'), accelerator: 'CmdOrCtrl+Shift+S', click: () => send('save-as') },
       { type: 'separator' },
-      { label: say('Cargar ejemplo'), click: () => send('example') },
+      { label: say('Abrir el proyecto de ejemplo'), click: () => send('example') },
       { type: 'separator' },
-      { label: say('Exportar PDF (A4, tamaño real)…'), accelerator: 'CmdOrCtrl+P', click: () => send('export-pdf') },
+      { label: say('Exportar PDF (tamaño real)…'), accelerator: 'CmdOrCtrl+P', click: () => send('export-pdf') },
       { label: say('Exportar PNG…'), accelerator: 'CmdOrCtrl+Shift+P', click: () => send('export-png') },
       { label: say('Exportar JPEG…'), click: () => send('export-jpg') },
       { label: say('Exportar SVG…'), click: () => send('export-svg') },
       { label: say('Exportar pegatinas del CD (PDF)…'), click: () => send('export-labels') },
-      { label: say('Exportar trasera de caja normal (PDF)…'), click: () => send('export-tray') },
-      { label: say('Hoja de calibración de la impresora (PDF)…'), click: () => send('calibration') },
+      { label: say('Exportar contraportada (PDF)…'), click: () => send('export-tray') },
+      { label: say('Exportar hoja de calibración (PDF)…'), click: () => send('calibration') },
       { type: 'separator' },
       { label: say('Ajustes…'), accelerator: 'CmdOrCtrl+,', click: () => send('settings') },
       { type: 'separator' },
@@ -248,8 +249,8 @@ async function withRender(payload, { offscreen = false, width = 1200, height = 9
   let timer;
   try {
     const failed = new Promise((_resolve, reject) => {
-      timer = setTimeout(() => reject(new Error('La exportación ha tardado demasiado. Prueba con menos resolución.')), 90000);
-      win.webContents.once('render-process-gone', () => reject(new Error('La exportación se ha quedado sin memoria. Prueba con menos resolución.')));
+      timer = setTimeout(() => reject(new Error('La exportación ha tardado demasiado. Prueba con una resolución menor.')), 90000);
+      win.webContents.once('render-process-gone', () => reject(new Error('No hay memoria suficiente para la exportación. Prueba con una resolución menor.')));
     });
     const ready = new Promise((resolve, reject) => { printJobs.set(id, { payload, resolve, reject }); });
     const run = async () => {
@@ -351,7 +352,7 @@ handle('app:initial-file', async () => {
 handle('project:open', async () => {
   const res = await dialog.showOpenDialog(mainWindow, {
     title: say('Abrir proyecto'),
-    filters: [{ name: say('Proyecto de librito'), extensions: ['cdbook', 'json'] }],
+    filters: [{ name: say('Proyecto de Disc Studio'), extensions: ['cdbook', 'json'] }],
     properties: ['openFile'],
   });
   if (res.canceled || !res.filePaths[0]) return null;
@@ -362,8 +363,8 @@ handle('project:save', async (_e, { path: current, data, suggestedName, saveAs }
   if (typeof data !== 'string') throw new Error('Proyecto no válido.');
   let file = await grants.canSaveProject(current) ? current : null;
   if (!file || saveAs) {
-    file = await askSavePath('Guardar proyecto', `${safeName(suggestedName) || 'librito'}.cdbook`,
-      [{ name: say('Proyecto de librito'), extensions: ['cdbook'] }]);
+    file = await askSavePath('Guardar proyecto', `${safeName(suggestedName) || 'libreto'}.cdbook`,
+      [{ name: say('Proyecto de Disc Studio'), extensions: ['cdbook'] }]);
     if (!file) return null;
   }
   await writeAtomic(file, data);
@@ -380,13 +381,13 @@ handle('playlist:fetch', async (_e, url) => {
       headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36', 'Accept-Language': 'es-ES,es;q=0.9,en;q=0.8' },
       signal: AbortSignal.timeout(20000),
     });
-    if (!res.ok) throw new Error(res.status === 404 ? 'No existe o es privada.' : `El servicio ha respondido ${res.status}.`);
+    if (!res.ok) throw new Error(res.status === 404 ? 'La lista no existe o es privada.' : `El servicio ha devuelto un error (${res.status}). Vuelve a intentarlo más tarde.`);
     return res.text();
   };
   try {
     return { ok: true, playlist: await fetchPlaylist(url, get) };
   } catch (err) {
-    return { ok: false, error: /fetch failed|timeout|ENOTFOUND/i.test(String(err)) ? 'No hay conexión con el servicio.' : err.message };
+    return { ok: false, error: /timeout/i.test(String(err)) ? 'No se ha podido conectar con el servicio. Comprueba la conexión.' : errorText(err) };
   }
 });
 
@@ -413,7 +414,7 @@ function mbRequest(url, accept) {
       let size = 0;
       res.on('data', (c) => {
         size += c.length;
-        if (size > MB_MAX_BYTES) { req.abort(); fail(new Error('Demasiado grande.')); return; }
+        if (size > MB_MAX_BYTES) { req.abort(); fail(new Error('La respuesta del servicio es demasiado grande.')); return; }
         chunks.push(c);
       });
       res.on('end', () => {
@@ -446,7 +447,7 @@ handle('file:save-text', async (_e, { data, suggestedName, filterName, extension
 
 handle('cue:open', async () => {
   const res = await dialog.showOpenDialog(mainWindow, {
-    title: say('Importar archivo .cue'),
+    title: say('Importar hoja .cue'),
     filters: [{ name: say('Hoja CUE'), extensions: ['cue'] }],
     properties: ['openFile'],
   });
@@ -477,7 +478,7 @@ handle('export:calibration', async () => {
 
 handle('export:pdf', async (_e, raw) => {
   const payload = checkPayload(raw);
-  const file = await askSavePath('Exportar PDF', `${safeName(payload.suggestedName) || 'librito'}.pdf`,
+  const file = await askSavePath('Exportar PDF', `${safeName(payload.suggestedName) || 'libreto'}.pdf`,
     [{ name: 'PDF', extensions: ['pdf'] }]);
   if (!file) return null;
   await exportPdf(payload, file);
@@ -487,7 +488,7 @@ handle('export:pdf', async (_e, raw) => {
 handle('export:png', async (_e, raw) => {
   const payload = checkPayload(raw);
   const jpg = payload.format === 'jpg';
-  const file = await askSavePath(jpg ? 'Exportar JPEG' : 'Exportar PNG', `${safeName(payload.suggestedName) || 'librito'}.${jpg ? 'jpg' : 'png'}`,
+  const file = await askSavePath(jpg ? 'Exportar JPEG' : 'Exportar PNG', `${safeName(payload.suggestedName) || 'libreto'}.${jpg ? 'jpg' : 'png'}`,
     [jpg ? { name: 'Imagen JPEG', extensions: ['jpg', 'jpeg'] } : { name: 'Imagen PNG', extensions: ['png'] }]);
   if (!file) return null;
   const size = await exportPng(payload, file);
@@ -506,7 +507,7 @@ handle('export:labels', async (_e, raw, { test = false, trial = null } = {}) => 
 
 handle('export:tray', async (_e, raw) => {
   const payload = checkPayload(raw);
-  const file = await askSavePath('Exportar trasera', `${safeName(payload.suggestedName) || 'disco'} - trasera.pdf`, [{ name: 'PDF', extensions: ['pdf'] }]);
+  const file = await askSavePath('Exportar contraportada', `${safeName(payload.suggestedName) || 'disco'} - contraportada.pdf`, [{ name: 'PDF', extensions: ['pdf'] }]);
   if (!file) return null;
   await exportPdf({ ...payload, mode: 'tray' }, file);
   return { path: file };
@@ -540,7 +541,7 @@ handle('burn:pick-folder', async () => {
 const burnStarted = new Set(); // archivos que se escriben por trozos en esta tanda
 /** Ruta dentro de la carpeta elegida, y sólo ahí. */
 function outputFile(rel) {
-  if (!burnDir) throw new Error('No hay carpeta elegida');
+  if (!burnDir) throw new Error('No se ha elegido ninguna carpeta');
   const root = path.resolve(burnDir);
   const file = path.resolve(root, String(rel));
   if (!file.startsWith(root + path.sep)) throw new Error('Ruta no válida');
@@ -552,7 +553,7 @@ handle('burn:write', async (_e, rel, bytes, opts) => {
   await fsp.mkdir(path.dirname(file), { recursive: true });
   const data = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   if (!opts?.append) { await writeAtomic(file, data); burnStarted.add(file); } else if (burnStarted.has(file)) await fsp.appendFile(file, data);
-  else throw new Error('Ese archivo no está empezado');
+  else throw new Error('El archivo no se ha abierto para escritura');
 });
 // Un archivo a medias se borra, pero sólo si se ha escrito en esta tanda.
 handle('burn:drop', async (_e, rel) => {
@@ -597,7 +598,7 @@ handle('shell:open', (_e, file) => (grants.has(file) && /\.pdf$/i.test(file) ? s
 const MAX_TEMPLATE = 60 * 1024 * 1024;
 const readTemplate = async (file) => {
   const tpl = JSON.parse((await readLimited(file, MAX_TEMPLATE)).toString('utf8'));
-  if (!tpl || typeof tpl !== 'object' || Array.isArray(tpl)) throw new Error('No es una plantilla.');
+  if (!tpl || typeof tpl !== 'object' || Array.isArray(tpl)) throw new Error('El archivo no es una plantilla.');
   return tpl;
 };
 handle('templates:list', async () => {

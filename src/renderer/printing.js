@@ -13,6 +13,7 @@ import { normalizePrinter, normalizePrinters, effectiveSheet, UNCALIBRATED } fro
 import { blocking, checkSheet } from '../shared/preflight.js';
 import { encodeSheet, decodeSheet, newSheetId } from '../shared/sheet-code.js';
 import { wayResult } from '../shared/print-trial.js';
+import { errorText } from '../shared/error-text.js';
 
 const SHEET_KEY = 'cdb.labelSheet';
 const SHEETS_KEY = 'cdb-sheets';
@@ -178,12 +179,12 @@ export function labelPayload(extra = {}) {
   return { state: store.state, assets: usedAssets(), others, suggestedName: name, sheet: { ...effectiveSheet(sheet, printer()), code: sheetCode(true) }, scale: printScale(), ...extra };
 }
 
-const PDF_TIP = 'PDF guardado. Imprime al 100 % / tamaño real, sin «ajustar a la página».';
+const PDF_TIP = 'PDF guardado. Imprímelo al 100 % (tamaño real), sin «ajustar a la página».';
 /** Consejo tras imprimir desde la web: desde el menú del iPhone, en PDF, directo (Safari) o con el diálogo del navegador. */
-export const webPrintHint = (res) => (res?.shared ? 'Comprueba que ha salido a tamaño real, sin ajustar al papel.'
-  : res?.pdf ? 'PDF listo: imprímelo al 100 %.'
-  : res?.direct ? 'Imprime en A4 y sin «doble cara».'
-  : 'En el diálogo de imprimir elige «Guardar como PDF» (o tu impresora), escala 100 % / tamaño real y sin márgenes.');
+export const webPrintHint = (res) => (res?.shared ? 'Comprueba que se ha impreso a tamaño real, sin ajustar al papel.'
+  : res?.pdf ? 'PDF listo. Imprímelo al 100 %.'
+  : res?.direct ? 'En el diálogo de impresión, selecciona el mismo tamaño de papel que en la vista previa.'
+  : 'En el diálogo de impresión, elige tu impresora o «Guardar como PDF», escala del 100 % (tamaño real) y sin márgenes.');
 
 /**
  * Pegatinas en PDF, la hoja de prueba (`test`) o la X número `trial` de la
@@ -195,17 +196,17 @@ export async function exportLabelsPdf(test = false, { trial = null, open = false
   const isTrial = trial !== null;
   const stop = !test && !isTrial && blocking(checkSheet(sheet));
   if (stop) { toast(stop.text, 'warn', 6000); return null; }
-  toast(test || isTrial ? 'Generando la prueba…' : 'Generando PDF de pegatinas…', 'info', 20000);
+  toast(test || isTrial ? 'Generando la hoja de prueba…' : 'Generando el PDF de pegatinas…', 'info', 20000);
   try {
     const res = await window.api.exportLabels(labelPayload(), { test, trial, asPdf });
     if (!res) { toast('Exportación cancelada.'); return null; }
     // En el asistente los consejos ya están en los pasos.
-    if (open) { if (res.path) toast('PDF abierto: imprímelo desde ahí.', 'ok', 4000); else hideToast(); }
+    if (open) { if (res.path) toast('PDF abierto. Imprímelo desde el visor.', 'ok', 4000); else hideToast(); }
     else toast(res.path ? PDF_TIP : webPrintHint(res), 'ok', 10000);
     if (res.path && !(await window.api.smokeDir())) { if (open) window.api.openPath(res.path); else window.api.showInFolder(res.path); }
     return res;
   } catch (err) {
-    toast(`No se pudo exportar: ${err.message}`, 'bad', 8000);
+    toast(`No se ha podido exportar. ${errorText(err)}`, 'bad', 8000);
     return null;
   }
 }
@@ -221,7 +222,7 @@ export async function exportLabelPng() {
     if (!(await window.api.smokeDir())) window.api.showInFolder(res.path);
     return res;
   } catch (err) {
-    toast(`No se pudo exportar el PNG: ${err.message}`, 'bad', 8000);
+    toast(`No se ha podido exportar el PNG. ${errorText(err)}`, 'bad', 8000);
     return null;
   }
 }

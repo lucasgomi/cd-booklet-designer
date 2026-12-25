@@ -39,18 +39,24 @@ export function makeTranslator(dict) {
     const quoted = new Set();
     parts.forEach((p, i) => { if (i % 2) { slots.push(p); if (parts[i - 1].endsWith('«') && parts[i + 1]?.startsWith('»')) quoted.add(p); } });
     const re = new RegExp(`^${parts.map((p, i) => (i % 2 ? '(.*?)' : escape(p))).join('')}$`, 's');
-    patterns.push({ re, to, slots, quoted, dots: es.includes(' · '), weight: parts.filter((_, i) => i % 2 === 0).join('').length, words: parts.filter((p, i) => i % 2 === 0 && /\p{L}{2}/u.test(p)) });
+    patterns.push({ re, to, slots, quoted, link: !quoted.size && !clean(parts[0]) && (parts.filter((_, i) => i % 2 === 0).join('').match(/\p{L}/gu) || []).length < 4, dots: es.includes(' · '), weight: parts.filter((_, i) => i % 2 === 0).join('').length, short: (parts.filter((_, i) => i % 2 === 0).join('').match(/\p{L}/gu) || []).length < 8, words: parts.filter((p, i) => i % 2 === 0 && /\p{L}{2}/u.test(p)) });
   }
   patterns.sort((a, b) => b.weight - a.weight); // primero, la más concreta
 
   const whole = (text) => {
     const hit = exact.get(text);
     if (hit != null) return hit;
+    // «Colocación de la hoja.»: el mismo texto con el punto de una enumeración.
+    if (/[^.]\.$/.test(text) && exact.has(text.slice(0, -1))) return `${exact.get(text.slice(0, -1))}.`;
     for (const p of patterns) {
       if (!p.words.every((w) => text.includes(w))) continue;
       const m = p.re.exec(text);
       // «Abierto {0}» no puede tragarse los trozos siguientes de «Abierto ahora · hace 5 min».
       if (!m || (!p.dots && m.slice(1).some((v, i) => v.includes(' · ') && !p.quoted.has(p.slots[i])))) continue;
+      // Ni «{0} de {1}», varias frases enteras: esas se parten después.
+      if (p.short && m.slice(1).some((v, i) => /[.!?…] \S/.test(v) && !p.quoted.has(p.slots[i]))) continue;
+      // «{0} de {1}» une números o textos de la app: el título de alguien no se toca.
+      if (p.link && m.slice(1).some((v) => /\p{L}/u.test(v) && !/\d/.test(v) && value(v) === v)) continue;
       const values = {};
       p.slots.forEach((s, i) => { values[s] = p.quoted.has(s) ? m[i + 1] : value(m[i + 1]); });
       return fill(p.to, values);
@@ -67,10 +73,13 @@ export function makeTranslator(dict) {
   const cache = new Map();
   const translate = (text) => {
     if (cache.has(text)) return cache.get(text);
-    let out = whole(text);
+    const item = /^(\d+: )(.+)$/s.exec(text); // «3: Voltea la hoja…»
+    let out = item ? translate(item[2]) : whole(text);
+    if (item && out != null) out = item[1] + out;
     if (out == null) {
-      // Varias frases o trozos seguidos: cada uno por su lado.
-      for (const cut of [/( · )/, /((?<=[.!?…:)]) (?=\S))/, /(, )/]) {
+      // Varias frases o trozos seguidos: cada uno por su lado. Los dos puntos van después
+      // que los puntos: «Verificación correcta: el índice…» es una sola frase.
+      for (const cut of [/( · )/, /((?<=[.!?…)]) (?=\S))/, /((?<=:) (?=\S))/, /(, )/]) {
         const bits = text.split(cut);
         if (bits.length < 3) continue;
         let some = false;

@@ -24,8 +24,8 @@ export function checkLayers(layers = []) {
     if (gap < 0) cut.push(layerLabel(l)); else if (gap < SAFE_MM) near.push(layerLabel(l));
   }
   return [
-    cut.length ? say('warn', `${list(cut)} se sale${cut.length > 1 ? 'n' : ''} de la hoja: se cortará.`) : null,
-    near.length ? say('warn', `${list(near)} está${near.length > 1 ? 'n' : ''} a menos de ${SAFE_MM} mm del corte.`) : null,
+    cut.length ? say('warn', `${list(cut)} sobresale${cut.length > 1 ? 'n' : ''} de la hoja y quedará cortado al imprimir.`) : null,
+    near.length ? say('warn', `${list(near)} está${near.length > 1 ? 'n' : ''} a menos de ${SAFE_MM} mm de la línea de corte.`) : null,
   ].filter(Boolean);
 }
 
@@ -33,14 +33,14 @@ export function checkLayers(layers = []) {
 export function checkContrast(state) {
   const { bg, ink } = palette(currentStyle(state));
   const ratio = contrastRatio(ink, bg);
-  return ratio < 3 ? [say('warn', `El texto y el fondo se parecen mucho (contraste ${ratio.toFixed(1).replace('.', ',')}): puede costar leerlo impreso.`)] : [];
+  return ratio < 3 ? [say('warn', `El texto tiene poco contraste con el fondo (${ratio.toFixed(1).replace('.', ',')}) y puede no leerse bien impreso.`)] : [];
 }
 
 /** Papel, marcas y sangrado de las carátulas. */
 export function checkPaper(opt) {
   const out = [];
-  if (!opt.marks) out.push(say('warn', 'Sin marcas de corte ni sangrado: si cortas algo desviado, quedará un filo blanco.'));
-  else if (!opt.bleed) out.push(say('info', 'Sin sangrado: corta justo por la marca para que no quede un filo blanco.'));
+  if (!opt.marks) out.push(say('warn', 'Sin marcas de corte ni sangrado, una pequeña desviación al cortar deja un borde blanco.'));
+  else if (!opt.bleed) out.push(say('info', 'Sin sangrado, el corte debe seguir exactamente las marcas para no dejar un borde blanco.'));
   return out;
 }
 
@@ -49,17 +49,17 @@ export function checkSheet(sheet) {
   const { page, slots, diameter, bleed = 0, selected = [], used = [] } = sheet;
   const out = [];
   const again = selected.filter((i) => used.includes(i));
-  if (!selected.length) out.push({ ...say('stop', used.length >= slots.length ? 'A esta hoja no le quedan pegatinas: empieza una nueva.' : 'Elige al menos una pegatina de la hoja.'), choose: true });
-  else if (again.length) out.push(say('stop', `La pegatina ${again[0] + 1} ya está usada.`));
-  else out.push(say('ok', `${selected.length === 1 ? 'Una pegatina elegida' : `${selected.length} pegatinas elegidas`}, ninguna usada.`));
+  if (!selected.length) out.push({ ...say('stop', used.length >= slots.length ? 'Esta hoja no tiene pegatinas libres. Empieza una hoja nueva.' : 'Selecciona al menos una pegatina de la hoja.'), choose: true });
+  else if (again.length) out.push(say('stop', `La pegatina ${again[0] + 1} está marcada como usada.`));
+  else out.push(say('ok', `${selected.length === 1 ? 'Una pegatina seleccionada' : `${selected.length} pegatinas seleccionadas`}, ninguna usada.`));
   const r = diameter / 2;
   const edge = (s) => Math.min(s.x, s.y, page.w - s.x, page.h - s.y) - r;
   const outside = slots.findIndex((s) => edge(s) < -0.5);
-  if (outside >= 0) out.push(say('stop', `La pegatina ${outside + 1} se sale de la hoja: repasa sus medidas.`));
+  if (outside >= 0) out.push(say('stop', `La pegatina ${outside + 1} sobresale de la hoja. Revisa las medidas.`));
   const pair = slots.flatMap((a, i) => slots.slice(i + 1).map((b, j) => [i, i + 1 + j, Math.hypot(a.x - b.x, a.y - b.y)])).find(([, , d]) => d < diameter - 0.5);
-  if (pair) out.push(say('stop', `Las pegatinas ${pair[0] + 1} y ${pair[1] + 1} se pisan: repasa sus medidas.`));
-  else if (outside < 0 && Math.min(...slots.map(edge)) - bleed < 3) out.push(say('info', 'Las pegatinas llegan muy cerca del borde: algunas impresoras no pintan los últimos milímetros.'));
-  if (page.w > 212) out.push(say('info', 'Esta hoja es tamaño Carta: elígelo también en la ventana de la impresora.'));
+  if (pair) out.push(say('stop', `Las pegatinas ${pair[0] + 1} y ${pair[1] + 1} se superponen. Revisa las medidas.`));
+  else if (outside < 0 && Math.min(...slots.map(edge)) - bleed < 3) out.push(say('info', 'Las pegatinas están muy cerca del borde de la hoja y pueden quedar dentro de los márgenes no imprimibles.'));
+  if (page.w > 212) out.push(say('info', 'Esta hoja es de tamaño Carta. Selecciona también ese tamaño en el diálogo de impresión.'));
   return out;
 }
 

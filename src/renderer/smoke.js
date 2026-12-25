@@ -591,7 +591,7 @@ export async function runSmoke({ commands, showTab, exportPdf, exportLabelsPdf, 
     for (let i = 0; i < 200 && burn.busy; i += 1) await wait(200);
   });
   await step('14f-grabar-librito', async () => {
-    [...document.querySelectorAll('#tab-burn button')].find((b) => /Pasar el CD 1/.test(b.textContent)).click();
+    [...document.querySelectorAll('#tab-burn button')].find((b) => /Copiar el CD 1/.test(b.textContent)).click();
     await wait(400);
   });
   report.burn.booklet = store.state.tracks.map((t) => t.title);

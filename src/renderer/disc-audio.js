@@ -39,7 +39,7 @@ function run(op, data, transfer, signal) {
     function stop() { kill(); end(reject, aborted()); }
     signal?.addEventListener('abort', stop);
     w.onmessage = (e) => { if (e.data.id === id) { if (e.data.error) end(reject, new Error(e.data.error)); else end(resolve, e.data.out); } };
-    w.onerror = (e) => { kill(); end(reject, new Error(e.message || 'no se ha podido procesar el audio')); };
+    w.onerror = (e) => { kill(); end(reject, new Error(e.message || 'No se ha podido procesar el audio')); };
     w.postMessage({ id, op, data }, transfer);
   });
   const p = last.then(go, go);
@@ -65,7 +65,7 @@ export async function decodeSong(song) {
     audio = await ctx.decodeAudioData(bytes.slice(0));
   } catch {
     const aiff = decodeAiff(new Uint8Array(bytes)); // los navegadores no lo abren
-    if (!aiff) throw new Error('formato que no se puede leer');
+    if (!aiff) throw new Error('El formato no es compatible o el archivo está dañado');
     if (aiff.channels.length <= 2) return { channels: [aiff.channels[0], aiff.channels.at(-1)], rate: aiff.rate };
     audio = new AudioBuffer({ numberOfChannels: aiff.channels.length, length: aiff.channels[0].length, sampleRate: aiff.rate });
     aiff.channels.forEach((c, i) => audio.copyToChannel(c, i));

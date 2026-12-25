@@ -1,36 +1,36 @@
-// «Mete la hoja así»: escena de la impresora con la hoja de pegatinas
+// Colocación de la hoja: escena de la impresora con la hoja de pegatinas
 // entrando, vista en perspectiva tal y como hay que ponerla en la bandeja.
 // Todo sale de la hoja y del perfil de la impresora (docs/rediseno/
 // orientacion-papel.md): boca arriba se ven las pegatinas; boca abajo, el
-// dorso liso con las siluetas en espejo.
+// dorso con las siluetas en espejo.
 import { tr } from './i18n.js';
 import { h } from '../shared/dom.js';
 import { designLayer } from './design-pics.js';
 
 const NS = 'http://www.w3.org/2000/svg';
-const list = (a) => a.map((i) => i + 1).join(', ').replace(/, (\d+)$/, ' y $1');
+const list = (a) => a.map((i) => i + 1).join(', ');
 
 const WHERE = {
-  rear: 'Pon la hoja de pie en la **bandeja de atrás**.',
-  front: 'Abre el **cajón de delante** y deja la hoja dentro, sola.',
-  manual: 'Mete la hoja por la **ranura manual**, de una en una.',
+  rear: 'Coloca la hoja en vertical en la **bandeja trasera**.',
+  front: 'Abre el **cajón frontal** y coloca únicamente la hoja adhesiva.',
+  manual: 'Introduce la hoja por la **ranura manual**. Una sola hoja cada vez.',
 };
 
-// En el cajón la hoja va tumbada; en la bandeja de atrás, de pie.
-const UP = { front: 'hacia arriba, a la vista', manual: 'hacia arriba, a la vista', rear: 'hacia ti, a la vista' };
-const DOWN = { front: 'hacia abajo', manual: 'hacia abajo', rear: 'hacia atrás' };
+// En el cajón la hoja va en horizontal; en la bandeja trasera, en vertical.
+const UP = { rear: 'Coloca la cara imprimible **hacia ti**, con las pegatinas a la vista.', other: 'Coloca la cara imprimible **hacia arriba**, con las pegatinas a la vista.' };
+const DOWN = { rear: 'Coloca la cara imprimible **hacia atrás**, con el dorso visible.', other: 'Coloca la cara imprimible **hacia abajo**, con el dorso visible.' };
 
-/** Pasos para meter la hoja; lo que va entre ** sale en negrita. */
+/** Pasos para colocar la hoja; lo que va entre ** sale en negrita. */
 export function feedSteps(cfg, p) {
   const used = cfg.used || [];
   return [
-    WHERE[p.feed] || 'Mete la hoja **sola**, sin folios debajo.',
-    p.face === 'up' ? `Pegatinas **${UP[p.feed] || UP.front}**.`
-      : p.face === 'down' ? `Pegatinas **${DOWN[p.feed] || DOWN.front}**: tú ves el dorso liso.`
-        : 'Falta saber por qué cara imprime tu impresora: haz la **prueba de las X**.',
-    cfg.rotated ? 'Entra primero el **borde de abajo**, el contrario a la pegatina 1.' : 'Entra primero el **borde de arriba**, el de la pegatina 1.',
-    cfg.selected.length ? `Se imprime en ${cfg.selected.length > 1 ? 'las pegatinas' : 'la pegatina'} **${list(cfg.selected)}**${used.length > 1 ? ` (las ${list(used)} ya están usadas)` : used.length ? ` (la ${list(used)} ya está usada)` : ''}.` : 'No hay ninguna pegatina elegida.',
-    'Arrima las guías a la hoja para que no entre torcida.',
+    WHERE[p.feed] || 'Coloca únicamente la hoja adhesiva, sin papel debajo.',
+    p.face === 'up' ? UP[p.feed] || UP.other
+      : p.face === 'down' ? DOWN[p.feed] || DOWN.other
+        : 'La cara por la que imprime esta impresora no está determinada: haz la **prueba de orientación**.',
+    cfg.rotated ? 'Introduce primero el **borde inferior**, opuesto a la pegatina 1.' : 'Introduce primero el **borde superior**, junto a la pegatina 1.',
+    cfg.selected.length ? `${cfg.selected.length > 1 ? `Pegatinas seleccionadas para imprimir: **${list(cfg.selected)}**.` : `Pegatina seleccionada para imprimir: **${list(cfg.selected)}**.`}${used.length ? ` Ya usadas: ${list(used)}.` : ''}` : 'No hay ninguna pegatina seleccionada.',
+    'Ajusta las guías al ancho de la hoja para que no se desvíe.',
   ];
 }
 
@@ -148,7 +148,7 @@ export function feedDiagram(cfg, p) {
     add('path', { d: `M ${xr - 27} ${yb - 9} q 6 -9 15 -10`, fill: 'none', stroke: C.cut, 'stroke-width': 1 }, sheet);
     // En el centro o, si ahí hay una pegatina, cerca del borde de abajo.
     const free = cfg.slots.every((o) => Math.hypot(o.x - pw / 2, o.y - ph / 2) > 30);
-    add('text', { x: x0 + sw / 2, y: y0 + (free ? sh / 2 + 4 : sh * 0.9), 'text-anchor': 'middle', 'font-family': 'Inter, sans-serif', 'font-size': 10, 'font-weight': 600, fill: '#9a958a' }, sheet, 'dorso liso');
+    add('text', { x: x0 + sw / 2, y: y0 + (free ? sh / 2 + 4 : sh * 0.9), 'text-anchor': 'middle', 'font-family': 'Inter, sans-serif', 'font-size': 10, 'font-weight': 600, fill: '#9a958a' }, sheet, tr('dorso'));
   } else {
     // «ARRIBA» a lápiz en el borde de arriba, donde no hay pegatina (girada,
     // queda abajo y del revés, como se vería de verdad).
@@ -163,7 +163,7 @@ export function feedDiagram(cfg, p) {
   // Flecha de entrada y qué borde entra primero.
   const ax = x0 - 32;
   add('path', { d: `M ${ax} ${y0 + sh - 10} C ${ax - 6} ${y0 + sh * 0.5}, ${ax - 4} ${y0 + 30}, ${ax + 8} ${y0 + 2}`, fill: 'none', stroke: C.ink, 'stroke-width': 3, 'stroke-linecap': 'round', 'marker-end': 'url(#fd-arrow)' });
-  const tag = cfg.rotated ? 'entra primero el borde de abajo' : 'entra primero el borde de arriba';
+  const tag = tr(cfg.rotated ? 'Borde de entrada: inferior' : 'Borde de entrada: superior');
   const tw = tag.length * 5.6 + 20;
   const g = add('g', { transform: `translate(${(W - tw) / 2} ${y0 + sh + 18})` });
   add('rect', { width: tw, height: 22, rx: 11, fill: 'rgba(10, 25, 20, .55)' }, g);

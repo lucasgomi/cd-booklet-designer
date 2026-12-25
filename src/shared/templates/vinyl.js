@@ -8,7 +8,7 @@ export default {
   id: 'vinyl',
   category: 'Objetos',
   name: 'Vinilo',
-  description: 'La funda con el vinilo asomando y la lista en Cara A / Cara B.',
+  description: 'La funda con el vinilo parcialmente visible y la lista en Cara A / Cara B.',
 
   defaults: {
     bgColor: '#EFE6D8',
@@ -82,7 +82,7 @@ export default {
       TOTAL_FORMAT_CONTROL,
     ] },
     { section: 'Espaciado', items: [
-      { key: 'discOffset', label: 'Cuánto asoma el vinilo', type: 'number', min: 0, max: 45, step: 0.5, unit: 'mm' },
+      { key: 'discOffset', label: 'Parte visible del vinilo', type: 'number', min: 0, max: 45, step: 0.5, unit: 'mm' },
       { key: 'margin', label: 'Márgenes', type: 'number', min: 3, max: 15, step: 0.5, unit: 'mm' },
       { key: 'autoRowHeight', label: 'Altura de fila automática', type: 'toggle' },
       { key: 'rowHeight', label: 'Altura de fila', type: 'number', min: 2, max: 8, step: 0.1, unit: 'mm', when: (s) => !s.autoRowHeight },

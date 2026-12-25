@@ -230,7 +230,7 @@ function showDecoMenu(decoEl, e) {
   menu.appendChild(button('Ocultar', () => {
     hideDecoMenu();
     commit((s) => { s.styles[s.templateId] = { ...currentStyle(s), [key]: false }; }, { rebuild: 'design' });
-    toast(`«${label}» oculto. Ctrl+Z para recuperarlo, o en Propiedades → Adornos.`, 'ok', 5000);
+    toast(`«${label}» oculto. Ctrl+Z para recuperarlo, o Propiedades → Adornos.`, 'ok', 5000);
   }, { class: 'small primary' }));
   canvas.appendChild(menu);
 }
@@ -571,8 +571,8 @@ function lowResWarnings(state, sheet) {
     }
     if (!Number.isFinite(worst)) continue;
     const dpi = Math.round(worst);
-    if (dpi < 150) out.push({ bad: true, text: `${name} (${size.w} × ${size.h} px) sale a ${dpi} ppp al imprimirla: se verá pixelada. Usa una más grande o con menos zoom.` });
-    else if (dpi < 220) out.push({ bad: false, text: `${name} sale a ${dpi} ppp al imprimirla. Se verá bien, pero con más resolución quedaría más nítida.` });
+    if (dpi < 150) out.push({ bad: true, text: `${name} (${size.w} × ${size.h} px) se imprimirá a ${dpi} ppp y puede verse pixelada. Usa una imagen de mayor resolución o reduce el zoom.` });
+    else if (dpi < 220) out.push({ bad: false, text: `${name} se imprimirá a ${dpi} ppp. Es una resolución aceptable; a 300 ppp tendría más nitidez.` });
   }
   return out;
 }
@@ -584,18 +584,18 @@ function renderWarnings() {
   const warning = (level, ...content) => h('div', { class: `warning ${level}`, 'data-level': level }, icon(level === 'info' ? 'info' : 'alert', { size: 16 }), h('div', {}, ...content));
   const total = totalSeconds(state.tracks);
   if (total > CD_LIMIT_SECONDS) {
-    items.push(warning('bad', `El total (${formatTotal(total, 'mmss')}) supera los 80 minutos de un CD-R.`));
+    items.push(warning('bad', `La duración total (${formatTotal(total, 'mmss')}) supera los 80 minutos de un CD-R.`));
   }
   const missing = state.tracks.filter((t) => t.duration == null).length;
   if (missing) items.push(warning('warn', `${missing} ${missing === 1 ? 'canción no tiene' : 'canciones no tienen'} duración.`));
   if (lastAnalysis.vertical) {
     items.push(warning('bad', state.autoFit === false
-      ? 'La lista no cabe en la página: activa «Ajustar la letra si no cabe» (Propiedades), o reduce el tamaño de letra, la altura de fila o los márgenes.'
-      : `No caben ${state.tracks.length} canciones ni con la letra al ${Math.round(FIT_MIN_SCALE * 100)} %: prueba una plantilla de dos o tres columnas (Dos columnas, Periódico, Ticket…), reduce márgenes o reparte el disco en dos libritos.`));
+      ? 'La lista no cabe en la página. Activa «Reducir la lista si no cabe» en «Propiedades», o reduce el tamaño de letra, la altura de fila o los márgenes.'
+      : `Las ${state.tracks.length} canciones no caben ni con la letra al ${Math.round(FIT_MIN_SCALE * 100)} %. Prueba una plantilla de dos o tres columnas (Dos columnas, Periódico, Ticket…), reduce los márgenes o reparte el disco en dos libretos.`));
   } else if (fitScale < 1 || fitCols > 1 && currentStyle(state).columns === 'auto') {
     const parts = [];
     if (fitCols > 1 && currentStyle(state).columns === 'auto') parts.push('la lista se ha repartido en dos columnas');
-    if (fitScale < 1) parts.push(`la letra de la lista se ha reducido al ${Math.round(fitScale * 100)} % (igual en todas las filas)`);
+    if (fitScale < 1) parts.push(`el texto de la lista se ha reducido al ${Math.round(fitScale * 100)} % (igual en todas las filas)`);
     items.push(warning('info', `Para que quepan las ${state.tracks.length} canciones, ${parts.join(' y ')}. Se puede cambiar en «Propiedades».`));
   }
   const style = currentStyle(state);
@@ -606,7 +606,7 @@ function renderWarnings() {
     msg.firstChild.addEventListener('click', (e) => { e.preventDefault(); onEditTrack(o.index); });
     if (o.suggestion) {
       msg.append('Propuesta: ', h('b', { text: `«${o.suggestion}»` }));
-      items.push(warning('warn', msg, button('Usar abreviatura', () => {
+      items.push(warning('warn', msg, button('Usar la abreviatura', () => {
         commit((s) => {
           s.tracks[o.index].shortTitle = o.suggestion;
           s.styles[s.templateId] = { ...currentStyle(s), useShortTitles: true };
@@ -618,7 +618,7 @@ function renderWarnings() {
     }
   }
   if (lastAnalysis.overflow.length > 1 && lastAnalysis.overflow.some((o) => o.suggestion)) {
-    items.unshift(warning('warn', `${lastAnalysis.overflow.length} títulos no caben. `, button('Usar todas las abreviaturas propuestas', () => {
+    items.unshift(warning('warn', `${lastAnalysis.overflow.length} títulos no caben en el diseño. `, button('Usar todas las abreviaturas propuestas', () => {
       commit((s) => {
         for (const o of lastAnalysis.overflow) if (o.suggestion && s.tracks[o.index]) s.tracks[o.index].shortTitle = o.suggestion;
         s.styles[s.templateId] = { ...currentStyle(s), useShortTitles: true };

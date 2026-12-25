@@ -34,13 +34,14 @@ import { icon, hydrateIcons } from './icons.js';
 import { initTheme } from './theme.js';
 import { brandMark, brandName } from './art.js';
 import { initWaves, refreshWaves } from './waves.js';
-import { t, applyI18n, onLangChange, currentLang, locale } from './i18n.js';
+import { t, tr, applyI18n, onLangChange, currentLang, locale } from './i18n.js';
 import { startTranslator } from './translate.js';
 import { openSettings } from './settings.js';
 import { initStatusbar, updateStatusbar, updateSaveState } from './statusbar.js';
 import { initPwa } from './pwa.js';
 import { getPref, applyPrefs } from './prefs.js';
 import { openHelp, maybeWelcome } from './help.js';
+import { errorText } from '../shared/error-text.js';
 
 const $ = (id) => document.getElementById(id);
 const openPaste = setupPasteDialog();
@@ -204,10 +205,10 @@ const BAD_FILE = {
 
 /** Lo que hay que saber del proyecto que se acaba de abrir, en una frase; '' si nada. */
 function fileNotes(file) {
-  if (file.repaired) return `El archivo estaba cortado. Se ha recuperado lo que quedaba entero${file.missing ? '; faltan imágenes' : ''}: revísalo y guárdalo con otro nombre.`;
-  if (file.newer) return 'Este proyecto es de una versión más nueva de Disc Studio: puede faltar algo. Actualiza la app antes de guardarlo.';
-  if (file.unknownTemplate) return 'Su plantilla no está en esta versión: se ha puesto otra. El original queda en sus versiones, en Inicio.';
-  if (file.missing) return file.missing === 1 ? 'Falta una imagen o tipografía que no venía en el archivo.' : `Faltan ${file.missing} imágenes o tipografías que no venían en el archivo.`;
+  if (file.repaired) return `El archivo está incompleto. Se han recuperado los datos legibles${file.missing ? '; faltan imágenes' : ''}. Revisa el proyecto y guárdalo con otro nombre.`;
+  if (file.newer) return 'Este proyecto se creó con una versión más reciente de Disc Studio y puede mostrarse incompleto. Actualiza la aplicación antes de guardarlo.';
+  if (file.unknownTemplate) return 'Esta versión no incluye la plantilla del proyecto y se ha sustituido por otra. El original se conserva en Inicio, en las versiones anteriores del proyecto.';
+  if (file.missing) return file.missing === 1 ? 'Falta una imagen o tipografía que el archivo no incluye.' : `Faltan ${file.missing} imágenes o tipografías que el archivo no incluye.`;
   return '';
 }
 
@@ -216,7 +217,7 @@ async function openFromData(data, path) {
   // Si ya estaba en los recientes, sigue siendo el mismo proyecto (con sus versiones).
   const known = (await listProjects()).find((p) => p.path && p.path === path);
   if (!file.ok) {
-    if (file.reason !== 'other' && known && confirm(`${BAD_FILE[file.reason]} La app guarda una copia suya del ${new Date(known.at).toLocaleString(locale(), { dateStyle: 'short', timeStyle: 'short' })}. ¿Abrirla?`)) {
+    if (file.reason !== 'other' && known && confirm(`${BAD_FILE[file.reason]} Hay una copia guardada en este equipo, del ${new Date(known.at).toLocaleString(locale(), { dateStyle: 'short', timeStyle: 'short' })}. ¿Quieres abrirla?`)) {
       const ok = await openStored(known);
       if (ok) markDirty(); // el archivo sigue mal hasta que se guarde encima
       return ok;
@@ -253,10 +254,10 @@ async function openStored(entry, version = null) {
     selectLayer(null);
     loadProject(state, assets, entry.path || null, entry.id);
     if (version || !entry.path || entry.unsaved) markDirty();
-    toast(version ? 'Versión restaurada. Guárdala para quedarte con ella.' : `Abierto «${entry.name}»`, 'ok', 5000);
+    toast(version ? 'Versión restaurada. Guarda el proyecto para conservarla.' : `Proyecto «${entry.name}» abierto`, 'ok', 5000);
     return true;
   } catch {
-    toast('No se pudo abrir ese proyecto.', 'bad');
+    toast('No se ha podido abrir el proyecto.', 'bad');
     return false;
   }
 }
@@ -297,7 +298,7 @@ function setupHome() {
 }
 
 function confirmDiscard() {
-  return !store.dirty || confirm('Hay cambios sin guardar. ¿Descartarlos?');
+  return !store.dirty || confirm('Hay cambios sin guardar. Si continúas, se perderán. ¿Quieres descartarlos?');
 }
 
 let saving = null;
@@ -314,7 +315,7 @@ async function saveFile(saveAs) {
   try {
     path = await window.api.saveProject({ id: store.projectId, path: store.filePath, data: serialize(), suggestedName: suggestedName(), saveAs });
   } catch (err) {
-    toast(`No se ha podido guardar: ${String(err.message).replace(/^Error invoking remote method '[^']+': /, '')}. Prueba con «Guardar como…».`, 'bad', 9000);
+    toast(`No se ha podido guardar el proyecto. ${errorText(err, '')} Los cambios siguen abiertos: prueba con «Guardar como…».`, 'bad', 9000);
     return false;
   }
   if (!path) return false;
@@ -337,26 +338,26 @@ async function exportPdf(extra = {}) {
   try {
     const res = await window.api.exportPdf({ ...exportPayload(), ...extra });
     if (!res) { toast('Exportación cancelada.'); return null; }
-    toast(res.path ? 'PDF guardado. Recuerda: imprimir al 100 % / tamaño real.' : webPrintHint(res), 'ok', 9000);
+    toast(res.path ? 'PDF guardado. Imprímelo al 100 % (tamaño real).' : webPrintHint(res), 'ok', 9000);
     if (!(await window.api.smokeDir())) window.api.showInFolder(res.path);
     return res;
   } catch (err) {
-    toast(`No se pudo exportar el PDF: ${err.message}`, 'bad', 8000);
+    toast(`No se ha podido exportar el PDF. ${errorText(err)}`, 'bad', 8000);
     return null;
   }
 }
 
 async function exportTray({ asPdf = false } = {}) {
   await looksReady();
-  toast('Generando la trasera…', 'info', 20000);
+  toast('Generando la contraportada…', 'info', 20000);
   try {
     const res = await window.api.exportTray({ ...exportPayload(), asPdf });
     if (!res) { toast('Exportación cancelada.'); return null; }
-    toast(res.path ? 'Trasera guardada. Imprime al 100 % / tamaño real.' : webPrintHint(res), 'ok', 8000);
+    toast(res.path ? 'Contraportada guardada. Imprímela al 100 % (tamaño real).' : webPrintHint(res), 'ok', 8000);
     if (!(await window.api.smokeDir())) window.api.showInFolder(res.path);
     return res;
   } catch (err) {
-    toast(`No se pudo exportar la trasera: ${err.message}`, 'bad', 8000);
+    toast(`No se ha podido exportar la contraportada. ${errorText(err)}`, 'bad', 8000);
     return null;
   }
 }
@@ -374,7 +375,7 @@ async function exportPng(format = 'png') {
     if (!(await window.api.smokeDir())) window.api.showInFolder(res.path);
     return res;
   } catch (err) {
-    toast(t('export.fail', { msg: err.message }), 'bad', 8000);
+    toast(t('export.fail', { msg: tr(errorText(err)) }), 'bad', 8000);
     return null;
   }
 }
@@ -390,7 +391,7 @@ async function exportSvg() {
     toast(t('export.svgDone'), 'ok', 8000);
     return { path, bytes: data.length };
   } catch (err) {
-    toast(t('export.fail', { msg: err.message }), 'bad', 8000);
+    toast(t('export.fail', { msg: tr(errorText(err)) }), 'bad', 8000);
     return null;
   }
 }
@@ -403,7 +404,7 @@ async function exportCalibration({ asPdf = false } = {}) {
     if (res.path && !(await window.api.smokeDir())) window.api.showInFolder(res.path);
     return res;
   } catch (err) {
-    toast(t('export.fail', { msg: err.message }), 'bad', 8000);
+    toast(t('export.fail', { msg: tr(errorText(err)) }), 'bad', 8000);
     return null;
   }
 }
@@ -534,7 +535,7 @@ function setupDrop() {
       showTab('images');
       return;
     }
-    toast('Suelta archivos de audio (canciones), imágenes (stickers), un .cue o un proyecto .cdbook.', 'warn');
+    toast('Suelta archivos de audio (canciones), imágenes (stickers), una hoja .cue o un proyecto .cdbook.', 'warn');
   });
 }
 
@@ -566,27 +567,27 @@ function renderUpdate(status) {
     }
     case 'ready':
       bar.replaceChildren(
-        text(`✨ Versión ${status.version} lista. Se instalará sola al cerrar la app.`), spacer(),
-        btn('Reiniciar y actualizar ahora', async () => {
-          if (store.dirty && !confirm('Hay cambios sin guardar. ¿Reiniciar igualmente? (Cancelar para guardar antes)')) return;
+        text(`La versión ${status.version} está lista. Se instalará al cerrar la aplicación.`), spacer(),
+        btn('Reiniciar y actualizar', async () => {
+          if (store.dirty && !confirm('Hay cambios sin guardar que se perderán al reiniciar. ¿Quieres reiniciar? (Cancela para guardar antes)')) return;
           window.api.installUpdate();
         }, 'primary'),
-        btn('Luego', close));
+        btn('Más tarde', close));
       break;
     case 'portable':
       bar.replaceChildren(
-        text(`✨ Hay una versión nueva (${status.version}). La versión portable no se actualiza sola: descarga el nuevo .exe o usa el instalador, que sí se actualiza.`), spacer(),
-        btn('Descargar', () => window.api.openExternal(status.url), 'primary'), btn('Luego', close));
+        text(`Hay una versión nueva (${status.version}). La versión portátil no se actualiza automáticamente: descarga el nuevo .exe o utiliza la versión instalable.`), spacer(),
+        btn('Descargar', () => window.api.openExternal(status.url), 'primary'), btn('Más tarde', close));
       break;
     case 'latest':
-      bar.replaceChildren(text(`Tienes la última versión (${status.version}).`), spacer(), btn('Vale', close));
+      bar.replaceChildren(text(`Tienes la última versión (${status.version}).`), spacer(), btn('Aceptar', close));
       break;
     case 'dev':
-      bar.replaceChildren(text(`Versión de desarrollo (${status.version}): las actualizaciones sólo funcionan en la app instalada.`), spacer(), btn('Vale', close));
+      bar.replaceChildren(text(`Versión de desarrollo (${status.version}): las actualizaciones solo están disponibles en la aplicación instalada.`), spacer(), btn('Aceptar', close));
       break;
     case 'error':
       bar.className = 'update-bar error';
-      bar.replaceChildren(text(`No se pudo buscar actualizaciones: ${status.message}`), spacer(), btn('Cerrar', close));
+      bar.replaceChildren(text(`No se han podido buscar actualizaciones: ${status.message}`), spacer(), btn('Cerrar', close));
       break;
     default:
       bar.hidden = true;
@@ -600,7 +601,7 @@ window.api.onUpdate(renderUpdate);
 
 /** Abre un trabajo sin guardar de otra sesión. Devuelve false si se cancela o falla. */
 async function recoverWork(rec) {
-  if (store.dirty && !confirm('Hay cambios sin guardar en el proyecto abierto. ¿Sustituirlos por el trabajo recuperado?')) return false;
+  if (store.dirty && !confirm('El proyecto abierto tiene cambios sin guardar. ¿Quieres sustituirlo por el trabajo recuperado?')) return false;
   try {
     const { ok, state, assets } = readProjectFile(rec.data);
     if (!ok) throw new Error('dañada');
@@ -611,10 +612,10 @@ async function recoverWork(rec) {
     await forget(rec.session);
     document.querySelector('.recover-bar')?.remove();
     setWorkspace('design');
-    toast('Trabajo recuperado. Guárdalo para no perderlo.', 'ok', 6000);
+    toast('Trabajo recuperado. Guarda el proyecto para conservarlo.', 'ok', 6000);
     return true;
   } catch {
-    toast('No se pudo recuperar la copia.', 'bad');
+    toast('No se ha podido recuperar la copia.', 'bad');
     return false;
   }
 }
@@ -627,7 +628,7 @@ async function offerRecovery() {
   bar.className = 'update-bar recover-bar';
   const when = new Date(rec.at).toLocaleString(locale(), { dateStyle: 'short', timeStyle: 'short' });
   const text = document.createElement('span');
-  text.textContent = `Tienes un trabajo sin guardar del ${when}${rec.name ? ` («${rec.name}»)` : ''}.`;
+  text.textContent = `Hay un trabajo sin guardar del ${when}${rec.name ? ` («${rec.name}»)` : ''}.`;
   bar.appendChild(icon('save', { size: 16 }));
   const btn = (label, cls, fn) => {
     const b = document.createElement('button');
@@ -653,7 +654,7 @@ async function start() {
   window.api.appVersion().then((v) => { document.querySelector('.brand').title = `Disc Studio ${v}`; initStatusbar(v); });
   initPwa();
   await Promise.all([refreshUserTemplates(), refreshDeviceFonts()]).catch(() => {});
-  const initial = await window.api.initialFile().catch(() => { toast('No se pudo abrir ese proyecto.', 'bad'); return null; });
+  const initial = await window.api.initialFile().catch(() => { toast('No se ha podido abrir el proyecto.', 'bad'); return null; });
   if (!initial || !(await openFromData(initial.data, initial.path))) {
     // Primer arranque: el ejemplo de las muestras, para ver la app en marcha.
     const ex = exampleProject();

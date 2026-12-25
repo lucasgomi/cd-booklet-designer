@@ -110,7 +110,7 @@ export function sheetMap({ over = false, onChange = null } = {}) {
       const flip = () => {
         if (gone) {
           setSheet({ used: used.filter((x) => x !== i) });
-          toast(`La pegatina ${i + 1} vuelve a estar libre.`);
+          toast(`La pegatina ${i + 1} vuelve a estar disponible.`);
         } else {
           setSheet({ selected: on ? sheet.selected.filter((x) => x !== i) : [...sheet.selected, i].sort((a, b) => a - b) });
         }
@@ -175,8 +175,8 @@ async function checkPhotos(state, pages) {
     if (widest) out.push({ name, dpi: Math.round(size.w / (widest / 25.4)) });
   }
   if (!out.length) return [];
-  const bad = out.filter((x) => x.dpi < 200).map((x) => ({ level: x.dpi < 130 ? 'bad' : 'warn', text: x.dpi < 130 ? `${x.name} se verá pixelada: ${x.dpi} ppp a este tamaño (lo bueno son 300).` : `${x.name} sale a ${x.dpi} ppp; con 300 se ve más nítida.` }));
-  return bad.length ? bad : [{ level: 'ok', text: out.length === 1 ? `${out[0].name} tiene resolución de sobra (${out[0].dpi} ppp).` : 'Las imágenes tienen resolución de sobra.' }];
+  const bad = out.filter((x) => x.dpi < 200).map((x) => ({ level: x.dpi < 130 ? 'bad' : 'warn', text: x.dpi < 130 ? `${x.name} se verá pixelada: ${x.dpi} ppp a este tamaño (se recomiendan 300).` : `${x.name} se imprimirá a ${x.dpi} ppp; a 300 tendría más nitidez.` }));
+  return bad.length ? bad : [{ level: 'ok', text: out.length === 1 ? `${out[0].name} tiene resolución suficiente (${out[0].dpi} ppp).` : 'Las imágenes tienen resolución suficiente.' }];
 }
 
 /** Textos de estas páginas más pequeños de lo que se lee impreso. */
@@ -194,26 +194,26 @@ function checkSmallText(pages) {
   }
   if (!tiny.length) return [];
   const worst = tiny.reduce((m, t) => (t.pt < m.pt ? t : m));
-  return [{ level: 'warn', text: `Hay letra muy pequeña (${worst.pt.toFixed(1).replace('.', ',')} pt): «${worst.text.slice(0, 30)}»${tiny.length > 1 ? ` y ${tiny.length - 1} más` : ''}.` }];
+  return [{ level: 'warn', text: `Hay texto muy pequeño (${worst.pt.toFixed(1).replace('.', ',')} pt): «${worst.text.slice(0, 30)}»${tiny.length > 1 ? ` y ${tiny.length - 1} más` : ''}.` }];
 }
 
 /** Lista de comprobaciones: [{ level: 'stop'|'bad'|'warn'|'ok'|'info', text }], lo serio primero. */
 export async function checksFor(kind, pages) {
   const { state } = store;
-  if (kind === 'calibration') return [{ level: 'info', text: 'No depende del proyecto: sirve para comprobar la escala de tu impresora.' }];
+  if (kind === 'calibration') return [{ level: 'info', text: 'Comprueba la escala de la impresora. No depende del proyecto.' }];
   const p = printer();
   const out = [];
   if (kind === 'label') {
     out.push(...checkSheet(sheetConfig()));
-    out.push(isCalibrated(p) ? { level: 'ok', text: `Se sabe cómo meter la hoja en «${tr(p.name)}».` } : { level: 'warn', text: `Falta la prueba de las X en «${tr(p.name)}»: hazla antes de gastar pegatinas.` });
+    out.push(isCalibrated(p) ? { level: 'ok', text: `La orientación de la hoja está calibrada en «${tr(p.name)}».` } : { level: 'warn', text: `Falta la prueba de orientación en «${tr(p.name)}». Hazla antes de imprimir sobre pegatinas.` });
   } else {
     if (!state.tracks.length) out.push({ level: 'warn', text: 'El proyecto no tiene canciones.' });
-    else out.push(pages.some((x) => verticalOverflow(x)) ? { level: 'bad', text: 'La lista de canciones no cabe entera.' } : { level: 'ok', text: 'La lista de canciones cabe entera.' });
+    else out.push(pages.some((x) => verticalOverflow(x)) ? { level: 'bad', text: 'La lista de canciones no cabe completa.' } : { level: 'ok', text: 'La lista de canciones cabe completa.' });
     out.push(...checkContrast(state), ...(kind === 'booklet' ? checkLayers(state.layers) : []), ...checkPaper(printOptions(getPref('print'))));
   }
   out.push(...checkSmallText(pages), ...await checkPhotos(state, pages));
   if (hasScale(p)) out.push({ level: 'info', text: `Escala corregida para «${p.name}»: ${scaleText(p)}.` });
-  out.push({ level: 'info', text: 'En el diálogo de impresión: escala 100 % o «tamaño real».' });
+  out.push({ level: 'info', text: 'En el diálogo de impresión, selecciona la escala del 100 % («tamaño real»).' });
   return sortChecks(out);
 }
 

@@ -66,17 +66,22 @@ export function feedGuide(cfg, p) {
   const load = artFrames('print.load-cassette');
   if (!hasGuide(cfg, p) || !flip || !load) return feedPicture(cfg, p);
   const many = cfg.slots.length > 1;
-  const side = cfg.rotated ? 'abajo' : 'arriba';
   const photo = (set, i, text, ms) => ({ src: (set === FLIP ? flip : load)[i], scene: set[i], text, ms });
-  const turn = `Voltéala como la página de un libro: ves el dorso${many ? ` y la 1 sigue ${side}` : ''}.`;
-  const hold = photo(FLIP, 0, `Coge la hoja con ${many ? `las pegatinas a la vista y la 1 ${side}` : 'la pegatina a la vista'}.`, 2600);
+  // Frases enteras, no trozos: así se traducen bien y se leen de una vez.
+  const turn = !many ? 'Voltea la hoja lateralmente, como la página de un libro: el dorso queda visible.'
+    : cfg.rotated ? 'Voltea la hoja lateralmente, como la página de un libro: el dorso queda visible y la pegatina 1 sigue en la parte inferior.'
+      : 'Voltea la hoja lateralmente, como la página de un libro: el dorso queda visible y la pegatina 1 sigue en la parte superior.';
+  const held = !many ? 'Sujeta la hoja con la pegatina a la vista.'
+    : cfg.rotated ? 'Sujeta la hoja con las pegatinas a la vista y la pegatina 1 en la parte inferior.'
+      : 'Sujeta la hoja con las pegatinas a la vista y la pegatina 1 en la parte superior.';
+  const hold = photo(FLIP, 0, held, 2600);
   const turned = p.face === 'down' ? [photo(FLIP, 1, turn, 420), photo(FLIP, 2, turn, 420), photo(FLIP, 3, turn, 2800)] : [];
   const frames = p.feed === 'front'
-    ? [photo(LOAD, 0, 'Abre el cajón de delante y saca los folios.', 2200), hold, ...turned,
-      photo(LOAD, 1, 'Déjala así dentro del cajón, sola.', 2200), photo(LOAD, 2, 'Arrima las guías a la hoja, sin apretarla.', 2600), photo(LOAD, 3, 'Cierra el cajón.', 2600)]
-    : [hold, ...turned, { el: feedPicture(cfg, p), text: p.feed === 'rear' ? 'Métela así, de pie, en la bandeja de atrás.' : 'Métela así por la ranura, de una en una.', ms: 3600 }];
+    ? [photo(LOAD, 0, 'Abre el cajón frontal y retira el papel.', 2200), hold, ...turned,
+      photo(LOAD, 1, 'Coloca únicamente la hoja adhesiva en el cajón, en esta posición.', 2200), photo(LOAD, 2, 'Ajusta las guías a la hoja sin presionarla.', 2600), photo(LOAD, 3, 'Cierra el cajón.', 2600)]
+    : [hold, ...turned, { el: feedPicture(cfg, p), text: p.feed === 'rear' ? 'Coloca la hoja en vertical en la bandeja trasera, en esta posición.' : 'Introduce la hoja por la ranura manual, en esta posición. Una sola hoja cada vez.', ms: 3600 }];
   const over = stickersOver(cfg, 800);
   // Quieta, la que mejor lo resume: la hoja en el cajón, con las guías.
   const key = frames.findIndex((f) => f.scene === LOAD[2]);
-  return frameSequence({ frames, key: key < 0 ? frames.length - 1 : key, w: W, h: 800, label: 'Cómo colocar la hoja', over, onFrame: (f) => over.show(f.scene) });
+  return frameSequence({ frames, key: key < 0 ? frames.length - 1 : key, w: W, h: 800, label: 'Colocación de la hoja', over, onFrame: (f) => over.show(f.scene) });
 }

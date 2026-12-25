@@ -184,10 +184,10 @@ export class MbError extends Error {
 }
 
 const MESSAGES = {
-  offline: 'No hay conexión a internet.',
-  network: 'No se ha podido conectar con MusicBrainz. Comprueba la conexión y vuelve a probar.',
-  busy: 'MusicBrainz está muy ocupado ahora mismo. Vuelve a probar en unos segundos.',
-  notfound: 'MusicBrainz no tiene ese disco.',
+  offline: 'No hay conexión a Internet.',
+  network: 'No se ha podido conectar con MusicBrainz. Comprueba la conexión y vuelve a intentarlo.',
+  busy: 'MusicBrainz no admite más peticiones en este momento. Vuelve a intentarlo en unos segundos.',
+  notfound: 'MusicBrainz no contiene ese disco.',
 };
 
 /**
@@ -214,7 +214,7 @@ export function createMusicBrainz({ request, interval = 1000, limiter, online = 
     }
     if (res?.status === 503 || res?.status === 429) throw new MbError('busy', MESSAGES.busy, res.status);
     if (res?.status === 404) throw new MbError('notfound', MESSAGES.notfound, 404);
-    throw new MbError('http', `MusicBrainz ha respondido ${res?.status ?? 'con un error'}.`, res?.status);
+    throw new MbError('http', `MusicBrainz ha devuelto un error (${res?.status ?? 'con un error'}). Vuelve a intentarlo más tarde.`, res?.status);
   }
 
   return {

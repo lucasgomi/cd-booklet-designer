@@ -30,7 +30,7 @@ usado un iPhone real con esta versión.** Lo que hay que mirar a mano está en
 
 - Linux (Ubuntu 24.04), Node 22, Chromium con Playwright, **Firefox 153 ESR** y **WebKitGTK**
   (el motor de Safari, no Safari).
-- Windows Server de GitHub Actions para la app de escritorio. Sin grabadora ni impresora.
+- Windows Server de GitHub Actions para la aplicación de escritorio. Sin grabadora ni impresora.
 - Electron 45.8.2, electron-builder 26.18.1, electron-updater 6.8.12.
 - Código, historial de Git, dependencias, paquetes de Windows, web, datos guardados, audio,
   impresión, seguridad, rendimiento, accesibilidad, idiomas y documentación.
@@ -40,20 +40,20 @@ usado un iPhone real con esta versión.** Lo que hay que mirar a mano está en
 | Función | Estado | Cómo |
 |---|---|---|
 | 103 plantillas y 889 estilos | Automática | Pintadas en Chromium y Firefox con títulos normales, medianos y larguísimos |
-| Portada, interior, trasera, lomos, CD y librito de varias páginas | Automática | Recorrido de la app en Linux y Windows |
+| Portada, interior, contraportada, lomos, CD y libreto de varias páginas | Automática | Recorrido de la aplicación en Linux y Windows |
 | Editor de capas, grupos, imanes y deshacer | Automática | `npm test` y recorrido en el navegador |
 | Fotos: encuadre y retoque sin tocar la original | Automática | `npm test` |
 | Colecciones, plantillas propias, paquetes y tipografías propias | Automática | `npm test` y recorrido en el navegador |
 | Guardar, abrir, recuperar y versiones | Automática | Ver «Datos» |
 | Exportar PNG, JPEG, SVG y PDF | Automática | Medidas en mm sobre los archivos |
-| Vista 3D | Manual | Chromium. En Firefox, sólo el aviso de «sin WebGL» (el equipo de pruebas no tiene tarjeta gráfica) |
+| Vista 3D | Manual | Chromium. En Firefox, solo el aviso de «sin WebGL» (el equipo de pruebas no tiene tarjeta gráfica) |
 | Imprimir: medidas y colores del documento | Automática | PDF medido a 600 ppp |
 | Imprimir en papel, calibración y pegatinas | **Pendiente** | Hace falta una impresora |
 | Imprimir desde iPhone y iPad | **Implementado** | Probado con WebKit; falta un aparato real |
 | Medir y masterizar audio | Automática | Comparado con ffmpeg |
 | WAV de CD, BIN + CUE y WAV + CUE | Automática | Leídos con bchunk, shntool y cdrdao |
 | Imagen de CD con IMAPI2 en Windows | Automática | Montada en Windows, sin grabadora |
-| Grabar un CD físico | **Pendiente** | Sólo probado con una grabadora simulada |
+| Grabar un CD físico | **Pendiente** | Solo probado con una grabadora simulada |
 | Grabar desde la web | No soportado | Los navegadores no llegan a la grabadora |
 | MusicBrainz y listas de música | Automática | Con respuestas guardadas; dependen de servicios ajenos |
 | Instalar, actualizar desde la 3.3.0, portátil y desinstalar | Automática | Windows de GitHub Actions |
@@ -76,7 +76,7 @@ P3 menor. «Origen» indica si estaba en la versión publicada.
 - **Dónde**: `src/print/print.html`. **Origen**: todas las versiones web publicadas.
 - **Causa**: Chrome, Edge y Firefox quitan los fondos si la página no pide conservarlos.
 - **Reproducir**: imprimir una pegatina con «Gráficos de fondo» sin marcar (así viene).
-- **Impacto**: pegatinas y libritos con zonas en blanco.
+- **Impacto**: pegatinas y libretos con zonas en blanco.
 - **Solución**: `print-color-adjust: exact`.
 - **Prueba**: PDF de Chromium sin fondos y de Firefox, antes y después; test en
   `test/print-options.test.js`. [Imagen](docs/auditoria/imprimir-colores.jpg).
@@ -104,7 +104,7 @@ P3 menor. «Origen» indica si estaba en la versión publicada.
 - **Solución**: los pasos se reparten el ancho. **Prueba**: `npm run check:screens`.
 
 ### A-06 · P2 · Texto «Imprimir desde el {device}» · corregida
-- **Dónde**: `src/web/share-print.js`. **Origen**: sólo en desarrollo.
+- **Dónde**: `src/web/share-print.js`. **Origen**: solo en desarrollo.
 - **Causa**: un hueco con nombre que el traductor no rellena. **Reproducir**: imprimir desde un
   iPhone. **Impacto**: texto roto. **Solución**: hueco numerado. **Prueba**:
   `test/translator.test.js` impide repetirlo.
@@ -127,7 +127,7 @@ P3 menor. «Origen» indica si estaba en la versión publicada.
 - **Causa**: no se comprobaba el alto de los títulos inclinados. **Reproducir**: plantilla
   Collage con «Canciones para un Verano Eterno». **Impacto**: primera línea cortada, también en
   papel. **Solución**: se mira si caben en su hueco. **Prueba**: las 103 plantillas con tres
-  títulos, antes y después: sólo cambia ésta.
+  títulos, antes y después: solo cambia ésta.
 
 ### A-10 · P3 · Controles bajos para el dedo · corregida
 - **Dónde**: `styles/spaces.css`. «La impresora no coge bien este borde» medía 20 px de alto y el
@@ -142,20 +142,20 @@ P3 menor. «Origen» indica si estaba en la versión publicada.
   y recorrido completo.
 
 ### A-13 · P3 · La prueba de las ondas fallaba en ventanas pequeñas · corregida
-- **Dónde**: `src/renderer/smoke.js`. Era fallo de la prueba, no de la app: pedía cubrir un 10 % y
+- **Dónde**: `src/renderer/smoke.js`. Era fallo de la prueba, no de la aplicación: pedía cubrir un 10 % y
   las líneas finas de Titanium cubren un 8,4 % en una ventana de 1024 px. Ahora pide un 4 %; sin
   pintar es 0. **Prueba**: recorrido en Windows.
 
 ### A-14 · P3 · `cdrdao` no lee un `.cue` con acentos · abierta, a propósito
 - **Causa**: el archivo lleva la marca UTF-8 que los programas de Windows necesitan para los
-  acentos. **Impacto**: sólo quien use `cdrdao` en Linux. **Salida**: quitar la marca con un editor.
+  acentos. **Impacto**: solo quien use `cdrdao` en Linux. **Salida**: quitar la marca con un editor.
 
 ### A-15 · P3 · En la hoja de prueba girada, la regla pisa el círculo 1 · abierta
 - **Impacto**: ninguno en las pegatinas: es una hoja de prueba en papel normal, y se lee.
 
 ### A-16 · P3 · Herramientas de compilar con avisos de seguridad · abierta
 - `npm audit` da 1 aviso alto (`tar`) y 6 moderados en la cadena de electron-builder. **No van
-  dentro de la app** y no hay versión estable que los corrija. En lo que se distribuye: **0**.
+  dentro de la aplicación** y no hay versión estable que los corrija. En lo que se distribuye: **0**.
 
 ## Resultados
 
@@ -164,8 +164,8 @@ P3 menor. «Origen» indica si estaba en la versión publicada.
 | Prueba | Resultado |
 |---|---|
 | `npm test`, en un clon limpio con `npm ci` | 201 pasan, 0 fallan |
-| Recorrido de la app en Linux | 116 pasos, 0 fallos, 0 errores |
-| Recorrido de la app instalada en Windows | 104 pasos, 0 fallos, 0 errores |
+| Recorrido de la aplicación en Linux | 116 pasos, 0 fallos, 0 errores |
+| Recorrido de la aplicación instalada en Windows | 104 pasos, 0 fallos, 0 errores |
 | Recorrido de principio a fin (canciones → sonido → diseño → guardar → recuperar → imprimir → PNG → WAV) | 12 de 12, en ordenador y en móvil |
 | Pantallas: 12 tamaños × 3 idiomas × 6 temas | 9.072 comprobaciones, 0 problemas (`npm run check:screens`) |
 | Firefox: 31 pantallas por tema, 3 temas, 2 tamaños | 222 pantallas, 0 problemas |
@@ -178,7 +178,7 @@ navegadores, que usan el mismo código.
 
 - 314 proyectos creados con las versiones 1.8.0, 2.0.0, 3.0.0 y 3.3.0, uno por plantilla: todos
   se abren con las mismas canciones, datos y ajustes. Uno de cada versión queda como prueba fija.
-- Un archivo cortado se repara; uno dañado se recupera de la copia de la app; uno vacío o ajeno
+- Un archivo cortado se repara; uno dañado se recupera de la copia de la aplicación; uno vacío o ajeno
   se rechaza y el proyecto abierto sigue igual.
 - Cerrar sin guardar: el trabajo se ofrece al volver.
 - La base de datos del navegador de versiones antiguas se convierte sin perder proyectos.
@@ -191,8 +191,8 @@ Medido en el PDF a 600 ppp, sin pasar por papel:
 |---|---|---|
 | Pegatina | 117 mm | 116,996 a 117,001 mm |
 | Centro de cada pegatina | – | a 0,15 mm como mucho |
-| Librito | 120 mm | 120,0 mm |
-| Trasera | 151 mm, lomos de 6,5 | 151,0 y 6,5 mm |
+| Libreto | 120 mm | 120,0 mm |
+| Contraportada | 151 mm, lomos de 6,5 | 151,0 y 6,5 mm |
 | PNG a 150, 300 y 600 ppp | 120, 240 y 117 mm | a 0,07 mm como mucho |
 
 ### Audio
@@ -211,12 +211,12 @@ programas de Windows pesan más (el instalador, de 96 a 122 MB) por la versión 
 ### Seguridad
 
 - Sin credenciales, rutas personales ni datos privados en el código, el historial ni los paquetes.
-- Ventanas aisladas (`sandbox`, `contextIsolation`, sin `nodeIntegration`), canales que sólo
-  atienden a la página de la app, rutas y parámetros comprobados, y sólo enlaces `https`.
+- Ventanas aisladas (`sandbox`, `contextIsolation`, sin `nodeIntegration`), canales que solo
+  atienden a la página de la aplicación, rutas y parámetros comprobados, y solo enlaces `https`.
 - En el `.exe` están cerradas las puertas de Electron (ejecutar como Node, `NODE_OPTIONS`,
   inspector) y se comprueba la integridad del código.
-- Los paquetes de plantillas son sólo datos: nunca se ejecutan.
-- Sin telemetría. La app se conecta sólo para tipografías del catálogo, listas, MusicBrainz y
+- Los paquetes de plantillas son solo datos: nunca se ejecutan.
+- Sin telemetría. La aplicación se conecta solo para tipografías del catálogo, listas, MusicBrainz y
   actualizaciones.
 - Los programas **no llevan firma de pago**. Windows avisa al abrirlos; qué hacer, en
   [docs/problemas.md](docs/problemas.md).
@@ -253,12 +253,12 @@ pegatina y grabar un CD.
 ## Limitaciones
 
 - La web no graba discos; guarda los WAV o la imagen para otro programa.
-- Sin pausas entre canciones sólo si la grabadora admite grabar del tirón.
+- Sin pausas entre canciones solo si la grabadora admite Disc-At-Once.
 - IMAPI2 no escribe CD-Text: para eso, la imagen BIN + CUE con otro programa.
-- En la web, de las listas de música sólo funciona Deezer; las demás, en el escritorio o pegadas.
+- En la web, de las listas de música solo funciona Deezer; las demás, en el escritorio o pegadas.
 - El PDF sale en RGB: no hay CMYK ni PDF/X.
 - En iPhone se imprime pasando por el menú del sistema; Safari no deja otra forma exacta.
-- Los manuales están sólo en castellano.
+- Los manuales están solo en castellano.
 
 ## Riesgos que quedan
 

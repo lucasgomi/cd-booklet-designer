@@ -202,7 +202,7 @@ function drawNeedles(canvas, state, colors) {
 
 /** Medidor estéreo. En el tema Analog, de aguja; en los demás, de barras. */
 export function meter(cls = '') {
-  const canvas = h('canvas', { class: `meter ${cls}`, role: 'img', 'aria-label': 'Nivel de audio de los dos canales' });
+  const canvas = h('canvas', { class: `meter ${cls}`, role: 'img', 'aria-label': 'Nivel de audio de ambos canales' });
   let state = [0, 1].map(() => ({ rms: -60, hold: -60, at: 0 }));
   let raf = 0;
   let last = 0;
@@ -296,8 +296,8 @@ export function transport() {
     const any = hooks.list().length > 0;
     for (const b of [main, prev, next, pos]) b.disabled = !any;
     for (const el of [name, sub]) el.toggleAttribute('data-raw', !!song);
-    name.textContent = song ? song.tags.title || song.name : any ? 'Nada sonando' : 'Sin canciones';
-    sub.textContent = song ? song.tags.artist || song.name : any ? 'Pulsa el número de una canción para oírla' : 'Aún no hay audios';
+    name.textContent = song ? song.tags.title || song.name : any ? 'Ninguna canción en reproducción' : 'Sin canciones';
+    sub.textContent = song ? song.tags.artist || song.name : any ? 'Pulsa el número de una canción para reproducirla' : 'No hay canciones cargadas';
     paintTime();
   };
   const paintCover = () => {
@@ -328,7 +328,7 @@ export function railPlayer(host) {
     const b = host.lastChild;
     const on = playing();
     b.replaceChildren(icon(on ? 'pause' : 'play', { size: 18 }));
-    b.title = `${on ? 'Pausa' : 'Seguir'}: ${song.tags.title || song.name}`;
+    b.title = `${on ? 'Pausa' : 'Continuar'}: ${song.tags.title || song.name}`;
     b.setAttribute('aria-label', b.title);
   };
   onPlayer((w) => { if (w === 'song' || w === 'state') paint(); });

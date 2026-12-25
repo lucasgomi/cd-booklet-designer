@@ -24,7 +24,7 @@ const PHOTO_FILTER = { key: 'photoFilter', label: 'Filtro de la foto', type: 'se
 // ------------------------------------------------------------ Foto a sangre
 const sangre = template({
   id: 'f-sangre', category: C, name: 'Foto a sangre',
-  description: 'La foto ocupa todo y la lista va encima, sobre un degradado.',
+  description: 'La foto a página completa, con la lista sobre un degradado.',
   colors: [['bg', 'Fondo', '#0D0D0D'], ['ink', 'Texto', '#FFFFFF'], ['accent', 'Números', '#FFD166']],
   fonts: [['Título', 'title', 'Bebas Neue', 400, 34], ['Lista', 'list', 'Inter', 600, 6.4]],
   options: [PHOTO_FILTER, { key: 'shade', label: 'Oscurecer la foto', type: 'opacity' }],
@@ -47,11 +47,11 @@ const sangre = template({
 // ------------------------------------------------------------ Media foto
 const mitad = template({
   id: 'f-mitad', category: C, name: 'Media foto',
-  description: 'Foto a un lado, lista al otro; tú eliges el lado y el ancho.',
+  description: 'Foto en un lado y lista en el otro, con posición y ancho ajustables.',
   colors: [['bg', 'Fondo', '#F5F1EA'], ['ink', 'Texto', '#1A1A1A'], ['accent', 'Números', '#C2410C']],
   fonts: [['Título', 'title', 'Young Serif', 400, 18], ['Lista', 'list', 'DM Sans', 500, 6.2]],
   options: [
-    { key: 'side', label: 'Foto', type: 'select', options: [{ value: 'left', label: 'A la izquierda' }, { value: 'right', label: 'A la derecha' }, { value: 'top', label: 'Arriba' }] },
+    { key: 'side', label: 'Foto', type: 'select', options: [{ value: 'left', label: 'A la izquierda' }, { value: 'right', label: 'Hacia la derecha' }, { value: 'top', label: 'Arriba' }] },
     { key: 'photoShare', label: 'Tamaño de la foto', type: 'number', min: 25, max: 65, step: 1, unit: '%' },
     PHOTO_FILTER,
   ],
@@ -154,7 +154,7 @@ const pelicula = template({
 // ------------------------------------------------------------ Disco de foto
 const circulo = template({
   id: 'f-circulo', category: C, name: 'Foto en círculo',
-  description: 'La foto recortada en un círculo, como la galleta de un vinilo.',
+  description: 'La foto recortada en un círculo, como la etiqueta central de un vinilo.',
   colors: [['bg', 'Fondo', '#F0E6D8'], ['ring', 'Aro', '#1A1A1A'], ['ink', 'Texto', '#1A1A1A'], ['accent', 'Números', '#D1495B']],
   fonts: [['Título', 'title', 'Righteous', 400, 20], ['Lista', 'list', 'Poppins', 500, 6.2]],
   options: [{ key: 'diameter', label: 'Diámetro', type: 'number', min: 25, max: 60, step: 1, unit: 'mm' }, PHOTO_FILTER],

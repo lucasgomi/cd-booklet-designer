@@ -10,20 +10,20 @@ import { homeActions } from './spaces/home.js';
 import { saveNewProject, projectName } from './library.js';
 
 const FORMATS = [
-  { id: 'jewel', icon: 'tray', title: 'Caja normal', text: 'Portada, interior, trasera con lomos y CD', box: 'jewel', cover: true },
-  { id: 'slim', icon: 'booklet', title: 'Caja fina', text: 'Portada, interior y CD', box: 'slim', cover: true },
-  { id: 'list', icon: 'tracks', title: 'Sólo la lista', text: 'Una hoja de 120 × 120 mm y el CD', box: 'slim', cover: false },
-  { id: 'disc', icon: 'disc', title: 'Sólo la pegatina', text: 'Un CD suelto, en sobre o funda', box: 'none', cover: false },
+  { id: 'jewel', icon: 'tray', title: 'Caja estándar', text: 'Portada, interior, contraportada con lomos y CD', box: 'jewel', cover: true },
+  { id: 'slim', icon: 'booklet', title: 'Caja slim', text: 'Portada, interior y CD', box: 'slim', cover: true },
+  { id: 'list', icon: 'tracks', title: 'Solo la lista', text: 'Una hoja de 120 × 120 mm y el CD', box: 'slim', cover: false },
+  { id: 'disc', icon: 'disc', title: 'Solo la pegatina', text: 'Un CD sin caja, en sobre o funda', box: 'none', cover: false },
 ];
 const KINDS = [
   { id: 'mix', icon: 'shuffle', title: 'Recopilatorio', text: 'Canciones de varios artistas' },
   { id: 'album', icon: 'disc', title: 'Álbum', text: 'Un artista, un disco' },
 ];
 const SOURCES = [
-  { id: 'later', icon: 'pencil', title: 'Las escribo yo', text: 'O las pego de una lista' },
+  { id: 'later', icon: 'pencil', title: 'Escribirlas', text: 'También se pueden pegar desde una lista' },
   { id: 'link', icon: 'link', title: 'De Spotify, Tidal, Deezer o YouTube', text: 'Con el enlace de una lista pública' },
   { id: 'mb', icon: 'search', title: 'De MusicBrainz', text: 'Un disco publicado, con duraciones y portada' },
-  { id: 'audio', icon: 'folder', title: 'De mis archivos de audio', text: 'Con sus títulos y duraciones' },
+  { id: 'audio', icon: 'folder', title: 'De archivos de audio', text: 'Con sus títulos y duraciones' },
 ];
 const PICKS = ['header-list', 'b-suiza', 'jazz', 'rave', 'indie', 'vinyl', 'synthwave', 'x-gigante', 'f-sangre', 'hiphop90', 'cassette', 'c-bento'];
 
@@ -50,7 +50,7 @@ export function openWizard() {
 
   const steps = [
     ['Disco', () => [
-      h('h3', { text: '¿Qué vas a hacer?' }), choices(KINDS, v.kind, (x) => { v.kind = x; }),
+      h('h3', { text: 'Tipo de disco' }), choices(KINDS, v.kind, (x) => { v.kind = x; }),
       h('div', { class: 'wz-fields' },
         h('label', { class: 'field' }, h('span', { class: 'field-label', text: 'Artista' }), textInput(v.artist, (x) => { v.artist = x; }, { placeholder: v.kind === 'mix' ? 'Varios artistas' : 'Artista de Ejemplo' })),
         h('label', { class: 'field' }, h('span', { class: 'field-label', text: 'Título' }), textInput(v.title, (x) => { v.title = x; }, { placeholder: 'Grandes Éxitos' }))),
@@ -58,10 +58,10 @@ export function openWizard() {
     ['Formato', () => {
       const n = h('output', { class: 'wz-n', text: String(v.discs) });
       const set = (d) => { v.discs = Math.max(1, Math.min(6, v.discs + d)); n.textContent = String(v.discs); note.hidden = v.discs < 2; };
-      const note = h('small', { class: 'help', hidden: v.discs < 2, text: 'Se crea una colección: un proyecto por disco, con el mismo diseño. Pasas de uno a otro en «Proyecto».' });
-      return [h('h3', { text: '¿Dónde va el CD?' }), choices(FORMATS, v.format, (x) => { v.format = x; }),
+      const note = h('small', { class: 'help', hidden: v.discs < 2, text: 'Se crea una colección: un proyecto por disco, todos con el mismo diseño. En «Proyecto» se pasa de uno a otro.' });
+      return [h('h3', { text: 'Presentación' }), choices(FORMATS, v.format, (x) => { v.format = x; }),
         h('div', { class: 'field wz-discs' }, h('span', { class: 'field-label', text: 'Número de discos' }),
-          h('div', { class: 'stepper' }, button('Uno menos', () => set(-1), { icon: 'minus', class: 'icon-only', 'aria-label': 'Un disco menos' }), n, button('Uno más', () => set(1), { icon: 'plus', class: 'icon-only', 'aria-label': 'Un disco más' })), note)];
+          h('div', { class: 'stepper' }, button('Uno menos', () => set(-1), { icon: 'minus', class: 'icon-only', 'aria-label': 'Quitar un disco' }), n, button('Uno más', () => set(1), { icon: 'plus', class: 'icon-only', 'aria-label': 'Añadir un disco' })), note)];
     }],
     ['Plantilla', () => {
       const grid = h('div', { class: 'wz-tpls', role: 'radiogroup' });
@@ -73,9 +73,9 @@ export function openWizard() {
         return b;
       }));
       paint();
-      return [h('h3', { text: 'Un punto de partida' }), grid, h('p', { class: 'help', text: `Hay ${TEMPLATES.length} plantillas y se puede cambiar cuando quieras sin perder nada.` })];
+      return [h('h3', { text: 'Plantilla inicial' }), grid, h('p', { class: 'help', text: `Hay ${TEMPLATES.length} plantillas disponibles. Se puede cambiar en cualquier momento sin perder datos.` })];
     }],
-    ['Canciones', () => [h('h3', { text: '¿De dónde salen las canciones?' }), choices(SOURCES, v.source, (x) => { v.source = x; })]],
+    ['Canciones', () => [h('h3', { text: 'Origen de las canciones' }), choices(SOURCES, v.source, (x) => { v.source = x; })]],
   ];
 
   const nav = h('ol', { class: 'wz-steps' });
@@ -113,7 +113,7 @@ export function openWizard() {
     for (let n = 2; n <= v.discs; n += 1) { const s = make(n); await saveNewProject(s, projectName(s)); }
     dlg.close();
     if (v.format === 'disc') homeActions().go('label');
-    if (v.discs > 1) toast(`${v.discs} proyectos creados: estás en el disco 1. Pasa a los demás en «Proyecto».`, 'ok', 7000);
+    if (v.discs > 1) toast(`${v.discs} proyectos creados. El disco 1 está abierto; los demás se abren desde «Proyecto».`, 'ok', 7000);
     const { startImport } = await import('./panels/tracks.js');
     if (v.source !== 'later') startImport(v.source);
   }

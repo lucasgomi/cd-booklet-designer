@@ -44,8 +44,8 @@ export async function addFontFiles(files) {
   for (const file of files) {
     const bytes = new Uint8Array(await file.arrayBuffer());
     const info = inspectFont(bytes, file.name);
-    if (!info.format) { warnings.push(`«${file.name}» no es una tipografía TTF, OTF, WOFF ni WOFF2.`); continue; }
-    if (info.restricted) warnings.push(`La licencia de «${info.family}» no permite incrustarla en documentos: comprueba que puedes usarla antes de imprimir o compartir el proyecto.`);
+    if (!info.format) { warnings.push(`«${file.name}» no es una tipografía TTF, OTF, WOFF ni WOFF2 válida.`); continue; }
+    if (info.restricted) warnings.push(`La licencia de «${info.family}» no permite incrustarla en documentos. Comprueba que puedes usarla antes de imprimir o compartir el proyecto.`);
     const data = await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(new Blob([bytes], { type: FORMAT_MIME[info.format] })); });
     faces.push({ family: info.family, weight: info.weight, style: info.style, format: info.format, file: file.name, data });
   }
@@ -75,13 +75,13 @@ export const useDeviceFont = (family) => addToProject(device.filter((f) => f.fam
 
 /** La quita del proyecto; en el equipo se queda. */
 export function removeFromProject(family) {
-  if (familyUsed(store.state, family) && !confirm(`«${family}» se está usando. Si la quitas, esos textos saldrán con otra letra. ¿Quitarla?`)) return false;
+  if (familyUsed(store.state, family) && !confirm(`«${family}» está en uso. Si la quitas, esos textos se mostrarán con otra tipografía. ¿Quieres quitarla?`)) return false;
   commit((s) => { s.userFonts = s.userFonts.filter((f) => f.family !== family); }, { rebuild: 'fonts' });
   return true;
 }
 
 export async function forget(family) {
-  if (!confirm(`¿Borrar «${family}» de este equipo? Los proyectos que la llevan dentro no cambian.`)) return false;
+  if (!confirm(`¿Quieres borrar «${family}» de este equipo? Los proyectos que la incluyen no cambian.`)) return false;
   await tx('fonts', 'readwrite', (s) => { for (const f of device) if (f.family === family) s.delete(faceKey(f)); }).catch(() => null);
   await refreshDeviceFonts();
   return true;
@@ -107,8 +107,8 @@ export function myFontsSection() {
   const redraw = () => commit(() => {}, { rebuild: 'design' });
   const here = projectFamilies();
   const others = deviceFamilies();
-  return section('Tus tipografías',
-    here.length || others.length ? null : h('p', { class: 'help', text: 'Sube las tuyas o suéltalas en la ventana. Van dentro del proyecto y se quedan en este equipo para los siguientes.' }),
+  return section('Tipografías propias',
+    here.length || others.length ? null : h('p', { class: 'help', text: 'Súbelas desde un archivo o suéltalas en la ventana. Se incluyen en el proyecto y quedan disponibles en este equipo para otros.' }),
     ...here.map(([family, faces]) => line(family, family, `${facesText(faces)} · ${familyUsed(store.state, family) ? 'en uso' : 'sin usar'}`,
       button('Quitar', () => removeFromProject(family), { class: 'small ghost', title: `Quitar «${family}» de este proyecto` }))),
     others.length ? h('h4', { class: 'mf-title', text: 'Guardadas en este equipo' }) : null,

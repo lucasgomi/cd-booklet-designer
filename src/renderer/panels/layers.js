@@ -12,13 +12,14 @@ import { placeholderValues, currentStyle } from '../../shared/model.js';
 import { isMultipage, pageCount, panelForPage, pageForPanel, listPage } from '../../shared/pages.js';
 import { visiblePanels, showPanel } from '../surfaces.js';
 import { newId } from '../../shared/tracklist.js';
+import { tr } from '../i18n.js';
 
 /** Páginas donde puede ir una capa: [{ value: panel, label }]. */
 function panelOptions(state) {
   if (isMultipage(state)) {
     return Array.from({ length: pageCount(state) }, (_, i) => {
       const page = i + 1;
-      const what = page === 1 ? ' (portada)' : page === listPage(state) ? ' (lista)' : page === pageCount(state) ? ' (contraportada)' : '';
+      const what = page === 1 ? ' (portada)' : page === listPage(state) ? ' (lista)' : page === pageCount(state) ? ' (última página)' : '';
       return { value: panelForPage(state, page), label: `Página ${page}${what}` };
     });
   }
@@ -262,13 +263,13 @@ export function textSection() {
     button('Texto libre', ADD[0][3], { icon: 'plus', class: 'primary wide-btn', 'data-add': 'text' }),
     h('div', { class: 'text-presets' }, ...PRESETS.map(([label, sample, props]) => {
       const b = h('button', { type: 'button', class: 'text-preset' },
-        h('span', { class: 'tp-sample', style: { fontWeight: String(props.weight), textTransform: props.upper ? 'uppercase' : 'none', fontSize: `${Math.max(12, Math.min(22, props.size))}px` }, text: fillPlaceholders(sample, values) || label }),
+        h('span', { class: 'tp-sample', 'data-raw': '', style: { fontWeight: String(props.weight), textTransform: props.upper ? 'uppercase' : 'none', fontSize: `${Math.max(12, Math.min(22, props.size))}px` }, text: fillPlaceholders(sample, values) || tr(label) }),
         h('small', { text: label }));
       b.addEventListener('click', () => addLayer('text', props));
       return b;
     })),
     whereRow(),
-    h('p', { class: 'help', text: 'Estos textos leen los datos del disco: si cambias el artista o el título, cambian solos.' }));
+    h('p', { class: 'help', text: 'Estos textos usan los datos del disco: si cambias el artista o el título, se actualizan.' }));
 }
 
 /** Lista de capas (herramienta «Capas» y segunda ficha del inspector). */
@@ -289,7 +290,7 @@ export function layerList() {
     });
     list.appendChild(h('div', { class: `layer-row${on ? ' selected' : ''}${l.hidden ? ' is-hidden' : ''}${l.group ? ' in-group' : ''}`, role: 'listitem', 'data-id': l.id }, main,
       iconToggle(l.hidden ? 'eye-off' : 'eye', l.hidden ? 'Mostrar' : 'Ocultar', () => setProp(l.id, 'hidden', !l.hidden, { rebuild: 'layers' })),
-      iconToggle(l.locked ? 'lock' : 'unlock', l.locked ? 'Desbloquear' : 'Bloquear (no se mueve ni se elige en el lienzo)', () => setProp(l.id, 'locked', !l.locked, { rebuild: 'layers' }), l.locked)));
+      iconToggle(l.locked ? 'lock' : 'unlock', l.locked ? 'Desbloquear' : 'Bloquear (impide moverla y seleccionarla en el lienzo)', () => setProp(l.id, 'locked', !l.locked, { rebuild: 'layers' }), l.locked)));
   }
   if (window.Sortable && layers.length > 1) {
     window.Sortable.create(list, {
@@ -302,10 +303,10 @@ export function layerList() {
       },
     });
   }
-  if (!layers.length) list.appendChild(h('p', { class: 'empty', text: 'Todavía no hay capas. Añade un texto, una forma, una imagen o un QR: van encima de la plantilla.' }));
+  if (!layers.length) list.appendChild(h('p', { class: 'empty', text: 'No hay capas. Añade un texto, una forma, una imagen o un código QR: se superponen a la plantilla.' }));
   if (layers.length < 2) return list;
   const pick = h('div', { class: 'toolbar layer-pick' },
-    button(picking ? 'Listo' : 'Elegir varias', () => { picking = !picking; tell(); }, { icon: picking ? 'check' : 'layers', class: `small${picking ? ' primary' : ''}`, 'aria-pressed': String(picking) }),
+    button(picking ? 'Listo' : 'Seleccionar varias', () => { picking = !picking; tell(); }, { icon: picking ? 'check' : 'layers', class: `small${picking ? ' primary' : ''}`, 'aria-pressed': String(picking) }),
     canGroup(selected) ? button('Agrupar', () => { groupLayers(getSelectedLayers()); picking = false; tell(); }, { class: 'small' }) : null);
   return h('div', { class: 'layer-box' }, pick, list);
 }
@@ -319,7 +320,7 @@ export function renderLayersPanel(root) {
       return b;
     })),
     section(`Capas${n ? ` · ${n}` : ''}`, layerList(),
-      n ? h('p', { class: 'help', text: 'Arriba, la que va delante: arrastra para cambiar el orden. Con Mayús o Ctrl eliges varias.' }) : null));
+      n ? h('p', { class: 'help', text: 'La primera capa de la lista queda delante: arrastra para cambiar el orden. Mantén Mayús o Ctrl para seleccionar varias.' }) : null));
 }
 
 function iconToggle(name, title, fn, active = false) {
@@ -339,12 +340,12 @@ function textField(l, onText) {
   const check = (text) => {
     const bad = unknownFields(text, values);
     note.hidden = !bad.length;
-    note.textContent = bad.length ? `${bad.join(', ')} no es un dato del disco: saldrá escrito tal cual.` : '';
+    note.textContent = bad.length ? `${bad.join(', ')} no es un campo del disco y se imprimirá tal como está escrito.` : '';
   };
   const area = textArea(l.text, (v) => { onText(v); check(v); }, { rows: 3, 'data-layer-text': '1' });
   check(l.text);
   const chips = FIELDS.map(([key, name]) => {
-    const b = h('button', { type: 'button', class: 'small ghost field-chip', title: values[key] ? `Ahora: ${values[key]}` : 'Ahora está vacío' }, name);
+    const b = h('button', { type: 'button', class: 'small ghost field-chip', title: values[key] ? `Texto resultante: ${values[key]}` : 'El texto resultante está vacío' }, name);
     b.addEventListener('click', () => {
       area.setRangeText(`{${key}}`, area.selectionStart, area.selectionEnd, 'end');
       area.dispatchEvent(new Event('input', { bubbles: true }));
@@ -366,7 +367,7 @@ function seg(items) {
 
 /** Cabecera del inspector: qué hay elegido. */
 export function inspHead(ic, title, onClose) {
-  const b = h('button', { type: 'button', class: 'icon ghost', title: 'Dejar de editar (Esc)', 'aria-label': 'Dejar de editar' }, icon('x', { size: 17 }));
+  const b = h('button', { type: 'button', class: 'icon ghost', title: 'Terminar la edición (Esc)', 'aria-label': 'Terminar la edición' }, icon('x', { size: 17 }));
   b.addEventListener('click', onClose);
   return h('div', { class: 'insp-head' }, h('span', { class: 'insp-ico' }, icon(ic, { size: 18 })), h('b', { text: title }), onClose ? b : null);
 }
@@ -389,20 +390,20 @@ export function layerInspector() {
     const setAll = (key, value, opts = {}) => commit((s) => { for (const l of s.layers) if (ids.includes(l.id) && key in l) l[key] = value; }, { key: `ly.${ids.join()}.${key}`, ...opts });
     const texts = all.filter((l) => l.type === 'text');
     return h('div', { class: 'inspector-body' },
-      inspHead('layers', one ? `Grupo de ${ids.length} capas` : `${ids.length} capas elegidas`, () => selectLayer(null)),
+      inspHead('layers', one ? `Grupo de ${ids.length} capas` : `${ids.length} capas seleccionadas`, () => selectLayer(null)),
       propSection('Alineación', [
-        one ? null : h('div', { class: 'field wide' }, toggle(toPage, (v) => { toPage = v; }, 'Alinear con la página, no entre ellas')),
+        one ? null : h('div', { class: 'field wide' }, toggle(toPage, (v) => { toPage = v; }, 'Alinear respecto a la página')),
         alignTools,
-        units.length > 2 ? seg([['dist-h', 'Mismo hueco en horizontal', () => distributeSelected('x')], ['dist-v', 'Mismo hueco en vertical', () => distributeSelected('y')]]) : null,
-        h('p', { class: 'help desk-only', text: 'En el lienzo, la esquina las agranda juntas y el círculo las gira. Dos clics en un grupo eligen una sola capa.' }),
+        units.length > 2 ? seg([['dist-h', 'Distribuir en horizontal', () => distributeSelected('x')], ['dist-v', 'Distribuir en vertical', () => distributeSelected('y')]]) : null,
+        h('p', { class: 'help desk-only', text: 'En el lienzo, la esquina cambia el tamaño del conjunto y el control circular lo gira. Un doble clic en un grupo selecciona una sola capa.' }),
       ], { icon: 'al-center', open: true }),
       propSection('Aspecto', [
         texts.length ? row(texts.length === ids.length ? 'Color' : 'Color del texto', colorInput(texts[0].color, (v) => commit((s) => { for (const l of s.layers) if (l.type === 'text' && ids.includes(l.id)) l.color = v; }, { key: `ly.${ids.join()}.color` })), { wide: true }) : null,
         row('Opacidad', opacityInput(all[0].opacity, (v) => setAll('opacity', v)), { wide: true }),
       ], { icon: 'palette', open: true }),
       propSection('Orden', [seg([
-        ['front', 'Traer al frente', () => reorderLayer(ids, 'front')], ['up', 'Subir un puesto', () => reorderLayer(ids, 'up')],
-        ['down', 'Bajar un puesto', () => reorderLayer(ids, 'down')], ['back', 'Enviar al fondo', () => reorderLayer(ids, 'back')]])], { icon: 'layers' }),
+        ['front', 'Traer al frente', () => reorderLayer(ids, 'front')], ['up', 'Subir un nivel', () => reorderLayer(ids, 'up')],
+        ['down', 'Bajar un nivel', () => reorderLayer(ids, 'down')], ['back', 'Enviar al fondo', () => reorderLayer(ids, 'back')]])], { icon: 'layers' }),
       h('div', { class: 'insp-actions' },
         canGroup(ids) ? button('Agrupar', () => groupLayers(ids), { icon: 'layers', class: 'small', title: 'Agrupar (Ctrl+G)' }) : null,
         isGrouped(ids) ? button('Desagrupar', () => ungroupLayers(ids), { icon: 'layers', class: 'small', title: 'Desagrupar (Ctrl+Mayús+G)' }) : null,
@@ -433,7 +434,7 @@ export function layerInspector() {
       ...textField(l, set('text')),
     ], { icon: 'text', open: true }));
     sections.push(propSection('Tipografía', [
-      row('Letra', fontButton(l.font, (f) => commit((s) => {
+      row('Tipografía', fontButton(l.font, (f) => commit((s) => {
         const x = s.layers.find((y) => y.id === id); if (x) x.font = f;
         s.customFonts = withCustomFont(s.customFonts, f);
       }, re)), { wide: true }),
@@ -449,7 +450,7 @@ export function layerInspector() {
     ], { icon: 'palette', open: true }));
     sections.push(propSection('Espaciado', [
       slider('Entre letras', 'spacing', { min: -0.1, max: 0.5, step: 0.01, unit: 'em' }),
-      slider('Entre líneas', 'lineHeight', { min: 0.7, max: 2.5, step: 0.05 }),
+      slider('Interlineado', 'lineHeight', { min: 0.7, max: 2.5, step: 0.05 }),
       slider('Relleno', 'pad', { min: 0, max: 10, step: 0.2, unit: 'mm' }),
     ], { icon: 'fonts' }));
   } else {
@@ -463,10 +464,10 @@ export function layerInspector() {
         const aid = newId('img');
         addAsset(aid, files[0].url);
         commit((s) => { const x = s.layers.find((y) => y.id === id); if (x) { x.asset = aid; x.name = x.name || files[0].name; } }, re);
-      }, { icon: 'images' }), l.asset ? lookButton(l.asset, { class: '' }) : null), row('Encaje', select(l.fit, [{ value: 'cover', label: 'Llenar (recorta)' }, { value: 'contain', label: 'Entera' }], set('fit')), { wide: true }));
+      }, { icon: 'images' }), l.asset ? lookButton(l.asset, { class: '' }) : null), row('Ajuste', select(l.fit, [{ value: 'cover', label: 'Rellenar (recorta la imagen)' }, { value: 'contain', label: 'Mostrar completa' }], set('fit')), { wide: true }));
     }
     if (l.type === 'qr') {
-      look.push(row('Enlace o texto', textInput(l.content, set('content'), { placeholder: 'https://…' }), { wide: true, help: 'Pruébalo con el móvil antes de imprimir: por debajo de 15 mm cuesta leerlo.' }),
+      look.push(row('Enlace o texto', textInput(l.content, set('content'), { placeholder: 'https://…' }), { wide: true, help: 'Comprueba el código con el móvil antes de imprimir. Por debajo de 15 mm puede no leerse.' }),
         row('Color', colorInput(l.color, set('color')), { wide: true }), row('Fondo', colorOrNone(l.bg, set('bg')), { wide: true }));
     }
     look.push(row('Opacidad', opacityInput(l.opacity, set('opacity')), { wide: true }));
@@ -509,16 +510,16 @@ export function layerInspector() {
     row('Nombre de la capa', textInput(l.name, set('name'), { placeholder: layerLabel(l) }), { wide: true }),
     h('div', { class: 'field wide' }, h('span', { class: 'field-label', text: 'Orden' }), seg([
       ['front', 'Traer al frente', () => reorderLayer(id, 'front')],
-      ['up', 'Subir un puesto', () => reorderLayer(id, 'up')],
-      ['down', 'Bajar un puesto', () => reorderLayer(id, 'down')],
+      ['up', 'Subir un nivel', () => reorderLayer(id, 'up')],
+      ['down', 'Bajar un nivel', () => reorderLayer(id, 'down')],
       ['back', 'Enviar al fondo', () => reorderLayer(id, 'back')],
     ])),
-    h('p', { class: 'help desk-only', text: 'Teclado: flechas para mover, Supr para borrar, Ctrl+C, X y V para copiar, cortar y pegar, Ctrl+D para duplicar, Ctrl+] y Ctrl+[ para subir o bajar, Mayús+clic (o un recuadro) para elegir varias y Ctrl+G para agrupar.' }),
+    h('p', { class: 'help desk-only', text: 'Teclado: flechas para mover, Supr para borrar, Ctrl+C, X y V para copiar, cortar y pegar, Ctrl+D para duplicar, Ctrl+] y Ctrl+[ para subir o bajar un nivel, Mayús+clic (o un recuadro) para seleccionar varias y Ctrl+G para agrupar.' }),
   ], { icon: 'sliders' }));
 
   return h('div', { class: 'inspector-body' },
     inspHead(TYPE_ICON[l.type], layerLabel(l), () => selectLayer(null)),
-    l.locked ? h('p', { class: 'help insp-note', text: 'Bloqueada: no se mueve en el lienzo.' }) : null,
+    l.locked ? h('p', { class: 'help insp-note', text: 'Capa bloqueada: no se puede mover en el lienzo.' }) : null,
     ...sections,
     h('div', { class: 'insp-actions' },
       button(l.locked ? 'Desbloquear' : 'Bloquear', () => setProp(id, 'locked', !l.locked, re), { icon: l.locked ? 'unlock' : 'lock', class: 'small' }),
@@ -530,7 +531,7 @@ export function layerInspector() {
 function colorOrNone(value, onChange) {
   let last = value || '#000000';
   const picker = colorInput(last, (v) => { last = v; if (on.checked) onChange(v); });
-  const on = h('input', { type: 'checkbox', checked: !!value, title: 'Usar color' });
+  const on = h('input', { type: 'checkbox', checked: !!value, title: 'Aplicar color' });
   picker.classList.toggle('off', !value);
   on.addEventListener('change', () => { picker.classList.toggle('off', !on.checked); onChange(on.checked ? last : ''); });
   return h('div', { class: 'color-none' }, on, picker);

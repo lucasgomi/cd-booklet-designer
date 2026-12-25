@@ -124,9 +124,9 @@ test('trabajo de grabación: se comprueba todo', () => {
 
 test('textos de errores y de la grabadora', () => {
   assert.match(burnErrorText({ code: 'platform' }), /Windows/);
-  assert.match(burnErrorText({ code: 'nospace', needed: 75 * 60 * 81, free: 75 * 60 * 79 }), /81 min y quedan 79/);
-  assert.match(burnErrorText({ code: 'write', message: 'Fallo', hresult: '0xC0AA0300' }), /Fallo, 0xC0AA0300/);
-  assert.equal(burnErrorText({ code: 'raro', message: 'Algo' }), 'Algo');
+  assert.match(burnErrorText({ code: 'nospace', needed: 75 * 60 * 81, free: 75 * 60 * 79 }), /81 min y hay 79/);
+  assert.match(burnErrorText({ code: 'write', message: 'Fallo', hresult: '0xC0AA0300' }), /ha fallado\. Código de error de Windows: 0xC0AA0300\.$/);
+  assert.equal(burnErrorText({ code: 'raro', message: 'El disco no gira' }), 'El disco no gira.');
   assert.equal(driveLabel({ vendor: 'MARCA ', product: 'Grabadora X', letters: ['E:\\'] }), 'E: · MARCA Grabadora X');
   assert.equal(driveLabel({ letters: [] }), 'Grabadora');
 });

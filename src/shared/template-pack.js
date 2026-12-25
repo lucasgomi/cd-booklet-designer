@@ -13,10 +13,10 @@ const MAX_DESIGNS = 60;
 const THUMB = /^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]+$/i;
 
 export const LICENSES = [
-  { id: 'CC BY 4.0', name: 'Libre, citando al autor (CC BY 4.0)' },
-  { id: 'CC0 1.0', name: 'Libre del todo (CC0)' },
-  { id: 'CC BY-NC 4.0', name: 'Libre, sin uso comercial (CC BY-NC 4.0)' },
-  { id: 'Uso personal', name: 'Sólo para uso personal' },
+  { id: 'CC BY 4.0', name: 'Uso libre con atribución (CC BY 4.0)' },
+  { id: 'CC0 1.0', name: 'Dominio público (CC0)' },
+  { id: 'CC BY-NC 4.0', name: 'Uso no comercial con atribución (CC BY-NC 4.0)' },
+  { id: 'Uso personal', name: 'Solo para uso personal' },
 ];
 
 const line = (v, max = 120) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);

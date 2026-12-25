@@ -1,4 +1,4 @@
-// «Sonido»: escuchar cada canción como es y como quedará, igualar el volumen y, si se
+// «Sonido»: escuchar cada canción como es y como quedará, igualar la sonoridad y, si se
 // quiere, ajustar a mano. Todo son ajustes que se guardan aparte: los archivos no cambian.
 import { locale } from './i18n.js';
 import { h, button, row, select, toggle, numberInput, propSection, toast } from './ui.js';
@@ -7,13 +7,14 @@ import { clock } from '../shared/audio-cd.js';
 import { EQ_BANDS, NEUTRAL, isNeutral, normalizeMaster } from '../shared/audio/process.js';
 import { analysisOf, analyzeSong, commonSound, decodeSong, renderSong, setCommonSound, soundOf } from './disc-audio.js';
 import { pause as stopPlayer } from './player.js';
+import { errorText } from '../shared/error-text.js';
 
 const PRESETS = [
-  { id: 'off', name: 'Como está', text: 'No se toca nada', set: {} },
-  { id: 'album', name: 'Un álbum', text: 'Sube o baja todas lo mismo: se respetan las diferencias', set: { mode: 'album', target: -14 } },
-  { id: 'mix', name: 'Recopilatorio', text: 'Todas igual de altas, para no andar con el volumen', set: { mode: 'track', target: -14 } },
-  { id: 'car', name: 'Para el coche', text: 'Más alto y con menos contraste entre flojo y fuerte', set: { mode: 'track', target: -11, comp: true, threshold: -22, ratio: 2.2, attack: 15, release: 200 } },
-  { id: 'voice', name: 'Voz', text: 'Charlas y audiolibros: más claros y parejos', set: { mode: 'track', target: -16, comp: true, threshold: -26, ratio: 3, attack: 8, release: 160, eq: [-4, -1, 0, 3, 0] } },
+  { id: 'off', name: 'Sin procesar', text: 'Solo conversión a CD-Audio', set: {} },
+  { id: 'album', name: 'Álbum', text: 'Misma ganancia para todas las canciones: conserva las diferencias entre ellas', set: { mode: 'album', target: -14 } },
+  { id: 'mix', name: 'Recopilatorio', text: 'Todas las canciones con la misma sonoridad', set: { mode: 'track', target: -14 } },
+  { id: 'car', name: 'Automóvil', text: 'Mayor sonoridad y menor rango dinámico', set: { mode: 'track', target: -11, comp: true, threshold: -22, ratio: 2.2, attack: 15, release: 200 } },
+  { id: 'voice', name: 'Voz', text: 'Conferencias y audiolibros: ecualización y nivel uniforme para la voz', set: { mode: 'track', target: -16, comp: true, threshold: -26, ratio: 3, attack: 8, release: 160, eq: [-4, -1, 0, 3, 0] } },
 ];
 const same = (a, b) => JSON.stringify(normalizeMaster(a)) === JSON.stringify(normalizeMaster(b));
 const db = (v, unit = 'dB') => (Number.isFinite(v) ? `${v.toFixed(1).replace('.', ',').replace('-', '−')} ${unit}` : 'silencio');
@@ -42,7 +43,7 @@ export function openSound({ songs, song, onChange = () => {}, onClose = () => {}
   const now = () => (nodes ? Math.min(length(), nodes.from + ctx.currentTime - nodes.t0) : at);
 
   function levelsFor() {
-    // Con el volumen igualado se baja la más alta: así no gana la que suena más fuerte.
+    // Con la sonoridad igualada se baja la más alta: así no gana la que suena más fuerte.
     const a = analysisOf(cur);
     const diff = matched && a && after?.after && Number.isFinite(a.loudness) && Number.isFinite(after.after.loudness) ? after.after.loudness - a.loudness : 0;
     return { before: 10 ** (Math.min(0, diff) / 20), after: 10 ** (-Math.max(0, diff) / 20) };
@@ -140,7 +141,7 @@ export function openSound({ songs, song, onChange = () => {}, onClose = () => {}
         if (was) start();
       } catch (e) {
         if (e.name === 'AbortError') return;
-        failed = `No se puede leer «${song.tags.title || song.name}»: ${e.message}`;
+        failed = `No se ha podido leer «${song.tags.title || song.name}». ${errorText(e)}`;
       }
       if (signal.aborted) return;
       paintState(false);
@@ -165,7 +166,7 @@ export function openSound({ songs, song, onChange = () => {}, onClose = () => {}
   songSel.addEventListener('change', () => { cur = songs.find((s) => s.id === songSel.value); only = !!cur.sound; load(); });
   const move = (d) => { const next = songs[songs.indexOf(cur) + d]; if (next) { cur = next; only = !!cur.sound; load(); } };
 
-  const canvas = h('canvas', { class: 'snd-wave', role: 'img', 'aria-label': 'Onda de la canción: detrás la original y delante el resultado' });
+  const canvas = h('canvas', { class: 'snd-wave', role: 'img', 'aria-label': 'Forma de onda de la canción: la original detrás y el resultado delante' });
   const pos = h('input', { type: 'range', class: 'snd-seek', min: 0, max: 1000, value: 0, 'aria-label': 'Posición' });
   pos.addEventListener('input', () => seek((pos.value / 1000) * length()));
   const playBtn = h('button', { type: 'button', class: 'icon primary snd-play' });
@@ -176,18 +177,18 @@ export function openSound({ songs, song, onChange = () => {}, onClose = () => {}
     return b;
   });
   const bars = [0, 1].map(() => h('i'));
-  const clipLed = h('span', { class: 'snd-clip', text: 'Satura', title: 'Se enciende si la señal toca el máximo' });
+  const clipLed = h('span', { class: 'snd-clip', text: 'Clipping', title: 'Se enciende cuando la señal alcanza el máximo digital (0 dBFS)' });
   const time = h('span', { class: 'muted snd-time' });
   const state = h('p', { class: 'snd-state', role: 'status', 'aria-live': 'polite' });
   const numbers = h('div', { class: 'snd-numbers' });
-  const presets = h('div', { class: 'snd-presets', role: 'group', 'aria-label': 'Tipo de disco' });
+  const presets = h('div', { class: 'snd-presets', role: 'group', 'aria-label': 'Tipo de procesamiento' });
   const scope = h('div', { class: 'field wide' });
   const manual = h('div', { class: 'snd-manual' });
   const table = h('div', { class: 'snd-table' });
 
   function paintPlay() {
     playBtn.replaceChildren(icon(nodes ? 'pause' : 'play', { size: 20 }));
-    playBtn.setAttribute('aria-label', nodes ? 'Pausar' : 'Oír');
+    playBtn.setAttribute('aria-label', nodes ? 'Pausar' : 'Reproducir');
     playBtn.disabled = !after;
     if (!nodes) for (const b of bars) b.style.transform = 'scaleX(0)';
   }
@@ -198,12 +199,12 @@ export function openSound({ songs, song, onChange = () => {}, onClose = () => {}
   }
   function summary() {
     if (!after) return '';
-    if (isNeutral(soundOf(cur))) return 'Sin cambios: irá al CD tal como está.';
-    const parts = [Math.abs(after.gain) >= 0.05 ? `volumen ${signed(after.gain)}` : 'mismo volumen'];
+    if (isNeutral(soundOf(cur))) return 'Sin procesar: solo se convertirá al formato CD-Audio.';
+    const parts = [Math.abs(after.gain) >= 0.05 ? `Ganancia: ${signed(after.gain)}` : 'Sin cambio de ganancia'];
     if (after.reduced > 0.5) parts.push(`compresor hasta ${db(after.reduced)}`);
     if (after.limited > 0.3) parts.push(`limitador hasta ${db(after.limited)}`);
-    if (after.cut.head + after.cut.tail > 0.05) parts.push(`${(after.cut.head + after.cut.tail).toFixed(1).replace('.', ',')} s de silencio fuera`);
-    return `${parts.join(' · ').replace(/^./, (c) => c.toUpperCase())}.`;
+    if (after.cut.head + after.cut.tail > 0.05) parts.push(`${(after.cut.head + after.cut.tail).toFixed(1).replace('.', ',')} s de silencio eliminados`);
+    return parts.join(' · ');
   }
 
   function paintNumbers() {
@@ -213,16 +214,16 @@ export function openSound({ songs, song, onChange = () => {}, onClose = () => {}
     const i = cur.info || {};
     const format = [i.codec || cur.ext, i.rate && `${(i.rate / 1000).toLocaleString(locale())} kHz`, i.bits && `${i.bits} bits`, i.kbps && `${i.kbps} kbps`, i.channels && (i.channels === 1 ? 'mono' : i.channels === 2 ? 'estéreo' : `${i.channels} canales`), clock(cur.duration)].filter(Boolean).join(' · ');
     const notes = [];
-    if (a?.clipping.count) notes.push(['warn', `La original ya viene saturada en ${a.clipping.count} punto${a.clipping.count === 1 ? '' : 's'} (el primero, en ${clock(a.clipping.first)}): eso no se puede arreglar aquí.`]);
-    if (a && !a.silence.all && (a.silence.head > 1.5 || a.silence.tail > 4) && !soundOf(cur).trim) notes.push(['info', `Tiene ${a.silence.head.toFixed(1).replace('.', ',')} s de silencio al principio y ${a.silence.tail.toFixed(1).replace('.', ',')} al final. Se pueden quitar en «A mano».`]);
-    if (after?.limited > 6) notes.push(['warn', 'El limitador está trabajando mucho: puede sonar aplastada. Prueba con un volumen más bajo.']);
-    if (after && soundOf(cur).comp && after.reduced > 12) notes.push(['warn', 'El compresor aprieta mucho: sube el umbral o baja la proporción.']);
-    if (b && b.loudness > -9 && after.gain > 0) notes.push(['warn', 'Queda muy alta: a ese volumen se pierde viveza.']);
-    if (after && soundOf(cur).mode === 'track' && !soundOf(cur).limiter && b && b.loudness < soundOf(cur).target - 0.5) notes.push(['info', 'Sin limitador no se puede subir más sin saturar: se queda corta a propósito.']);
+    if (a?.clipping.count) notes.push(['warn', `El archivo original tiene saturación (clipping) en ${a.clipping.count} punto${a.clipping.count === 1 ? '' : 's'} (el primero, en ${clock(a.clipping.first)}). Estos ajustes no pueden corregirla.`]);
+    if (a && !a.silence.all && (a.silence.head > 1.5 || a.silence.tail > 4) && !soundOf(cur).trim) notes.push(['info', `La canción tiene ${a.silence.head.toFixed(1).replace('.', ',')} s de silencio al principio y ${a.silence.tail.toFixed(1).replace('.', ',')} s al final. Se pueden eliminar en «Ajustes manuales».`]);
+    if (after?.limited > 6) notes.push(['warn', 'El limitador aplica una reducción elevada y puede alterar el sonido. Prueba con una sonoridad objetivo más baja.']);
+    if (after && soundOf(cur).comp && after.reduced > 12) notes.push(['warn', 'El compresor aplica una reducción elevada: sube el umbral o reduce la proporción.']);
+    if (b && b.loudness > -9 && after.gain > 0) notes.push(['warn', 'La sonoridad resultante es muy alta y puede reducir el rango dinámico.']);
+    if (after && soundOf(cur).mode === 'track' && !soundOf(cur).limiter && b && b.loudness < soundOf(cur).target - 0.5) notes.push(['info', 'Con el limitador desactivado, la ganancia se detiene en el techo para no saturar: no se alcanza la sonoridad objetivo.']);
     numbers.replaceChildren(h('table', {},
       h('thead', {}, h('tr', {}, h('td'), h('th', { scope: 'col', text: 'Original' }), h('th', { scope: 'col', text: 'Resultado' }))),
-      h('tbody', {}, line('Volumen', 'Sonoridad media de toda la canción (LUFS)', (x) => db(x.loudness, 'LUFS')), line('Pico real', 'Lo más alto que llega la onda, también entre muestras', (x) => db(x.truePeak, 'dBTP')),
-        line('Contraste', 'Diferencia entre las partes flojas y las fuertes (LRA)', (x) => db(x.range, 'LU')), line('Saturación', 'Tramos en los que la onda está cortada', (x) => (x.clipping.count ? String(x.clipping.count) : 'no')))),
+      h('tbody', {}, line('Sonoridad', 'Sonoridad integrada de toda la canción, en LUFS', (x) => db(x.loudness, 'LUFS')), line('Pico real', 'Nivel máximo de la señal, incluidos los picos entre muestras (True Peak), en dBTP', (x) => db(x.truePeak, 'dBTP')),
+        line('Rango de sonoridad', 'Rango de sonoridad (LRA): diferencia entre los pasajes de menor y mayor sonoridad, en LU', (x) => db(x.range, 'LU')), line('Clipping', 'Puntos en los que la onda está recortada (clipping)', (x) => (x.clipping.count ? String(x.clipping.count) : '0')))),
     h('p', { class: 'muted snd-format', text: format }),
     ...notes.map(([lv, text]) => h('p', { class: `snd-note ${lv}` }, icon(lv === 'warn' ? 'alert' : 'info', { size: 16 }), h('span', { text }))));
   }
@@ -242,7 +243,7 @@ export function openSound({ songs, song, onChange = () => {}, onClose = () => {}
       paintPresets();
       paintManual();
       recalc();
-    }, 'Ajustes propios para esta canción'));
+    }, 'Usar ajustes propios en esta canción'));
   }
 
   function paintManual() {
@@ -250,22 +251,22 @@ export function openSound({ songs, song, onChange = () => {}, onClose = () => {}
     const num = (label, key, range, help) => row(label, numberInput(s[key], range, (v) => change({ [key]: v })), { wide: true, help });
     const flag = (key, label) => h('div', { class: 'field wide' }, toggle(s[key], (v) => change({ [key]: v }, { redraw: true }), label));
     manual.replaceChildren(
-      propSection('Volumen', [
-        row('Igualar', select(s.mode, [{ value: 'off', label: 'No' }, { value: 'track', label: 'Cada canción al mismo volumen' }, { value: 'album', label: 'El álbum entero, con sus diferencias' }, { value: 'peak', label: 'Por el pico (método antiguo)' }], (v) => change({ mode: v }, { redraw: true })), { wide: true }),
-        ['track', 'album'].includes(s.mode) ? num('Volumen al que llegar', 'target', { min: -30, max: -6, step: 0.5, unit: 'LUFS' }, '−14 es lo que usan las plataformas; los CD comerciales suelen ir de −8 a −12.') : null,
-        s.mode === 'peak' ? num('Pico al que llegar', 'peakTarget', { min: -12, max: 0, step: 0.1, unit: 'dBTP' }) : null,
-        num('Subir o bajar además', 'gain', { min: -24, max: 24, step: 0.5, unit: 'dB' }),
-        flag('limiter', 'Limitador: que nunca sature'),
+      propSection('Sonoridad', [
+        row('Normalización', select(s.mode, [{ value: 'off', label: 'No' }, { value: 'track', label: 'Por sonoridad, canción a canción' }, { value: 'album', label: 'Por sonoridad, álbum completo' }, { value: 'peak', label: 'Por pico real, canción a canción' }], (v) => change({ mode: v }, { redraw: true })), { wide: true }),
+        ['track', 'album'].includes(s.mode) ? num('Sonoridad objetivo', 'target', { min: -30, max: -6, step: 0.5, unit: 'LUFS' }, 'Referencia: −14 LUFS es un valor habitual en las plataformas de streaming. Los valores más altos suelen reducir el rango dinámico.') : null,
+        s.mode === 'peak' ? num('Pico real objetivo', 'peakTarget', { min: -12, max: 0, step: 0.1, unit: 'dBTP' }) : null,
+        num('Ganancia adicional', 'gain', { min: -24, max: 24, step: 0.5, unit: 'dB' }),
+        flag('limiter', 'Limitador de pico real'),
         s.limiter || s.mode === 'track' || s.mode === 'album' ? num('Techo', 'ceiling', { min: -6, max: -0.1, step: 0.1, unit: 'dBTP' }) : null], { icon: 'sliders', id: 'snd-volume' }),
       propSection('Ecualizador', [
         ...EQ_BANDS.map((b, i) => row(`${b.name} (${b.freq >= 1000 ? `${b.freq / 1000} kHz`.replace('.', ',') : `${b.freq} Hz`})`, numberInput(s.eq[i], { min: -12, max: 12, step: 0.5, unit: 'dB' }, (v) => change({ eq: settings().eq.map((x, k) => (k === i ? v : x)) })), { wide: true })),
-        s.eq.some(Boolean) ? button('Dejarlo plano', () => change({ eq: [...NEUTRAL.eq] }, { redraw: true }), { class: 'ghost small' }) : null], { icon: 'sliders', id: 'snd-eq' }),
+        s.eq.some(Boolean) ? button('Restablecer el ecualizador', () => change({ eq: [...NEUTRAL.eq] }, { redraw: true }), { class: 'ghost small' }) : null], { icon: 'sliders', id: 'snd-eq' }),
       propSection('Compresor', [
-        flag('comp', 'Acercar lo flojo y lo fuerte'),
-        ...(s.comp ? [num('Umbral', 'threshold', { min: -50, max: 0, step: 1, unit: 'dB' }, 'Sólo se toca lo que pasa de aquí.'), num('Proporción', 'ratio', { min: 1, max: 10, step: 0.1, unit: ': 1' }), num('Ataque', 'attack', { min: 0.5, max: 100, step: 0.5, unit: 'ms' }),
-          num('Relajación', 'release', { min: 20, max: 1000, step: 10, unit: 'ms' }), num('Compensar', 'makeup', { min: 0, max: 18, step: 0.5, unit: 'dB' })] : [])], { icon: 'sliders', id: 'snd-comp' }),
+        flag('comp', 'Reducir el rango dinámico'),
+        ...(s.comp ? [num('Umbral', 'threshold', { min: -50, max: 0, step: 1, unit: 'dB' }, 'Solo se comprime la señal que supera este nivel.'), num('Proporción', 'ratio', { min: 1, max: 10, step: 0.1, unit: ': 1' }), num('Ataque', 'attack', { min: 0.5, max: 100, step: 0.5, unit: 'ms' }),
+          num('Relajación', 'release', { min: 20, max: 1000, step: 10, unit: 'ms' }), num('Ganancia de compensación', 'makeup', { min: 0, max: 18, step: 0.5, unit: 'dB' })] : [])], { icon: 'sliders', id: 'snd-comp' }),
       propSection('Principio y final', [
-        flag('trim', 'Quitar el silencio de los extremos'),
+        flag('trim', 'Eliminar el silencio inicial y final'),
         num('Fundido de entrada', 'fadeIn', { min: 0, max: 20, step: 0.5, unit: 's' }), num('Fundido de salida', 'fadeOut', { min: 0, max: 20, step: 0.5, unit: 's' })], { icon: 'fit', id: 'snd-ends' }));
   }
 
@@ -276,13 +277,13 @@ export function openSound({ songs, song, onChange = () => {}, onClose = () => {}
     const max = Math.max(...vals);
     const all = known.length >= songs.filter((s) => !s.error).length;
     table.replaceChildren(...[
-      h('h3', { text: 'Todas las canciones' }),
-      measuring ? h('div', { class: 'btn-row' }, h('span', { class: 'spinner' }), h('span', { class: 'muted', text: `Midiendo: ${known.length} de ${songs.length}` }), button('Parar', () => measuring.abort(), { class: 'small' }))
-        : all ? null : h('div', { class: 'btn-row' }, button('Medir todas', measureAll, { icon: 'sliders' })),
-      vals.length > 1 ? h('p', { class: spread > 4 ? 'snd-note warn' : 'muted' }, spread > 4 ? icon('alert', { size: 16 }) : null, h('span', { text: spread > 4 ? `De la más floja a la más alta hay ${db(spread)}: habría que tocar el volumen entre canciones. «Recopilatorio» lo iguala.` : `Suenan parecido: hay ${db(spread)} entre la más floja y la más alta.` })) : null,
+      h('h3', { text: 'Sonoridad de las canciones' }),
+      measuring ? h('div', { class: 'btn-row' }, h('span', { class: 'spinner' }), h('span', { class: 'muted', text: `Midiendo: ${known.length} de ${songs.length}` }), button('Detener', () => measuring.abort(), { class: 'small' }))
+        : all ? null : h('div', { class: 'btn-row' }, button('Medir todas las canciones', measureAll, { icon: 'sliders' })),
+      vals.length > 1 ? h('p', { class: spread > 4 ? 'snd-note warn' : 'muted' }, spread > 4 ? icon('alert', { size: 16 }) : null, h('span', { text: spread > 4 ? `Hay ${db(spread)} de diferencia entre la canción de menor y la de mayor sonoridad. El ajuste «Recopilatorio» las iguala.` : `Sonoridad uniforme: ${db(spread)} de diferencia entre la canción de menor y la de mayor sonoridad.` })) : null,
       known.length ? h('ul', {}, ...known.map((s) => {
         const v = analysisOf(s).loudness;
-        const b = h('button', { type: 'button', class: `ghost${s === cur ? ' on' : ''}` }, h('span', { class: 'nm', text: s.tags.title || s.name }), h('span', { class: 'lv' }, h('i', { style: { width: `${Math.max(4, 100 + (v - max) * 5)}%` } })), h('span', { class: 'num', text: db(v, 'LUFS') }));
+        const b = h('button', { type: 'button', class: `ghost${s === cur ? ' on' : ''}` }, h('span', { class: 'nm', 'data-raw': '', text: s.tags.title || s.name }), h('span', { class: 'lv' }, h('i', { style: { width: `${Math.max(4, 100 + (v - max) * 5)}%` } })), h('span', { class: 'num', text: db(v, 'LUFS') }));
         b.addEventListener('click', () => { cur = s; only = !!s.sound; load(); });
         return h('li', {}, b);
       })) : null].filter(Boolean));
@@ -293,7 +294,7 @@ export function openSound({ songs, song, onChange = () => {}, onClose = () => {}
     paintTable();
     for (const s of songs) {
       if (mine.signal.aborted) break;
-      try { await analyzeSong(s, { signal: mine.signal }); } catch (e) { if (e.name === 'AbortError') break; toast(`No se puede leer «${s.tags.title || s.name}».`, 'warn'); }
+      try { await analyzeSong(s, { signal: mine.signal }); } catch (e) { if (e.name === 'AbortError') break; toast(`No se ha podido leer «${s.tags.title || s.name}».`, 'warn'); }
       if (dlg.open) paintTable();
     }
     measuring = null;
@@ -349,13 +350,13 @@ export function openSound({ songs, song, onChange = () => {}, onClose = () => {}
       h('section', { class: 'snd-listen' },
         h('div', { class: 'snd-song' }, button('Canción anterior', () => move(-1), { class: 'icon ghost icon-only', icon: 'chevron-left', title: 'Canción anterior' }), songSel, button('Canción siguiente', () => move(1), { class: 'icon ghost icon-only', icon: 'chevron-right', title: 'Canción siguiente' })),
         canvas, pos,
-        h('div', { class: 'snd-transport' }, playBtn, h('div', { class: 'btn-seg snd-ab', role: 'group', 'aria-label': 'Qué se oye' }, ...abBtns), time),
+        h('div', { class: 'snd-transport' }, playBtn, h('div', { class: 'btn-seg snd-ab', role: 'group', 'aria-label': 'Señal en reproducción' }, ...abBtns), time),
         h('div', { class: 'snd-meters', 'aria-hidden': 'true' }, h('div', {}, ...bars.map((b) => h('span', {}, b))), clipLed),
-        toggle(matched, (v) => { matched = v; applySide(); }, 'Comparar al mismo volumen'),
+        toggle(matched, (v) => { matched = v; applySide(); }, 'Comparar con la misma sonoridad'),
         state, numbers),
-      h('section', { class: 'snd-setup' }, h('h3', { text: '¿Qué disco es?' }), presets, scope,
-        propSection('A mano', [manual], { icon: 'sliders', id: 'snd-hand' }), table)),
-    h('footer', { class: 'dialog-actions' }, h('span', { class: 'spacer muted', text: 'Se aplica al guardar y al grabar. Tus archivos no cambian.' }), button('Listo', () => dlg.close(), { class: 'primary' })));
+      h('section', { class: 'snd-setup' }, h('h3', { text: 'Tipo de procesamiento' }), presets, scope,
+        propSection('Ajustes manuales', [manual], { icon: 'sliders', id: 'snd-hand' }), table)),
+    h('footer', { class: 'dialog-actions' }, h('span', { class: 'spacer muted', text: 'Los ajustes son opcionales y no destructivos: se aplican al guardar y al grabar, y los archivos originales no se modifican.' }), button('Listo', () => dlg.close(), { class: 'primary' })));
   const resize = new ResizeObserver(() => drawWave());
   resize.observe(canvas);
   dlg.addEventListener('close', () => {

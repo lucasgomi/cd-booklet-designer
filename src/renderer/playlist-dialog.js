@@ -7,6 +7,7 @@ import { icon } from './icons.js';
 import {
   detectService, parsePastedList, matchOrder, SERVICE_NAMES, playlistToCsv, playlistToM3u8, playlistToText,
 } from '../shared/playlist.js';
+import { errorText } from '../shared/error-text.js';
 
 const SERVICES = [
   ['spotify', 'Spotify', '#1ED760'],
@@ -59,7 +60,7 @@ export function openPlaylistDialog(opts) {
       const web = window.api.canFetchPlaylist ? window.api.canFetchPlaylist(id) : true;
       return h('span', {
         class: `pl-chip${info?.service === id ? ' on' : ''}${web ? '' : ' off'}`,
-        title: web ? `${name}: pega el enlace de una lista o álbum público` : `${name}: sólo en la app de escritorio (o pega la lista como texto)`,
+        title: web ? `${name}: pega el enlace de una lista o un álbum público` : `${name}: solo disponible en la aplicación de escritorio (también puedes pegar la lista como texto)`,
       }, h('i', { class: 'pl-dot', style: { background: color } }), name, web ? null : h('small', { text: 'escritorio' }));
     }));
   };
@@ -73,11 +74,11 @@ export function openPlaylistDialog(opts) {
     const value = url.value.trim();
     if (!value || busy) return;
     const info = detectService(value);
-    if (!info) { setStatus('bad', 'No reconozco el enlace. Sirven los de Spotify, Deezer, Tidal y YouTube.'); return; }
+    if (!info) { setStatus('bad', 'Enlace no reconocido. Se admiten enlaces de Spotify, Deezer, Tidal y YouTube.'); return; }
     busy = true;
     readBtn.disabled = true;
     setStatus('busy', `Leyendo la lista de ${SERVICE_NAMES[info.service]}…`);
-    const res = await window.api.fetchPlaylist(value).catch((err) => ({ ok: false, error: err.message }));
+    const res = await window.api.fetchPlaylist(value).catch((err) => ({ ok: false, error: errorText(err) }));
     busy = false;
     readBtn.disabled = false;
     if (!res.ok) {
@@ -90,14 +91,14 @@ export function openPlaylistDialog(opts) {
 
   function usePasted() {
     const pl = parsePastedList(paste.value);
-    if (!pl.tracks.length) { setStatus('bad', 'No he encontrado canciones en el texto.'); return; }
+    if (!pl.tracks.length) { setStatus('bad', 'No se han encontrado canciones en el texto.'); return; }
     show({ service: 'texto', ...pl });
   }
 
   function show(pl) {
     playlist = pl;
     if (!pl.tracks.length) { setStatus('bad', 'La lista está vacía.'); return; }
-    setStatus('ok', `${pl.name ? `«${pl.name}»` : 'Lista'}: ${pl.tracks.length} canciones.${pl.service === 'youtube' && pl.tracks.length >= 95 ? ' (YouTube sólo da las 100 primeras.)' : ''}`);
+    setStatus('ok', `${pl.name ? `«${pl.name}»` : 'Lista'}: ${pl.tracks.length} canciones.${pl.service === 'youtube' && pl.tracks.length >= 95 ? ' (YouTube solo proporciona las 100 primeras.)' : ''}`);
     renderResult();
   }
 
@@ -107,7 +108,7 @@ export function openPlaylistDialog(opts) {
     const byEntry = new Map(m.pairs.map((p) => [p.entry, p]));
     const modes = h('div', { class: 'seg pl-modes', role: 'radiogroup' },
       ...[
-        items.length ? ['sort', `Ordenar mis ${itemLabel}`, `${m.pairs.length} de ${items.length} encajan`] : null,
+        items.length ? ['sort', `Ordenar mis ${itemLabel}`, `${m.pairs.length} de ${items.length} coinciden`] : null,
         canReplace ? ['replace', 'Usar esta lista', 'Títulos y duraciones de la lista'] : null,
       ].filter(Boolean).map(([id, label, sub]) => {
         const b = h('button', { type: 'button', class: mode === id ? 'on' : '', role: 'radio', 'aria-checked': String(mode === id) }, h('b', { text: label }), h('small', { text: sub }));
@@ -121,18 +122,18 @@ export function openPlaylistDialog(opts) {
         h('span', { class: 'pl-n', text: String(i + 1) }),
         h('span', { class: 'pl-t', 'data-raw': '' }, h('b', { text: t.title }), t.artist ? h('small', { text: t.artist }) : null),
         mode === 'sort'
-          ? h('span', { class: 'pl-m', title: p ? `Parecido: ${Math.round(p.score * 100)} %` : 'No está en tus ' + itemLabel, text: p ? (p.item.title || p.item.file || '') : '—' })
+          ? h('span', { class: 'pl-m', title: p ? `Coincidencia: ${Math.round(p.score * 100)} %` : `No coincide con ninguna de tus ${itemLabel}`, text: p ? (p.item.title || p.item.file || '') : '—' })
           : null,
         h('span', { class: 'pl-d', text: clock(t.duration) }));
     });
     const extra = mode === 'sort' && m.unmatchedItems.length
-      ? h('p', { class: 'help', text: `${m.unmatchedItems.length} de tus ${itemLabel} no están en la lista: quedarán al final, en el orden que tenían.` }) : null;
+      ? h('p', { class: 'help', text: `${m.unmatchedItems.length} de tus ${itemLabel} no están en la lista. Se colocarán al final, en su orden actual.` }) : null;
     result.replaceChildren(...[
       modes,
       h('ol', { class: `pl-list${mode === 'sort' ? ' with-match' : ''}` }, ...rows),
       extra,
-      opts.fillTags && m.pairs.length ? toggle(fillTags, (v) => { fillTags = v; }, 'Poner también los títulos y artistas de la lista') : null,
-      canReplace && playlist.name ? toggle(setDisc, (v) => { setDisc = v; }, `Poner «${playlist.name}» como título del disco`) : null,
+      opts.fillTags && m.pairs.length ? toggle(fillTags, (v) => { fillTags = v; }, 'Copiar también los títulos y artistas de la lista') : null,
+      canReplace && playlist.name ? toggle(setDisc, (v) => { setDisc = v; }, `Usar «${playlist.name}» como título del disco`) : null,
       h('div', { class: 'pl-files' }, h('span', { class: 'muted', text: 'Guardar la lista:' }),
         button('.m3u8', () => savePlaylistFile(playlist, 'm3u8'), { class: 'small', title: 'Lista de reproducción (VLC, Winamp, CDBurnerXP…)' }),
         button('.csv', () => savePlaylistFile(playlist, 'csv'), { class: 'small', title: 'Hoja de cálculo (Excel, LibreOffice)' }),
@@ -155,7 +156,7 @@ export function openPlaylistDialog(opts) {
 
   const dlg = h('dialog', { class: 'pl-dialog', 'aria-labelledby': 'pl-title' },
     h('h2', { id: 'pl-title', text: 'Importar una lista' }),
-    h('p', { class: 'help', text: `Pega el enlace de una lista o un álbum público y ${items.length ? `ordeno tus ${itemLabel} como en la lista, buscando cada una por parecido del nombre.` : 'se rellenan las canciones con sus títulos y duraciones.'}` }),
+    h('p', { class: 'help', text: `Pega el enlace de una lista o un álbum público: ${items.length ? `tus ${itemLabel} se ordenarán como en la lista, según la coincidencia de sus nombres.` : 'las canciones se importarán con sus títulos y duraciones.'}` }),
     h('div', { class: 'pl-input' }, url, readBtn),
     chips,
     status,

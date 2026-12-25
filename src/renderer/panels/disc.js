@@ -21,7 +21,7 @@ export function renderDiscPanel(root) {
     ...FIELDS.map((f) => h('div', { class: 'disc-field' },
       h('div', { class: 'disc-field-head' },
         h('span', { class: 'field-label', text: f.label }),
-        h('code', { class: 'tag', text: f.tag, title: 'Úsalo en los textos de la plantilla' }),
+        h('code', { class: 'tag', text: f.tag, title: 'Campo que puedes usar en los textos de la plantilla' }),
         toggle(disc.show[f.key], (v) => commit((s) => { s.disc.show[f.key] = v; }), 'Mostrar')),
       nameControls(textInput(disc[f.key], (v) => commit((s) => { s.disc[f.key] = v; }, { key: `disc.${f.key}` }), { placeholder: f.placeholder }), f.label))),
     h('p', { class: 'help', text: PLACEHOLDER_HELP })));
@@ -37,5 +37,5 @@ export function renderDiscPanel(root) {
     h('label', { class: 'field' }, h('span', { class: 'field-label', text: 'Formato del total ({total})' }),
       select(disc.totalFormat, TOTAL_FORMATS.map((f) => ({ value: f.id, label: `${formatTotal(total || 4566, f.id)}` })),
         (v) => commit((s) => { s.disc.totalFormat = v; }, { rebuild: 'disc' }))),
-    total > CD_LIMIT_SECONDS ? h('p', { class: 'alert bad', text: `El total (${formatTotal(total, 'mmss')}) supera los 80 minutos de un CD.` }) : null));
+    total > CD_LIMIT_SECONDS ? h('p', { class: 'alert bad', text: `La duración total (${formatTotal(total, 'mmss')}) supera los 80 minutos de un CD.` }) : null));
 }

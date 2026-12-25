@@ -12,6 +12,7 @@ import { isMultipage } from '../shared/pages.js';
 import { fontCss, loadHtmlToImage } from './font-embed.js';
 import { fitScale, fitCols } from './preview.js';
 import { sheetConfig } from './printing.js';
+import { errorText } from '../shared/error-text.js';
 
 const PX_PER_MM = 96 / 25.4;
 const TEX = 1024; // píxeles por lado de cada textura
@@ -199,7 +200,7 @@ function shell(w, hgt, d, x, y, z) {
 // Cómo es la caja de verdad. Es cosa de las cajas que tenga cada uno, no del diseño:
 // se recuerda en el equipo.
 const CASE_KEY = 'cdb-3d-case';
-const CASES = [{ value: 'black', label: 'Caja negra' }, { value: 'clear', label: 'Transparente, con trasera' }];
+const CASES = [{ value: 'black', label: 'Caja negra' }, { value: 'clear', label: 'Transparente, con contraportada' }];
 /** 'black' (por fuera y por los bordes, negra), 'clear' (se ven la trasera y los lomos) o 'slim'. */
 function caseKind() {
   if ((store.state.box || 'jewel') !== 'jewel') return 'slim';
@@ -333,7 +334,7 @@ const VIEWS = [
   { id: 'closed', label: 'Caja cerrada' },
   { id: 'open', label: 'Caja abierta' },
   { id: 'disc', label: 'Disco' },
-  { id: 'booklet', label: 'Librito' },
+  { id: 'booklet', label: 'Libreto' },
 ];
 
 /** Estudio con tres focos grandes: es lo que se refleja en el plástico y en el metal. */
@@ -543,7 +544,7 @@ function buildScene(canvas, tex) {
 
 export async function open3d() {
   if (!webglAvailable()) {
-    toast('Este navegador o equipo no puede mostrar gráficos 3D (WebGL desactivado).', 'warn', 6000);
+    toast('Este navegador o equipo no puede mostrar gráficos 3D (WebGL no disponible).', 'warn', 6000);
     return null;
   }
   if (!dlg) {
@@ -556,7 +557,7 @@ export async function open3d() {
   const views = h('div', { class: 'seg p3d-views', role: 'radiogroup' });
   const closeBtn = h('button', { type: 'button', class: 'icon ghost', title: 'Cerrar', 'aria-label': 'Cerrar' }, icon('x', { size: 18 }));
   closeBtn.addEventListener('click', () => dlg.close());
-  const autoBtn = button('Girar sola', () => { if (ctx) { ctx.state.auto = !ctx.state.auto; autoBtn.classList.toggle('on', ctx.state.auto); } }, { icon: 'rotate', class: 'small', title: 'Girar sola' });
+  const autoBtn = button('Giro automático', () => { if (ctx) { ctx.state.auto = !ctx.state.auto; autoBtn.classList.toggle('on', ctx.state.auto); } }, { icon: 'rotate', class: 'small', title: 'Giro automático' });
   const snap = button('Guardar imagen', () => {
     if (!ctx) return;
     ctx.picture(ground.value).toBlob((blob) => {
@@ -574,12 +575,12 @@ export async function open3d() {
     ctx?.setView(ctx.state.view);
   });
   kindSel.setAttribute('aria-label', 'Tipo de caja');
-  kindSel.title = 'Cómo son tus cajas';
+  kindSel.title = 'Tipo de caja de la vista 3D';
   dlg.replaceChildren(
     h('div', { class: 'p3d-head' }, h('b', { text: 'Vista previa en 3D' }), views, h('span', { class: 'spacer' }), closeBtn),
     h('div', { class: 'p3d-stage' }, canvas, status),
     h('div', { class: 'p3d-foot' }, (store.state.box || 'jewel') === 'jewel' ? kindSel : null, autoBtn, h('span', { class: 'spacer' }), ground, snap),
-    h('p', { class: 'help p3d-help', text: 'Arrastra para girar · rueda o dos dedos para acercar. Es una ayuda para ver el resultado: los colores reales dependen del papel y de la impresora.' }));
+    h('p', { class: 'help p3d-help', text: 'Arrastra para girar y usa la rueda o dos dedos para acercar. Los colores de la vista previa son orientativos: el resultado depende del papel y de la impresora.' }));
   dlg.showModal();
   try {
     if (!THREE) THREE = await import('../vendor/three.module.min.js');
@@ -599,7 +600,7 @@ export async function open3d() {
     }
     return ctx;
   } catch (err) {
-    status.textContent = `No se pudo preparar la vista 3D: ${err.message}`;
+    status.textContent = `No se ha podido preparar la vista 3D. ${errorText(err)}`;
     return null;
   }
 }

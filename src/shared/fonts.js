@@ -9,7 +9,7 @@ export { BUNDLED_FONTS };
 export const FONT_CATEGORIES = [
   { id: 'sans', label: 'Sin serifa' },
   { id: 'serif', label: 'Con serifa' },
-  { id: 'display', label: 'Display' },
+  { id: 'display', label: 'De título' },
   { id: 'hand', label: 'Manuscritas' },
   { id: 'mono', label: 'Monoespaciadas' },
 ];

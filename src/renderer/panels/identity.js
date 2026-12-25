@@ -108,26 +108,26 @@ function applyRoles(roles) {
       }
     }
   }, { rebuild: true });
-  toast(withLabel ? 'Colores aplicados al librito y a la pegatina (Ctrl+Z para deshacer).' : 'Colores aplicados al librito (Ctrl+Z para deshacer).', 'ok', 5000);
+  toast(withLabel ? 'Colores aplicados al libreto y a la pegatina (Ctrl+Z para deshacer).' : 'Colores aplicados al libreto (Ctrl+Z para deshacer).', 'ok', 5000);
 }
 
 export function identitySection(rerender) {
   const list = sources();
   const body = [];
-  body.push(h('p', { class: 'help', text: 'Saca los colores de la portada (o de la imagen de fondo o una foto) y los reparte entre el fondo, el texto y los acentos de la plantilla y de la pegatina. Se calcula en tu equipo; la imagen no sale de él.' }));
+  body.push(h('p', { class: 'help', text: 'Extrae los colores de la portada, la imagen de fondo o una foto y los distribuye entre el fondo, el texto y los acentos de la plantilla y la pegatina. La imagen se procesa en tu equipo.' }));
   if (!list.length) {
-    body.push(h('p', { class: 'muted', text: 'Añade una portada o una imagen de fondo en «Imágenes» para sacar sus colores.' }));
+    body.push(h('p', { class: 'muted', text: 'Añade una portada o una imagen de fondo en «Imágenes» para extraer sus colores.' }));
   } else {
     if (!list.some((x) => x.id === source)) source = list[0].id;
     const cur = list.find((x) => x.id === source);
-    body.push(h('div', { class: 'seg pal-src', role: 'radiogroup', 'aria-label': 'Imagen de la que sacar los colores' }, ...list.map((x) => {
+    body.push(h('div', { class: 'seg pal-src', role: 'radiogroup', 'aria-label': 'Imagen de origen de los colores' }, ...list.map((x) => {
       const input = h('input', { type: 'radio', name: 'pal-src', checked: x.id === source });
       input.addEventListener('change', () => { source = x.id; rerender(); });
       return h('label', { class: 'seg-opt' }, input, h('span', { text: x.label }));
     })));
     const colors = cache.get(cur.asset);
     if (!colors) {
-      body.push(h('p', { class: 'muted', text: 'Sacando colores…' }));
+      body.push(h('p', { class: 'muted', text: 'Extrayendo colores…' }));
       colorsOf(cur.asset).then(rerender);
     } else if (!colors.length) {
       body.push(h('p', { class: 'muted', text: 'No se han podido leer los colores de esta imagen.' }));
@@ -147,6 +147,6 @@ export function identitySection(rerender) {
     h('b', { text: 'Contraste del diseño actual' }),
     report.length
       ? h('ul', { class: 'help list' }, ...report.map((r) => h('li', { class: 'bad-text', text: r })))
-      : h('p', { class: 'help', text: 'Los textos contrastan bien con su fondo (4,5:1 o más, nivel AA).' })));
+      : h('p', { class: 'help', text: 'Los textos tienen contraste suficiente con su fondo (4,5:1 o más, nivel AA).' })));
   return section('Colores de la portada', ...body);
 }

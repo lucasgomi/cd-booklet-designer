@@ -54,7 +54,7 @@ window.addEventListener('load', () => { try { sessionStorage.removeItem('cdb-rel
 fs.writeFileSync(path.join(out, 'manifest.webmanifest'), JSON.stringify({
   name: 'Disc Studio',
   short_name: 'Disc Studio',
-  description: 'Diseña, imprime y graba tus CDs: libritos, pegatinas y discos de audio.',
+  description: 'Diseña, imprime y graba CD: libretos, pegatinas y discos de audio.',
   lang: 'es',
   start_url: './',
   scope: './',

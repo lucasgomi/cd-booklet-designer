@@ -116,7 +116,7 @@ const SAME = new Set(["Disc Studio {0}", "#EXTM3U {0}", "#EXTINF:{0},{1}{2} {3}"
   "1H 16MIN", "1 h 16 min", "76 MIN", "{0}H {1}MIN", "{0} h {1} min", "{0} MIN", "{0} H {1} MIN", "{0}{1} 12px '{2}'", 
   "scale({0}, {1})", "position:absolute;inset:0;transform:scale({0},{1});transform-origin:50% 50%", "calc({0} - 0.5mm)", 
   "deny", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36", 
-  "Accept", "Disc Studio - hoja de calibración.pdf", "{0} - pegatina", "{0} - trasera.pdf", "{0} - pegatina.png"]);
+  "Accept", "Disc Studio - hoja de calibración.pdf", "{0} - pegatina", "{0} - contraportada.pdf", "{0} - pegatina.png"]);
 export const missing = (dict) => uiTexts().filter((x) => !(x.text in dict) && !SAME.has(x.text));
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

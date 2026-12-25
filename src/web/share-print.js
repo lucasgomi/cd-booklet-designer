@@ -25,15 +25,15 @@ export function sharePrint(make) {
     let res = null;
     const device = /iPhone|iPod/.test(navigator.userAgent) ? 'iPhone' : 'iPad';
     const status = h('p', { class: 'pl-status busy', role: 'status', text: tr('Preparando las hojas…') });
-    const go = button(tr('Abrir el menú'), open, { class: 'primary', icon: 'print' });
-    const done = button(tr('Ya está impreso'), () => finish({ path: '', shared: true }));
+    const go = button(tr('Abrir el menú de impresión'), open, { class: 'primary', icon: 'print' });
+    const done = button(tr('Ya se ha impreso'), () => finish({ path: '', shared: true }));
     go.disabled = true;
     done.hidden = true;
     const dlg = h('dialog', { class: 'share-dlg', 'aria-labelledby': 'share-title' },
       h('h2', { id: 'share-title', text: tr(`Imprimir desde el ${device}`) }),
-      h('p', { text: tr(`Se abre el menú del ${device}. Toca esta opción; si no la ves, baja un poco:`) }),
+      h('p', { text: tr(`Se abrirá el menú del ${device}. Toca la opción siguiente; si no aparece, desplaza el menú:`) }),
       h('div', { class: 'share-row', 'aria-hidden': 'true' }, h('span', { text: tr('Imprimir') }), icon('print', { size: 22 })),
-      h('p', { class: 'help', text: tr('Así sale a tamaño real. Si imprime Safari, recorta los bordes.') }),
+      h('p', { class: 'help', text: tr('Este método conserva el tamaño real. La impresión directa desde Safari recorta los bordes.') }),
       status,
       h('div', { class: 'dialog-actions' }, button(tr('Cancelar'), () => finish(null), { class: 'ghost' }), done, go));
 
@@ -46,10 +46,10 @@ export function sharePrint(make) {
         // InvalidStateError: el menú ya estaba abierto. AbortError: se ha cerrado; puede que ya haya impreso.
         if (err.name === 'InvalidStateError') return;
         done.hidden = false;
-        go.lastChild.textContent = tr('Otra vez');
+        go.lastChild.textContent = tr('Repetir');
         const failed = err.name !== 'AbortError';
         status.className = `pl-status${failed ? ' bad' : ''}`;
-        status.textContent = failed ? tr('No se ha podido abrir el menú. Vuelve a probar.') : tr('Si la hoja ya ha salido, toca «Ya está impreso».');
+        status.textContent = failed ? tr('No se ha podido abrir el menú. Vuelve a intentarlo.') : tr('Cuando la hoja se haya impreso, toca «Ya se ha impreso».');
       }
     }
     dlg.addEventListener('close', () => { dlg.remove(); resolve(res); });

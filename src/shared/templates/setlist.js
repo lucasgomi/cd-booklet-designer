@@ -58,7 +58,7 @@ export default {
   controls: [
     { section: 'Colores', items: [
       { key: 'bgColor', label: 'Fondo', type: 'color' },
-      { key: 'useBgImage', label: 'Usar la imagen de fondo (pestaña «Imágenes»)', type: 'toggle' },
+      { key: 'useBgImage', label: 'Usar la imagen de fondo (en «Imágenes»)', type: 'toggle' },
       { key: 'paperColor', label: 'Papel', type: 'color' },
       { key: 'textColor', label: 'Texto', type: 'color' },
       { key: 'accentColor', label: 'Números y detalles', type: 'color' },

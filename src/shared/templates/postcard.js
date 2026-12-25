@@ -57,12 +57,12 @@ export default {
     ] },
     { section: 'Tipografías', items: [
       { type: 'font', label: '«Saludos desde»', family: 'greetingFont', weight: 'greetingWeight', size: 'greetingSize' },
-      { type: 'font', label: 'Letras gordas', family: 'bigFont', weight: 'bigWeight', size: 'bigSize' },
+      { type: 'font', label: 'Letras gruesas', family: 'bigFont', weight: 'bigWeight', size: 'bigSize' },
       { type: 'font', label: 'Lista', family: 'listFont', weight: 'listWeight', size: 'listSize' },
     ] },
     { section: 'Textos', items: [
       { key: 'greetingText', label: 'Saludo', type: 'text', help: PLACEHOLDER_HELP },
-      { key: 'bigText', label: 'Letras gordas', type: 'text' },
+      { key: 'bigText', label: 'Letras gruesas', type: 'text' },
       { key: 'toText', label: 'Dirección', type: 'textarea' },
       ...TEXT_EXTRAS,
     ] },

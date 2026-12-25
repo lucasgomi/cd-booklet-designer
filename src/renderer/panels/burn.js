@@ -22,6 +22,7 @@ import { openBurnDialog, burnSupport } from '../burn-dialog.js';
 import { icon } from '../icons.js';
 import { artSlot } from '../art.js';
 import { initPlayer, transport, play, toggle as playPause, playing, currentSong, onPlayer, forgetMissing } from '../player.js';
+import { errorText } from '../../shared/error-text.js';
 
 const AUDIO_RE = /\.(wav|mp3|flac|m4a|aac|ogg|oga|opus|aiff?|webm|weba|mp4)$/i;
 const FIELDS = [['title', 'Título'], ['artist', 'Artista'], ['album', 'Álbum'], ['albumArtist', 'Artista del álbum'], ['year', 'Año'], ['genre', 'Género']];
@@ -60,7 +61,7 @@ function renderLog() {
   if (!logEl) return;
   logEl.replaceChildren(LOG.length
     ? h('ol', { class: 'burn-log' }, ...LOG.map((x) => h('li', { class: x.level }, h('time', { text: x.time.toLocaleTimeString(locale()) }), h('span', { text: x.text }))))
-    : h('p', { class: 'muted', text: 'Aquí se apunta lo que se lee, se convierte y se graba, con la hora y los fallos.' }));
+    : h('p', { class: 'muted', text: 'Registro de lectura, conversión y grabación, con la hora de cada operación y los errores.' }));
   logEl.scrollTop = logEl.scrollHeight;
 }
 
@@ -108,7 +109,7 @@ export async function addBurnFiles(list) {
   const audios = list.filter(({ file }) => AUDIO_RE.test(file.name) || file.type.startsWith('audio/'));
   const fresh = audios.filter(({ file, rel }) => !known.has(`${rel}|${file.size}`));
   if (!fresh.length) {
-    toast(audios.length ? 'Esas canciones ya están en la lista.' : 'No hay archivos de audio ahí (MP3, M4A, FLAC, OGG, Opus, WAV…).', 'warn', 5000);
+    toast(audios.length ? 'Esas canciones ya están en la lista.' : 'No se han encontrado archivos de audio (MP3, M4A, FLAC, OGG, Opus, WAV…).', 'warn', 5000);
     return 0;
   }
   // Orden inicial: por carpeta y nombre, con los números en orden natural.
@@ -138,7 +139,7 @@ export async function addBurnFiles(list) {
     `${songs.length} canci${songs.length === 1 ? 'ón añadida' : 'ones añadidas'}.`,
     audios.length - fresh.length ? `${audios.length - fresh.length} ya estaban.` : '',
     other ? `${other} archivo${other === 1 ? '' : 's'} que no son audio, ignorado${other === 1 ? '' : 's'}.` : '',
-    missing ? `${missing} sin duración: puede que no se puedan convertir.` : '',
+    missing ? `${missing} sin duración: es posible que no se puedan convertir.` : '',
   ].filter(Boolean).join(' '), missing ? 'warn' : 'ok', 7000);
   return songs.length;
 }
@@ -219,21 +220,21 @@ function rowEl(s, num, over, end = 0) {
   const sub = [s.tags.artist, s.tags.album].filter(Boolean).join(' · ');
   return h('div', { class: `burn-row${sel ? ' sel' : ''}${over ? ' over' : ''}${currentSong() === s ? ` now${playing() ? ' playing' : ''}` : ''}`, 'data-id': s.id },
     h('span', { class: 'drag', text: '⋮⋮', title: 'Arrastra para cambiar el orden' }),
-    h('input', { type: 'checkbox', checked: sel, 'aria-label': `Elegir ${s.tags.title}` }),
+    h('input', { type: 'checkbox', checked: sel, 'aria-label': `Seleccionar «${s.tags.title}»` }),
     playBtn(s, num),
     h('span', { class: 't' }, h('b', { text: s.tags.title || '(sin título)', 'data-raw': s.tags.title ? '' : null }), h('small', { text: sub || s.rel, 'data-raw': '' })),
-    over ? h('em', { class: 'tag bad', text: 'no entra' }) : null,
-    s.dup ? h('em', { class: 'tag warn', text: 'repetida', title: 'Hay otra con el mismo título y artista' }) : null,
-    s.error ? h('em', { class: 'tag bad', text: 'no se lee' }) : null,
-    s.sound ? h('em', { class: 'tag', text: 'sonido propio', title: 'Tiene sus propios ajustes de sonido' }) : null,
+    over ? h('em', { class: 'tag bad', text: 'no cabe' }) : null,
+    s.dup ? h('em', { class: 'tag warn', text: 'repetida', title: 'Otra canción tiene el mismo título y artista' }) : null,
+    s.error ? h('em', { class: 'tag bad', text: 'ilegible' }) : null,
+    s.sound ? h('em', { class: 'tag', text: 'sonido propio', title: 'Tiene ajustes de sonido propios' }) : null,
     h('span', { class: 'd', text: s.duration == null ? (s.loading ? '…' : '?') : clock(s.duration) }),
-    h('span', { class: 'acc', text: s.duration == null ? '' : clock(end), title: 'Por dónde va el CD al acabar esta canción' }));
+    h('span', { class: 'acc', text: s.duration == null ? '' : clock(end), title: 'Tiempo acumulado del CD al terminar esta canción' }));
 }
 
 /** Número de pista: al pasar por encima o al sonar, es el botón de reproducir. */
 function playBtn(s, num) {
   const on = currentSong() === s && playing();
-  const b = h('button', { type: 'button', class: 'n', 'aria-label': `${on ? 'Pausar' : 'Oír'} ${s.tags.title || s.name}` }, h('span', { text: String(num) }), icon(on ? 'pause' : 'play', { size: 15 }));
+  const b = h('button', { type: 'button', class: 'n', 'aria-label': `${on ? 'Pausar' : 'Reproducir'} «${s.tags.title || s.name}»` }, h('span', { text: String(num) }), icon(on ? 'pause' : 'play', { size: 15 }));
   b.addEventListener('click', (e) => { e.stopPropagation(); if (currentSong() === s) playPause(); else play(s); });
   return b;
 }
@@ -248,9 +249,9 @@ function renderList() {
   if (!S.songs.length) {
     listEl.append(h('div', { class: 'burn-empty' },
       artSlot('empty.burn', { fallback: icon('tracks', { size: 44 }), cls: 'burn-empty-art' }),
-      h('b', { text: 'Trae tus canciones' }),
-      h('p', { text: 'Arrastra aquí carpetas o archivos, o elígelos. Se miran también las subcarpetas.' }),
-      h('div', { class: 'btn-row' }, button('Elegir carpeta…', pickFolder, { class: 'primary', icon: 'folder' }), button('Elegir archivos…', pickFiles, { icon: 'plus' }))));
+      h('b', { text: 'Añade canciones' }),
+      h('p', { text: 'Arrastra aquí carpetas o archivos, o selecciónalos. También se incluyen las subcarpetas.' }),
+      h('div', { class: 'btn-row' }, button('Seleccionar carpeta…', pickFolder, { class: 'primary', icon: 'folder' }), button('Seleccionar archivos…', pickFiles, { icon: 'plus' }))));
     renderTools(discs);
     return;
   }
@@ -260,11 +261,11 @@ function renderList() {
     const movable = di > 0 && !prefs.auto;
     const songs = d.items.map((it) => map.get(it.id));
     listEl.append(h('div', { class: `burn-disc-head${movable ? ' movable' : ''}${left < 0 ? ' over' : ''}`, 'data-break': di ? d.items[0].id : '' },
-      movable ? h('span', { class: 'drag', text: '⋮⋮', title: 'Arrastra para cambiar dónde empieza este CD' }) : null,
-      button(`CD ${di + 1}`, () => { S.sel = new Set(songs.map((s) => s.id)); refresh(); }, { class: 'disc-name', title: 'Elegir todas las canciones de este CD' }),
+      movable ? h('span', { class: 'drag', text: '⋮⋮', title: 'Arrastra para cambiar el inicio de este CD' }) : null,
+      button(`CD ${di + 1}`, () => { S.sel = new Set(songs.map((s) => s.id)); refresh(); }, { class: 'disc-name', title: 'Seleccionar todas las canciones de este CD' }),
       h('span', { class: 'muted', text: `${songs.length} canci${songs.length === 1 ? 'ón' : 'ones'} · ${clock(d.total)} de ${prefs.limit} min` }),
-      h('span', { class: left < 0 ? 'bad' : 'ok', text: left < 0 ? `se pasa ${clock(-left)}` : `quedan ${clock(left)}` }),
-      movable ? button('✕', () => { S.breaks.delete(d.items[0].id); refresh(); }, { class: 'icon', title: 'Juntar con el CD anterior' }) : null,
+      h('span', { class: left < 0 ? 'bad' : 'ok', text: left < 0 ? `excede ${clock(-left)}` : `quedan ${clock(left)}` }),
+      movable ? button('✕', () => { S.breaks.delete(d.items[0].id); refresh(); }, { class: 'icon', title: 'Unir al CD anterior' }) : null,
       h('div', { class: 'burn-bar' }, h('i', { style: { width: `${Math.min(100, (d.total / limit) * 100)}%` } }))));
     d.items.forEach((it, k) => listEl.append(rowEl(map.get(it.id), k + 1, it.over, it.end)));
   });
@@ -293,19 +294,19 @@ function scheduleList() {
 function renderTools(discs = computeDiscs()) {
   if (!toolsEl) return;
   const n = S.sel.size;
-  const all = h('input', { type: 'checkbox', checked: n > 0 && n === S.songs.length, 'aria-label': 'Elegir todas' });
+  const all = h('input', { type: 'checkbox', checked: n > 0 && n === S.songs.length, 'aria-label': 'Seleccionar todas' });
   all.indeterminate = n > 0 && n < S.songs.length;
   all.addEventListener('change', () => { S.sel = all.checked ? new Set(S.songs.map((s) => s.id)) : new Set(); refresh(); });
   const total = S.songs.reduce((t, s) => t + (s.duration || 0), 0);
   const sort = select('', [
     { value: '', label: 'Ordenar…' }, { value: 'path', label: 'Por carpeta y archivo' }, { value: 'artist', label: 'Por artista' },
-    { value: 'title', label: 'Por título' }, { value: 'album', label: 'Por álbum' }, { value: 'long', label: 'De más larga a más corta' },
-    { value: 'reverse', label: 'Al revés' }, { value: 'pack', label: 'Para llenar menos CDs' }, { value: 'playlist', label: 'Como una lista de Spotify, Tidal…' },
+    { value: 'title', label: 'Por título' }, { value: 'album', label: 'Por álbum' }, { value: 'long', label: 'De mayor a menor duración' },
+    { value: 'reverse', label: 'Invertir el orden' }, { value: 'pack', label: 'Para usar menos CD' }, { value: 'playlist', label: 'Según una lista de Spotify, Tidal…' },
   ], (v) => (v === 'playlist' ? sortByPlaylistDialog() : sortSongs(v)));
   toolsEl.hidden = !S.songs.length;
   toolsEl.replaceChildren(
-    h('label', { class: 'check' }, all, h('span', { text: n ? `${n} elegida${n === 1 ? '' : 's'}` : 'Todas' })),
-    h('span', { class: 'muted', text: S.songs.length ? `${S.songs.length} canciones · ${clock(total)} · ${discs.length} CD${discs.length === 1 ? '' : 's'}` : '' }),
+    h('label', { class: 'check' }, all, h('span', { text: n ? `${n} seleccionada${n === 1 ? '' : 's'}` : 'Todas' })),
+    h('span', { class: 'muted', text: S.songs.length ? `${S.songs.length} canciones · ${clock(total)} · ${discs.length} CD` : '' }),
     h('span', { class: 'spacer' }),
     ...(S.songs.length ? [sort] : []));
 }
@@ -313,7 +314,7 @@ function renderTools(discs = computeDiscs()) {
 /** Ordena los archivos como una lista pública (o pegada), por parecido del nombre. */
 export function sortByPlaylistDialog() {
   if (!S.songs.length) {
-    toast('Añade primero tus archivos de audio. La lista da el orden y los nombres, no la música.', 'warn', 6000);
+    toast('Añade primero tus archivos de audio. La lista solo aporta el orden y los nombres, no el sonido.', 'warn', 6000);
     return;
   }
   const items = S.songs.map((s) => ({ title: s.tags.title || s.name, artist: s.tags.artist || '', duration: s.duration, file: s.rel, song: s }));
@@ -326,7 +327,7 @@ export function sortByPlaylistDialog() {
       S.songs = [...result.pairs.map((p) => p.item.song), ...result.unmatchedItems.map((i) => i.song)];
       refresh();
       const miss = result.unmatchedEntries.length;
-      toast(`Ordenadas ${result.pairs.length} canciones como en la lista${sure.length ? `, ${sure.length} con sus títulos y artistas` : ''}.${miss ? ` Faltan ${miss} de la lista.` : ''}`, 'ok', 6000);
+      toast(`${result.pairs.length} canciones ordenadas según la lista${sure.length ? `, ${sure.length} con sus títulos y artistas` : ''}.${miss ? ` Canciones de la lista que faltan: ${miss}.` : ''}`, 'ok', 6000);
     },
   });
 }
@@ -345,7 +346,7 @@ function sortSongs(kind) {
     const old = S.songs;
     S.songs = order.map((i) => old[i]);
     const now = computeDiscs().length;
-    if (now >= was) { S.songs = old; toast('Con otro orden no salen menos CDs.', 'info'); } else toast(`Ahora caben en ${now} CD${now === 1 ? '' : 's'} en vez de ${was}.`, 'ok');
+    if (now >= was) { S.songs = old; toast('Ningún otro orden reduce el número de CD.', 'info'); } else toast(`Las canciones caben ahora en ${now} CD en lugar de ${was}.`, 'ok');
   }
   else return;
   refresh();
@@ -423,7 +424,7 @@ function move(where) {
 
 function removeSelected() {
   const n = S.sel.size;
-  if (n > 1 && !confirm(`¿Quitar ${n} canciones de la lista? (Los archivos no se borran.)`)) return;
+  if (n > 1 && !confirm(`¿Quieres quitar ${n} canciones de la lista? Los archivos originales no se borran.`)) return;
   S.songs = S.songs.filter((s) => !S.sel.has(s.id));
   for (const id of S.sel) S.breaks.delete(id);
   S.sel.clear();
@@ -467,8 +468,8 @@ function discInfo() {
     const info = h('dl', { class: 'burn-info' });
     const add = (k, v, cls) => info.append(h('dt', { text: k }), h('dd', { text: v, class: cls || null }));
     add('Pistas', String(d.items.length));
-    add('Duración', `${clock(d.total)}${prefs.gap > 0 ? ' con las pausas' : ''}`);
-    add(left < 0 ? 'Se pasa' : 'Libre', clock(Math.abs(left)), left < 0 ? 'bad' : 'ok');
+    add('Duración', prefs.gap > 0 ? `${clock(d.total)} con las pausas` : clock(d.total));
+    add(left < 0 ? 'Exceso' : 'Libre', clock(Math.abs(left)), left < 0 ? 'bad' : 'ok');
     add('Tamaño en WAV', `${Math.round(d.items.reduce((t, it) => t + it.duration, 0) * CD_RATE * 4 / 1048576)} MB`);
     return [h('h3', { text: `CD ${i + 1}` }), info];
   });
@@ -481,13 +482,13 @@ function renderDetail() {
   if (!sel.length) {
     if (S.songs.length) detailEl.append(...discInfo());
     detailEl.append(h('h3', { text: 'Datos de la canción' }), h('p', { class: 'muted', text: S.songs.length
-      ? `Pincha una canción para ver y cambiar sus datos. Para elegir varias, ${matchMedia('(pointer: coarse)').matches ? 'marca sus casillas' : 'Ctrl + clic (de una en una), Mayús + clic (un tramo) o marca sus casillas'}. Lo que cambies se aplica a todas las elegidas.`
-      : 'Aquí verás los datos de la canción que elijas (título, artista, álbum…) y podrás cambiarlos, también de muchas a la vez.' }));
+      ? `Selecciona una canción para ver y modificar sus datos. Para seleccionar varias, ${matchMedia('(pointer: coarse)').matches ? 'marca sus casillas' : 'usa Ctrl + clic (una a una), Mayús + clic (un intervalo) o sus casillas'}. Los cambios se aplican a toda la selección.`
+      : 'Aquí se muestran los datos de la canción seleccionada (título, artista, álbum…). También se pueden modificar los de varias a la vez.' }));
     return;
   }
   const many = sel.length > 1;
-  detailEl.append(h('h3', { text: many ? `${sel.length} canciones elegidas` : 'Datos de la canción' }));
-  if (many) detailEl.append(h('p', { class: 'help', text: `Lo que escribas se pone en las ${sel.length}. Los campos con «varios valores» se quedan como están si no los tocas.` }));
+  detailEl.append(h('h3', { text: many ? `${sel.length} canciones seleccionadas` : 'Datos de la canción' }));
+  if (many) detailEl.append(h('p', { class: 'help', text: `Los cambios se aplican a las ${sel.length}. Los campos con «varios valores» se conservan si no los modificas.` }));
 
   const grid = h('div', { class: 'burn-fields' });
   for (const [k, label] of FIELDS) {
@@ -506,19 +507,19 @@ function renderDetail() {
     for (const s of sel) Object.assign(s.tags, fn === 'reset' ? s.orig : fn({ title: s.tags.title, artist: s.tags.artist, file: s.name }));
     refresh();
   }, { title });
-  detailEl.append(h('h4', { text: many ? 'Arreglar las elegidas' : 'Arreglar' }), h('div', { class: 'btn-row wrap' },
-    tool('Separar «Artista - Título»', SONG_TOOLS.split, 'Si el título es «Artista - Canción» (o lo es el nombre del archivo), lo separa'),
+  detailEl.append(h('h4', { text: many ? 'Corregir la selección' : 'Corregir' }), h('div', { class: 'btn-row wrap' },
+    tool('Separar «Artista - Título»', SONG_TOOLS.split, 'Separa el título o el nombre del archivo cuando tiene el formato «Artista - Canción»'),
     tool('Limpiar títulos', SONG_TOOLS.clean, 'Quita «(Official Video)», «[HD]», «(Letra)», « | Canal»…'),
     tool('Limpiar artista', SONG_TOOLS.cleanArtist, 'Quita « - Topic» y «VEVO» de los canales de YouTube'),
-    tool('Título del nombre del archivo', SONG_TOOLS.fromFile),
-    tool('Tipo Título', (x) => ({ title: TITLE_TOOLS.title(x.title || '') }), 'Mayúscula al principio de cada palabra'),
+    tool('Usar el nombre del archivo como título', SONG_TOOLS.fromFile),
+    tool('Mayúsculas Iniciales', (x) => ({ title: TITLE_TOOLS.title(x.title || '') }), 'Pone en mayúscula la primera letra de cada palabra'),
     tool('Quitar «feat.»', (x) => ({ title: TITLE_TOOLS.noFeat(x.title || '') })),
     tool('Intercambiar título y artista', SONG_TOOLS.swap),
-    tool('Volver a lo del archivo', 'reset', 'Deshace los cambios de los datos')));
+    tool('Restaurar los datos del archivo', 'reset', 'Descarta los cambios hechos en los datos')));
 
   detailEl.append(h('h4', { text: 'Orden' }), h('div', { class: 'btn-row wrap' },
-    button('Al principio', () => move('top'), { icon: 'al-top' }), button('Subir', () => move('up'), { icon: 'up', title: 'Alt + ↑' }),
-    button('Bajar', () => move('down'), { icon: 'down', title: 'Alt + ↓' }), button('Al final', () => move('bottom'), { icon: 'al-bottom' }),
+    button('Mover al principio', () => move('top'), { icon: 'al-top' }), button('Subir', () => move('up'), { icon: 'up', title: 'Alt + ↑' }),
+    button('Bajar', () => move('down'), { icon: 'down', title: 'Alt + ↓' }), button('Mover al final', () => move('bottom'), { icon: 'al-bottom' }),
     button('Empezar un CD aquí', () => {
       computeDiscs();
       prefs.auto = false;
@@ -526,8 +527,8 @@ function renderDetail() {
       S.breaks.add(sel[0].id);
       refresh();
       renderOptions();
-    }, { title: 'La primera elegida abre un CD nuevo (el reparto pasa a ser a mano)' }),
-    button('Quitar de la lista', removeSelected, { class: 'danger', title: 'Supr. Los archivos no se borran' })));
+    }, { title: 'La primera canción seleccionada inicia un CD nuevo y el reparto pasa a ser manual' }),
+    button('Quitar de la lista', removeSelected, { class: 'danger', title: 'Supr. Los archivos originales no se borran' })));
 
   const info = h('dl', { class: 'burn-info' });
   const add = (k, v) => info.append(h('dt', { text: k }), h('dd', { text: v }));
@@ -541,17 +542,17 @@ function renderDetail() {
     const i = s.info || {};
     add('Formato', [i.codec || s.ext, i.rate && `${(i.rate / 1000).toLocaleString(locale())} kHz`, i.bits && `${i.bits} bits`, i.kbps && `${i.kbps} kbps`].filter(Boolean).join(' · '));
     const a = analysisOf(s);
-    if (a && Number.isFinite(a.loudness)) add('Volumen', `${a.loudness.toFixed(1).replace('.', ',').replace('-', '−')} LUFS`);
+    if (a && Number.isFinite(a.loudness)) add('Sonoridad', `${a.loudness.toFixed(1).replace('.', ',').replace('-', '−')} LUFS`);
     add('Duración', s.duration == null ? 'desconocida' : clock(s.duration));
     add('Tamaño', `${(s.size / 1048576).toFixed(1)} MB → ${Math.round((s.duration || 0) * CD_RATE * 4 / 1048576)} MB en WAV`);
   }
   detailEl.append(h('h4', { text: 'Archivo' }), info);
   if (!many) {
     const s = sel[0];
-    detailEl.append(h('div', { class: 'btn-row' }, button('Oír la canción', () => play(s), { icon: 'play' }), s.error ? null : button('Sonido…', () => sound(s), { icon: 'sliders' })));
+    detailEl.append(h('div', { class: 'btn-row' }, button('Reproducir la canción', () => play(s), { icon: 'play' }), s.error ? null : button('Sonido…', () => sound(s), { icon: 'sliders' })));
     if (s.picture) {
       const url = URL.createObjectURL(s.picture);
-      const img = h('img', { class: 'burn-cover', src: url, alt: 'Carátula del archivo' });
+      const img = h('img', { class: 'burn-cover', src: url, alt: 'Carátula incluida en el archivo' });
       img.onload = () => URL.revokeObjectURL(url);
       detailEl.append(img);
     }
@@ -566,8 +567,8 @@ function renderSummary() {
   const discs = computeDiscs();
   const over = discs.filter((d) => d.total > limitSec()).length;
   summaryEl.textContent = S.songs.length
-    ? `${S.songs.length} canciones en ${discs.length} CD${discs.length === 1 ? '' : 's'}${over ? ` · ${over} se pasa${over === 1 ? '' : 'n'} de tiempo` : ''}.`
-    : 'Todavía no hay canciones.';
+    ? `${S.songs.length} canciones en ${discs.length} CD${over ? ` · ${over} excede${over === 1 ? '' : 'n'} la duración máxima` : ''}.`
+    : 'No hay canciones.';
   summaryEl.className = `help${over ? ' bad' : ''}`;
 }
 
@@ -584,37 +585,37 @@ function renderOptions() {
     section('Añadir canciones',
       h('div', { class: 'burn-add' }, button('Carpeta…', pickFolder, { icon: 'folder', title: 'Añade los audios de una carpeta y sus subcarpetas' }), button('Archivos…', pickFiles, { icon: 'plus' })),
       h('p', { class: 'help', text: 'MP3, M4A, FLAC, OGG, Opus, AIFF o WAV. También puedes arrastrarlos a la lista.' }),
-      button('Orden y títulos de Tidal, Spotify…', sortByPlaylistDialog, { icon: 'link', class: 'wide-btn', title: 'Pega el enlace de una lista de Tidal, Spotify, Deezer o YouTube: tus archivos se ordenan igual y toman sus títulos y artistas' }),
+      button('Orden y títulos de una lista…', sortByPlaylistDialog, { icon: 'link', class: 'wide-btn', title: 'Pega el enlace de una lista de Tidal, Spotify, Deezer o YouTube para ordenar tus archivos igual y copiar sus títulos y artistas' }),
       summaryEl,
       S.songs.length ? button('Vaciar la lista', () => {
-        if (!confirm('¿Quitar todas las canciones de la lista? (Los archivos no se borran.)')) return;
+        if (!confirm('¿Quieres quitar todas las canciones de la lista? Los archivos originales no se borran.')) return;
         S.songs = []; S.sel.clear(); S.breaks.clear(); refresh(); renderOptions();
       }, { class: 'danger ghost wide-btn' }) : null),
     section('Discos',
-      row('Tamaño del CD', select(prefs.limit, [{ value: 80, label: '80 min (700 MB), el normal' }, { value: 74, label: '74 min (650 MB)' }], (v) => setPref('limit', Number(v)))),
+      row('Capacidad del CD', select(prefs.limit, [{ value: 80, label: '80 min (700 MB), estándar' }, { value: 74, label: '74 min (650 MB)' }], (v) => setPref('limit', Number(v)))),
       row('Pausa entre canciones', select(prefs.gap, GAPS, (v) => setPref('gap', Number(v))),
-        { help: prefs.gap < 0 ? 'El final de cada canción se funde con el principio de la siguiente. Al grabar, sin pausas.' : prefs.gap ? 'Si grabas con otro programa, pon la misma.' : 'Para directos y discos que van seguidos. Si grabas con otro programa, elige «sin pausa» también en él.' }),
-      row('Reparto en CDs', select(prefs.auto ? (prefs.even ? 'even' : 'auto') : 'manual', [
-        { value: 'auto', label: 'Automático: llena un CD y sigue en el siguiente' }, { value: 'even', label: 'Equilibrado: los CDs, de duración parecida' }, { value: 'manual', label: 'A mano: tú decides dónde empieza cada CD' },
-      ], (v) => { prefs.even = v === 'even'; setPref('auto', v !== 'manual'); }), { help: prefs.auto ? '' : 'Arrastra el encabezado «CD 2», «CD 3»… o usa «Empezar un CD aquí». Lo que no cabe sale en rojo.' })),
+        { help: prefs.gap < 0 ? 'El final de cada canción se funde con el principio de la siguiente (fundido cruzado). El CD se graba sin pausas.' : prefs.gap ? 'Si grabas con otro programa, configura en él la misma pausa.' : 'Para grabaciones en directo y discos continuos. Si grabas con otro programa, configura también en él la grabación sin pausas.' }),
+      row('Reparto en varios CD', select(prefs.auto ? (prefs.even ? 'even' : 'auto') : 'manual', [
+        { value: 'auto', label: 'Automático: completa un CD y continúa en el siguiente' }, { value: 'even', label: 'Equilibrado: varios CD de duración similar' }, { value: 'manual', label: 'Manual: tú decides dónde empieza cada CD' },
+      ], (v) => { prefs.even = v === 'even'; setPref('auto', v !== 'manual'); }), { help: prefs.auto ? '' : 'Arrastra el encabezado «CD 2», «CD 3»… o usa «Empezar un CD aquí». Las canciones que no caben se marcan en rojo como «no cabe».' })),
     section('Sonido',
-      h('p', { class: 'help', text: S.songs.some(isTouched) ? 'Hay ajustes puestos: se aplican al guardar y al grabar.' : 'Iguala el volumen de las canciones, compáralo con el original y retócalo si quieres. Sin tocar nada, van al CD tal como están.' }),
+      h('p', { class: 'help', text: S.songs.some(isTouched) ? 'Hay ajustes activos: se aplican al guardar y al grabar.' : 'Opcional: normaliza la sonoridad, ecualiza y compara el resultado con el original. Sin ajustes, las canciones solo se convierten al formato CD-Audio.' }),
       button('Escuchar y ajustar…', () => sound(selected()[0] || currentSong()), { icon: 'sliders', class: 'wide-btn', disabled: !S.songs.some((s) => !s.error && !s.loading) })),
     section('Guardar',
-      row('Qué guardar', select(prefs.output, [{ value: 'wav', label: 'Un WAV por canción, con su lista' }, { value: 'bin', label: 'Imagen del CD (BIN + CUE)' }], (v) => setPref('output', v)),
-        { help: prefs.output === 'bin' ? 'El disco entero en un archivo, con las pausas y los títulos (CD-Text) en el .cue. Se graba con ImgBurn o CDBurnerXP. Un CD lleno ocupa unos 800 MB.' : '' }),
+      row('Formato de salida', select(prefs.output, [{ value: 'wav', label: 'Un WAV por canción y su lista' }, { value: 'bin', label: 'Imagen de disco (BIN + CUE)' }], (v) => setPref('output', v)),
+        { help: prefs.output === 'bin' ? 'El disco completo en un archivo; el .cue contiene las pausas y los títulos (CD-Text). Se graba con programas como ImgBurn o CDBurnerXP. Un CD lleno ocupa unos 800 MB.' : '' }),
       ...(prefs.output === 'bin' ? [] : [
       row('Nombre de los archivos', select(prefs.withArtist ? 'artist' : 'title', [{ value: 'title', label: 'Título.wav' }, { value: 'artist', label: 'Artista - Título.wav' }], (v) => setPref('withArtist', v === 'artist'))),
-      toggle(prefs.numbered, (v) => setPref('numbered', v), 'Número delante (01 - …)'),
-      h('p', { class: 'help', text: `WAV de CD (44,1 kHz, 16 bits, estéreo) con título, artista, álbum y número de pista dentro.${discs.length > 1 ? ' Una carpeta por CD.' : ''} En CDBurnerXP elige «Disco de audio» y arrastra a las pistas «Lista en orden.m3u8». Con ImgBurn abre el .cue, que además lleva las pausas y los títulos.` })])),
+      toggle(prefs.numbered, (v) => setPref('numbered', v), 'Número al principio (01 - …)'),
+      h('p', { class: 'help', text: `WAV de 44,1 kHz, 16 bits y estéreo, con título, artista, álbum y número de pista.${discs.length > 1 ? ' Una carpeta por CD.' : ''} En CDBurnerXP elige «Disco de audio» y arrastra «Lista en orden.m3u8» a las pistas. En ImgBurn abre el .cue, que incluye las pausas y los títulos.` })])),
     nativeSection(discs),
-    section('Librito',
-      h('p', { class: 'help', text: 'Pasa los títulos y duraciones a «Canciones» para el librito.' }),
-      h('div', { class: 'btn-row wrap' }, ...(S.songs.length ? discs.map((_, i) => button(discs.length > 1 ? `Pasar el CD ${i + 1}` : 'Pasar a «Canciones»', () => toBooklet(i))) : [h('span', { class: 'muted', text: 'Primero, añade canciones.' })])))].filter(Boolean));
+    section('Libreto',
+      h('p', { class: 'help', text: 'Copia los títulos y las duraciones a «Canciones» para usarlos en el libreto.' }),
+      h('div', { class: 'btn-row wrap' }, ...(S.songs.length ? discs.map((_, i) => button(discs.length > 1 ? `Copiar el CD ${i + 1}` : 'Copiar a «Canciones»', () => toBooklet(i))) : [h('span', { class: 'muted', text: 'Añade primero canciones.' })])))].filter(Boolean));
   root.replaceChildren(
     h('div', { class: 'tool-head' }, h('h2', { text: 'Grabar' }), button('Ayuda', () => opts.help?.(), { class: 'icon ghost icon-only', icon: 'help', title: 'Ayuda' })),
     bodyEl,
-    h('footer', { class: 'print-foot' }, progressEl, button('Convertir y guardar…', convert, { class: 'primary wide-btn', icon: 'save', title: 'Deja los WAV y las listas listos para el programa de grabación', disabled: !S.songs.length || S.busy })));
+    h('footer', { class: 'print-foot' }, progressEl, button('Convertir y guardar…', convert, { class: 'primary wide-btn', icon: 'save', title: 'Genera los WAV y las listas para un programa de grabación', disabled: !S.songs.length || S.busy })));
   bodyEl.scrollTop = top;
   renderSummary();
   placeDetail();
@@ -629,20 +630,20 @@ function nativeSection(discs) {
   if (support.reason === 'web') return null;
   const off = !support.available;
   const many = discs.length > 1;
-  return section('Grabar en la grabadora',
+  return section('Grabar el disco',
     h('p', { class: 'help', text: off
-      ? 'Sólo en Windows: aquí puedes guardar los WAV y grabarlos con otro programa.'
-      : 'Graba el CD directamente con la grabadora del ordenador, sin otro programa. Mete un CD-R vacío.' }),
+      ? 'Disponible solo en Windows. Aquí puedes guardar los WAV y grabarlos con otro programa.'
+      : 'Graba el CD directamente con la grabadora del equipo. Inserta un CD-R vacío.' }),
     h('div', { class: 'burn-native-btns' }, ...(S.songs.length
       ? discs.map((_, i) => button(many ? `Grabar CD ${i + 1}…` : 'Grabar CD…', () => burnDisc(i), {
-        icon: 'burn', class: i === 0 ? 'primary' : '', disabled: off || S.busy, title: off ? 'Sólo en Windows' : `Grabar el CD ${i + 1} en la grabadora`,
+        icon: 'burn', class: i === 0 ? 'primary' : '', disabled: off || S.busy, title: off ? 'Solo en Windows' : `Grabar el CD ${i + 1} con la grabadora`,
       }))
-      : [button('Grabar CD…', () => {}, { icon: 'burn', disabled: true, title: off ? 'Sólo en Windows' : 'Primero elige las canciones' })])));
+      : [button('Grabar CD…', () => {}, { icon: 'burn', disabled: true, title: off ? 'Solo en Windows' : 'Añade primero las canciones' })])));
 }
 
 /** Pausas entre canciones; las negativas son mezclas. */
-const GAPS = [{ value: 2, label: '2 segundos (lo normal)' }, { value: 0, label: 'Sin pausa' }, { value: 1, label: '1 segundo' }, { value: 3, label: '3 segundos' }, { value: 5, label: '5 segundos' },
-  { value: -2, label: 'Mezcladas 2 segundos' }, { value: -4, label: 'Mezcladas 4 segundos' }, { value: -8, label: 'Mezcladas 8 segundos' }];
+const GAPS = [{ value: 2, label: '2 segundos (estándar)' }, { value: 0, label: 'Sin pausa' }, { value: 1, label: '1 segundo' }, { value: 3, label: '3 segundos' }, { value: 5, label: '5 segundos' },
+  { value: -2, label: 'Fundido cruzado de 2 segundos' }, { value: -4, label: 'Fundido cruzado de 4 segundos' }, { value: -8, label: 'Fundido cruzado de 8 segundos' }];
 
 /** Abre «Sonido» en esta canción (o en la primera). */
 function sound(song) {
@@ -652,14 +653,14 @@ function sound(song) {
 
 /** Abre el diálogo de grabar para el CD `di` del reparto. */
 function burnDisc(di) {
-  if (S.songs.some((s) => s.loading)) { toast('Espera a que termine de leer las canciones.', 'warn'); return; }
+  if (S.songs.some((s) => s.loading)) { toast('Espera a que termine la lectura de las canciones.', 'warn'); return; }
   const d = computeDiscs()[di];
   if (!d) return;
   const map = byId();
   const songs = d.items.map((it) => map.get(it.id));
   const bad = songs.filter((s) => s.error || s.duration == null);
   if (bad.length) { toast(`Hay ${bad.length} canci${bad.length === 1 ? 'ón que no se lee' : 'ones que no se leen'} en este CD: quítalas antes de grabar.`, 'warn', 7000); return; }
-  if (d.total > limitSec() && !confirm('Este CD se pasa de tiempo. ¿Seguir? (Antes de grabar se mira lo que cabe en el disco metido.)')) return;
+  if (d.total > limitSec() && !confirm('Este CD excede la duración máxima. ¿Quieres continuar? Antes de grabar se comprobará la capacidad del disco insertado.')) return;
   openBurnDialog({
     title: `CD ${di + 1}`,
     songs: songs.map((s) => ({ title: s.tags.title || s.name, duration: trackSec(lengthOf(s)) })),
@@ -700,8 +701,8 @@ async function convert() {
   if (S.busy || !S.songs.length) return;
   const discs = computeDiscs();
   const map = byId();
-  if (S.songs.some((s) => s.loading)) return toast('Espera a que termine de leer las canciones.', 'warn');
-  if (discs.some((d) => d.total > limitSec()) && !confirm('Algún CD se pasa de tiempo (lo que pone «no entra»). ¿Guardar igualmente?')) return;
+  if (S.songs.some((s) => s.loading)) return toast('Espera a que termine la lectura de las canciones.', 'warn');
+  if (discs.some((d) => d.total > limitSec()) && !confirm('Algún CD excede la duración máxima (las canciones marcadas como «no cabe»). ¿Quieres guardarlo de todos modos?')) return;
   const out = await window.api.pickOutputFolder();
   if (!out) return;
   S.busy = true;
@@ -729,8 +730,8 @@ async function convert() {
       const steps = {
         gapSec: prefs.gap, album: S.songs, signal,
         onSong: (k, s) => { done = before + k; setProgress(done, total, `${done + 1} de ${total}: ${s.tags.title}`); },
-        onProgress: (i, n) => setProgress(done, total, `Midiendo el volumen: ${i + 1} de ${n}`),
-        onError: (s, e) => { errors.push(`${s.name}: ${e.message || 'no se puede leer'}`); log('bad', errors.at(-1)); },
+        onProgress: (i, n) => setProgress(done, total, `Midiendo la sonoridad: ${i + 1} de ${n}`),
+        onError: (s, e) => { errors.push(`«${s.name}»: ${errorText(e)}`); log('bad', errors.at(-1)); },
       };
       for await (const t of discTracks(songs, steps)) {
         const s = songs[t.index];
@@ -750,16 +751,16 @@ async function convert() {
       await window.api.writeOutput(`${dir}${base}.cue`, text(cueSheet({ ...discMeta(songs), file: image ? `${base}.bin` : '', tracks })));
       if (!image) await window.api.writeOutput(`${dir}${multi ? `Lista en orden - CD ${di + 1}` : 'Lista en orden'}.m3u8`, text(m3u(tracks, tracks.map((t) => t.file))));
     }
-    setProgress(total, total, 'Terminando…');
+    setProgress(total, total, 'Finalizando…');
     const all = S.songs;
-    await window.api.finishOutput(common(all, 'album') || common(all, 'artist') || 'CD de audio');
-    const what = image ? `${discs.length === 1 ? 'Imagen del CD guardada' : `${discs.length} imágenes de CD guardadas`}` : `${written} WAV guardados`;
+    await window.api.finishOutput(common(all, 'album') || common(all, 'artist') || 'CD-Audio');
+    const what = image ? `${discs.length === 1 ? 'Imagen de disco guardada' : `${discs.length} imágenes de disco guardadas`}` : `${written} WAV guardados`;
     log('ok', `${what} en «${out.name}».`);
-    toast(`${what} en ${out.name}${multi ? `, en ${discs.length} carpetas (una por CD)` : ''}.${errors.length ? ` ${errors.length} no se pudieron convertir: ${errors.slice(0, 3).join('; ')}` : ''}`,
+    toast(`${what} en ${out.name}${multi ? `, en ${discs.length} carpetas (una por CD)` : ''}.${errors.length ? ` ${errors.length} no se pudieron convertir: ${errors.slice(0, 3).join(' ')}` : ''}`,
       errors.length ? 'warn' : 'ok', 12000);
   } catch (e) {
     if (open) await window.api.dropOutput(open).catch(() => {}); // una imagen a medias no vale
-    const msg = e.name === 'AbortError' ? `Cancelado: ${image ? 'la imagen a medias se ha borrado' : `se guardaron ${written}`}.` : `No se pudo guardar: ${e.message}`;
+    const msg = e.name === 'AbortError' ? `Cancelado: ${image ? 'la imagen incompleta se ha borrado' : `se guardaron ${written}`}.` : `No se ha podido guardar. ${errorText(e)}`;
     log('bad', msg);
     toast(msg, 'warn', 8000);
   } finally {
@@ -776,7 +777,7 @@ function toBooklet(di) {
   const map = byId();
   const songs = d.items.map((it) => map.get(it.id));
   const n = store.state.tracks.length;
-  if (n && !confirm(`¿Sustituir las ${n} canciones de «Canciones» por las ${songs.length} ${di || computeDiscs().length > 1 ? `del CD ${di + 1}` : 'de esta lista'}?`)) return;
+  if (n && !confirm(`¿Quieres sustituir las ${n} canciones de «Canciones» por las ${songs.length} ${di || computeDiscs().length > 1 ? `del CD ${di + 1}` : 'de esta lista'}?`)) return;
   const artist = common(songs, 'albumArtist') || common(songs, 'artist');
   const mixed = !common(songs, 'artist');
   const album = common(songs, 'album');
@@ -787,7 +788,7 @@ function toBooklet(di) {
     if (album && !s.disc.title) s.disc.title = album;
     if (year && !s.disc.date) s.disc.date = year;
   }, { rebuild: true });
-  toast(`${songs.length} canciones pasadas a «Canciones»${mixed ? ' (con el artista delante, porque son de varios)' : ''}.`, 'ok', 6000);
+  toast(`${songs.length} canciones copiadas a «Canciones»${mixed ? ' (con el artista delante, porque son de varios)' : ''}.`, 'ok', 6000);
   opts.showTab?.('tracks');
 }
 
@@ -818,7 +819,7 @@ export function renderBurnPanel(rootEl, stageEl, options = {}) {
     };
     showSide(sideTab);
     renderLog();
-    onPlayer((w) => { if (w === 'song' || w === 'state') markPlaying(); if (w === 'error') toast('No se puede reproducir esa canción.', 'warn'); });
+    onPlayer((w) => { if (w === 'song' || w === 'state') markPlaying(); if (w === 'error') toast('No se ha podido reproducir la canción.', 'warn'); });
     stage.replaceChildren(h('div', { class: 'burn-main' }, playerEl, toolsEl, listEl), h('aside', { class: 'burn-info-side' }, tabs, body));
     listEl.addEventListener('dblclick', (e) => { const r = e.target.closest('.burn-row'); if (r && !e.target.closest('input, button')) play(byId().get(r.dataset.id)); });
     listEl.addEventListener('click', onListClick);

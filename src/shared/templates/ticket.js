@@ -94,7 +94,7 @@ export default {
       { key: 'codeColor', label: 'Código de barras / QR', type: 'color' },
       { key: 'paperShadow', label: 'Sombra del papel', type: 'toggle' },
       { key: 'zigzag', label: 'Borde inferior dentado', type: 'toggle' },
-      { key: 'useBgImage', label: 'Usar la imagen de fondo (pestaña «Imágenes»)', type: 'toggle' },
+      { key: 'useBgImage', label: 'Usar la imagen de fondo (en «Imágenes»)', type: 'toggle' },
     ] },
     { section: 'Tipografías', items: [
       { type: 'font', label: 'Título', family: 'titleFont', weight: 'titleWeight', size: 'titleSize' },

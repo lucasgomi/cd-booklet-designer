@@ -58,11 +58,11 @@ async function addDisc() {
   const number = nextDisc(discs.map((d) => d.number));
   const total = Math.min(MAX_DISCS, Math.max(store.state.collection.discs, discs.length + 1, number));
   commit((s) => { s.collection.discs = total; }, { rebuild: 'disc' });
-  if (!(await flushLibrary())) { toast('Este navegador no deja guardar proyectos: usa «Guardar como…» para cada disco.', 'bad', 8000); return; }
+  if (!(await flushLibrary())) { toast('Este navegador no permite guardar proyectos en el equipo. Utiliza «Guardar como…» con cada disco.', 'bad', 8000); return; }
   await changeOthers((state, assets) => ({ state: { ...state, collection: { ...state.collection, discs: total } }, assets }));
   const state = newDisc(store.state, number, total);
   const entry = await saveNewProject(state, projectName(state), savedAssets(state));
-  if (entry && await homeActions().switchTo(entry)) toast(`Disco ${number} creado con el mismo diseño. Pon sus canciones.`, 'ok', 6000);
+  if (entry && await homeActions().switchTo(entry)) toast(`Disco ${number} creado con el mismo diseño. Añade sus canciones.`, 'ok', 6000);
 }
 
 /** «Poner este diseño en los demás»: qué se lleva y a cuántos. */
@@ -70,13 +70,13 @@ function askShare(count) {
   const what = { photos: true, layers: true };
   let done = false;
   const dlg = h('dialog', { class: 'small-dialog', 'aria-labelledby': 'share-title' },
-    h('h2', { id: 'share-title', text: 'Poner este diseño en los demás' }),
-    h('p', { text: `Plantilla, colores, tipografías, caja y pegatina, en ${count === 1 ? 'el otro disco' : `los otros ${count} discos`}. Sus canciones y sus datos no cambian.` }),
-    toggle(true, (v) => { what.photos = v; }, 'También las fotos'),
-    toggle(true, (v) => { what.layers = v; }, 'También los elementos añadidos'),
-    h('p', { class: 'help', text: 'Lo que tenían queda guardado en sus versiones, en Inicio.' }),
+    h('h2', { id: 'share-title', text: 'Aplicar este diseño a los demás discos' }),
+    h('p', { text: `Se aplicarán la plantilla, los colores, las tipografías, la caja y la pegatina a ${count === 1 ? 'el otro disco' : `los otros ${count} discos`}. Las canciones y los datos no cambian.` }),
+    toggle(true, (v) => { what.photos = v; }, 'Incluir las fotos'),
+    toggle(true, (v) => { what.layers = v; }, 'Incluir los elementos añadidos'),
+    h('p', { class: 'help', text: 'El diseño anterior se conserva en Inicio, en las versiones de cada proyecto.' }),
     h('footer', { class: 'dialog-actions' }, h('span', { class: 'spacer' }), button('Cancelar', () => dlg.close(), { class: 'ghost' }),
-      button('Ponerlo', () => { done = true; dlg.close(); }, { class: 'primary' })));
+      button('Aplicar el diseño', () => { done = true; dlg.close(); }, { class: 'primary' })));
   document.body.appendChild(dlg);
   dlg.showModal();
   return new Promise((res) => { dlg.addEventListener('close', () => { dlg.remove(); res(done ? what : null); }, { once: true }); });
@@ -90,8 +90,8 @@ async function share(count) {
     const state = shareDesign(from, to, what);
     const all = { ...assets, ...store.assets, ...store.originals };
     return { state, assets: Object.fromEntries(assetIds(state).filter((id) => all[id]).map((id) => [id, all[id]])) };
-  }, { keep: 'Antes de cambiarle el diseño' });
-  toast(n === 1 ? 'Hecho: el otro disco ya tiene este diseño.' : `Hecho: ${n} discos con este diseño.`, 'ok', 5000);
+  }, { keep: 'Antes de cambiar el diseño' });
+  toast(n === 1 ? 'Diseño aplicado al otro disco.' : `Diseño aplicado a ${n} discos.`, 'ok', 5000);
   homeActions().refresh?.();
 }
 
@@ -100,11 +100,11 @@ export function collectionSection() {
   const c = store.state.collection;
   if (!c) {
     return section('Colección',
-      h('p', { class: 'help', text: '¿Son varios CDs? Haz los demás con este mismo diseño y pasa de uno a otro desde aquí.' }),
+      h('p', { class: 'help', text: 'Para un recopilatorio de varios CD: crea los demás discos con este mismo diseño y pasa de uno a otro desde aquí.' }),
       button('Añadir otro disco', addDisc, { icon: 'plus', class: 'wide-btn' }));
   }
   const list = h('div', { class: 'discs', role: 'group', 'aria-label': 'Discos de la colección' });
-  const shareBtn = button('Poner este diseño en los demás…', () => share(list.childElementCount - 1).then(paint), { icon: 'brush', class: 'wide-btn' });
+  const shareBtn = button('Aplicar este diseño a los demás…', () => share(list.childElementCount - 1).then(paint), { icon: 'brush', class: 'wide-btn' });
   shareBtn.hidden = true;
   const paint = () => collectionDiscs().then((discs) => {
     shareBtn.hidden = discs.length < 2;
@@ -119,11 +119,11 @@ export function collectionSection() {
   paint();
   return section('Colección',
     row('Nombre', textInput(c.name, (v) => { commit((s) => { s.collection.name = v; }, { key: 'collection.name' }); syncInfo(); }, { placeholder: 'Grandes Éxitos' })),
-    row('Discos en total', numberInput(c.discs, { min: 1, max: MAX_DISCS, step: 1 }, (v) => { commit((s) => { s.collection.discs = Math.max(1, Math.round(v) || 1); }, { key: 'collection.discs' }); syncInfo(); }), { half: true }),
-    h('p', { class: 'help', text: 'En los textos: {coleccion}, {disco} y {discos}. Por ejemplo, «Disco {disco} de {discos}».' }),
+    row('Número total de discos', numberInput(c.discs, { min: 1, max: MAX_DISCS, step: 1 }, (v) => { commit((s) => { s.collection.discs = Math.max(1, Math.round(v) || 1); }, { key: 'collection.discs' }); syncInfo(); }), { half: true }),
+    h('p', { class: 'help', text: 'Campos disponibles en los textos: {coleccion}, {disco} y {discos}. Por ejemplo, «Disco {disco} de {discos}».' }),
     list,
     h('div', { class: 'disc-actions' }, button('Añadir otro disco', addDisc, { icon: 'plus', class: 'wide-btn' }), shareBtn,
-    button('Sacar este disco de la colección', () => commit((s) => { s.collection = null; }, { rebuild: 'disc' }), { class: 'ghost wide-btn' })));
+    button('Separar este disco de la colección', () => commit((s) => { s.collection = null; }, { rebuild: 'disc' }), { class: 'ghost wide-btn' })));
 }
 
 // ------------------------------------------------- pegatinas de varios discos
@@ -151,7 +151,7 @@ export function designPicker(onChange) {
     const { selected } = sheetConfig();
     const put = async (slot, d) => setDesign(slot, await loadDisc(d));
     const each = Math.min(discs.length, freeSlots().length);
-    host.replaceChildren(h('b', { text: 'Qué disco va en cada pegatina' }),
+    host.replaceChildren(h('b', { text: 'Disco de cada pegatina' }),
       ...selected.map((slot) => row(`Pegatina ${slot + 1}`, select(designAt(slot)?.id || store.projectId, discs.map((d) => ({ value: d.id, label: `${label(d.number)}${d.current ? ' (abierto)' : ''}` })),
         async (id) => { await put(slot, discs.find((d) => d.id === id)); onChange?.(); }), { half: true })),
       ...(each > 1 ? [button(each === discs.length ? 'Una de cada disco' : `Los ${each} primeros discos`, async () => {

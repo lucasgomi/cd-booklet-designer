@@ -97,7 +97,7 @@ const SLIDERS = [
 ];
 
 /** Botón que abre el retoque de una foto. */
-export const lookButton = (id, attrs = {}) => button(hasLook(id) ? 'Retocada: cambiar…' : 'Retocar…', () => openLook(id), { icon: 'sliders', class: 'small', ...attrs });
+export const lookButton = (id, attrs = {}) => button(hasLook(id) ? 'Editar retoque…' : 'Retocar…', () => openLook(id), { icon: 'sliders', class: 'small', ...attrs });
 
 export async function openLook(id) {
   const src = originalAsset(id);
@@ -110,7 +110,7 @@ export async function openLook(id) {
     applyLook(d.data, d.width, d.height, l);
     return d;
   };
-  const canvas = h('canvas', { width: base.c.width, height: base.c.height, role: 'img', 'aria-label': 'La foto, con los ajustes' });
+  const canvas = h('canvas', { width: base.c.width, height: base.c.height, role: 'img', 'aria-label': 'La foto, con los ajustes aplicados' });
   const g = canvas.getContext('2d');
   let waiting = 0;
   let raw = false; // enseñando la original
@@ -144,7 +144,7 @@ export async function openLook(id) {
   compare.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') show(true); });
   compare.addEventListener('keyup', () => show(false));
   const dlg = h('dialog', { class: 'crop-dialog look-dialog', 'aria-labelledby': 'look-title' },
-    h('header', {}, h('h2', { id: 'look-title', text: 'Retocar la foto' }), button('Cerrar', () => dlg.close(), { class: 'icon ghost icon-only', icon: 'x', title: 'Cerrar sin cambiar nada' })),
+    h('header', {}, h('h2', { id: 'look-title', text: 'Retocar la foto' }), button('Cerrar', () => dlg.close(), { class: 'icon ghost icon-only', icon: 'x', title: 'Cerrar sin aplicar cambios' })),
     h('div', { class: 'look-body' }, h('div', { class: 'look-stage' }, canvas), h('div', { class: 'look-side' }, presets, section('Ajustes', sliders))),
     h('footer', { class: 'dialog-actions' }, compare, h('span', { class: 'spacer' }), button('Cancelar', () => dlg.close(), { class: 'ghost' }),
       button('Hecho', () => {

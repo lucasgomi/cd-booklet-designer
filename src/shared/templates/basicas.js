@@ -6,7 +6,7 @@ const C = 'Básicas';
 // ------------------------------------------------------------ Blanco
 const blanco = template({
   id: 'b-blanco', category: C, name: 'Blanco',
-  description: 'Mucho aire, título pequeño y la lista con puntos guía.',
+  description: 'Amplios espacios en blanco, título pequeño y lista con puntos guía.',
   colors: [['bg', 'Fondo', '#FAFAF7'], ['ink', 'Texto', '#161616'], ['accent', 'Números', '#9A9A94']],
   fonts: [['Título', 'title', 'Inter', 600, 11], ['Lista', 'list', 'Inter', 400, 6.6]],
   decorations: [{ key: 'decoRule', label: 'Línea bajo el título' }],
@@ -47,7 +47,7 @@ const suiza = template({
 // ------------------------------------------------------------ Editorial
 const editorial = template({
   id: 'b-editorial', category: C, name: 'Editorial',
-  description: 'Como una revista: serif enorme en cursiva y números romanos.',
+  description: 'Estilo de revista: serif enorme en cursiva y números romanos.',
   colors: [['bg', 'Papel', '#F3EEE6'], ['ink', 'Texto', '#1B1A17'], ['accent', 'Números', '#8C2F1B']],
   fonts: [['Título', 'title', 'Instrument Serif', 400, 40], ['Lista', 'list', 'Instrument Serif', 400, 8.6]],
   decorations: [{ key: 'decoRules', label: 'Filetes dobles' }],
@@ -98,7 +98,7 @@ const ficha = template({
 // ------------------------------------------------------------ Centrada
 const centrada = template({
   id: 'b-centrada', category: C, name: 'Centrada',
-  description: 'Todo al centro, simétrico, con un pequeño adorno arriba.',
+  description: 'Composición centrada y simétrica, con un pequeño adorno sobre el título.',
   colors: [['bg', 'Fondo', '#1E2A38'], ['ink', 'Texto', '#F1E9DA'], ['accent', 'Adorno', '#D8B26E']],
   fonts: [['Título', 'title', 'Cormorant Garamond', 600, 24], ['Lista', 'list', 'Cormorant Garamond', 500, 8.4]],
   decorations: [{ key: 'decoStar', label: 'Adorno' }],
@@ -137,7 +137,7 @@ const bloque = template({
 // ------------------------------------------------------------ Cuaderno
 const cuaderno = template({
   id: 'b-cuaderno', category: C, name: 'Cuaderno',
-  description: 'Hoja rayada con margen rojo, escrita a boli.',
+  description: 'Hoja rayada con margen rojo y escritura a bolígrafo.',
   colors: [['bg', 'Papel', '#FBFAF4'], ['lines', 'Rayas', '#9CC3E6'], ['margin', 'Margen', '#E5625E'], ['ink', 'Boli', '#1D3D8F'], ['accent', 'Números', '#1D3D8F']],
   fonts: [['Título', 'title', 'Permanent Marker', 400, 20], ['Lista', 'list', 'Caveat', 600, 9.5]],
   decorations: [{ key: 'decoHoles', label: 'Agujeros de anillas' }, { key: 'decoDoodle', label: 'Garabato' }],
@@ -185,7 +185,7 @@ const archivo = template({
 // ------------------------------------------------------------ Degradado suave
 const degradado = template({
   id: 'b-degradado', category: C, name: 'Degradado suave',
-  description: 'Manchas de color difuminadas y la lista en una tarjeta de cristal.',
+  description: 'Manchas de color difuminadas y la lista en una tarjeta translúcida.',
   colors: [['bg', 'Fondo', '#F2E9FF'], ['c1', 'Mancha 1', '#FF9A8B'], ['c2', 'Mancha 2', '#8EC5FC'], ['c3', 'Mancha 3', '#E0C3FC'], ['ink', 'Texto', '#1E1B2E'], ['accent', 'Números', '#6B4FD8']],
   fonts: [['Título', 'title', 'Unbounded', 700, 18], ['Lista', 'list', 'DM Sans', 500, 6.6]],
   decorations: [{ key: 'decoCard', label: 'Tarjeta de cristal' }],
@@ -208,7 +208,7 @@ const degradado = template({
 // ------------------------------------------------------------ Números grandes
 const numeros = template({
   id: 'b-numeros', category: C, name: 'Números grandes',
-  description: 'Cada canción con su número en grande, sólo el contorno.',
+  description: 'Cada canción con su número en gran tamaño, solo con el contorno.',
   colors: [['bg', 'Fondo', '#101010'], ['ink', 'Texto', '#F5F5F0'], ['accent', 'Números', '#F5D90A']],
   fonts: [['Título', 'title', 'Archivo Black', 400, 20], ['Lista', 'list', 'Space Grotesk', 600, 7]],
   presets: [{ name: 'Amarillo', style: {} }, { name: 'Papel', style: { bg: '#F2EFE8', ink: '#121212', accent: '#FF3B1F' } }, { name: 'Violeta', style: { bg: '#1A0F2E', ink: '#F2ECFF', accent: '#B78CFF' } }],
@@ -229,7 +229,7 @@ const numeros = template({
 // ------------------------------------------------------------ Duraciones
 const duraciones = template({
   id: 'b-duraciones', category: C, name: 'Duraciones',
-  description: 'Una barra con el disco entero: cada tramo, lo que dura una canción.',
+  description: 'Una barra representa el disco completo: cada tramo equivale a la duración de una canción.',
   colors: [['bg', 'Fondo', '#F7F5EF'], ['ink', 'Texto', '#1C1C1C'], ['accent', 'Barras', '#3A7D5C']],
   fonts: [['Título', 'title', 'Fraunces', 700, 22], ['Lista', 'list', 'Inter', 500, 6.2]],
   decorations: [{ key: 'decoBars', label: 'Barras de duración' }],

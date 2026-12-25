@@ -11,7 +11,7 @@ export default {
   id: 'lofi',
   category: 'Carátula + lista',
   name: 'Lo-fi',
-  description: 'Chill: atardecer, ventana con luna y estrellas, letra redondeada.',
+  description: 'Estética lo-fi: atardecer, ventana con luna y estrellas, letra redondeada.',
   defaults: {
     sky1: '#2B2357', sky2: '#C86B98', sky3: '#FFB48A', moon: '#FFF1C9', star: '#FFFFFF', frame: '#3B2A3F', card: '#2B2357', ink: '#FFF4EA',
     titleFont: 'Comfortaa', titleWeight: 700, titleSize: 20,

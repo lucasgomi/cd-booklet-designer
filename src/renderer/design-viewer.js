@@ -29,10 +29,10 @@ export function openDesignViewer({ title, items, index = 0, isFav, onFav, onUse,
   const back = h('button', { type: 'button', class: 'icon ghost', 'aria-label': 'Volver a la lista', title: 'Volver a la lista' }, icon('chevron-left', { size: 24 }));
   back.addEventListener('click', () => dlg.close());
   const slides = items.map((it, i) => h('div', { class: 'dv-slide', role: 'group', 'aria-label': `${it.name}, ${i + 1} de ${items.length}` }));
-  const pager = h('div', { class: 'dv-pager', tabindex: 0, 'aria-label': 'Desliza para ver más' }, ...slides);
+  const pager = h('div', { class: 'dv-pager', tabindex: 0, 'aria-label': 'Desliza para ver más diseños' }, ...slides);
   const faces = h('div', { class: 'dv-faces' });
   const info = h('div', { class: 'dv-info', 'aria-live': 'polite' });
-  const strip = h('div', { class: 'dv-styles', role: 'group', 'aria-label': 'Colores y letras' });
+  const strip = h('div', { class: 'dv-styles', role: 'group', 'aria-label': 'Colores y tipografías' });
   const actions = h('footer', { class: 'dv-actions' });
   const me = h('dialog', { class: 'dv-dlg', 'aria-label': title },
     h('header', { class: 'dv-head' }, back, count, faces, fav), pager, info, strip, actions);
@@ -62,7 +62,7 @@ export function openDesignViewer({ title, items, index = 0, isFav, onFav, onUse,
     fav.classList.toggle('on', on);
     fav.setAttribute('aria-pressed', String(on));
     fav.setAttribute('aria-label', on ? 'Quitar de favoritos' : 'Añadir a favoritos');
-    info.replaceChildren(h('div', { class: 'dv-name' }, h('b', { text: compare ? 'Lo que tienes ahora' : it.name }), it.current && !compare ? h('span', { class: 'sx-badge', text: 'La actual' }) : null),
+    info.replaceChildren(h('div', { class: 'dv-name' }, h('b', { text: compare ? 'Diseño actual' : it.name }), it.current && !compare ? h('span', { class: 'sx-badge', text: 'Actual' }) : null),
       h('p', { text: compare ? '' : it.note || '' }));
     if (it.swatches) info.append(swatchStrip(it.swatches, 'swatches big'));
   }
@@ -88,14 +88,14 @@ export function openDesignViewer({ title, items, index = 0, isFav, onFav, onUse,
   function paintActions() {
     const it = items[at];
     const finish = (fn) => () => { onLeaveSkip = true; dlg.close(); fn(); };
-    const cmp = button('Comparar', () => { compare = !compare; paint(); }, { class: `dv-compare${compare ? ' on' : ''}`, title: 'Ver lo que tienes ahora' });
+    const cmp = button('Comparar', () => { compare = !compare; paint(); }, { class: `dv-compare${compare ? ' on' : ''}`, title: 'Ver el diseño actual' });
     cmp.setAttribute('aria-pressed', String(compare));
     actions.replaceChildren(
       h('div', { class: 'dv-row' }, cmp, button(title === 'Estilos' ? 'Usar este estilo' : 'Usar esta plantilla', finish(() => onUse(it, chosen.get(at) || null)), { class: 'primary dv-use' })));
     if (parts) {
-      const fonts = button('Sólo las letras', finish(() => parts.fonts(it)));
+      const fonts = button('Solo las tipografías', finish(() => parts.fonts(it)));
       fonts.disabled = !it.fonts;
-      actions.prepend(h('div', { class: 'dv-row' }, button('Sólo los colores', finish(() => parts.colors(it))), fonts));
+      actions.prepend(h('div', { class: 'dv-row' }, button('Solo los colores', finish(() => parts.colors(it))), fonts));
     }
   }
 

@@ -4,9 +4,9 @@ Necesitas Node.js 20 o posterior.
 
 ```bash
 npm install        # también prepara tipografías y librerías en src/vendor
-npm start          # abre la app
+npm start          # abre la aplicación
 npm test           # pruebas unitarias
-npm run smoke      # prueba de la app completa: capturas, PDF y PNG en smoke-out/
+npm run smoke      # prueba de la aplicación completa: capturas, PDF y PNG en smoke-out/
 npm run check:screens   # la web en 12 tamaños, 3 idiomas y 6 temas: qué se sale o se corta
 npm run dist:win   # instalador y portable para Windows en dist/
 node scripts/make-icons.js   # regenera los iconos PNG a partir del logo SVG
@@ -18,7 +18,7 @@ compara las medidas de sonido con ffmpeg.
 
 En GitHub, **Comprobar en Windows** (`windows-check.yml`) compila el instalador y la
 portátil, mira lo que llevan dentro (`scripts/check-package.mjs`), actualiza encima de la
-última versión publicada, recorre la app instalada y la desinstala. También monta una imagen
+última versión publicada, recorre la aplicación instalada y la desinstala. También monta una imagen
 de CD con IMAPI2, sin grabadora. Salta al tocar `src/main` o las dependencias, y a mano.
 
 ## Estructura
@@ -30,7 +30,7 @@ src/print/       página que se usa para generar el PDF y el PNG
 src/shared/      motor común: modelo, maquetación, textos, códigos
 src/shared/templates/   una plantilla por archivo
 src/web/         puente window.api de la web y Service Worker (sw.js)
-src/renderer/brand/     logo (SVG) e iconos de la app y de la PWA
+src/renderer/brand/     logo (SVG) e iconos de la aplicación y de la PWA
 ```
 
 Traducciones: `src/renderer/i18n.js` (`t('clave')` en JS, `data-i18n` en el
@@ -70,7 +70,7 @@ controles, las columnas automáticas y dos estilos. Trae también
 
 ## Publicar una versión
 
-Para que funcione, el repositorio tiene que ser **público**: la app lee las
+Para que funcione, el repositorio tiene que ser **público**: la aplicación lee las
 releases sin iniciar sesión.
 
 Para publicar una versión nueva: **Actions → Disc Studio → Run
@@ -78,5 +78,5 @@ workflow** y escribe la versión (por ejemplo `v1.2.0`). El flujo compila en
 Windows, pone ese número de versión y sube los `.exe`, `latest.yml` y los
 `.blockmap` que usa el actualizador.
 
-En la misma ejecución se publica la web con ese número. `package.json` sólo da el número
+En la misma ejecución se publica la web con ese número. `package.json` solo da el número
 al compilar sin etiqueta.

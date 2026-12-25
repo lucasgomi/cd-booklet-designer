@@ -5,6 +5,7 @@
 import { h, button, toggle } from './ui.js';
 import { icon } from './icons.js';
 import { createMusicBrainz, coverUrl } from '../shared/musicbrainz.js';
+import { errorText } from '../shared/error-text.js';
 
 const clock = (s) => (s == null ? '–:––' : `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`);
 
@@ -80,7 +81,7 @@ export function openMusicBrainzDialog(opts = {}) {
   async function search() {
     if (busy) return;
     const fields = { artist: artist.value.trim(), title: title.value.trim() };
-    if (!fields.artist && !fields.title) { setStatus('bad', 'Escribe el artista, el título o los dos.'); title.focus(); return; }
+    if (!fields.artist && !fields.title) { setStatus('bad', 'Escribe el artista, el título o ambos.'); title.focus(); return; }
     const my = ++seq;
     busy = true;
     searchBtn.disabled = true;
@@ -94,11 +95,11 @@ export function openMusicBrainzDialog(opts = {}) {
       const found = await mb().search(fields, { limit: 25 });
       if (my !== seq) return;
       results = found.releases;
-      if (!results.length) { setStatus('bad', 'No hay resultados. Prueba con menos palabras o revisa cómo se escriben.'); return; }
-      setStatus('ok', found.count > results.length ? `${found.count} ediciones; enseño las ${results.length} que más se parecen.` : `${results.length} ${results.length === 1 ? 'edición' : 'ediciones'}.`);
+      if (!results.length) { setStatus('bad', 'No hay resultados. Prueba con menos palabras o revisa la ortografía.'); return; }
+      setStatus('ok', found.count > results.length ? `${found.count} ediciones encontradas. Se muestran las ${results.length} más parecidas.` : `${results.length} ${results.length === 1 ? 'edición' : 'ediciones'}.`);
       showResults();
     } catch (err) {
-      if (my === seq) setStatus('bad', err.message);
+      if (my === seq) setStatus('bad', errorText(err));
     } finally {
       if (my === seq) { busy = false; searchBtn.disabled = false; }
     }
@@ -132,14 +133,14 @@ export function openMusicBrainzDialog(opts = {}) {
       const d = await mb().release(r.mbid);
       if (my !== seq) return;
       if (!d.releaseGroup) d.releaseGroup = r.releaseGroup;
-      if (!d.discs.length) { setStatus('bad', 'Esta edición no tiene la lista de canciones en MusicBrainz. Prueba otra.'); return; }
+      if (!d.discs.length) { setStatus('bad', 'Esta edición no incluye la lista de canciones en MusicBrainz. Prueba con otra.'); return; }
       release = { ...d, search: r };
       discPick = 0;
       useCover = d.hasCover !== false && !hasCover;
       setStatus('', '');
       showDetail();
     } catch (err) {
-      if (my === seq) setStatus('bad', err.message);
+      if (my === seq) setStatus('bad', errorText(err));
     } finally {
       if (my === seq) busy = false;
     }
@@ -199,8 +200,8 @@ export function openMusicBrainzDialog(opts = {}) {
     const someArtist = d.discs.some((x) => x.tracks.some((t) => t.artist));
 
     const modes = hasTracks
-      ? h('div', { class: 'seg pl-modes', role: 'radiogroup', 'aria-label': 'Qué hacer con las canciones' },
-        ...[['replace', 'Reemplazar las canciones', 'Se quitan las que hay'], ['append', 'Añadir al final', 'Detrás de las que hay']].map(([id, label, sub]) => {
+      ? h('div', { class: 'seg pl-modes', role: 'radiogroup', 'aria-label': 'Destino de las canciones' },
+        ...[['replace', 'Sustituir las canciones', 'Se eliminan las actuales'], ['append', 'Añadir al final', 'Después de las actuales']].map(([id, label, sub]) => {
           const b = h('button', { type: 'button', class: mode === id ? 'on' : '', role: 'radio', 'aria-checked': String(mode === id) }, h('b', { text: label }), h('small', { text: sub }));
           b.addEventListener('click', () => { mode = id; showDetail(); });
           return b;
@@ -214,9 +215,9 @@ export function openMusicBrainzDialog(opts = {}) {
       list,
       modes,
       h('div', { class: 'mb-opts' },
-        toggle(useDisc, (v) => { useDisc = v; }, 'Usar también artista, título y fecha'),
-        d.hasCover !== false ? toggle(useCover, (v) => { useCover = v; }, hasCover ? 'Usar la portada (librito), en lugar de la que hay' : 'Usar la portada (librito)') : h('p', { class: 'muted', text: 'Esta edición no tiene portada en Cover Art Archive.' }),
-        someArtist ? toggle(withArtist, (v) => { withArtist = v; showDetail(); }, 'Poner el artista de cada canción cuando es otro') : null),
+        toggle(useDisc, (v) => { useDisc = v; }, 'Aplicar también el artista, el título y la fecha'),
+        d.hasCover !== false ? toggle(useCover, (v) => { useCover = v; }, hasCover ? 'Usar la portada de esta edición en lugar de la actual' : 'Usar la portada de esta edición') : h('p', { class: 'muted', text: 'Cover Art Archive no tiene portada para esta edición.' }),
+        someArtist ? toggle(withArtist, (v) => { withArtist = v; showDetail(); }, 'Incluir el artista de cada canción cuando no sea el del disco') : null),
     ].filter(Boolean));
     applyBtn.disabled = !tracks.length;
     applyBtn.textContent = mode === 'append' ? `Añadir ${tracks.length} canciones` : `Usar ${tracks.length} canciones`;
@@ -232,9 +233,9 @@ export function openMusicBrainzDialog(opts = {}) {
       setStatus('busy', 'Descargando la portada…');
       try {
         cover = await mb().cover(release, 1200);
-        if (!cover) setStatus('bad', 'No hay portada para esta edición: aplico sólo las canciones.');
+        if (!cover) setStatus('bad', 'Esta edición no tiene portada. Solo se han aplicado las canciones.');
       } catch (err) {
-        setStatus('bad', `${err.message} Aplico sólo las canciones.`);
+        setStatus('bad', `${errorText(err)} Solo se han aplicado las canciones.`);
       }
       busy = false;
     }
@@ -256,7 +257,7 @@ export function openMusicBrainzDialog(opts = {}) {
 
   const dlg = h('dialog', { class: 'pl-dialog mb-dialog', 'aria-labelledby': 'mb-title' },
     h('h2', { id: 'mb-title', text: 'Buscar en MusicBrainz' }),
-    h('p', { class: 'help', text: 'Busca el disco en MusicBrainz, la base de datos libre de música, y trae sus canciones con la duración y la portada. Sólo se conecta cuando pulsas «Buscar».' }),
+    h('p', { class: 'help', text: 'Busca el disco en MusicBrainz, una base de datos musical libre, e importa sus canciones, sus duraciones y la portada. Solo se conecta al pulsar «Buscar».' }),
     h('div', { class: 'mb-form' }, artist, title, searchBtn),
     status,
     backBtn,
