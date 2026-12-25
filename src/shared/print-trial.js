@@ -56,12 +56,13 @@ export const firstWay = (feed) => ({ visible: !facesDown(feed), lead: 'top' });
  * Forma siguiente según dónde ha caído la X:
  *   'end'   en la cara de las pegatinas, en la esquina contraria → se gira
  *   'back'  en el dorso → se voltea; en el cajón de delante no, porque ahí las
- *           pegatinas van siempre hacia abajo: es que la hoja se ha metido mal o
- *           está puesta la doble cara, y se repite igual
+ *           pegatinas van hacia abajo: es que la hoja se ha metido mal o está
+ *           puesta la doble cara, y se repite igual. Si vuelve a salir por detrás
+ *           (`backs`), esa impresora es distinta: entonces sí se voltea
  */
-export function nextWay(way, where, feed) {
+export function nextWay(way, where, feed, backs = 0) {
   if (where === 'end') return { ...way, lead: way.lead === 'top' ? 'bottom' : 'top' };
-  if (where === 'back' && !facesDown(feed)) return { ...way, visible: !way.visible };
+  if (where === 'back' && (!facesDown(feed) || backs >= 2)) return { ...way, visible: !way.visible };
   return way;
 }
 

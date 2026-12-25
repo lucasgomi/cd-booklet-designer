@@ -9,11 +9,10 @@ import { icon } from '../icons.js';
 import { artSlot } from '../art.js';
 import { pictogram } from '../pictograms.js';
 import { getPref, setPref } from '../prefs.js';
-import { LABEL_SHEETS } from '../../shared/disc-label.js';
 import { isCalibrated, correctOffsets, effectiveSheet, facesDown } from '../../shared/printers.js';
 import { firstWay, nextWay, xColor, xPlace, looksSameTurned } from '../../shared/print-trial.js';
 import {
-  sheetConfig, setSheet, chooseSheet, newSheet, openSheetCode, startedSheets, sheetCode, saveTrial,
+  sheetConfig, setSheet, chooseSheet, sheetFormats, newSheet, openSheetCode, openStarted, startedSheets, sheetCode, saveTrial,
   printer, setPrinter, freeSlots, markPrinted, exportLabelsPdf,
 } from '../printing.js';
 import { feedSteps, richText } from '../feed-diagram.js';
@@ -125,8 +124,8 @@ export function openAssistant(start = 'stickers') {
       s.used.length ? button('Es una hoja nueva', () => { newSheet(); paint(); }, { icon: 'plus' }) : null,
       h('div', { class: 'field' }, h('label', { text: '¿Tienes una hoja empezada? Escribe el último código que lleva impreso' }),
         h('div', { class: 'sa-code-row' }, input, button('Abrir', open)), bad),
-      others.length ? h('div', { class: 'toolbar', role: 'group', 'aria-label': 'Hojas empezadas en este equipo' }, ...others.map((o) => button(`${o.code} · ${o.left === 1 ? 'queda 1' : `quedan ${o.left}`}`, () => { openSheetCode(o.code); paint(); }))) : null,
-      row('Formato', select(s.sheetId, LABEL_SHEETS.map((x) => ({ value: x.id, label: x.name })), (v) => { chooseSheet(v); paint(); })));
+      others.length ? h('div', { class: 'toolbar', role: 'group', 'aria-label': 'Hojas empezadas en este equipo' }, ...others.map((o) => button(`${o.code || o.id} · ${o.left === 1 ? 'queda 1' : `quedan ${o.left}`}`, () => { openStarted(o.id); paint(); }))) : null,
+      row('Formato', select(s.sheetId, sheetFormats().map((x) => ({ value: x.id, label: x.name })), (v) => { chooseSheet(v); paint(); })));
   }
 
   /** Lo único que hace falta decidir si ya se sabe meter la hoja. */
@@ -164,8 +163,9 @@ export function openAssistant(start = 'stickers') {
     }
     trial.backs = where === 'back' ? trial.backs + 1 : 0;
     trial.wrong = xColor(trial.n).id;
-    trial.way = nextWay(trial.way, where, printer().feed);
-    trial.wrongFace = where === 'back' && facesDown(printer().feed);
+    trial.way = nextWay(trial.way, where, printer().feed, trial.backs);
+    trial.wrongFace = where === 'back' && facesDown(printer().feed) && trial.backs < 2;
+    if (trial.backs >= 2) trial.backs = 0;
     trial.n += 1;
     trial.stage = 'print';
     go('test');
@@ -182,7 +182,7 @@ export function openAssistant(start = 'stickers') {
       const last = `Imprime la X ${x}: A4, **100 %** y sin doble cara.`;
       return [lead(trial.wrong || trial.marked ? 'Mete la misma hoja, ahora así' : 'Mete tu hoja de pegatinas así'),
         trial.wrong ? h('p', { class: 'context-note' }, ...richText(trial.wrongFace
-          ? `La ${trial.wrong} ha salido por detrás. En el cajón las pegatinas van **siempre hacia abajo**: pon la hoja así, quita la **doble cara** si está puesta y va la **${x}**.`
+          ? `La ${trial.wrong} ha salido por detrás. En el cajón las pegatinas van **hacia abajo**: pon la hoja así, quita la **doble cara** si está puesta y va la **${x}**.`
           : `La ${trial.wrong} no vale, no pasa nada. Cambia la hoja de postura y va la **${x}**.`)) : null,
         trial.marked && !trial.wrong ? h('p', { class: 'context-note' }, ...richText(`Ésa es la cara buena. La X ${trial.marked} marca ya cuál es el **borde de arriba**: falta comprobar que entra primero.`)) : null,
         trial.n >= 4 ? h('p', { class: 'context-note' }, ...richText('Llevas varias pruebas. Mira que cada vez cambias la hoja **como en el dibujo** y que en la ventana de imprimir pone **A4, vertical y 100 %**.')) : null,
@@ -221,7 +221,7 @@ export function openAssistant(start = 'stickers') {
         { value: 'rear', title: 'Por detrás', text: 'De pie, en la bandeja de atrás', pic: artSlot('print.rear-feed', { cls: 'sa-art' }) },
         { value: 'front', title: 'Por delante', text: 'Tumbada, en el cajón', pic: artSlot('print.front-cassette', { cls: 'sa-art' }) },
         { value: 'manual', title: 'Por una ranura', text: 'De una en una', icon: 'print' },
-      ], printer().feed, (v) => { setPrinter({ feed: v }); resetTrial(); go('test'); }, 'sa-three'),
+      ], printer().feed, (v) => { if (v !== printer().feed) setPrinter({ feed: v, face: '', arrow: '', checked: false }); resetTrial(); go('test'); }, 'sa-three'),
       h('p', { class: 'help', text: 'Si puedes elegir, mejor por detrás o por la ranura: la hoja se dobla menos.' }),
     ],
     test: testView,

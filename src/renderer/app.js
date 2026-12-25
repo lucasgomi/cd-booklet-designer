@@ -11,7 +11,7 @@ import { updateTracksSummary, setupPasteDialog, importCueResult, importAudioFile
 import { refreshUserTemplates } from './panels/design.js';
 import { setSelectedSticker, addStickerFiles } from './panels/images.js';
 import { refreshLabelPreview, onLabelSelection, selectText } from './panels/label.js';
-import { exportLabelsPdf, exportLabelPng, webPrintHint } from './printing.js';
+import { exportLabelsPdf, exportLabelPng, webPrintHint, printScale } from './printing.js';
 import { initPreview, schedule, fit, zoomIn, zoomOut, zoomReal, toggleSafe, markTrackRows, fitScale, fitCols, getSpread } from './preview.js';
 import { renderBurn, addBurnDrop } from './spaces/burn.js';
 import { railPlayer } from './player.js';
@@ -312,7 +312,7 @@ async function saveFile(saveAs) {
 }
 
 function exportPayload() {
-  return { state: store.state, assets: usedAssets(), suggestedName: suggestedName(), fitScale, fitCols, spread: getSpread(), print: getPref('print') };
+  return { state: store.state, assets: usedAssets(), suggestedName: suggestedName(), fitScale, fitCols, spread: getSpread(), print: getPref('print'), scale: printScale() };
 }
 
 /** PDF del librito; `extra.parts` puede añadir la trasera al mismo archivo. */

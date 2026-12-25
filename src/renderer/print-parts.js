@@ -2,12 +2,15 @@
 // páginas a escala, mapa de la hoja y comprobaciones antes de imprimir.
 import { h, toast } from './ui.js';
 import { icon } from './icons.js';
-import { buildPages } from '../print/pages.js';
+import { buildPages, printOptions } from '../print/pages.js';
+import { getPref } from './prefs.js';
 import { verticalOverflow } from '../shared/render.js';
-import { PANEL_MM } from '../shared/model.js';
+import { photoFrames } from '../shared/photo-view.js';
+import { layerLabel } from '../shared/layers.js';
+import { MIN_PT, checkContrast, checkLayers, checkPaper, checkSheet, sortChecks } from '../shared/preflight.js';
 import { store } from './store.js';
 import { sheetConfig, setSheet, printer } from './printing.js';
-import { isCalibrated } from '../shared/printers.js';
+import { hasScale, isCalibrated } from '../shared/printers.js';
 import { designLayer } from './design-pics.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -124,53 +127,95 @@ export function sheetMap({ over = false, onChange = null } = {}) {
 // ------------------------------------------------------- comprobaciones
 
 const pixels = new Map();
-async function imageSide(asset) {
-  if (!store.assets[asset]) return 0;
-  if (!pixels.has(asset)) {
-    pixels.set(asset, new Promise((resolve) => {
+async function imageSize(id) {
+  const src = store.assets[id];
+  if (!pixels.has(src)) {
+    pixels.set(src, new Promise((resolve) => {
       const im = new Image();
-      im.onload = () => resolve(Math.min(im.naturalWidth, im.naturalHeight));
-      im.onerror = () => resolve(0);
-      im.src = store.assets[asset];
+      im.onload = () => resolve({ w: im.naturalWidth, h: im.naturalHeight });
+      im.onerror = () => resolve(null);
+      im.src = src;
     }));
   }
-  return pixels.get(asset);
+  return pixels.get(src);
 }
 
-/** Lista de comprobaciones: [{ level: 'ok'|'warn'|'bad'|'info', text }]. */
+const PX_MM = 96 / 25.4;
+/** Las fotos de estas páginas que salen a menos puntos por pulgada, medidas donde se pintan. */
+async function checkPhotos(state, pages) {
+  const names = new Map();
+  const put = (id, name) => { if (id && store.assets[id] && !names.has(id)) names.set(id, name); };
+  put(state.images.cover, 'La portada');
+  put(state.images.background, 'La imagen de fondo');
+  put(state.label?.image, 'La imagen de la pegatina');
+  for (const id of state.images.photos || []) put(id, 'Una foto');
+  for (const s of state.images.stickers) put(s.asset, 'Una imagen añadida');
+  for (const l of state.layers || []) put(l.asset, `La imagen «${layerLabel(l)}»`);
+  const out = [];
+  for (const [id, name] of names) {
+    if (/^data:image\/svg/.test(store.assets[id])) continue; // no tiene píxeles
+    let widest = 0; // mm que ocuparía entera
+    const size = await imageSize(id);
+    if (!size?.w) continue;
+    for (const page of pages) {
+      for (const { el, bg } of photoFrames(page, store.assets[id])) {
+        const [w, hh] = [el.offsetWidth / PX_MM, el.offsetHeight / PX_MM];
+        if (w < 5 || hh < 5) continue;
+        const zoom = bg ? /([\d.]+)% auto$/.exec(el.style.backgroundSize) : null;
+        const extra = bg ? 1 : Number(/scale\(([\d.]+)\)/.exec(el.style.transform)?.[1]) || 1;
+        widest = Math.max(widest, zoom ? (w * zoom[1]) / 100 : Math.max(w, (hh * size.w) / size.h) * extra);
+      }
+    }
+    if (widest) out.push({ name, dpi: Math.round(size.w / (widest / 25.4)) });
+  }
+  if (!out.length) return [];
+  const bad = out.filter((x) => x.dpi < 200).map((x) => ({ level: x.dpi < 130 ? 'bad' : 'warn', text: x.dpi < 130 ? `${x.name} se verá pixelada: ${x.dpi} ppp a este tamaño (lo bueno son 300).` : `${x.name} sale a ${x.dpi} ppp; con 300 se ve más nítida.` }));
+  return bad.length ? bad : [{ level: 'ok', text: out.length === 1 ? `${out[0].name} tiene resolución de sobra (${out[0].dpi} ppp).` : 'Las imágenes tienen resolución de sobra.' }];
+}
+
+/** Textos de estas páginas más pequeños de lo que se lee impreso. */
+function checkSmallText(pages) {
+  const tiny = [];
+  for (const page of pages) {
+    const walk = document.createTreeWalker(page, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) {
+      const text = walk.currentNode.data.trim();
+      const el = walk.currentNode.parentElement;
+      if (!/[\p{L}\d]/u.test(text) || el.closest('.label-map, [data-print-note]')) continue;
+      const pt = el.closest('svg') ? 99 : parseFloat(getComputedStyle(el).fontSize) * 0.75;
+      if (pt < MIN_PT) tiny.push({ text, pt });
+    }
+  }
+  if (!tiny.length) return [];
+  const worst = tiny.reduce((m, t) => (t.pt < m.pt ? t : m));
+  return [{ level: 'warn', text: `Hay letra muy pequeña (${worst.pt.toFixed(1).replace('.', ',')} pt): «${worst.text.slice(0, 30)}»${tiny.length > 1 ? ` y ${tiny.length - 1} más` : ''}.` }];
+}
+
+/** Lista de comprobaciones: [{ level: 'stop'|'bad'|'warn'|'ok'|'info', text }], lo serio primero. */
 export async function checksFor(kind, pages) {
   const { state } = store;
-  const out = [];
-  const add = (level, text) => out.push({ level, text });
   if (kind === 'calibration') return [{ level: 'info', text: 'No depende del proyecto: sirve para comprobar la escala de tu impresora.' }];
-  if (kind !== 'label') {
-    if (!state.tracks.length) add('warn', 'El proyecto no tiene canciones.');
-    else if (pages?.some((p) => verticalOverflow(p))) add('bad', 'La lista de canciones no cabe entera.');
-    else add('ok', 'La lista de canciones cabe entera.');
-  }
+  const p = printer();
+  const out = [];
   if (kind === 'label') {
-    const sheet = sheetConfig();
-    if (!sheet.selected.length) add('bad', 'No hay ninguna pegatina elegida.');
-    else add('ok', `${sheet.selected.length === 1 ? 'Una pegatina elegida' : `${sheet.selected.length} pegatinas elegidas`}, ninguna usada.`);
-    const p = printer();
-    if (isCalibrated(p)) add('ok', `Se sabe cómo meter la hoja en «${p.name}».`); else add('warn', `Falta la prueba de las X en «${p.name}»: hazla antes de gastar pegatinas.`);
-    const near = Math.min(...sheet.slots.flatMap((s) => [s.x, s.y, sheet.page.w - s.x, sheet.page.h - s.y])) - sheet.diameter / 2 - sheet.bleed;
-    if (near < 3) add('info', 'Las pegatinas llegan muy cerca del borde: algunas impresoras no pintan los últimos milímetros.');
+    out.push(...checkSheet(sheetConfig()));
+    out.push(isCalibrated(p) ? { level: 'ok', text: `Se sabe cómo meter la hoja en «${p.name}».` } : { level: 'warn', text: `Falta la prueba de las X en «${p.name}»: hazla antes de gastar pegatinas.` });
+  } else {
+    if (!state.tracks.length) out.push({ level: 'warn', text: 'El proyecto no tiene canciones.' });
+    else out.push(pages.some((x) => verticalOverflow(x)) ? { level: 'bad', text: 'La lista de canciones no cabe entera.' } : { level: 'ok', text: 'La lista de canciones cabe entera.' });
+    out.push(...checkContrast(state), ...(kind === 'booklet' ? checkLayers(state.layers) : []), ...checkPaper(printOptions(getPref('print'))));
   }
-  const cover = state.images.cover;
-  const usesCover = kind === 'label' ? (state.label?.background || 'cover') === 'cover' : state.booklet.enabled;
-  if (cover && usesCover) {
-    const dpi = Math.round((await imageSide(cover)) / (PANEL_MM / 25.4));
-    if (dpi && dpi < 150) add('bad', `La portada se verá pixelada: ${dpi} ppp a este tamaño (lo bueno son 300).`);
-    else if (dpi && dpi < 240) add('warn', `La portada tiene ${dpi} ppp a este tamaño; con 300 se ve más nítida.`);
-    else if (dpi) add('ok', `La portada tiene resolución de sobra (${dpi} ppp).`);
-  }
-  add('info', 'En el diálogo de impresión: escala 100 % o «tamaño real».');
-  return out;
+  out.push(...checkSmallText(pages), ...await checkPhotos(state, pages));
+  if (hasScale(p)) out.push({ level: 'info', text: `Escala corregida para «${p.name}»: ${scaleText(p)}.` });
+  out.push({ level: 'info', text: 'En el diálogo de impresión: escala 100 % o «tamaño real».' });
+  return sortChecks(out);
 }
 
+const pct = (v) => `${v.toLocaleString('es-ES', { maximumFractionDigits: 2 })} %`;
+export const scaleText = (p) => (p.scaleX === p.scaleY ? pct(p.scaleX) : `${pct(p.scaleX)} a lo ancho y ${pct(p.scaleY)} a lo alto`);
+
 export function checkList(items) {
-  const ic = { ok: 'check', warn: 'alert', bad: 'alert', info: 'info' };
+  const ic = { stop: 'x', ok: 'check', warn: 'alert', bad: 'alert', info: 'info' };
   return h('ul', { class: 'checks' }, ...items.map((c) => h('li', { class: c.level }, icon(ic[c.level], { size: 16 }), h('span', { text: c.text }))));
 }
 

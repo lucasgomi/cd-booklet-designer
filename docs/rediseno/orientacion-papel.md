@@ -35,7 +35,8 @@ a mano ni se gasta ninguna pegatina: se usa la propia hoja.
    - **En su esquina**: así se mete. Se guarda y se acaba la prueba.
    - **En la esquina contraria**: la siguiente X va con la hoja girada.
    - **Por detrás**: la siguiente va con la hoja volteada. En el cajón de delante
-     no: ahí es que la hoja se ha metido hacia arriba o está puesta la doble cara.
+     no: ahí es que la hoja se ha metido hacia arriba o está puesta la doble cara. Si
+     sale por detrás dos veces seguidas, esa impresora es distinta y sí se voltea.
 3. Cada intento lleva otro color, así que no hay duda de cuál es la nueva. Con
    cualquier impresora se acierta en tres como mucho.
 

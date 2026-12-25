@@ -73,3 +73,13 @@ test('prueba de las X: qué hojas se ven igual giradas', () => {
   const same = Object.fromEntries(LABEL_SHEETS.map((s) => [s.id, looksSameTurned(defaultSheetConfig(s.id))]));
   assert.deepEqual(same, { 'a4-3': false, 'a4-2': true, 'a4-1': true, 'letter-2': true });
 });
+
+test('cajón de delante: si la X sale por detrás dos veces seguidas, esa impresora es distinta', () => {
+  let way = firstWay('front');
+  way = nextWay(way, 'back', 'front', 1); // la primera: hoja mal puesta o doble cara
+  assert.equal(way.visible, false);
+  way = nextWay(way, 'back', 'front', 2);
+  assert.equal(way.visible, true);
+  const p = normalizePrinter({ feed: 'front', ...wayResult(way).printer, checked: true });
+  assert.equal(p.face, 'up'); // comprobado con la prueba: se respeta
+});

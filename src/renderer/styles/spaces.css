@@ -168,7 +168,11 @@ dialog.welcome[open] { display: grid; grid-template-columns: 1fr 1.15fr; }
 .checks .ico, .printer-state .ico { flex: none; margin-top: 1px; color: var(--muted); }
 .checks .ok .ico, .printer-state.ok .ico { color: var(--ok); }
 .checks .warn .ico, .printer-state.warn .ico { color: var(--warn); }
-.checks .bad .ico { color: var(--bad); }
+.checks .bad .ico, .checks .stop .ico { color: var(--bad); }
+.checks .stop { color: var(--text); font-weight: 600; }
+.started-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.started-list li { display: flex; gap: 6px; }
+.started-list li button:first-child { flex: 1; justify-content: flex-start; }
 .feed-steps.small { margin: var(--s3) 0; gap: 8px; }
 .feed-steps.small li { font-size: var(--fs-md); grid-template-columns: 22px 1fr; }
 .feed-steps.small li::before { width: 20px; height: 20px; font-size: var(--fs-xs); }

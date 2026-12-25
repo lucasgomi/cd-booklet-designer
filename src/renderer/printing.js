@@ -7,13 +7,15 @@
 import { getPref } from './prefs.js';
 import { store, usedAssets } from './store.js';
 import { toast, hideToast } from './ui.js';
-import { defaultSheetConfig, normalizeSheetConfig } from '../shared/disc-label.js';
-import { normalizePrinter, normalizePrinters, effectiveSheet } from '../shared/printers.js';
+import { LABEL_SHEETS, defaultSheetConfig, normalizeSheetConfig } from '../shared/disc-label.js';
+import { normalizePrinter, normalizePrinters, effectiveSheet, UNCALIBRATED } from '../shared/printers.js';
+import { blocking, checkSheet } from '../shared/preflight.js';
 import { encodeSheet, decodeSheet, newSheetId } from '../shared/sheet-code.js';
 import { wayResult } from '../shared/print-trial.js';
 
 const SHEET_KEY = 'cdb.labelSheet';
 const SHEETS_KEY = 'cdb-sheets';
+const FORMATS_KEY = 'cdb-sheet-formats';
 const PRINTERS_KEY = 'cdb-printers';
 const OLD_FACE_KEY = 'cdb-printer-face';
 
@@ -53,8 +55,36 @@ if (!sheet.id) sheet = { ...sheet, id: freshId() };
 saveSheet();
 
 export function setSheet(patch) { sheet = { ...sheet, ...patch }; saveSheet(); emit(); }
+// Formatos propios: medidas de una marca que no viene en la app, con su nombre.
+let formats = (() => { const l = read(FORMATS_KEY); return (Array.isArray(l) ? l : []).filter((f) => f?.id && f.name && Array.isArray(f.slots) && f.slots.length); })();
+const formatConfig = (id) => {
+  const own = formats.find((f) => f.id === id);
+  return own ? normalizeSheetConfig({ ...own, sheetId: id, name: undefined, id: undefined, used: [], selected: [0] }) : defaultSheetConfig(id);
+};
+/** Formatos entre los que se puede elegir: { id, name, own }. */
+export const sheetFormats = () => [...LABEL_SHEETS.map(({ id, name }) => ({ id, name })), ...formats.map(({ id, name }) => ({ id, name, own: true }))];
+/** Guarda las medidas de la hoja de ahora como formato propio. */
+export function saveFormat(name) {
+  const id = `own-${Date.now().toString(36)}`;
+  const { page, diameter, hole, slots, bleed } = sheet;
+  formats = [...formats, { id, name: String(name).trim().slice(0, 60), page, diameter, hole, slots, bleed }];
+  write(FORMATS_KEY, formats);
+  setSheet({ sheetId: id });
+}
+export function removeFormat(id) {
+  formats = formats.filter((f) => f.id !== id);
+  write(FORMATS_KEY, formats);
+  if (sheet.sheetId === id) chooseSheet(LABEL_SHEETS[0].id);
+}
+/** Cuántas pegatinas tiene la hoja: las nuevas salen en el centro, para colocarlas. */
+export function setSlotCount(n) {
+  const slots = Array.from({ length: Math.max(1, Math.min(8, Math.round(n) || 1)) }, (_, i) => sheet.slots[i] || { x: sheet.page.w / 2, y: sheet.page.h / 2 });
+  const ok = (i) => i < slots.length;
+  setSheet({ slots, used: sheet.used.filter(ok), selected: sheet.selected.filter(ok) });
+}
+
 /** Hoja sin estrenar de otro formato. Se sigue metiendo igual en la impresora. */
-export function chooseSheet(id) { sheet = { ...defaultSheetConfig(id), id: freshId(), rotated: sheet.rotated, marks: sheet.marks }; saveSheet(); emit(); }
+export function chooseSheet(id) { sheet = { ...formatConfig(id), id: freshId(), rotated: sheet.rotated, marks: sheet.marks }; saveSheet(); emit(); }
 /** Otra hoja del mismo formato, sin estrenar. */
 export function newSheet() { sheet = { ...sheet, id: freshId(), used: [], selected: [0] }; saveSheet(); emit(); }
 
@@ -77,7 +107,17 @@ export function openSheetCode(text) {
 }
 /** Hojas empezadas a las que les quedan pegatinas, la última primero (sin la de ahora). */
 export const startedSheets = () => Object.values(sheets).filter((s) => s.id !== sheet.id && s.used?.length && s.used.length < s.slots?.length).reverse()
-  .map((s) => ({ code: encodeSheet(s), left: s.slots.length - s.used.length, total: s.slots.length })).filter((s) => s.code);
+  .map((s) => ({ id: s.id, code: encodeSheet(s), left: s.slots.length - s.used.length, total: s.slots.length }));
+/** Sigue con una hoja que este equipo ya conoce (las de formato propio no tienen código). */
+export function openStarted(id) {
+  if (!sheets[id]) return;
+  const next = normalizeSheetConfig(sheets[id]);
+  sheet = { ...next, id, selected: firstFree(next) };
+  saveSheet();
+  emit();
+}
+/** Olvida una hoja empezada (se ha tirado o perdido). */
+export function forgetSheet(id) { delete sheets[id]; write(SHEETS_KEY, sheets); emit(); }
 /** Código de la hoja como está o, con `after`, como quedará tras imprimir lo elegido. */
 export const sheetCode = (after = false) => encodeSheet({ ...sheet, used: after ? [...new Set([...sheet.used, ...sheet.selected])] : sheet.used });
 
@@ -95,6 +135,10 @@ export function saveTrial(way) {
   setPrinter({ ...res.printer, checked: true });
   setSheet({ rotated: res.rotated });
 }
+/** Vuelve a no saber nada de esta impresora, para repetirlo todo. */
+export function resetPrinter() { setPrinter(UNCALIBRATED); setSheet({ rotated: false }); }
+/** Corrección de escala que va con cada trabajo. */
+export const printScale = () => { const p = printer(); return { x: p.scaleX, y: p.scaleY }; };
 export function usePrinter(id) { printers.current = id; savePrinters(); }
 export function addPrinter(name) {
   const p = normalizePrinter({ name });
@@ -119,7 +163,7 @@ export function markPrinted() {
 export function labelPayload(extra = {}) {
   const d = store.state.disc;
   const name = [d.artist, d.title].filter(Boolean).join(' - ') || 'disco';
-  return { state: store.state, assets: usedAssets(), suggestedName: name, sheet: { ...effectiveSheet(sheet, printer()), code: sheetCode(true) }, ...extra };
+  return { state: store.state, assets: usedAssets(), suggestedName: name, sheet: { ...effectiveSheet(sheet, printer()), code: sheetCode(true) }, scale: printScale(), ...extra };
 }
 
 const PDF_TIP = 'PDF guardado. Imprime al 100 % / tamaño real, sin «ajustar a la página».';
@@ -136,7 +180,8 @@ export const webPrintHint = (res) => (res?.shared ? 'Comprueba que ha salido a t
  */
 export async function exportLabelsPdf(test = false, { trial = null, open = false, asPdf = false } = {}) {
   const isTrial = trial !== null;
-  if (!test && !isTrial && !sheet.selected.length) { toast('Elige al menos una pegatina de la hoja.', 'warn'); return null; }
+  const stop = !test && !isTrial && blocking(checkSheet(sheet));
+  if (stop) { toast(stop.text, 'warn', 6000); return null; }
   toast(test || isTrial ? 'Generando la prueba…' : 'Generando PDF de pegatinas…', 'info', 20000);
   try {
     const res = await window.api.exportLabels(labelPayload(), { test, trial, asPdf });

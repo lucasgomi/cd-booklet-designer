@@ -123,6 +123,12 @@ importantes:
   El reparto en folios (`layouts()` en `spaces/print.js`, parte `pair` en
   `pages.js`): `pair` (carátula y trasera en un A4 de pie, lo normal), `fold` o
   `single`.
+- **Inspector antes de imprimir**: lo que se deduce de los datos, en
+  `src/shared/preflight.js`; lo que hay que medir ya pintado (fotos, letra pequeña), en
+  `checksFor` de `print-parts.js`. Sólo el nivel `stop` impide imprimir. La corrección de
+  escala (`scaleX/Y` de la impresora) va en `payload.scale`, la aplica `applyScale` de
+  `pages.js` y no se enseña en la vista previa. Los formatos de hoja propios están en
+  `localStorage` `cdb-sheet-formats`; no tienen código impreso.
 - **Imprimir desde la web**: abre el diálogo de la impresora, sin pasar por un archivo.
   `browserKind` (`src/web/browser.js`) distingue tres casos:
   - `ios` (iPhone y iPad, con cualquier navegador): Safari deja unos 14 mm en blanco por

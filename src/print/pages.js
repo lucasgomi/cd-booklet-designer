@@ -425,15 +425,29 @@ function calibrationPage(root) {
   return [page];
 }
 
+/** Corrige la escala de la impresora (`scale`: % en cada sentido) desde el centro de la hoja. */
+function applyScale(pages, scale) {
+  const k = (v) => Math.min(1.03, Math.max(0.97, (Number(v) || 100) / 100));
+  const [x, y] = [k(scale?.x), k(scale?.y)];
+  if (x === 1 && y === 1) return;
+  for (const page of pages) {
+    const all = document.createElement('div');
+    all.style.cssText = `position:absolute;inset:0;transform:scale(${x},${y});transform-origin:50% 50%`;
+    all.append(...page.childNodes);
+    page.appendChild(all);
+  }
+}
+
 /**
  * Monta en `root` todas las páginas de un trabajo y devuelve sus elementos.
  * `payload.mode`: pdf (con `parts`: booklet y/o tray, o pair), tray, labels,
- * labels-test, labels-x (con `trial`: número de intento) o calibration. `payload.print`: papel, copias y marcas.
+ * labels-test, labels-x (con `trial`: número de intento) o calibration. `payload.print`: papel, copias y marcas;
+ * `payload.scale`: corrección de la impresora (la calibración sale siempre sin ella: es la que mide).
  */
 export async function buildPages(root, payload, state) {
   const assets = payload.assets || {};
   const opt = printOptions(payload.print);
-  const finish = async (list) => { await whenReady(root); return list; };
+  const finish = async (list) => { await whenReady(root); if (payload.mode !== 'calibration') applyScale(list, payload.scale); return list; };
   let pages;
   if (payload.mode === 'calibration') pages = calibrationPage(root);
   else if (payload.mode === 'labels-x') pages = trialPage(root, Number(payload.trial) || 0, normalizeSheetConfig(payload.sheet));
