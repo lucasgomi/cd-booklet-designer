@@ -11,7 +11,9 @@ Uso de cada parte de Disc Studio. Para empezar, consulta el [README](../README.m
 - **Idiomas**: castellano, inglés y valenciano (en *Ajustes*). Los títulos y los diseños del
   usuario no se traducen.
 - **Ajustes**: idioma, tema (seis, o automático según el sistema), resolución de exportación
-  (150, 300 o 600 ppp), calidad del JPEG y reducción de animaciones.
+  (150, 300 o 600 ppp), calidad del JPEG y reducción de animaciones. En Windows, también se buscan
+  actualizaciones.
+- **Barra de menús** (Windows): está oculta. Se muestra al pulsar Alt.
 - **Lienzo** (ordenador): reglas y guías en milímetros, cuadrícula, desplazamiento y zoom.
   Debajo se muestran las medidas, la resolución y los avisos.
 - **Partes del disco**: portada, interior, páginas, CD, contraportada y lomos, con su miniatura.

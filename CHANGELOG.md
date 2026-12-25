@@ -3,6 +3,13 @@
 Lo que cambia para quien usa Disc Studio. Escritorio y web salen siempre juntos con la misma
 versión. Los proyectos `.cdbook` de cualquier versión anterior se siguen abriendo.
 
+## 4.0.2 (25 de diciembre de 2026)
+
+**Windows**
+- La barra de menús (*Archivo*, *Editar*…) queda oculta y aparece al pulsar Alt. Los atajos de teclado
+  funcionan igual.
+- *Buscar actualizaciones* está también en *Ajustes*.
+
 ## 4.0.1 (25 de diciembre de 2026)
 
 **Textos**

@@ -27,6 +27,11 @@ export function openSettings() {
     const motion = h('input', { type: 'checkbox', checked: !!getPref('reduceMotion') });
     motion.addEventListener('change', () => setPref('reduceMotion', motion.checked));
     const off = offlineStatus();
+    // Sólo en el escritorio: la web se actualiza sola. El resultado sale en la barra de avisos.
+    const version = h('span', { class: 'muted' });
+    window.api.appVersion().then((v) => { version.textContent = `Disc Studio ${v}`; }).catch(() => {});
+    const check = h('button', { type: 'button', id: 'check-updates', text: t('settings.checkUpdates') });
+    check.addEventListener('click', () => { dlg.close(); window.api.checkUpdates(); });
     const close = h('button', { type: 'button', class: 'primary', text: t('dlg.close') });
     close.addEventListener('click', () => dlg.close());
     return [
@@ -41,6 +46,7 @@ export function openSettings() {
         h('label', { class: 'field' }, h('span', { class: 'field-label', text: t('settings.jpgQuality') }), h('span', { class: 'range-row' }, quality, qOut)),
         h('label', { class: 'check' }, motion, h('span', { text: t('settings.motion') })),
         h('small', { class: 'help', text: t('settings.motionNote') }),
+        ...(off === 'settings.offlineDesktop' ? [h('h3', { text: t('settings.updates') }), h('div', { class: 'settings-update' }, version, check)] : []),
         h('h3', { text: t('settings.offline') }),
         h('p', { class: 'muted', text: t(off) }),
         h('h3', { text: t('settings.privacy') }),

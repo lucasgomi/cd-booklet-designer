@@ -75,6 +75,14 @@ export async function runSmoke({ commands, showTab, exportPdf, exportLabelsPdf, 
   await wait(1200);
   // Inicio, los seis temas y el asistente de proyecto.
   await step('00-inicio', async () => { setWorkspace('home'); await wait(1500); if (!document.querySelector('.home-tpl')) throw new Error('no salen las plantillas'); });
+  await step('00-ajustes', async () => {
+    document.querySelector('[data-cmd="settings"]').click();
+    await wait(600);
+    const b = document.getElementById('check-updates');
+    if (!b) throw new Error('falta «Buscar actualizaciones»');
+    b.scrollIntoView();
+  });
+  document.querySelector('.settings-dlg')?.close();
   await step('00-asistente', async () => {
     document.querySelector('.home-action.primary').click();
     await wait(600);

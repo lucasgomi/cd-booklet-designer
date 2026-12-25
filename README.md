@@ -77,7 +77,8 @@ Los programas no llevan firma digital de pago y Windows puede mostrar un aviso a
 Designer se actualizan a Disc Studio y conservan los proyectos.
 
 La versión instalada busca actualizaciones al iniciarse y cada 4 horas, las descarga y las
-instala al cerrar. También se pueden buscar en *Ayuda → Buscar actualizaciones…*.
+instala al cerrar. También se pueden buscar en
+*Ajustes → Buscar actualizaciones*.
 
 ## Privacidad
 

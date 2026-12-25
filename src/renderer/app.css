@@ -222,6 +222,7 @@ dialog.settings-dlg { width: min(560px, 94vw); max-height: 90vh; overflow: auto;
 .settings-grid { display: flex; flex-direction: column; gap: var(--s3); }
 .settings-grid h3 { margin: var(--s3) 0 0; font-size: var(--fs-md); color: var(--text-2); }
 .settings-grid p { margin: 0; }
+.settings-update { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2); }
 .seg { display: flex; flex-wrap: wrap; gap: 0; border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; width: fit-content; max-width: 100%; }
 .seg-opt { position: relative; display: flex; flex: 1 1 auto; }
 .seg-opt span { flex: 1; text-align: center; }

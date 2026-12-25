@@ -84,6 +84,7 @@ function createWindow() {
     show: true,
     backgroundColor: '#171b1a',
     title: 'Disc Studio',
+    autoHideMenuBar: true, // sale con Alt; los atajos (Ctrl+S, Ctrl+Z…) funcionan igual
     icon: path.join(SRC, '..', 'build', 'icon.png'),
     webPreferences: { preload: PRELOAD, contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false },
   });
