@@ -2,6 +2,7 @@
 // lomos de 6,5 mm. La parte central es la plantilla del librito pintada a
 // ese tamaño; los lomos llevan artista y título con sus colores.
 import { applyPhotoViews } from './photo-view.js';
+import { fitHeadings } from './fit-headings.js';
 import { getTemplate } from './templates/index.js';
 import { currentStyle, placeholderValues } from './model.js';
 import { prepareTracks } from './render.js';
@@ -23,7 +24,7 @@ export function renderSpine(state) {
   const style = currentStyle(state);
   const { bg, ink } = palette(style);
   const tray = state.tray || {};
-  return h('div', {
+  const el = h('div', {
     class: 'cdb-spine',
     style: {
       position: 'relative', width: `${TRAY.spine}mm`, height: `${TRAY.h}mm`, background: tray.spineBg || bg, color: tray.spineInk || ink,
@@ -33,6 +34,8 @@ export function renderSpine(state) {
     text: spineTextOf(state, placeholderValues(state, style)) || ' ',
     style: { writingMode: 'vertical-rl', fontFamily: fontStack(tray.spineFont || style.titleFont || 'Montserrat'), fontWeight: 700, fontSize: `${Number(tray.spineSize) || 7}pt`, letterSpacing: '0.12em', whiteSpace: 'nowrap', lineHeight: 1 },
   }));
+  if (state.autoFit !== false) el._afterMount = [() => fitHeadings(el)];
+  return el;
 }
 
 export function renderTray(state, assets, opts = {}) {
@@ -58,6 +61,7 @@ export function renderTray(state, assets, opts = {}) {
     // Pliegues de los lomos, sólo en la vista previa.
     for (const x of [TRAY.spine, TRAY.w - TRAY.spine]) out.appendChild(h('div', { style: { position: 'absolute', left: `${x}mm`, top: 0, bottom: 0, borderLeft: '0.3mm dashed rgba(0,0,0,.35)' } }));
   }
+  if (state.autoFit !== false) ctx.afterMount.push(() => fitHeadings(out));
   out._afterMount = ctx.afterMount;
   return out;
 }

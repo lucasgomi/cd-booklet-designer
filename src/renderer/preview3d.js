@@ -294,14 +294,14 @@ export async function open3d() {
   const views = h('div', { class: 'seg p3d-views', role: 'radiogroup' });
   const closeBtn = h('button', { type: 'button', class: 'icon ghost', title: 'Cerrar', 'aria-label': 'Cerrar' }, icon('x', { size: 18 }));
   closeBtn.addEventListener('click', () => dlg.close());
-  const autoBtn = button('Girar sola', () => { if (ctx) { ctx.state.auto = !ctx.state.auto; autoBtn.classList.toggle('on', ctx.state.auto); } }, { class: 'small' });
+  const autoBtn = button('Girar sola', () => { if (ctx) { ctx.state.auto = !ctx.state.auto; autoBtn.classList.toggle('on', ctx.state.auto); } }, { icon: 'rotate', class: 'small', title: 'Girar sola' });
   const snap = button('Guardar imagen', () => {
     if (!ctx) return;
     const a = document.createElement('a');
     a.href = ctx.renderer.domElement.toDataURL('image/png');
     a.download = 'vista-3d.png';
     a.click();
-  }, { icon: 'download', class: 'small' });
+  }, { icon: 'download', class: 'small', title: 'Guardar imagen' });
   dlg.replaceChildren(
     h('div', { class: 'p3d-head' }, h('b', { text: 'Vista previa en 3D' }), views, h('span', { class: 'spacer' }), autoBtn, snap, closeBtn),
     h('div', { class: 'p3d-stage' }, canvas, status),

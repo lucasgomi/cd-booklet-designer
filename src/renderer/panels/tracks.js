@@ -52,13 +52,20 @@ function trackRow(t, i) {
   const swatch = t.group && store.state.groups[t.group.trim()]
     ? h('span', { class: 'swatch', style: { background: store.state.groups[t.group.trim()] } }) : null;
 
-  return h('div', { class: 'track-row', 'data-id': t.id },
+  // La segunda línea (versión abreviada y grupo) sólo sale si tiene algo o al escribir en la canción.
+  const row = h('div', { class: `track-row${t.shortTitle || t.group ? ' has-more' : ''}`, 'data-id': t.id },
     h('span', { class: 'drag', title: 'Arrastra para reordenar', text: '⋮⋮' }),
     h('span', { class: 'num', text: String(i + 1) }),
     h('div', { class: 'titles' }, title, short),
     dur,
     h('div', { class: 'group-cell' }, swatch, group),
     button('✕', () => commit((s) => { s.tracks.splice(i, 1); }, { rebuild: 'tracks' }), { class: 'icon danger', title: 'Borrar canción' }));
+  row.addEventListener('focusin', (e) => {
+    if (!e.target.matches('input') || row.classList.contains('open')) return;
+    for (const o of row.parentElement.querySelectorAll('.track-row.open')) o.classList.remove('open');
+    row.classList.add('open');
+  });
+  return row;
 }
 
 function groupsSection() {

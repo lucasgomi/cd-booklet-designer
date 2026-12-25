@@ -2,7 +2,7 @@
 // con remates gruesos y estrellas. Portada tipo cartel.
 import { h, fontStack, rgba } from '../dom.js';
 import { deco } from './common.js';
-import { trackColumns, text, fill, layer, grain, standardControls, COMMON_DEFAULTS } from './kit.js';
+import { trackColumns, text, coverTitle, coverSize, fill, layer, grain, standardControls, COMMON_DEFAULTS } from './kit.js';
 
 export default {
   id: 'western',
@@ -46,7 +46,7 @@ export default {
       h('div', { style: { position: 'absolute', inset: '12mm', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center' } },
         deco(s, 'decoStars', () => text('★', ['Arimo', 700, 26], { color: s.accent, lineHeight: 1 })),
         text(fill(s.artistText, values).toUpperCase(), [s.listFont, 400, 11], { color: s.ink, letterSpacing: '0.3em', margin: '3mm 0' }),
-        text(title.toUpperCase(), [s.titleFont, s.titleWeight, Math.min(38, 442 / Math.max(5, title.length))], { color: s.ink, lineHeight: 0.95, textWrap: 'balance' }),
+        coverTitle(title.toUpperCase(), [s.titleFont, s.titleWeight, coverSize(title, 38, 442)], { color: s.ink, lineHeight: 0.95, textWrap: 'balance' }),
         h('div', { style: { width: '40mm', borderTop: `0.5mm solid ${s.accent}`, marginTop: '4mm' } })));
   },
 };

@@ -2,7 +2,7 @@
 // rúbrica caligráfica. Portada con el abanico de lunares.
 import { h, fontStack, rgba } from '../dom.js';
 import { deco } from './common.js';
-import { trackColumns, text, fill, layer, standardControls, COMMON_DEFAULTS } from './kit.js';
+import { trackColumns, text, coverTitle, coverSize, fill, layer, standardControls, COMMON_DEFAULTS } from './kit.js';
 
 const dots = (s, size = 7) => layer({ background: `radial-gradient(circle, ${s.dot} 0 ${size * 0.2}mm, transparent ${size * 0.2 + 0.05}mm) 0 0 / ${size}mm ${size}mm, radial-gradient(circle, ${s.dot} 0 ${size * 0.2}mm, transparent ${size * 0.2 + 0.05}mm) ${size / 2}mm ${size / 2}mm / ${size}mm ${size}mm, ${s.bg}` });
 
@@ -45,9 +45,9 @@ export default {
     return layer({ background: s.bg, overflow: 'hidden' },
       deco(s, 'decoDots', () => dots(s, 10)),
       h('div', { style: { position: 'absolute', left: '50%', bottom: '-38mm', width: '110mm', height: '110mm', transform: 'translateX(-50%)', borderRadius: '50%', background: `repeating-conic-gradient(from -90deg, ${s.band} 0 9deg, ${s.gold} 9deg 10deg)`, WebkitMask: 'linear-gradient(#000 50%, transparent 50%)', mask: 'linear-gradient(#000 50%, transparent 50%)' } }),
-      deco(s, 'decoFlower', () => text('✿', ['Arimo', 400, 40], { position: 'absolute', right: '10mm', top: '10mm', color: s.card, lineHeight: 1 })),
-      h('div', { style: { position: 'absolute', left: '8mm', right: '8mm', top: '16mm', textAlign: 'center' } },
-        text(title.toUpperCase(), [s.titleFont, s.titleWeight, Math.min(40, 442 / Math.max(5, title.length))], { color: s.card, lineHeight: 0.95, textShadow: `0.8mm 0.8mm 0 ${s.band}`, textWrap: 'balance' }),
-        text(fill(s.artistText, values), [s.scriptFont, s.scriptWeight, s.scriptSize], { color: s.gold, marginTop: '2mm', textShadow: `0.4mm 0.4mm 0 ${s.band}` })));
+      deco(s, 'decoFlower', () => text('✿', ['Arimo', 400, 34], { position: 'absolute', left: 0, right: 0, top: '95mm', textAlign: 'center', color: s.card, lineHeight: 1, textShadow: `0.6mm 0.6mm 0 ${s.band}` })),
+      h('div', { style: { position: 'absolute', left: 0, right: 0, top: '12mm', background: s.band, padding: '4mm 9mm', borderTop: `0.6mm solid ${s.gold}`, borderBottom: `0.6mm solid ${s.gold}`, textAlign: 'center' } },
+        coverTitle(title.toUpperCase(), [s.titleFont, s.titleWeight, coverSize(title, 40, 442)], { color: s.card, lineHeight: 0.95, textShadow: `0.8mm 0.8mm 0 ${s.band}`, textWrap: 'balance' }, 2, 28),
+        coverTitle(fill(s.artistText, values), [s.scriptFont, s.scriptWeight, s.scriptSize], { color: s.gold, marginTop: '1mm', lineHeight: 1.1 }, 1, 12)));
   },
 };

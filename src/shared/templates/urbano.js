@@ -2,7 +2,7 @@
 // fondo oscuro con grano. Portada con el título enorme metalizado.
 import { h, fontStack, rgba } from '../dom.js';
 import { deco } from './common.js';
-import { trackColumns, text, fill, layer, grain, standardControls, COMMON_DEFAULTS } from './kit.js';
+import { trackColumns, text, coverTitle, coverSize, fill, layer, grain, standardControls, COMMON_DEFAULTS } from './kit.js';
 
 const metal = (s) => ({
   backgroundImage: `linear-gradient(175deg, ${s.chrome1} 0%, ${s.chrome2} 45%, ${s.chrome1} 52%, ${s.chrome2} 100%)`,
@@ -50,7 +50,7 @@ export default {
       deco(s, 'decoGrain', () => grain('#FFFFFF', { dots: 200, opacity: 0.25, seed: 4 })),
       deco(s, 'decoSparkles', () => sparkles(s, [[14, 14, 16], [96, 20, 10], [100, 92, 18], [18, 96, 8]])),
       h('div', { style: { position: 'absolute', inset: '10mm', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center' } },
-        text(title.toUpperCase(), [s.titleFont, s.titleWeight, Math.min(38, 425 / Math.max(5, title.length))], { ...metal(s), lineHeight: 1, textWrap: 'balance' }),
+        coverTitle(title.toUpperCase(), [s.titleFont, s.titleWeight, coverSize(title, 38, 425)], { ...metal(s), lineHeight: 1, textWrap: 'balance' }),
         text(fill(s.artistText, values), [s.listFont, 700, 13], { color: s.neon, marginTop: '5mm', textShadow: `0 0 1.6mm ${s.neon}` })));
   },
 };

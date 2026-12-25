@@ -2,7 +2,7 @@
 // y letra de cartel de fiestas. Portada con las guirnaldas cruzadas.
 import { h, fontStack, rgba } from '../dom.js';
 import { deco } from './common.js';
-import { trackColumns, text, fill, layer, svgUrl, standardControls, COMMON_DEFAULTS } from './kit.js';
+import { trackColumns, text, coverTitle, coverSize, fill, layer, svgUrl, standardControls, COMMON_DEFAULTS } from './kit.js';
 
 /** Guirnalda de banderines: una curva con triángulos de colores. */
 function bunting(s, y, sag, flip = false) {
@@ -55,7 +55,7 @@ export default {
     return layer({ background: s.bg, overflow: 'hidden' },
       deco(s, 'decoBunting', () => h('div', {}, bunting(s, 4, 14), bunting(s, 108, -14, true), bunting(s, 18, 10))),
       h('div', { style: { position: 'absolute', inset: '30mm 10mm', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center' } },
-        text(title.toUpperCase(), [s.titleFont, s.titleWeight, Math.min(44, 476 / Math.max(5, title.length))], { color: s.f1, lineHeight: 0.95, textShadow: `1mm 1mm 0 ${s.ink}`, textWrap: 'balance' }),
+        coverTitle(title.toUpperCase(), [s.titleFont, s.titleWeight, coverSize(title, 44, 476)], { color: s.f1, lineHeight: 0.95, textShadow: `1mm 1mm 0 ${s.ink}`, textWrap: 'balance' }),
         text(fill(s.artistText, values), [s.listFont, 600, 13], { color: s.ink, marginTop: '3mm' })));
   },
 };

@@ -2,7 +2,7 @@
 // futurista y el título repetido en contorno. Portada tipo flyer.
 import { h, fontStack, rgba } from '../dom.js';
 import { deco } from './common.js';
-import { trackColumns, text, fill, layer, standardControls, COMMON_DEFAULTS } from './kit.js';
+import { trackColumns, text, coverTitle, coverSize, fill, layer, standardControls, COMMON_DEFAULTS } from './kit.js';
 
 const grid = (s, top) => h('div', { style: { position: 'absolute', left: 0, right: 0, top, bottom: 0, overflow: 'hidden', perspective: '30mm', perspectiveOrigin: '50% 0' } },
   h('div', { style: { position: 'absolute', left: '-60mm', right: '-60mm', top: 0, height: '150mm', transformOrigin: '50% 0', transform: 'rotateX(65deg)', backgroundImage: `linear-gradient(${s.acid} 0.3mm, transparent 0.3mm), linear-gradient(90deg, ${s.acid} 0.3mm, transparent 0.3mm)`, backgroundSize: '9mm 9mm', opacity: 0.55 } }));
@@ -42,13 +42,13 @@ export default {
   renderCover(ctx) {
     const { style: s, values } = ctx;
     const title = fill(s.titleText, values).toUpperCase();
-    const size = Math.min(40, 408 / Math.max(5, title.length));
-    const echo = (i) => text(title, [s.titleFont, s.titleWeight, size], { color: 'transparent', WebkitTextStroke: `0.25mm ${s.acid}`, lineHeight: 1, opacity: 1 - i * 0.22, textAlign: 'center', textWrap: 'balance' });
+    const size = coverSize(title, 40, 408, 2);
+    const echo = (i) => coverTitle(title, [s.titleFont, s.titleWeight, size], { color: 'transparent', WebkitTextStroke: `0.25mm ${s.acid}`, lineHeight: 1, opacity: 1 - i * 0.22, textAlign: 'center', textWrap: 'balance' }, 2, 19);
     return layer({ background: s.bg, overflow: 'hidden' },
       deco(s, 'decoGrid', () => grid(s, '70mm')),
       h('div', { style: { position: 'absolute', inset: '10mm', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: '1mm' } },
         deco(s, 'decoEcho', () => h('div', { style: { display: 'contents' } }, echo(3), echo(2), echo(1))),
-        text(title, [s.titleFont, s.titleWeight, size], { color: s.acid, lineHeight: 1, textAlign: 'center', textWrap: 'balance' }),
-        text(`// ${fill(s.artistText, values)}`, [s.listFont, 700, 11], { color: s.accent, marginTop: '4mm' })));
+        coverTitle(title, [s.titleFont, s.titleWeight, size], { color: s.acid, lineHeight: 1, textAlign: 'center', textWrap: 'balance' }, 2, 19),
+        coverTitle(`// ${fill(s.artistText, values)}`, [s.listFont, 700, 11], { color: s.accent, marginTop: '4mm' }, 1, 7)));
   },
 };

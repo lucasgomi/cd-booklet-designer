@@ -2,7 +2,7 @@
 // plano, letra condensada enorme y filetes finos.
 import { h, fontStack, rgba } from '../dom.js';
 import { deco } from './common.js';
-import { trackColumns, text, fill, layer, standardControls, COMMON_DEFAULTS } from './kit.js';
+import { trackColumns, text, coverTitle, coverSize, fill, layer, standardControls, COMMON_DEFAULTS } from './kit.js';
 
 export default {
   id: 'jazz',
@@ -45,8 +45,11 @@ export default {
         h('div', { style: { position: 'absolute', right: 0, top: 0, width: '46mm', height: '72mm', background: s.block } }),
         h('div', { style: { position: 'absolute', right: '46mm', top: '72mm', width: '18mm', height: '18mm', background: s.accent } }))),
       h('div', { style: { position: 'absolute', left: '8mm', top: '8mm', right: '8mm', display: 'flex', flexDirection: 'column' } },
-        ...words.map((w) => text(w, [s.titleFont, s.titleWeight, Math.min(78, 520 / longest)], { color: s.ink, lineHeight: 0.85 }))),
+        // Hasta cuatro palabras, una por línea; más, un bloque que cabe entero.
+        ...(words.length <= 4
+          ? words.map((w) => coverTitle(w, [s.titleFont, s.titleWeight, Math.min(78, 520 / longest, 290 / words.length)], { color: s.ink, lineHeight: 0.85 }, 1, 40))
+          : [coverTitle(words.join(' '), [s.titleFont, s.titleWeight, 60], { color: s.ink, lineHeight: 0.9 }, 5, 84)])),
       deco(s, 'decoRules', () => h('div', { style: { position: 'absolute', left: '8mm', right: '8mm', bottom: '17mm', borderTop: `0.3mm solid ${s.paper}` } })),
-      text(fill(s.artistText, values).toUpperCase(), [s.listFont, 800, 10], { position: 'absolute', left: '8mm', bottom: '9mm', color: s.accent, letterSpacing: '0.3em' }));
+      coverTitle(fill(s.artistText, values).toUpperCase(), [s.listFont, 800, 10], { position: 'absolute', left: '8mm', right: '8mm', bottom: '9mm', color: s.accent, letterSpacing: '0.3em' }, 1, 6));
   },
 };

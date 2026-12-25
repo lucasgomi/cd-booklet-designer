@@ -69,7 +69,7 @@ function swatchRow(v, roles, selected, onPick) {
     h('span', { class: 'pal-name', text: v.label }),
     h('span', { class: 'pal-sw' }, ...['bg', 'text', 'accent', 'accent2', 'muted'].map((k) => h('i', { style: { background: roles[k] }, title: `${k}: ${roles[k]}` }))),
     h('span', { class: 'pal-demo', style: { background: roles.bg, color: roles.text, borderColor: roles.accent } }, 'Aa', h('b', { style: { color: roles.accent }, text: '01' })),
-    h('small', { class: `pal-ratio${r < 4.5 ? ' bad' : ''}`, text: ratioText(r) }));
+    h('small', { class: `pal-ratio${r < 4.5 ? ' bad' : ''}`, text: `${r.toFixed(1).replace('.', ',')}:1`, title: ratioText(r), 'aria-label': `Contraste ${ratioText(r)}` }));
   el.addEventListener('click', onPick);
   return el;
 }

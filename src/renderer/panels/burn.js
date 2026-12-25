@@ -127,6 +127,7 @@ export async function addBurnFiles(list) {
   log('ok', `${songs.length} canci${songs.length === 1 ? 'ón leída' : 'ones leídas'}.`);
   for (const s of songs.filter((x) => x.error || x.duration == null)) log('warn', `${s.name}: no se puede leer su duración.`);
   const other = list.length - audios.length;
+  if (innerWidth <= 820) document.getElementById('ws-burn').scrollTo({ top: 0, behavior: 'smooth' }); // en el móvil, la lista está arriba
   toast([
     `${songs.length} canci${songs.length === 1 ? 'ón añadida' : 'ones añadidas'}.`,
     audios.length - fresh.length ? `${audios.length - fresh.length} ya estaban.` : '',
@@ -292,6 +293,7 @@ function renderTools(discs = computeDiscs()) {
     { value: 'title', label: 'Por título' }, { value: 'album', label: 'Por álbum' }, { value: 'long', label: 'De más larga a más corta' },
     { value: 'reverse', label: 'Al revés' }, { value: 'playlist', label: 'Como una lista de Spotify, Tidal…' },
   ], (v) => (v === 'playlist' ? sortByPlaylistDialog() : sortSongs(v)));
+  toolsEl.hidden = !S.songs.length;
   toolsEl.replaceChildren(
     h('label', { class: 'check' }, all, h('span', { text: n ? `${n} elegida${n === 1 ? '' : 's'}` : 'Todas' })),
     h('span', { class: 'muted', text: S.songs.length ? `${S.songs.length} canciones · ${clock(total)} · ${discs.length} CD${discs.length === 1 ? '' : 's'}` : '' }),
@@ -462,7 +464,7 @@ function renderDetail() {
   if (!sel.length) {
     if (S.songs.length) detailEl.append(...discInfo());
     detailEl.append(h('h3', { text: 'Datos de la canción' }), h('p', { class: 'muted', text: S.songs.length
-      ? 'Pincha una canción para ver y cambiar sus datos. Para elegir varias: Ctrl + clic (de una en una), Mayús + clic (un tramo) o marca sus casillas. Lo que cambies se aplica a todas las elegidas.'
+      ? `Pincha una canción para ver y cambiar sus datos. Para elegir varias, ${matchMedia('(pointer: coarse)').matches ? 'marca sus casillas' : 'Ctrl + clic (de una en una), Mayús + clic (un tramo) o marca sus casillas'}. Lo que cambies se aplica a todas las elegidas.`
       : 'Aquí verás los datos de la canción que elijas (título, artista, álbum…) y podrás cambiarlos, también de muchas a la vez.' }));
     return;
   }

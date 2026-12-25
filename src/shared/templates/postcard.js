@@ -78,11 +78,11 @@ export default {
     const front = h('div', { style: { position: 'absolute', left: '6mm', right: '6mm', top: '5mm', height: '40mm', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' } },
       h('div', { text: fillTemplate(s.greetingText, values), style: { fontFamily: fontStack(s.greetingFont), fontWeight: s.greetingWeight, fontSize: `${s.greetingSize}pt`, color: s.inkColor, lineHeight: 1, marginBottom: '-1mm', zIndex: 1, transform: 'rotate(-4deg)' } }),
       h('div', {
-        text: big,
+        text: big, 'data-fit': '2:29',
         style: {
           fontFamily: fontStack(s.bigFont), fontWeight: s.bigWeight, fontSize: `${s.bigSize}pt`, lineHeight: 1, letterSpacing: '0.02em', textAlign: 'center',
           background: fill, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent',
-          WebkitTextStroke: `0.45mm ${s.letterOutline}`, filter: `drop-shadow(0.8mm 0.8mm 0 ${rgba(s.letterOutline, 0.85)})`, whiteSpace: 'nowrap',
+          WebkitTextStroke: `0.45mm ${s.letterOutline}`, filter: `drop-shadow(0.8mm 0.8mm 0 ${rgba(s.letterOutline, 0.85)})`, textWrap: 'balance', maxWidth: '100%',
         },
       }));
 

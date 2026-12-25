@@ -111,6 +111,35 @@ function setupResizer() {
   el.addEventListener('dblclick', () => { document.documentElement.style.removeProperty('--panel-w'); setPref('panelW', null); });
 }
 
+/** En el móvil, la barrita entre el lienzo y las opciones reparte el alto. */
+function setupStageGrip() {
+  const el = $('stage-grip');
+  const stage = $('stage');
+  const set = (v) => {
+    const px = Math.round(Math.max(130, Math.min(innerHeight - 300, v)));
+    document.documentElement.style.setProperty('--stage-h', `${px}px`);
+    return px;
+  };
+  if (getPref('stageH')) set(getPref('stageH') * innerHeight);
+  el.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    el.setPointerCapture(e.pointerId);
+    const y0 = e.clientY;
+    const h0 = stage.offsetHeight;
+    let px = h0;
+    document.body.classList.remove('big-preview');
+    const move = (ev) => { px = set(h0 + ev.clientY - y0); };
+    const up = () => { el.removeEventListener('pointermove', move); if (px !== h0) setPref('stageH', px / innerHeight); hooks.onLayout?.(); };
+    el.addEventListener('pointermove', move);
+    el.addEventListener('pointerup', up, { once: true });
+    el.addEventListener('pointercancel', up, { once: true });
+  });
+  el.addEventListener('keydown', (e) => {
+    const d = { ArrowUp: -24, ArrowDown: 24 }[e.key];
+    if (d) { e.preventDefault(); setPref('stageH', set(stage.offsetHeight + d) / innerHeight); hooks.onLayout?.(); }
+  });
+}
+
 /** Flechas para recorrer una barra de botones. */
 function arrows(nav, sel) {
   nav.addEventListener('keydown', (e) => {
@@ -148,6 +177,7 @@ export function initWorkspace(h2) {
   arrows(rail, 'button');
   document.body.classList.toggle('panel-closed', !!getPref('panelClosed'));
   setupResizer();
+  setupStageGrip();
   narrow.addEventListener('change', () => { if (!isMobile() && tool === 'props') setTool('templates'); hooks.onLayout?.(); });
   onLangChange(() => hooks.onTool(tool));
 }
@@ -171,9 +201,11 @@ export function bindMenu(btnId, menuId, { place = 'below', keep = false } = {}) 
   btn.addEventListener('click', (e) => setOpen(menu.hidden, e.detail === 0));
   menu.addEventListener('click', (e) => { if (!keep || e.target.closest('button')) { if (e.target.closest('button, a')) setOpen(false); } });
   document.addEventListener('pointerdown', (e) => { if (!menu.hidden && !menu.contains(e.target) && !btn.contains(e.target)) setOpen(false); });
+  // Esc lo cierra esté donde esté el foco; y si se abre un diálogo, no se queda detrás.
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { e.stopPropagation(); e.preventDefault(); setOpen(false, true); } }, true);
+  document.addEventListener('focusin', (e) => { if (!menu.hidden && e.target.closest?.('dialog')) setOpen(false); });
   menu.addEventListener('keydown', (e) => {
     const d = { ArrowDown: 1, ArrowUp: -1 }[e.key];
-    if (e.key === 'Escape') { e.stopPropagation(); setOpen(false, true); }
     if (!d) return;
     e.preventDefault();
     const all = [...menu.querySelectorAll('button, a, input')].filter((x) => x.offsetParent);

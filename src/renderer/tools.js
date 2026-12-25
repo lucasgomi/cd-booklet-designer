@@ -39,7 +39,7 @@ const booklet = {
   layers: (root) => renderLayersPanel(root),
   colors: () => [
     fields('Colores de la plantilla', templateControls(['color']), 'Esta plantilla no tiene colores que cambiar.'),
-    section('', button('Buscar otra combinación de colores…', () => import('./style-explorer.js').then((m) => m.openStyleExplorer({ scope: 'tpl' })), { icon: 'palette', class: 'wide-btn' })),
+    section('', button('Buscar otros colores…', () => import('./style-explorer.js').then((m) => m.openStyleExplorer({ scope: 'tpl' })), { icon: 'palette', class: 'wide-btn' })),
     identitySection(() => renderTool()),
   ],
   fonts: () => [fields('Letra de la plantilla', templateControls(['font']), 'Esta plantilla no tiene letras que cambiar.'), moreFontsSection()],

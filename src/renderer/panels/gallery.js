@@ -75,6 +75,7 @@ function applyFilter(root) {
 
 function applyPreset(tpl, preset) {
   commit((s) => {
+    if (s.templateId !== tpl.id && s.booklet.coverDesign === 'legacy') s.booklet.coverDesign = '';
     s.templateId = tpl.id;
     s.styles[tpl.id] = { ...tpl.defaults, ...preset.style };
   }, { rebuild: true });

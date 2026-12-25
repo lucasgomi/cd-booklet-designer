@@ -2,7 +2,7 @@
 // (triángulos, zigzags, puntos), colores pastel y rotulación gruesa.
 import { h, fontStack, rgba } from '../dom.js';
 import { deco, seeded } from './common.js';
-import { trackColumns, text, fill, layer, svgUrl, standardControls, COMMON_DEFAULTS } from './kit.js';
+import { trackColumns, text, coverTitle, coverSize, fill, layer, svgUrl, standardControls, COMMON_DEFAULTS } from './kit.js';
 
 function memphis(s, seed, count) {
   const r = seeded(seed);
@@ -63,7 +63,7 @@ export default {
       h('div', { style: { position: 'absolute', left: '14mm', top: '18mm', width: '62mm', height: '62mm', borderRadius: '50%', background: s.c3 } }),
       h('div', { style: { position: 'absolute', right: '12mm', bottom: '16mm', width: '0', height: '0', borderLeft: '28mm solid transparent', borderRight: '28mm solid transparent', borderBottom: `48mm solid ${s.c2}` } }),
       h('div', { style: { position: 'absolute', inset: '12mm', display: 'flex', flexDirection: 'column', justifyContent: 'center' } },
-        text(title.toUpperCase(), [s.titleFont, s.titleWeight, Math.min(40, 442 / Math.max(5, title.length))], { color: s.c1, lineHeight: 0.92, textShadow: `1.2mm 1.2mm 0 ${s.ink}`, textWrap: 'balance' }),
+        coverTitle(title.toUpperCase(), [s.titleFont, s.titleWeight, coverSize(title, 40, 442)], { color: s.c1, lineHeight: 0.92, textShadow: `1.2mm 1.2mm 0 ${s.ink}`, textWrap: 'balance' }),
         text(fill(s.artistText, values), [s.listFont, 800, 13], { color: s.card, background: s.ink, alignSelf: 'flex-start', padding: '0.8mm 3mm', marginTop: '4mm', transform: 'rotate(-3deg)' })));
   },
 };

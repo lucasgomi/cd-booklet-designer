@@ -183,6 +183,7 @@ export function openAssistant(start = 'stickers') {
           ? `La ${trial.wrong} ha salido por detrás. En el cajón las pegatinas van **siempre hacia abajo**: pon la hoja así, quita la **doble cara** si está puesta y va la **${x}**.`
           : `La ${trial.wrong} no vale, no pasa nada. Cambia la hoja de postura y va la **${x}**.`)) : null,
         trial.marked && !trial.wrong ? h('p', { class: 'context-note' }, ...richText(`Ésa es la cara buena. La X ${trial.marked} marca ya cuál es el **borde de arriba**: falta comprobar que entra primero.`)) : null,
+        trial.n >= 4 ? h('p', { class: 'context-note' }, ...richText('Llevas varias pruebas. Mira que cada vez cambias la hoja **como en el dibujo** y que en la ventana de imprimir pone **A4, vertical y 100 %**.')) : null,
         trial.backs > 1 && !trial.wrongFace ? h('p', { class: 'context-note' }, ...richText('Dos veces seguidas en el dorso: mira que no esté puesta la **impresión a doble cara**.')) : null,
         split(feedPicture(cfg, pr),
           steps(where, side, edge, `Imprime la X ${x}: A4, **100 %** y sin doble cara.`),

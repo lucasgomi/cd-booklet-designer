@@ -14,6 +14,24 @@ export function text(value, [family, weight, size], style = {}) {
   return h('div', { text: value, style: { fontFamily: fontStack(family), fontWeight: weight, fontSize: `${size}pt`, ...style } });
 }
 
+/**
+ * Letra de partida para un título de portada: en una línea si queda grande; si
+ * no, repartido en varias. `k`: lo que mide una línea (puntos × letras).
+ */
+export function coverSize(value, max, k, lines = 3) {
+  const one = k / Math.max(5, String(value).length);
+  let best = Math.min(max, one);
+  for (let i = 2; i <= lines && best < Math.min(max, 26); i += 1) best = Math.max(best, Math.min(max * 0.85, one * i * 0.88));
+  return Number(best.toFixed(2));
+}
+
+/** Título de portada: baja de tamaño hasta caber en su hueco (fit-headings.js). `height`, en mm. */
+export function coverTitle(value, font, style = {}, lines = 3, height = 60) {
+  const el = text(value, font, { minWidth: 0, maxWidth: '100%', ...style });
+  el.dataset.fit = `${lines}:${height}`;
+  return el;
+}
+
 /** Número de pista en varios formatos. */
 export function trackNumber(n, kind) {
   if (kind === 'pad') return String(n).padStart(2, '0');
@@ -42,7 +60,7 @@ export function trackColumns(s, tracks, opts = {}) {
   fitTitle(t, leader ? { flex: '0 1 auto' } : {}, upper ? (x) => x.toUpperCase() : null),
   leader ? h('span', { text: leader.repeat(200), style: { flex: '1 1 0', minWidth: '1ch', overflow: 'hidden', whiteSpace: 'pre', direction: 'rtl', opacity: 0.4, margin: '0 0.8ch' } }) : null,
   durations ? h('span', { text: t.duration, style: { flex: 'none', opacity: 0.72, ...durationStyle } }) : null))));
-  return h('div', { style: { flex: '1 1 auto', minHeight: 0, display: 'flex', gap } }, ...columns);
+  return h('div', { style: { flex: '1 1 auto', minWidth: 0, minHeight: 0, display: 'flex', gap } }, ...columns);
 }
 
 /** Suciedad / grano: puntos y rayas en un único SVG (varias capas de degradado dejan el PNG en blanco). */

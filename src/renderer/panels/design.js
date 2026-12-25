@@ -174,6 +174,7 @@ function resetTemplate() {
 export function switchTemplate(id) {
   commit((s) => {
     s.templateId = id;
+    if (s.booklet.coverDesign === 'legacy') s.booklet.coverDesign = '';
     if (!s.styles[id]) s.styles[id] = { ...getTemplate(id).defaults };
   }, { rebuild: true });
 }

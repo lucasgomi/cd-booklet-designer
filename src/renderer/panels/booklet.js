@@ -7,6 +7,9 @@ import { currentStyle } from '../../shared/model.js';
 import { palette } from '../../shared/templates/kit.js';
 import { withCustomFont } from '../../shared/fonts.js';
 import { PAGE_COUNTS, isMultipage, listPage } from '../../shared/pages.js';
+import { COVER_DESIGNS } from '../../shared/templates/covers.js';
+import { renderSheet, mountSheet } from '../../shared/render.js';
+import { stateWith } from '../thumbs.js';
 import { fontButton } from '../fontpicker.js';
 
 export const BOXES = [
@@ -37,6 +40,33 @@ export function bookletSection() {
       { value: 'left', label: 'Izquierda' }], (v) => commit((s) => { s.booklet.coverSide = v; }, re))) : null);
 }
 
+/** Los diseños de portada, pintados con los datos del proyecto. */
+let coverObs = null;
+function coverDesigns() {
+  const { state, assets } = store;
+  const now = COVER_DESIGNS.some((c) => c.id === state.booklet.coverDesign) ? state.booklet.coverDesign : '';
+  coverObs?.disconnect();
+  const obs = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (!e.isIntersecting) return;
+    obs.unobserve(e.target);
+    const inner = h('div', { class: 'thumb-inner', style: { transform: `scale(${e.target.clientWidth / ((120 * 96) / 25.4)})` } });
+    e.target.replaceChildren(inner);
+    const s = stateWith(state.templateId, currentStyle(state), { booklet: true });
+    s.booklet = { ...s.booklet, coverMode: 'design', coverDesign: e.target.dataset.design };
+    mountSheet(inner, renderSheet(s, assets, { editor: false, face: 'cover' }));
+    e.target.classList.add('ready');
+  }), { rootMargin: '200px' });
+  coverObs = obs;
+  // «legacy» sólo existe en proyectos antiguos: es su portada de siempre.
+  const first = { id: state.booklet.coverDesign === 'legacy' ? 'legacy' : '', name: 'De la plantilla' };
+  return h('div', { class: 'cover-designs', role: 'group', 'aria-label': 'Diseño de la portada' }, ...[first, ...COVER_DESIGNS].map((c) => {
+    const box = h('span', { class: 'thumb-box', 'data-design': c.id });
+    obs.observe(box);
+    const on = c === first ? !now : now === c.id;
+    return h('button', { type: 'button', class: `cover-design${on ? ' on' : ''}`, 'aria-pressed': String(on), onclick: () => commit((s) => { s.booklet.coverDesign = c.id; }, { rebuild: 'images' }) }, box, h('span', { text: c.name }));
+  }));
+}
+
 /** Portada: la de la plantilla o una imagen tuya. */
 const COVER_SLOT = { w: 120, h: 120, radius: '0px' };
 export function coverSection() {
@@ -53,7 +83,7 @@ export function coverSection() {
   return section('Portada',
     row('Qué se ve', select(b.coverMode || 'auto', [
       { value: 'auto', label: 'Tu imagen si la subes; si no, la del diseño' },
-      { value: 'design', label: 'La que diseña la plantilla' },
+      { value: 'design', label: 'La diseñada' },
       { value: 'image', label: 'Tu imagen' },
     ], (v) => commit((s) => { s.booklet.coverMode = v; }, re))),
     crop,
@@ -73,7 +103,8 @@ export function coverSection() {
             toast('La portada no es cuadrada: elige aquí qué parte se ve.', 'info', 6000);
           }
         }, { icon: 'images' }),
-        state.images.cover ? button('Quitar', () => commit((s) => { s.images.cover = null; }, re), { class: 'danger' }) : null)));
+        state.images.cover ? button('Quitar', () => commit((s) => { s.images.cover = null; }, re), { class: 'danger' }) : null)),
+    own || b.coverMode === 'image' ? null : coverDesigns());
 }
 
 /** Propiedades de los lomos (inspector, con la trasera o los lomos a la vista). */

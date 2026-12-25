@@ -122,12 +122,13 @@ export function drawCover() {
   g.fillStyle = grad;
   g.fillRect(0, 0, s, s);
   g.fillStyle = 'rgba(255,255,255,0.92)';
-  g.font = '800 220px Fraunces';
+  g.font = '800 176px Fraunces';
   g.textAlign = 'center';
-  g.fillText('GRANDES', s / 2, s / 2 - 60);
-  g.fillText('ÉXITOS', s / 2, s / 2 + 170);
-  g.font = '500 70px Inter';
-  g.fillText('ARTISTA DE EJEMPLO', s / 2, s / 2 + 300);
+  // Arriba y abajo: el centro queda libre para el agujero cuando va en la pegatina.
+  g.fillText('GRANDES', s / 2, 400);
+  g.fillText('ÉXITOS', s / 2, 568);
+  g.font = '500 58px Inter';
+  g.fillText('ARTISTA DE EJEMPLO', s / 2, s - 330);
   return c.toDataURL('image/jpeg', 0.92);
 }
 

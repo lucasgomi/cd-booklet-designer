@@ -4,7 +4,7 @@
 // carátula y contracarátula y comparten la misma estructura.
 import { h, fontStack, rgba } from '../dom.js';
 import { deco } from './common.js';
-import { trackColumns, text, fill, layer, grain, standardControls, COMMON_DEFAULTS } from './kit.js';
+import { trackColumns, text, coverTitle, coverSize, fill, layer, grain, standardControls, COMMON_DEFAULTS } from './kit.js';
 import { road, moonNight, nuke, naif, fence, redTree, brushLogo, LATIN } from './transgresivo-kit.js';
 
 const LOGO = { logoFont: 'Kaushan Script', logoWeight: 400, logoSize: 22, listFont: 'Special Elite', listWeight: 400, listSize: 6.8 };
@@ -12,6 +12,13 @@ const FONTS = [['Logo (artista)', 'logo'], ['Lista', 'list']];
 const lum = (hex) => { const n = parseInt(String(hex).slice(1), 16) || 0; return ((n >> 16) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) / 255; };
 /** El color del logo o el de su contorno: el que más se vea sobre el panel. */
 const contrast = (s) => (Math.abs(lum(s.logo) - lum(s.panel)) > Math.abs(lum(s.logoEdge) - lum(s.panel)) ? s.logo : s.logoEdge);
+
+/** El logo de la portada, que baja hasta caber en dos líneas. */
+function coverLogo(artist, s) {
+  const el = brushLogo(artist, s, coverSize(artist, 40, 560, 2));
+  el.dataset.fit = '2:36';
+  return el;
+}
 
 /**
  * Crea una plantilla de la serie. cfg: { id, name, description, defaults,
@@ -51,10 +58,10 @@ function make(cfg) {
         deco(s, 'decoScene', () => cfg.paint(s, true)),
         deco(s, 'decoGrain', () => grain('#000000', { dots: 160, scratches: 10, opacity: 0.2, seed: 4 })),
         h('div', { style: { position: 'absolute', left: '7mm', right: '7mm', [top ? 'top' : 'bottom']: top ? '7mm' : '9mm', textAlign: 'center' } },
-          brushLogo(artist, s, Math.min(40, 560 / Math.max(6, artist.length)))),
-        title ? text(title.toUpperCase(), [s.listFont, 400, 11], {
+          coverLogo(artist, s)),
+        title ? coverTitle(title.toUpperCase(), [s.listFont, 400, 11], {
           position: 'absolute', left: '7mm', right: '7mm', [top ? 'bottom' : 'top']: '8mm', textAlign: 'center', color: s.logo, letterSpacing: '0.25em', textShadow: `0.4mm 0.4mm 0 ${s.logoEdge}`,
-        }) : null);
+        }, 2, 11) : null);
     },
   };
 }
@@ -125,7 +132,7 @@ export const alambrada = make({
   id: 'alambrada',
   name: 'Alambrada',
   description: 'Foto sepia detrás de una alambrada en diagonal y rotulación roja.',
-  defaults: { photo1: '#D9C8A8', photo2: '#5A4A38', wire: '#1A140E', logo: '#D62828', logoEdge: '#1A140E', panel: '#EFE6D6', ink: '#1A140E' },
+  defaults: { photo1: '#D9C8A8', photo2: '#5A4A38', wire: '#1A140E', logo: '#C41E1E', logoEdge: '#FFF3DC', panel: '#EFE6D6', ink: '#1A140E' },
   colors: [['photo1', 'Foto (luz)'], ['photo2', 'Foto (sombra)'], ['wire', 'Alambre']],
   presets: [
     { name: 'Sepia', style: {} },

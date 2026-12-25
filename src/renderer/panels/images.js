@@ -111,7 +111,7 @@ export function renderImagesPanel(root) {
   root.appendChild(photosSection());
 
   root.appendChild(section('Stickers (PNG con transparencia)',
-    h('p', { class: 'help', text: 'Colócalos libremente: arrastra para mover, esquina inferior derecha para escalar, círculo superior para rotar. Supr borra el seleccionado; las flechas lo mueven 0,5 mm (con Mayús, 5 mm).' }),
+    h('p', { class: 'help', text: `Arrástralos para moverlos; la esquina de abajo a la derecha los escala y el círculo de arriba los gira.${matchMedia('(pointer: coarse)').matches ? '' : ' Supr borra el elegido y las flechas lo mueven 0,5 mm (con Mayús, 5 mm).'}` }),
     h('div', { class: 'toolbar' }, button('Añadir stickers…', addStickers, { icon: 'plus' })),
     ...state.images.stickers.map((st, i) => stickerCard(st, i)).reverse()));
 }

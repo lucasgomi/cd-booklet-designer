@@ -2,7 +2,7 @@
 // estrellas, letra redondeada. Portada con la ventana grande.
 import { h, fontStack, rgba } from '../dom.js';
 import { deco, seeded } from './common.js';
-import { trackColumns, text, fill, layer, standardControls, COMMON_DEFAULTS } from './kit.js';
+import { trackColumns, text, coverTitle, coverSize, fill, layer, standardControls, COMMON_DEFAULTS } from './kit.js';
 
 const stars = (s, seed, n) => { const r = seeded(seed); return h('div', {}, ...Array.from({ length: n }, () => h('div', { style: { position: 'absolute', left: `${(r() * 100).toFixed(1)}%`, top: `${(r() * 100).toFixed(1)}%`, width: '0.6mm', height: '0.6mm', borderRadius: '50%', background: s.star, boxShadow: `0 0 0.8mm ${s.star}` } }))); };
 const sky = (s) => `linear-gradient(${s.sky1}, ${s.sky2} 60%, ${s.sky3})`;
@@ -48,7 +48,7 @@ export default {
         deco(s, 'decoMoon', () => h('div', { style: { position: 'absolute', left: '50%', top: '16mm', width: '22mm', height: '22mm', transform: 'translateX(-50%)', borderRadius: '50%', background: s.moon, boxShadow: `0 0 8mm ${rgba(s.moon, 0.8)}` } })),
         h('div', { style: { position: 'absolute', left: '50%', top: 0, bottom: 0, width: '1.2mm', background: rgba('#000000', 0.25) } })),
       h('div', { style: { position: 'absolute', left: '10mm', right: '10mm', bottom: '9mm', textAlign: 'center' } },
-        text(fill(s.titleText, values).toLowerCase(), [s.titleFont, s.titleWeight, 20], { color: s.ink, lineHeight: 1.05 }),
-        text(fill(s.artistText, values).toLowerCase(), [s.listFont, 600, 10], { color: s.ink, opacity: 0.75, marginTop: '1.5mm' })));
+        coverTitle(fill(s.titleText, values).toLowerCase(), [s.titleFont, s.titleWeight, 20], { color: s.ink, lineHeight: 1.05, textWrap: 'balance' }, 2, 17),
+        coverTitle(fill(s.artistText, values).toLowerCase(), [s.listFont, 600, 10], { color: s.ink, opacity: 0.75, marginTop: '1.5mm' }, 1, 7)));
   },
 };

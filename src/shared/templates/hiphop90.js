@@ -2,7 +2,7 @@
 // sombra dura y una firma a rotulador. Portada con los bloques.
 import { h, fontStack, rgba } from '../dom.js';
 import { deco } from './common.js';
-import { trackColumns, text, fill, layer, standardControls, COMMON_DEFAULTS } from './kit.js';
+import { trackColumns, text, coverTitle, coverSize, fill, layer, standardControls, COMMON_DEFAULTS } from './kit.js';
 
 const block = (bg, ink, style) => h('div', { style: { position: 'absolute', background: bg, border: `0.8mm solid ${ink}`, ...style } });
 
@@ -47,7 +47,7 @@ export default {
         block(s.c1, s.ink, { left: '8mm', top: '10mm', width: '64mm', height: '58mm', transform: 'rotate(-4deg)' }),
         block(s.c2, s.ink, { right: '8mm', bottom: '12mm', width: '58mm', height: '40mm', transform: 'rotate(5deg)' }))),
       h('div', { style: { position: 'absolute', inset: '12mm', display: 'flex', flexDirection: 'column', justifyContent: 'center' } },
-        text(title.toUpperCase(), [s.titleFont, s.titleWeight, Math.min(40, 425 / Math.max(5, title.length))], { color: s.card, lineHeight: 0.9, textShadow: `1.6mm 1.6mm 0 ${s.ink}`, WebkitTextStroke: `0.4mm ${s.ink}`, paintOrder: 'stroke fill', textWrap: 'balance' }),
-        text(fill(s.artistText, values), [s.tagFont, s.tagWeight, s.tagSize * 1.5], { color: s.ink, transform: 'rotate(-5deg)', marginTop: '5mm', alignSelf: 'flex-end' })));
+        coverTitle(title.toUpperCase(), [s.titleFont, s.titleWeight, coverSize(title, 40, 425)], { color: s.card, lineHeight: 0.9, textShadow: `1.6mm 1.6mm 0 ${s.ink}`, WebkitTextStroke: `0.4mm ${s.ink}`, paintOrder: 'stroke fill', textWrap: 'balance' }),
+        coverTitle(fill(s.artistText, values), [s.tagFont, s.tagWeight, s.tagSize * 1.5], { color: s.ink, transform: 'rotate(-5deg)', marginTop: '5mm', alignSelf: 'flex-end' }, 1, 14)));
   },
 };

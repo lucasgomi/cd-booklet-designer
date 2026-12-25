@@ -2,7 +2,7 @@
 // rayones. Portada con el nombre enorme torcido y una «X» de cinta.
 import { h, fontStack, rgba } from '../dom.js';
 import { deco } from './common.js';
-import { trackColumns, text, fill, layer, grain, standardControls, COMMON_DEFAULTS } from './kit.js';
+import { trackColumns, text, coverTitle, coverSize, fill, layer, grain, standardControls, COMMON_DEFAULTS } from './kit.js';
 
 const tape = (s, style) => h('div', { style: { position: 'absolute', background: s.accent, boxShadow: `0 0.4mm 0.8mm ${rgba('#000000', 0.4)}`, ...style } });
 
@@ -47,7 +47,7 @@ export default {
         tape(s, { left: '-10mm', top: '50mm', width: '150mm', height: '9mm', transform: 'rotate(-35deg)' }),
         tape(s, { left: '-10mm', top: '50mm', width: '150mm', height: '9mm', transform: 'rotate(35deg)' }))),
       h('div', { style: { position: 'absolute', inset: '10mm', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center' } },
-        text(name.toUpperCase(), [s.titleFont, s.titleWeight, Math.min(44, 510 / Math.max(5, name.length))], { color: s.ink, lineHeight: 0.9, textWrap: 'balance', transform: 'rotate(-6deg)', textShadow: `1.2mm 1.2mm 0 ${s.bg}` }),
+        coverTitle(name.toUpperCase(), [s.titleFont, s.titleWeight, coverSize(name, 44, 510)], { color: s.ink, lineHeight: 0.9, textWrap: 'balance', transform: 'rotate(-6deg)', textShadow: `1.2mm 1.2mm 0 ${s.bg}` }),
         text(fill(s.titleText, values).toUpperCase(), [s.listFont, 700, 12], { color: s.bg, background: s.ink, padding: '0.6mm 3mm', marginTop: '6mm', letterSpacing: '0.25em', transform: 'rotate(-6deg)' })));
   },
 };

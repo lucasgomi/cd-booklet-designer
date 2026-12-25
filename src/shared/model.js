@@ -44,9 +44,10 @@ export function defaultState() {
       photos: [],             // ids de asset: fotos de los collages
       views: {},              // encuadre de cada foto, por id de asset (photo-view.js)
     },
-    // coverMode: auto | design | image. pages: 0 (portada + lista en una hoja)
-    // o 4/8/12/16 páginas (pages.js); listPage: página de la lista.
-    booklet: { enabled: false, coverSide: 'right', coverMode: 'auto', pages: 0, listPage: 2, pageColor: '#ffffff' },
+    // coverMode: auto | design | image. coverDesign: '' (la de la plantilla) o
+    // un diseño de covers.js; 'legacy', la portada de los proyectos antiguos.
+    // pages: 0 (portada + lista en una hoja) o 4/8/12/16 páginas (pages.js); listPage: página de la lista.
+    booklet: { enabled: false, coverSide: 'right', coverMode: 'auto', coverDesign: '', pages: 0, listPage: 2, pageColor: '#ffffff' },
     // Caja: 'jewel' (normal, con trasera y lomos), 'slim' (fina) o 'none' (sólo el disco).
     box: 'jewel',
     // Trasera de caja normal: vacío = lo que diga la plantilla.
@@ -69,6 +70,7 @@ export function normalizeState(state) {
   s.images = { ...base.images, ...state.images };
   s.images.views = normalizeViews(s.images.views);
   s.booklet = { ...base.booklet, ...state.booklet };
+  if (state.booklet?.enabled && state.booklet.coverDesign === undefined) s.booklet.coverDesign = 'legacy';
   s.tray = { ...base.tray, ...state.tray };
   s.guides = state.guides && typeof state.guides === 'object' ? state.guides : {};
   s.label = normalizeLabel(state.label);

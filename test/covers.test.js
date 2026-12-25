@@ -1,0 +1,20 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { COVER_DESIGNS, BY_TEMPLATE } from '../src/shared/templates/covers.js';
+import { TEMPLATES } from '../src/shared/templates/index.js';
+import { normalizeState } from '../src/shared/model.js';
+
+test('cada plantilla tiene portada propia o un diseño asignado que existe', () => {
+  const designs = new Set(COVER_DESIGNS.map((c) => c.id));
+  assert.equal(designs.size, COVER_DESIGNS.length);
+  for (const tpl of TEMPLATES) {
+    if (!tpl.renderCover) assert.ok(designs.has(BY_TEMPLATE[tpl.id]), `${tpl.id} no tiene diseño de portada`);
+  }
+  for (const id of Object.keys(BY_TEMPLATE)) assert.ok(TEMPLATES.some((x) => x.id === id), `${id} no es una plantilla`);
+});
+
+test('los proyectos con librito de antes conservan su portada', () => {
+  assert.equal(normalizeState({ booklet: { enabled: true } }).booklet.coverDesign, 'legacy');
+  assert.equal(normalizeState({ booklet: { enabled: true, coverDesign: 'sol' } }).booklet.coverDesign, 'sol');
+  assert.equal(normalizeState({}).booklet.coverDesign, '');
+});

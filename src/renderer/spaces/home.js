@@ -19,7 +19,7 @@ let actions = {};
 export function initHome(a) { actions = a; }
 export const homeActions = () => actions;
 
-const FEATURED = ['header-list', 'jazz', 'b-suiza', 'rave', 'vinyl', 'indie', 'f-sangre', 'synthwave'];
+const FEATURED = ['header-list', 'jazz', 'b-suiza', 'rave', 'vinyl', 'indie', 'f-sangre', 'synthwave', 'carretera', 'b-editorial', 'movida', 'x-onda'];
 
 function ago(at) {
   const s = Math.round((Date.now() - at) / 1000);
@@ -68,7 +68,7 @@ export async function renderHome(root) {
       toggle(getPref('showHome') !== false, (v) => setPref('showHome', v), 'Empezar siempre en Inicio'),
       h('small', { class: 'muted', text: 'Los recientes se guardan solos en este equipo, sin subir nada. Para llevarte un proyecto a otro, guárdalo como archivo.' })));
 
-  const ids = [...new Set([...recentTemplates(), ...FEATURED])].filter((id) => getTemplate(id)?.id === id).slice(0, 8);
+  const ids = [...new Set([...recentTemplates(), ...FEATURED])].filter((id) => getTemplate(id)?.id === id).slice(0, 12);
   const featured = h('section', { class: 'home-featured' },
     h('div', { class: 'sec-head' }, h('h2', { text: recentTemplates().length ? 'Plantillas' : 'Plantillas para empezar' }), button('Ver todas', () => actions.go('templates'), { class: 'link-btn' })),
     h('div', { class: 'home-tpls' }, ...ids.map((id) => {

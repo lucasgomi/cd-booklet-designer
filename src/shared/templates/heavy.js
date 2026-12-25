@@ -2,7 +2,7 @@
 // Portada con el logo enorme y llamas abajo.
 import { h, fontStack, rgba } from '../dom.js';
 import { deco } from './common.js';
-import { trackColumns, text, fill, layer, grain, standardControls, COMMON_DEFAULTS } from './kit.js';
+import { trackColumns, text, coverTitle, coverSize, fill, layer, grain, standardControls, COMMON_DEFAULTS } from './kit.js';
 
 const chrome = (s) => ({
   backgroundImage: `linear-gradient(180deg, ${s.chrome1} 0%, ${s.chrome2} 46%, ${s.bg} 50%, ${s.chrome1} 56%, ${s.chrome2} 100%)`,
@@ -37,8 +37,8 @@ export default {
     return layer({ background: `radial-gradient(ellipse at 50% 0%, ${s.bg2}, ${s.bg} 70%)`, overflow: 'hidden' },
       deco(s, 'decoFlames', () => flames(s, '14mm')),
       deco(s, 'decoBolts', () => h('div', {},
-        text('⚡', ['Arimo', 700, 16], { position: 'absolute', left: '6mm', top: '6mm', color: s.fire2, textShadow: `0 0 2mm ${s.fire}` }),
-        text('⚡', ['Arimo', 700, 16], { position: 'absolute', right: '6mm', top: '6mm', color: s.fire2, textShadow: `0 0 2mm ${s.fire}`, transform: 'scaleX(-1)' }))),
+        text('⚡', ['Arimo', 700, 16], { position: 'absolute', left: '2.5mm', top: '6mm', color: s.fire2, textShadow: `0 0 2mm ${s.fire}` }),
+        text('⚡', ['Arimo', 700, 16], { position: 'absolute', right: '2.5mm', top: '6mm', color: s.fire2, textShadow: `0 0 2mm ${s.fire}`, transform: 'scaleX(-1)' }))),
       h('div', { style: { position: 'absolute', inset: '6mm 8mm 9mm', display: 'flex', flexDirection: 'column' } },
         text(fill(s.artistText, values), [s.titleFont, s.titleWeight, s.titleSize * 0.8], { ...chrome(s), textAlign: 'center', lineHeight: 1, flex: 'none', textWrap: 'balance' }),
         text(fill(s.titleText, values).toUpperCase(), [s.listFont, 700, s.listSize * 1.2], { color: s.fire2, textAlign: 'center', letterSpacing: '0.3em', margin: '1.5mm 0 3mm', flex: 'none' }),
@@ -53,7 +53,7 @@ export default {
       deco(s, 'decoFlames', () => flames(s, '42mm')),
       grain('#FFFFFF', { dots: 60, opacity: 0.25, seed: 9 }),
       h('div', { style: { position: 'absolute', inset: '10mm', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center' } },
-        text(logo, [s.titleFont, s.titleWeight, Math.min(52, 544 / Math.max(5, logo.length))], { ...chrome(s), lineHeight: 1, textWrap: 'balance' }),
+        coverTitle(logo, [s.titleFont, s.titleWeight, coverSize(logo, 52, 544)], { ...chrome(s), lineHeight: 1, textWrap: 'balance' }),
         text(fill(s.titleText, values).toUpperCase(), [s.listFont, 700, 12], { color: s.fire2, marginTop: '5mm', letterSpacing: '0.35em', textShadow: `0 0 2mm ${s.fire}` })));
   },
 };

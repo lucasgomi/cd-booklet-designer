@@ -108,7 +108,7 @@ export default {
     },
     deco(s, 'decoRays', () => h('div', { style: { position: 'absolute', inset: '-20%', background: `repeating-conic-gradient(from 0deg at 50% 30%, ${s.rays1} 0 8deg, ${s.rays2} 8deg 16deg)` } })),
     deco(s, 'decoSparkles', () => h('div', { style: { position: 'absolute', inset: 0 } },
-      ...[[6, 6, 11], [108, 30, 8], [9, 34, 7]].map(([x, y, z]) => h('div', { text: '✦', style: { position: 'absolute', left: `${x}mm`, top: `${y}mm`, fontSize: `${z}pt`, color: s.faceColor, textShadow: `0.3mm 0.3mm 0 ${ink}`, lineHeight: 1 } })))),
+      ...[[6, 6, 11], [108, 30, 8], [3, 37, 6]].map(([x, y, z]) => h('div', { text: '✦', style: { position: 'absolute', left: `${x}mm`, top: `${y}mm`, fontSize: `${z}pt`, color: s.faceColor, textShadow: `0.3mm 0.3mm 0 ${ink}`, lineHeight: 1 } })))),
     h('div', { style: { position: 'absolute', inset: '6mm 6mm 6.5mm', display: 'flex', flexDirection: 'column' } },
       title,
       sub ? h('div', { text: sub.toUpperCase(), style: { alignSelf: 'center', marginRight: hasBurst ? '13mm' : 0, marginTop: '2.4mm', background: ink, color: s.faceColor, padding: '0.6mm 2.6mm', borderRadius: '5mm', fontFamily: fontStack(s.listFont), fontWeight: 800, fontSize: `${s.listSize * 1.05}pt`, letterSpacing: '0.1em', flex: 'none' } }) : null,

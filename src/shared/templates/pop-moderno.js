@@ -2,7 +2,7 @@
 // minúsculas y la lista en un panel de cristal.
 import { h, fontStack, rgba } from '../dom.js';
 import { deco } from './common.js';
-import { trackColumns, text, fill, layer, grain, standardControls, COMMON_DEFAULTS } from './kit.js';
+import { trackColumns, text, coverTitle, coverSize, fill, layer, grain, standardControls, COMMON_DEFAULTS } from './kit.js';
 
 const blobs = (s) => layer({ background: `radial-gradient(circle at 18% 22%, ${s.c1} 0, transparent 42%), radial-gradient(circle at 85% 30%, ${s.c2} 0, transparent 45%), radial-gradient(circle at 60% 90%, ${s.c3} 0, transparent 50%), ${s.bg}` });
 
@@ -47,6 +47,6 @@ export default {
       deco(s, 'decoGrain', () => grain(s.ink, { dots: 160, opacity: 0.2, seed: 5 })),
       h('div', { style: { position: 'absolute', inset: '9mm', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' } },
         text(fill(s.artistText, values).toLowerCase(), [s.listFont, 600, 11], { color: s.ink, opacity: 0.8 }),
-        text(title, [s.titleFont, s.titleWeight, Math.min(56, 646 / Math.max(5, title.length))], { color: s.ink, lineHeight: 0.85, letterSpacing: '-0.04em', textWrap: 'balance' })));
+        coverTitle(title, [s.titleFont, s.titleWeight, coverSize(title, 56, 646)], { color: s.ink, lineHeight: 0.85, letterSpacing: '-0.04em', textWrap: 'balance' })));
   },
 };

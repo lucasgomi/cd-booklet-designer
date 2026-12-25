@@ -108,7 +108,7 @@ function apply(it, mode = 'all') {
     next = { ...base };
     for (const k of keys) if (k in it.style) next[k] = it.style[k];
   }
-  commit((s) => { s.templateId = tpl.id; s.styles[tpl.id] = next; }, { rebuild: true });
+  commit((s) => { if (s.templateId !== tpl.id && s.booklet.coverDesign === 'legacy') s.booklet.coverDesign = ''; s.templateId = tpl.id; s.styles[tpl.id] = next; }, { rebuild: true });
   const what = mode === 'colors' ? 'Colores de' : mode === 'fonts' ? 'Letras de' : '';
   toast(`${what ? `${what} ` : ''}«${it.tpl.name} · ${it.preset.name}» aplicado. Ctrl+Z para deshacer.`, 'ok');
   refreshActive();
@@ -405,7 +405,7 @@ function build() {
   dlg = h('dialog', { class: 'sx-dlg', 'aria-label': 'Explorador de estilos' });
   dlg.addEventListener('close', () => { observer?.disconnect(); moreObs?.disconnect(); dlg.classList.remove('sheet-open'); });
   dlg.addEventListener('keydown', onKey);
-  const search = h('input', { type: 'search', class: 'sx-search', placeholder: 'Buscar: «neón», «oscuro», «jazz», «Bebas»…', 'aria-label': 'Buscar estilos' });
+  const search = h('input', { type: 'search', class: 'sx-search', placeholder: innerWidth < 820 ? 'Buscar: «neón», «jazz»…' : 'Buscar: «neón», «oscuro», «jazz», «Bebas»…', 'aria-label': 'Buscar estilos' });
   let t = 0;
   search.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { view.q = search.value; renderFilters(); renderGrid(); }, 120); });
   const scopeTpl = h('button', { type: 'button', class: 'seg-btn', role: 'radio' }, h('span', { text: 'Esta plantilla ' }), h('small', { text: '' }));

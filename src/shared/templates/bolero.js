@@ -2,7 +2,7 @@
 // imprenta, letra con remates y una rúbrica. Portada tipo cartel de cine.
 import { h, fontStack, rgba } from '../dom.js';
 import { deco } from './common.js';
-import { trackColumns, text, fill, layer, standardControls, COMMON_DEFAULTS } from './kit.js';
+import { trackColumns, text, coverTitle, coverSize, fill, layer, standardControls, COMMON_DEFAULTS } from './kit.js';
 
 const sunburst = (s) => layer({ background: `repeating-conic-gradient(from 0deg at 50% 110%, ${s.ray1} 0 6deg, ${s.ray2} 6deg 12deg)` });
 const halftone = (s) => layer({ background: `radial-gradient(circle, ${rgba(s.ink, 0.25)} 0.25mm, transparent 0.32mm) 0 0 / 1.3mm 1.3mm` });
@@ -50,6 +50,6 @@ export default {
       h('div', { style: { position: 'absolute', left: '50%', bottom: '-30mm', width: '80mm', height: '80mm', transform: 'translateX(-50%)', borderRadius: '50%', background: s.accent, opacity: 0.9 } }),
       h('div', { style: { position: 'absolute', inset: '12mm', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' } },
         text(fill(s.artistText, values), [s.scriptFont, s.scriptWeight, s.scriptSize * 1.4], { color: s.accent, lineHeight: 1.2, textShadow: `0.5mm 0.5mm 0 ${s.card}` }),
-        text(title, [s.titleFont, s.titleWeight, Math.min(38, 425 / Math.max(5, title.length))], { color: s.ink, lineHeight: 0.95, marginTop: '3mm', textWrap: 'balance', textShadow: `0.6mm 0.6mm 0 ${s.card}` })));
+        coverTitle(title, [s.titleFont, s.titleWeight, coverSize(title, 38, 425)], { color: s.ink, lineHeight: 0.95, marginTop: '3mm', textWrap: 'balance', textShadow: `0.6mm 0.6mm 0 ${s.card}` })));
   },
 };

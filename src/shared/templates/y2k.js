@@ -4,7 +4,7 @@ import { h, fontStack, rgba } from '../dom.js';
 import { fillTemplate, PLACEHOLDER_HELP } from '../text.js';
 import { TOTAL_FORMAT_CONTROL, deco } from './common.js';
 
-const SPARKLES = [[8, 9, 9], [104, 14, 12], [92, 4, 6], [14, 40, 6], [110, 52, 7], [6, 104, 10], [112, 108, 8], [60, 3, 5]];
+const SPARKLES = [[3, 6, 9], [112, 9, 12], [98, 1.5, 6], [2.5, 42, 6], [110, 52, 7], [6, 104, 10], [112, 108, 8], [60, 3, 5]];
 
 export default {
   id: 'y2k',

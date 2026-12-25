@@ -188,7 +188,7 @@ const gigante = template({
   render({ style: s, tracks, values }) {
     const word = fill(s.titleText, values).toUpperCase() || 'DISCO';
     return layer({ background: s.bg, overflow: 'hidden' },
-      h('div', { style: { position: 'absolute', left: '50%', top: '50%', transform: `translate(-50%, -50%) rotate(${s.rotate}deg)`, whiteSpace: 'nowrap' } },
+      h('div', { 'data-bleed': '', style: { position: 'absolute', left: '50%', top: '50%', transform: `translate(-50%, -50%) rotate(${s.rotate}deg)`, whiteSpace: 'nowrap' } },
         text(word, [s.titleFont, s.titleWeight, s.titleSize], { color: s.big, lineHeight: 0.8, letterSpacing: '-0.02em' })),
       column({ inset: '8mm 9mm' },
         text(fill(s.artistText, values).toUpperCase(), [s.listFont, 900, 9], { color: s.ink, flex: 'none' }),

@@ -2,7 +2,7 @@
 // datos a máquina de escribir. La foto es la imagen de fondo del proyecto.
 import { h, fontStack, rgba } from '../dom.js';
 import { deco } from './common.js';
-import { trackColumns, text, fill, layer, grain, standardControls, COMMON_DEFAULTS } from './kit.js';
+import { trackColumns, text, coverTitle, coverSize, fill, layer, grain, standardControls, COMMON_DEFAULTS } from './kit.js';
 
 const photo = (ctx, style) => {
   const { style: s, state, asset } = ctx;
@@ -49,7 +49,7 @@ export default {
     return layer({ background: s.paper, overflow: 'hidden' },
       deco(s, 'decoPhoto', () => photo(ctx, { left: '8mm', top: '8mm', right: '8mm', bottom: '26mm' })),
       h('div', { style: { position: 'absolute', left: '9mm', right: '9mm', bottom: '7mm', display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '3mm' } },
-        text(fill(s.titleText, values), [s.titleFont, s.titleWeight, 22], { color: s.ink, lineHeight: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }),
-        text(fill(s.artistText, values).toLowerCase(), [s.listFont, 400, 8], { color: s.accent, flex: 'none' })));
+        coverTitle(fill(s.titleText, values), [s.titleFont, s.titleWeight, 22], { color: s.ink, lineHeight: 1, flex: '1 1 0' }, 2, 15),
+        coverTitle(fill(s.artistText, values).toLowerCase(), [s.listFont, 400, 8], { color: s.accent, flex: '0 1 auto', maxWidth: '45%', textAlign: 'right' }, 2, 8)));
   },
 };

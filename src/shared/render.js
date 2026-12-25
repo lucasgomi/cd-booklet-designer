@@ -1,12 +1,13 @@
 // Motor de maquetación común: el editor, el PDF y el PNG usan exactamente
 // este código, así lo que ves es lo que se imprime. Todo se mide en mm.
 import { applyPhotoViews } from './photo-view.js';
+import { fitHeadings, fitBoxes } from './fit-headings.js';
 import { getTemplate } from './templates/index.js';
 import { currentStyle, placeholderValues, groupColor, PANEL_MM, sheetWidth } from './model.js';
 import { formatDuration } from './time.js';
 import { abbreviationCandidates } from './text.js';
 import { h, rgba } from './dom.js';
-import { genericCover } from './templates/kit.js';
+import { drawCover } from './templates/covers.js';
 import { renderLayerGroup } from './layers.js';
 import { isMultipage, listPage } from './pages.js';
 
@@ -97,13 +98,15 @@ export function renderSheet(state, assets, opts = {}) {
     } else if (useImage) {
       if (opts.editor) cover.appendChild(h('div', { class: 'cdb-cover-placeholder', text: 'Portada 120 × 120 mm — súbela en «Librito»' }));
     } else {
-      cover.appendChild(tpl.renderCover ? tpl.renderCover(ctx) : genericCover(ctx));
+      cover.appendChild(drawCover(tpl, ctx));
     }
     sheet.appendChild(cover);
   }
 
   // Encuadre de las fotos, antes de poner nada más encima.
   applyPhotoViews(sheet, state, assets, ctx.afterMount);
+  const faces = [...sheet.children];
+  ctx.afterMount.push(() => faces.forEach((f) => { fitBoxes(f); if (state.autoFit !== false) fitHeadings(f); }));
 
   // Páginas libres (librito de varias páginas): fondo y lo que se ponga con capas.
   for (const { page, x } of extra) {
