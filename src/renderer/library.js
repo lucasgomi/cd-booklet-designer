@@ -6,6 +6,7 @@ import { store, subscribe, snapshot } from './store.js';
 import { tx } from './idb.js';
 import { FILE_FORMAT, FILE_VERSION } from '../shared/model.js';
 import { renderSheet, mountSheet } from '../shared/render.js';
+import { bakeAssets } from './photo-looks.js';
 import { loadHtmlToImage } from './font-embed.js';
 
 const MAX_PROJECTS = 40; // con archivo propio; los que sólo están aquí se guardan bastantes más
@@ -100,7 +101,7 @@ async function thumbOf(state, assets) {
   host.style.cssText = 'position:fixed;left:-30000px;top:0';
   document.body.appendChild(host);
   try {
-    const el = renderSheet(state, assets, { editor: false });
+    const el = renderSheet(state, await bakeAssets(state, assets), { editor: false });
     mountSheet(host, el);
     return await thumbnail(el);
   } catch { return null; } finally { host.remove(); }

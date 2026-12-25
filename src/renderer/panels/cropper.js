@@ -5,6 +5,7 @@
 // shared/photo-view.js.
 import { store, commit, subscribe } from '../store.js';
 import { h, button } from '../ui.js';
+import { lookButton } from '../photo-looks.js';
 import { normalizeView, placePhoto, viewAt, zoomAt, photoFrames, MAX_ZOOM } from '../../shared/photo-view.js';
 import { renderSheet, mountSheet } from '../../shared/render.js';
 
@@ -174,6 +175,7 @@ export function cropper(id, { slot: fixed = null, big = false } = {}) {
       button('Acercar', () => view && zoom(view.z * 1.15), { class: 'icon ghost icon-only', icon: 'plus', title: 'Acercar' }), pct),
     h('div', { class: 'toolbar crop-actions' },
       big ? null : button('En grande', () => openCropper(id, { slot: fixed }), { icon: 'expand', class: 'small' }),
+      big ? null : lookButton(id),
       button('Restablecer', reset, { icon: 'rotate', class: 'small ghost' })));
   new ResizeObserver(layout).observe(stage);
   live.add({ el, refresh });

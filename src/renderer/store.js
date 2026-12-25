@@ -7,7 +7,8 @@ const COALESCE_MS = 900;
 
 export const store = {
   state: defaultState(),
-  assets: {},          // id -> data URL
+  assets: {},          // id -> data URL de lo que se ve (las fotos, ya retocadas)
+  originals: {},       // id -> data URL sin retocar, sólo de las retocadas (photo-looks.js)
   filePath: null,
   dirty: false,
   projectId: null,     // id en la biblioteca de proyectos recientes (library.js)
@@ -86,6 +87,7 @@ export function loadProject(state, assets = {}, filePath = null, projectId = nul
   store.projectId = projectId || `p_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
   store.state = normalizeState(state);
   store.assets = { ...assets };
+  store.originals = {};
   store.filePath = filePath;
   past = [];
   future = [];
@@ -116,10 +118,25 @@ export function markSaved(filePath, saved = current) {
 
 export function addAsset(id, dataUrl) {
   store.assets[id] = dataUrl;
+  delete store.originals[id];
 }
 
-/** Ids de imágenes en uso (para no guardar imágenes huérfanas). */
+/** La foto sin retocar. */
+export const originalAsset = (id) => store.originals[id] || store.assets[id];
+/** Pone lo que se ve de una foto (null: la original) y repinta. */
+export function showAsset(id, url) {
+  const src = originalAsset(id);
+  if (url) { store.originals[id] = src; store.assets[id] = url; } else { store.assets[id] = src; delete store.originals[id]; }
+  emit({ rebuild: 'images' });
+}
+
+/** Imágenes en uso, tal como se ven (para pintar y exportar). */
 export function usedAssets(state = store.state) {
   const ids = new Set(assetIds(state));
   return Object.fromEntries(Object.entries(store.assets).filter(([id]) => ids.has(id)));
+}
+
+/** Imágenes en uso sin retocar: las que se guardan en el proyecto. */
+export function savedAssets(state = store.state) {
+  return { ...usedAssets(state), ...Object.fromEntries(Object.entries(store.originals).filter(([id]) => assetIds(state).includes(id))) };
 }

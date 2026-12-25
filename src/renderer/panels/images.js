@@ -6,6 +6,7 @@ import { newId } from '../../shared/tracklist.js';
 import { getTemplate } from '../../shared/templates/index.js';
 import { coverSection } from './booklet.js';
 import { cropper } from './cropper.js';
+import { lookButton } from '../photo-looks.js';
 
 let selectedSticker = null;
 export const getSelectedSticker = () => selectedSticker;
@@ -95,7 +96,7 @@ export function stickerSections() {
         row('Y', numberInput(+st.y.toFixed(1), { min: -20, max: 140, step: 0.5, unit: 'mm' }, set('y')), { half: true }),
         row('Ancho', numberInput(+st.w.toFixed(1), { min: 2, max: 240, step: 0.5, unit: 'mm' }, set('w')), { half: true }),
         row('Giro', numberInput(Math.round(st.rot), { min: -180, max: 180, step: 1, unit: '°' }, set('rot')), { half: true }),
-        h('div', { class: 'field wide' }, toggle(st.flip, set('flip'), 'Voltear en horizontal'))], { icon: 'fit', open: true, id: 'st.pos' }),
+        h('div', { class: 'field wide' }, toggle(st.flip, set('flip'), 'Voltear en horizontal'), lookButton(st.asset))], { icon: 'fit', open: true, id: 'st.pos' }),
       propSection('Opacidad', [row('Opacidad', opacityInput(st.opacity ?? 1, set('opacity')), { wide: true })], { icon: 'eye', open: true, id: 'st.op' }),
       propSection('Efectos', [
         h('div', { class: 'field wide' }, toggle(st.shadow, set('shadow', { rebuild: 'images' }), 'Sombra')),

@@ -4,6 +4,7 @@
 // manda a imprimir; la pantalla es spaces/print.js.
 //
 // Las combinaciones reales están explicadas en docs/rediseno/orientacion-papel.md.
+import { looksReady } from './photo-looks.js';
 import { getPref } from './prefs.js';
 import { store, usedAssets } from './store.js';
 import { toast, hideToast } from './ui.js';
@@ -190,6 +191,7 @@ export const webPrintHint = (res) => (res?.shared ? 'Comprueba que ha salido a t
  * Devuelve el resultado o null.
  */
 export async function exportLabelsPdf(test = false, { trial = null, open = false, asPdf = false } = {}) {
+  await looksReady();
   const isTrial = trial !== null;
   const stop = !test && !isTrial && blocking(checkSheet(sheet));
   if (stop) { toast(stop.text, 'warn', 6000); return null; }
@@ -209,6 +211,7 @@ export async function exportLabelsPdf(test = false, { trial = null, open = false
 }
 
 export async function exportLabelPng() {
+  await looksReady();
   const dpi = getPref('dpi');
   toast(`Generando PNG a ${dpi} ppp…`, 'info', 20000);
   try {

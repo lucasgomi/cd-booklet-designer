@@ -3,6 +3,7 @@
 // las copias sean ligeras.
 import { normalizeCollection } from './collection.js';
 import { normalizeViews } from './photo-view.js';
+import { normalizeLooks } from './photo-look.js';
 import { TEMPLATES, getTemplate } from './templates/index.js';
 import { newId } from './tracklist.js';
 import { totalSeconds, formatTotal } from './time.js';
@@ -43,6 +44,7 @@ export function defaultState() {
       cover: null,
       stickers: [],           // { id, asset, x, y, w, rot, shadow, flip }
       photos: [],             // ids de asset: fotos de los collages
+      looks: {},              // retoque de cada foto, por id de asset (photo-look.js)
       views: {},              // encuadre de cada foto, por id de asset (photo-view.js)
     },
     // coverMode: auto | design | image. coverDesign: '' (la de la plantilla) o
@@ -73,6 +75,7 @@ export function normalizeState(state) {
   s.disc = { ...base.disc, ...state.disc, show: { ...base.disc.show, ...(state.disc?.show || {}) } };
   s.images = { ...base.images, ...state.images };
   s.images.views = normalizeViews(s.images.views);
+  s.images.looks = normalizeLooks(s.images.looks);
   s.booklet = { ...base.booklet, ...state.booklet };
   if (state.booklet?.enabled && state.booklet.coverDesign === undefined) s.booklet.coverDesign = 'legacy';
   // Los proyectos de antes de «autoGrow» se quedan con la letra que tenían.

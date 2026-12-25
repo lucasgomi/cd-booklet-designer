@@ -1069,3 +1069,25 @@ html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after 
   .mb-dialog .pl-modes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .mb-dialog .pl-modes button { min-width: 0; white-space: normal; }
 }
+
+/* Retocar una foto */
+dialog.look-dialog { width: min(980px, 94vw); }
+.look-body { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) 320px; gap: var(--s4); height: min(66vh, 620px); }
+.look-dialog > header { margin-bottom: var(--s3); }
+.look-stage { display: grid; place-items: center; min-height: 0; padding: var(--s2); background: var(--sunken); border-radius: var(--r-md); }
+.look-stage canvas { max-width: 100%; max-height: 100%; min-height: 0; }
+.look-side { min-height: 0; overflow-y: auto; padding-right: var(--s2); }
+.look-presets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: var(--s3); }
+.look-preset { flex-direction: column; justify-content: flex-start; gap: 4px; width: auto; min-height: 0; padding: 4px; font-size: 11px; line-height: 1.2; white-space: normal; text-align: center; }
+.look-preset canvas { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--r-sm); }
+.look-preset.on { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.look-row { display: grid; grid-template-columns: 86px minmax(0, 1fr) 40px; align-items: center; gap: var(--s2); min-height: 32px; font-size: var(--fs-sm); }
+.look-row output { text-align: right; font-variant-numeric: tabular-nums; color: var(--text-2); }
+@media (max-width: 820px) {
+  .look-body { flex: 1; min-height: 0; height: auto; display: flex; flex-direction: column; }
+  .look-stage { flex: 0 0 38%; }
+  .look-side { flex: 1; padding: 0; }
+  .look-presets { display: flex; overflow-x: auto; scrollbar-width: none; }
+  .look-preset { flex: 0 0 72px; }
+  .look-row { min-height: 44px; }
+}

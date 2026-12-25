@@ -1,6 +1,7 @@
 // Editor libre: lista de capas, piezas para añadir (las usan las herramientas
 // «Elementos» y «Texto») y propiedades de la capa elegida (inspector.js).
-import { store, commit, addAsset } from '../store.js';
+import { store, commit, addAsset, originalAsset } from '../store.js';
+import { lookButton } from '../photo-looks.js';
 import { h, section, row, button, toggle, select, numberInput, opacityInput, colorInput, textArea, textInput, pickImages, imageSize, propSection, segButtons } from '../ui.js';
 import { icon } from '../icons.js';
 import { fontButton } from '../fontpicker.js';
@@ -153,12 +154,13 @@ let clip = null;
 export function copyLayers(ids) {
   const list = store.state.layers.filter((l) => ids.includes(l.id)).map((l) => ({ ...l }));
   if (!list.length) return false;
-  clip = { list, times: 0, assets: Object.fromEntries(list.filter((l) => l.asset && store.assets[l.asset]).map((l) => [l.asset, store.assets[l.asset]])) };
+  clip = { list, times: 0, assets: Object.fromEntries(list.filter((l) => l.asset && store.assets[l.asset]).map((l) => [l.asset, originalAsset(l.asset)])),
+    looks: Object.fromEntries(list.filter((l) => store.state.images.looks?.[l.asset]).map((l) => [l.asset, store.state.images.looks[l.asset]])) };
   return true;
 }
 export function pasteLayers() {
   if (!clip || !visiblePanels().length) return false;
-  for (const [id, url] of Object.entries(clip.assets)) if (!store.assets[id]) addAsset(id, url);
+  for (const [id, url] of Object.entries(clip.assets)) if (!store.assets[id]) { addAsset(id, url); if (clip.looks[id]) commit((s) => { s.images.looks = { ...s.images.looks, [id]: clip.looks[id] }; }); }
   const panel = addTarget();
   // En la misma página, un poco corridas para que se vean; en otra, en el mismo sitio.
   const same = clip.list.some((l) => l.panel === panel && layerOf(l.id));
@@ -461,7 +463,7 @@ export function layerInspector() {
         const aid = newId('img');
         addAsset(aid, files[0].url);
         commit((s) => { const x = s.layers.find((y) => y.id === id); if (x) { x.asset = aid; x.name = x.name || files[0].name; } }, re);
-      }, { icon: 'images' })), row('Encaje', select(l.fit, [{ value: 'cover', label: 'Llenar (recorta)' }, { value: 'contain', label: 'Entera' }], set('fit')), { wide: true }));
+      }, { icon: 'images' }), l.asset ? lookButton(l.asset, { class: '' }) : null), row('Encaje', select(l.fit, [{ value: 'cover', label: 'Llenar (recorta)' }, { value: 'contain', label: 'Entera' }], set('fit')), { wide: true }));
     }
     if (l.type === 'qr') {
       look.push(row('Enlace o texto', textInput(l.content, set('content'), { placeholder: 'https://…' }), { wide: true, help: 'Pruébalo con el móvil antes de imprimir: por debajo de 15 mm cuesta leerlo.' }),

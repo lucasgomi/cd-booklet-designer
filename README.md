@@ -32,6 +32,8 @@ Además de las plantillas tiene:
 - **Vista en 3D** de la caja cerrada y abierta, el disco, el librito y todo junto.
   La caja es negra, con la lista por dentro; si imprimes la trasera, elige la
   transparente. Guarda una imagen grande, con fondo o sin él.
+- **Retocar fotos** sin tocar la original: exposición, brillo, contraste, saturación,
+  temperatura, desenfoque, opacidad y filtros (blanco y negro, sepia, dos tintas…).
 - **Colecciones de varios CDs**: añade discos con el mismo diseño, pasa de uno a
   otro, lleva un cambio de diseño a todos y numéralos solos con `{disco}` y
   `{discos}`. En una hoja de pegatinas puede ir una de cada disco.

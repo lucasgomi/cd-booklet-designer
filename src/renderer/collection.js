@@ -1,7 +1,7 @@
 // Colección abierta: qué discos tiene, añadir otro, pasar de uno a otro, llevar el diseño a
 // los demás y elegir cuál va en cada pegatina. Los discos viven en la biblioteca de
 // recientes (library.js), cada uno con sus versiones; aquí no hay más datos que ésos.
-import { store, commit, usedAssets } from './store.js';
+import { store, commit, savedAssets } from './store.js';
 import { h, button, section, row, textInput, numberInput, select, toggle, toast } from './ui.js';
 import { icon } from './icons.js';
 import { listProjects, saveNewProject, flushLibrary, updateProject, projectName } from './library.js';
@@ -9,6 +9,7 @@ import { readProjectFile, assetIds } from '../shared/project-file.js';
 import { discOrder, nextDisc, newDisc, shareDesign, MAX_DISCS } from '../shared/collection.js';
 import { loadCustomFonts } from '../shared/fonts.js';
 import { homeActions } from './spaces/home.js';
+import { bakeAssets } from './photo-looks.js';
 import { pieceThumb } from './design-pics.js';
 import { setDesign, designAt, sheetConfig, setSheet, freeSlots } from './printing.js';
 
@@ -60,7 +61,7 @@ async function addDisc() {
   if (!(await flushLibrary())) { toast('Este navegador no deja guardar proyectos: usa «Guardar como…» para cada disco.', 'bad', 8000); return; }
   await changeOthers((state, assets) => ({ state: { ...state, collection: { ...state.collection, discs: total } }, assets }));
   const state = newDisc(store.state, number, total);
-  const entry = await saveNewProject(state, projectName(state), usedAssets(state));
+  const entry = await saveNewProject(state, projectName(state), savedAssets(state));
   if (entry && await homeActions().switchTo(entry)) toast(`Disco ${number} creado con el mismo diseño. Pon sus canciones.`, 'ok', 6000);
 }
 
@@ -87,7 +88,7 @@ async function share(count) {
   const from = store.state;
   const n = await changeOthers((to, assets) => {
     const state = shareDesign(from, to, what);
-    const all = { ...assets, ...store.assets };
+    const all = { ...assets, ...store.assets, ...store.originals };
     return { state, assets: Object.fromEntries(assetIds(state).filter((id) => all[id]).map((id) => [id, all[id]])) };
   }, { keep: 'Antes de cambiarle el diseño' });
   toast(n === 1 ? 'Hecho: el otro disco ya tiene este diseño.' : `Hecho: ${n} discos con este diseño.`, 'ok', 5000);
@@ -135,7 +136,7 @@ async function loadDisc(d) {
   const file = readProjectFile(d.entry.data);
   if (!file.ok) return null;
   await loadCustomFonts(file.state.customFonts);
-  const out = { at: d.entry.at, id: d.id, set: d.entry.set, name: label(d.number), state: file.state, assets: file.assets };
+  const out = { at: d.entry.at, id: d.id, set: d.entry.set, name: label(d.number), state: file.state, assets: await bakeAssets(file.state, file.assets) };
   cache.set(d.id, out);
   return out;
 }

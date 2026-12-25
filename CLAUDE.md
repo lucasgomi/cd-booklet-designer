@@ -359,6 +359,12 @@ importantes:
   `objectFit: 'cover'` o fondo CSS `cover`), así que una plantilla nueva con foto
   sólo tiene que pintarla de una de esas dos formas y recortar el hueco
   (`overflow: hidden`). El editor es `src/renderer/panels/cropper.js`.
+- **Retoque de fotos**: `src/shared/photo-look.js` (puro: ajustes por id de asset en
+  `state.images.looks` y los píxeles, `applyLook`) y `src/renderer/photo-looks.js` (los
+  calcula en `look-worker.js` y abre «Retocar»). `store.assets` lleva lo que se ve;
+  `store.originals`, la foto de verdad. Para pintar o exportar, `usedAssets`; para guardar,
+  **`savedAssets`**. Antes de exportar, `await looksReady()`. Nada de `filter` de CSS: no
+  sale igual en el PDF ni en Safari.
 - **Seguridad del escritorio**: todas las ventanas van con `sandbox`. La oculta de
   exportación usa su propio puente (`preload-print.cjs`, dos métodos). Los canales se
   registran con `handle()` de `main.js`, que sólo atiende a la página de la app en su

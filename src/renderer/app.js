@@ -1,5 +1,6 @@
 // Punto de entrada de la interfaz: une estado, paneles, vista previa y menús.
-import { store, subscribe, commit, undo, redo, loadProject, markSaved, markDirty, usedAssets, snapshot } from './store.js';
+import { initLooks, looksReady } from './photo-looks.js';
+import { store, subscribe, commit, undo, redo, loadProject, markSaved, markDirty, usedAssets, savedAssets, snapshot } from './store.js';
 import { startAutosave, pendingRecoveries, forget } from './autosave.js';
 import { startLibrary, versionOnSave, getProject, listProjects, keepOriginal, flushLibrary, projectName } from './library.js';
 import { renderHome, initHome } from './spaces/home.js';
@@ -184,7 +185,7 @@ initSelectionBar();
 // ---------------------------------------------------------- proyectos
 
 function serialize() {
-  return JSON.stringify({ format: FILE_FORMAT, version: FILE_VERSION, savedAt: new Date().toISOString(), state: store.state, assets: usedAssets() });
+  return JSON.stringify({ format: FILE_FORMAT, version: FILE_VERSION, savedAt: new Date().toISOString(), state: store.state, assets: savedAssets() });
 }
 
 function suggestedName() {
@@ -327,6 +328,7 @@ function exportPayload() {
 
 /** PDF del librito; `extra.parts` puede añadir la trasera al mismo archivo. */
 async function exportPdf(extra = {}) {
+  await looksReady();
   toast('Generando PDF…', 'info', 20000);
   try {
     const res = await window.api.exportPdf({ ...exportPayload(), ...extra });
@@ -341,6 +343,7 @@ async function exportPdf(extra = {}) {
 }
 
 async function exportTray({ asPdf = false } = {}) {
+  await looksReady();
   toast('Generando la trasera…', 'info', 20000);
   try {
     const res = await window.api.exportTray({ ...exportPayload(), asPdf });
@@ -356,6 +359,7 @@ async function exportTray({ asPdf = false } = {}) {
 
 /** PNG o JPEG a la resolución elegida en Ajustes (150, 300 o 600 ppp). */
 async function exportPng(format = 'png') {
+  await looksReady();
   const jpg = format === 'jpg';
   const dpi = getPref('dpi');
   toast(t(jpg ? 'export.jpg' : 'export.png', { dpi }), 'info', 30000);
@@ -372,6 +376,7 @@ async function exportPng(format = 'png') {
 }
 
 async function exportSvg() {
+  await looksReady();
   toast('Generando SVG…', 'info', 20000);
   try {
     const { buildSvg } = await import('./export-svg.js');
@@ -400,6 +405,7 @@ async function exportCalibration({ asPdf = false } = {}) {
 }
 
 initWarnings();
+initLooks();
 initPrint({ payload: exportPayload, exportPdf, exportTray, exportCalibration, help: () => openHelp('print') });
 
 const commands = {
