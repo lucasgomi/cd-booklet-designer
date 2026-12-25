@@ -50,6 +50,8 @@ Se han eliminado 38 claves del armazón que ya no se usaban.
 6. **Errores internos en pantalla.** Se sustituyen por una explicación (`errorText`) y el detalle
    técnico se envía a la consola o al registro.
 7. El botón «CD 1» de *Grabar* medía 22 px de alto en el móvil; ahora mide 24 px como mínimo.
+8. Los porcentajes se escribían «55 %» también en inglés.
+9. En *Inicio*, a 320 px y con el tema Analog, un botón sobresalía 12 px por un texto nuevo.
 
 ## Comprobaciones automáticas nuevas
 
@@ -67,7 +69,10 @@ Se han eliminado 38 claves del armazón que ya no se usaban.
 | Textos sin traducir (`scripts/ui-texts.js`) | 0 en inglés y 0 en valenciano |
 | Recorrido de la aplicación de escritorio en Linux, con una selección de plantillas | 102 pasos, 0 fallos |
 | Firefox, 1366 × 768, tres idiomas y tres temas | 111 pantallas por idioma, sin textos cortados. Un aviso interno de `ResizeObserver`, sin efecto visible |
-| Pantallas, temas e idiomas (`check:screens`) | En curso |
+| WebKitGTK 2.52, 390 × 844, tres idiomas y dos temas | 74 pantallas por idioma, 0 problemas |
+| `check:screens`: 12 tamaños (de 320 a 2560 px), 3 idiomas y 6 temas | 9504 comprobaciones, 1 fallo, corregido |
+| Repetición con la versión final: 320, 390 y 1366 px, 3 idiomas y 2 temas | 528 comprobaciones, 0 problemas |
+| `windows-check.yml` (instalar, actualizar, recorrer y desinstalar) | Correcto en `b6f09ab` |
 
 ## Traducciones pendientes de revisión humana
 
@@ -80,6 +85,10 @@ La revisión no la ha hecho una persona especialista. Conviene confirmar:
 
 ## Limitaciones
 
+- La pasada completa de `check:screens` se hizo antes de los tres últimos ajustes (avisos de varias
+  frases, porcentajes y el botón de *Inicio*); después se repitieron los casos afectados.
+- El proceso de WebKit se cerró varias veces en el equipo de pruebas, que no tiene tarjeta gráfica,
+  al arrancar o al abrir la vista 3D. La pasada indicada terminó. No es una prueba de Safari real.
 - Las instrucciones de impresión se han contrastado con el código y las imágenes, no con una
   impresora real. La grabación se ha revisado con una grabadora simulada.
 - Los nombres accesibles se han comprobado de forma automática, no con un lector de pantalla.
