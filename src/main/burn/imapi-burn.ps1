@@ -102,6 +102,7 @@ using System;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.ComTypes;
+using STATSTG = System.Runtime.InteropServices.ComTypes.STATSTG; // hay otro STATSTG, antiguo, en InteropServices
 
 namespace DiscStudio
 {
@@ -396,7 +397,7 @@ function Invoke-Drives {
   } catch {
     Exit-WithError 'noimapi' '' $_
   }
-  if (-not $master.IsSupportedEnvironment) { Exit-WithError 'noimapi' }
+  if (-not $master.IsSupportedEnvironment) { Exit-WithError 'nodrives' } # hay IMAPI2, pero ninguna unidad
   $drives = @()
   for ($i = 0; $i -lt $master.Count; $i++) {
     $id = [string]$master.Item($i)
