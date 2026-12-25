@@ -219,7 +219,9 @@ importantes:
 - **Guardar en la web**: el archivo abierto (API de archivos) va unido al id del
   proyecto (`projectHandles` en `src/web/api.js`): nunca uno global.
 - **Pantalla de inicio y versiones**: `spaces/home.js`, `library.js` e `idb.js`
-  (IndexedDB `cdbook`: autosave, projects, versions).
+  (IndexedDB `cdbook`: autosave, projects, cards, versions, designs, fonts).
+  `listProjects` da sólo las fichas (`cards`); el contenido, con `getProject`. Se escriben
+  siempre juntas (`putProject`). Medidas en `docs/rendimiento.md`: mide antes de optimizar.
 - **Tipografías propias**: `src/shared/user-fonts.js` (`state.userFonts`,
   lee la tabla `name` y `OS/2`) y `src/renderer/my-fonts.js` (van en el proyecto y,
   además, en IndexedDB `fonts` para otros proyectos). `font-embed.js` incrusta las fuentes en

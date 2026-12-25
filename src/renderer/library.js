@@ -3,11 +3,11 @@
 // cambio (con una miniatura), y cada cierto tiempo se apunta una versión para
 // poder volver atrás. No sustituye al archivo .cdbook: es una ayuda local.
 import { store, subscribe, snapshot } from './store.js';
-import { tx } from './idb.js';
+import { tx, cardOf } from './idb.js';
 import { FILE_FORMAT, FILE_VERSION } from '../shared/model.js';
 import { renderSheet, mountSheet } from '../shared/render.js';
 import { bakeAssets } from './photo-looks.js';
-import { loadHtmlToImage, fontCss } from './font-embed.js';
+import { fontCss } from './font-embed.js';
 
 const MAX_PROJECTS = 40; // con archivo propio; los que sólo están aquí se guardan bastantes más
 const MAX_LOOSE = 200;
@@ -26,9 +26,10 @@ function hasContent(state) {
   return !!(state.tracks.length || d.artist || d.title || state.layers?.length || state.images.cover || state.images.background);
 }
 
+/** Fichas de los proyectos, sin su contenido (`data`): ése, con getProject. */
 export async function listProjects() {
   try {
-    const all = await tx('projects', 'readonly', (s) => s.getAll());
+    const all = await tx('cards', 'readonly', (s) => s.getAll());
     return (all || []).sort((a, b) => b.at - a.at);
   } catch { return []; }
 }
@@ -39,15 +40,21 @@ export async function getProject(id) {
 
 export async function listVersions(id) {
   try {
-    const all = await tx('versions', 'readonly', (s) => s.getAll());
-    return (all || []).filter((v) => v.project === id).sort((a, b) => b.at - a.at);
+    const all = await tx('versions', 'readonly', (s) => s.getAll(versionsOf(id)));
+    return (all || []).sort((a, b) => b.at - a.at);
   } catch { return []; }
 }
+const versionsOf = (id) => IDBKeyRange.bound(`${id}:`, `${id}:\uffff`);
+/** Sólo sus claves y fechas ([{ key, at }]), la más reciente primero. */
+async function versionKeys(id) {
+  const keys = await tx('versions', 'readonly', (s) => s.getAllKeys(versionsOf(id))).catch(() => []);
+  return (keys || []).map((key) => ({ key, at: Number(/(\d+)$/.exec(key)?.[1]) || 0 })).sort((a, b) => b.at - a.at);
+}
+
+const putProject = (p) => tx(['projects', 'cards'], 'readwrite', (s, cards) => { s.put(p, p.id); cards.put(cardOf(p), p.id); });
 
 export async function deleteProject(id) {
-  const versions = await listVersions(id);
-  await tx('projects', 'readwrite', (s) => s.delete(id)).catch(() => {});
-  await tx('versions', 'readwrite', (s) => { for (const v of versions) s.delete(v.key); }).catch(() => {});
+  await tx(['projects', 'cards', 'versions'], 'readwrite', (s, cards, versions) => { s.delete(id); cards.delete(id); versions.delete(versionsOf(id)); }).catch(() => {});
 }
 
 export async function renameProject(id, name) {
@@ -55,38 +62,86 @@ export async function renameProject(id, name) {
   if (!p) return;
   p.name = name;
   p.customName = true;
-  await tx('projects', 'readwrite', (s) => s.put(p, id));
+  await putProject(p);
 }
 
 export async function duplicateProject(id) {
   const p = await getProject(id);
   if (!p) return null;
   const copy = { ...p, id: `p_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, name: `${p.name} (copia)`, customName: true, path: null, at: Date.now() };
-  await tx('projects', 'readwrite', (s) => s.put(copy, copy.id));
+  await putProject(copy);
   return copy;
 }
 
-/** Miniatura JPEG pequeña de la hoja que se ve en la vista previa. */
+// Para una miniatura sobran las fotos enteras: se cambian por copias pequeñas, que se
+// guardan para la siguiente (el autoguardado hace una cada vez).
+const small = new Map();
+function smallCopy(url) {
+  if (!small.has(url)) {
+    if (small.size > 40) small.delete(small.keys().next().value);
+    small.set(url, (async () => {
+      const bmp = await createImageBitmap(await (await fetch(url)).blob());
+      const k = Math.min(1, 480 / Math.max(bmp.width, bmp.height));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(bmp.width * k));
+      c.height = Math.max(1, Math.round(bmp.height * k));
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      bmp.close();
+      return c.toDataURL('image/webp', 0.8);
+    })().catch(() => url));
+  }
+  return small.get(url);
+}
+const BIG = 200_000;
+const bigData = (url) => url && url.length > BIG && /^data:image\/(jpeg|png|webp)/.test(url);
+async function shrinkPhotos(root) {
+  await Promise.all([root, ...root.querySelectorAll('*')].map(async (el) => {
+    if (el.localName === 'img' && bigData(el.src)) { el.src = await smallCopy(el.src); await el.decode().catch(() => {}); return; }
+    const bg = el.style?.backgroundImage;
+    if (!bg || bg.length < BIG) return;
+    const url = /url\("([^"]+)"\)/.exec(bg)?.[1];
+    if (bigData(url)) el.style.backgroundImage = bg.replace(url, await smallCopy(url));
+  }));
+}
+
+/**
+ * Miniatura JPEG pequeña de la hoja que se ve en la vista previa. La hoja lleva todos sus
+ * estilos dentro (la impresión la pinta igual, sin CSS de la app), así que se dibuja tal
+ * cual: html-to-image copiaría los ~380 estilos de cada elemento y bloquea un buen rato.
+ */
 async function thumbnail(sheet = document.querySelector('#sheet-host .cdb-sheet'), fonts = null) {
   if (!sheet || document.hidden) return null;
+  const host = document.createElement('div');
   try {
-    await loadHtmlToImage();
-    // Sin incrustar tipografías (salvo las de «Mis plantillas»): basta y es mucho más rápido.
     const clone = sheet.cloneNode(true);
     clone.querySelectorAll('.cdb-safe, .cdb-fold, .cdb-handle, .cdb-guide').forEach((e) => e.remove());
-    clone.querySelectorAll('.selected').forEach((e) => e.classList.remove('selected'));
-    const host = document.createElement('div');
+    clone.style.transform = 'none';
+    clone.style.margin = '0';
     host.style.cssText = 'position:fixed;left:-30000px;top:0';
     host.appendChild(clone);
     document.body.appendChild(host);
     // Se mide la copia: en Inicio, la hoja de verdad está oculta y mide cero.
     const w = clone.offsetWidth;
-    const h = clone.offsetHeight;
-    try {
-      if (!w || !h) return null;
-      return await window.htmlToImage.toJpeg(clone, { width: w, height: h, pixelRatio: 240 / Math.max(w, h), quality: 0.72, ...(fonts ? { fontEmbedCSS: await fontCss(clone, fonts) } : { skipFonts: true }), backgroundColor: '#ffffff', cacheBust: false });
-    } finally { host.remove(); }
-  } catch { return null; }
+    const hgt = clone.offsetHeight;
+    if (!w || !hgt) return null;
+    await shrinkPhotos(clone);
+    // Sin tipografías (salvo las de «Mis plantillas»): a este tamaño no se notan.
+    const css = fonts ? await fontCss(clone, fonts) : '';
+    const xml = new XMLSerializer().serializeToString(clone);
+    const k = 240 / Math.max(w, hgt);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w * k}" height="${hgt * k}" viewBox="0 0 ${w} ${hgt}"><style><![CDATA[${css}]]></style><foreignObject width="${w}" height="${hgt}">${xml}</foreignObject></svg>`;
+    const img = new Image();
+    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    await img.decode();
+    const c = document.createElement('canvas');
+    c.width = Math.round(w * k);
+    c.height = Math.round(hgt * k);
+    const g = c.getContext('2d');
+    g.fillStyle = '#ffffff';
+    g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.8);
+  } catch { return null; } finally { host.remove(); }
 }
 
 const pack = (state, assets) => JSON.stringify({ format: FILE_FORMAT, version: FILE_VERSION, savedAt: new Date().toISOString(), state, assets });
@@ -115,7 +170,7 @@ async function saveNow({ forceVersion = false } = {}) {
   if (now0 === lastSaved && !forceVersion) return true;
   const data = serializeFn();
   const id = store.projectId;
-  const prev = await getProject(id);
+  const prev = await tx('cards', 'readonly', (s) => s.get(id)).catch(() => null);
   const thumb = await thumbnail() || prev?.thumb || null;
   const now = Date.now();
   const entry = {
@@ -130,17 +185,15 @@ async function saveNow({ forceVersion = false } = {}) {
     created: prev?.created || now,
   };
   try {
-    await tx('projects', 'readwrite', (s) => s.put(entry, id));
+    await putProject(entry);
     lastSaved = now0;
-    const versions = await listVersions(id);
+    const versions = await versionKeys(id);
     if (forceVersion || !versions.length || now - versions[0].at > VERSION_EVERY) {
-      if (versions[0]?.data !== data) {
-        const key = `${id}:${now}`;
-        await tx('versions', 'readwrite', (s) => {
-          s.put({ key, project: id, at: now, data, thumb, saved: forceVersion }, key);
-          for (const old of versions.slice(MAX_VERSIONS - 1)) s.delete(old.key);
-        });
-      }
+      const key = `${id}:${now}`;
+      await tx('versions', 'readwrite', (s) => {
+        s.put({ key, project: id, at: now, data, thumb, saved: forceVersion }, key);
+        for (const old of versions.slice(MAX_VERSIONS - 1)) s.delete(old.key);
+      });
     }
     const all = await listProjects();
     // Los que sólo están aquí no tienen otra copia: se guardan muchos más.
@@ -154,7 +207,7 @@ export async function saveNewProject(state, name, assets = {}) {
   const id = `p_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
   const now = Date.now();
   const entry = { id, at: now, data: pack(state, assets), thumb: await thumbOf(state, assets), name, customName: false, path: null, unsaved: true, ...discInfo(state), tracks: state.tracks.length, template: state.templateId, created: now };
-  try { await tx('projects', 'readwrite', (s) => s.put(entry, id)); return entry; } catch { return null; }
+  try { await putProject(entry); return entry; } catch { return null; }
 }
 
 /** Cambia un proyecto guardado sin abrirlo. `keep`: lo de antes queda como versión, con ese texto. */
@@ -164,7 +217,7 @@ export async function updateProject(id, state, assets, { keep = '' } = {}) {
   const now = Date.now();
   if (keep) await tx('versions', 'readwrite', (s) => s.put({ key: `${id}:${now}`, project: id, at: now, data: p.data, thumb: p.thumb, note: keep }, `${id}:${now}`));
   Object.assign(p, { data: pack(state, assets), thumb: keep ? await thumbOf(state, assets) || p.thumb : p.thumb, unsaved: true, ...discInfo(state), tracks: state.tracks.length, template: state.templateId, at: now });
-  await tx('projects', 'readwrite', (s) => s.put(p, id));
+  await putProject(p);
   return true;
 }
 

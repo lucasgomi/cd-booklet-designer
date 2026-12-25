@@ -68,14 +68,30 @@ export function fillThumb(box) {
   if (cache.size > CACHE_LIMIT) cache.delete(cache.keys().next().value);
 }
 
+// Con una lista larga, cada miniatura tarda: se pintan por turnos, las que quepan en un
+// rato corto de cada fotograma, para que la app responda mientras tanto.
+const queue = new Set();
+let ticking = false;
+function step() {
+  const end = performance.now() + 10;
+  for (const box of queue) {
+    queue.delete(box);
+    if (box.isConnected) fillThumb(box);
+    if (performance.now() > end) break;
+  }
+  ticking = queue.size > 0;
+  if (ticking) setTimeout(step, 0);
+}
+
 /** Observador que pinta cada miniatura al acercarse a la vista. */
 export function thumbObserver(root) {
   const obs = new IntersectionObserver((entries) => {
     for (const e of entries) {
       if (!e.isIntersecting) continue;
       obs.unobserve(e.target);
-      fillThumb(e.target);
+      queue.add(e.target);
     }
+    if (queue.size && !ticking) { ticking = true; requestAnimationFrame(step); }
   }, { root, rootMargin: '300px' });
   return obs;
 }

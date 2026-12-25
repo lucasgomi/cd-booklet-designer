@@ -4,7 +4,7 @@
 import { store, commit, savedAssets } from './store.js';
 import { h, button, section, row, textInput, numberInput, select, toggle, toast } from './ui.js';
 import { icon } from './icons.js';
-import { listProjects, saveNewProject, flushLibrary, updateProject, projectName } from './library.js';
+import { listProjects, getProject, saveNewProject, flushLibrary, updateProject, projectName } from './library.js';
 import { readProjectFile, assetIds } from '../shared/project-file.js';
 import { discOrder, nextDisc, newDisc, shareDesign, MAX_DISCS } from '../shared/collection.js';
 import { loadCustomFonts } from '../shared/fonts.js';
@@ -31,7 +31,7 @@ async function changeOthers(fn, options) {
   let n = 0;
   for (const d of await collectionDiscs()) {
     if (d.current) continue;
-    const file = readProjectFile(d.entry.data);
+    const file = readProjectFile((await getProject(d.id))?.data);
     if (!file.ok) continue;
     const next = fn(file.state, file.assets);
     if (await updateProject(d.id, next.state, next.assets, options)) n += 1;
@@ -133,7 +133,7 @@ async function loadDisc(d) {
   if (d.current) return null; // el abierto: siempre al día
   const had = cache.get(d.id);
   if (had?.at === d.entry.at) return had;
-  const file = readProjectFile(d.entry.data);
+  const file = readProjectFile((await getProject(d.id))?.data);
   if (!file.ok) return null;
   await loadCustomFonts(file.state.customFonts);
   const out = { at: d.entry.at, id: d.id, set: d.entry.set, name: label(d.number), state: file.state, assets: await bakeAssets(file.state, file.assets) };

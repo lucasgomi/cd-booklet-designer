@@ -243,7 +243,7 @@ async function openPicked(res) {
 /** Abre un proyecto de los recientes, o una versión anterior suya. */
 async function openStored(entry, version = null) {
   try {
-    const { ok, state, assets } = readProjectFile((version || entry).data);
+    const { ok, state, assets } = readProjectFile((version || await getProject(entry.id))?.data);
     if (!ok) throw new Error('dañado');
     await loadCustomFonts(state.customFonts);
     setSelectedSticker(null);
@@ -284,7 +284,7 @@ function setupHome() {
     // Otro disco de la colección: lo abierto se guarda antes en los recientes, sin preguntar.
     switchTo: async (p) => {
       if (!(await flushLibrary()) && !confirmDiscard()) return false;
-      const now = await getProject(p.id); // puede haber cambiado desde que se pintó la lista
+      const now = (await listProjects()).find((x) => x.id === p.id); // puede haber cambiado desde que se pintó la lista
       return now ? openStored(now) : false;
     },
     refresh: () => { if (currentWorkspace() === 'home') setWorkspace('home'); },
