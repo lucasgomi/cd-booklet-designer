@@ -55,6 +55,9 @@ Validado · Requiere correcciones.
   pegatinas reales con la perspectiva de la foto (`src/renderer/feed-photo.js`):
   así vale la misma para cualquier formato, boca arriba, boca abajo o girada. Si
   se cambia una foto hay que volver a medir las cuatro esquinas de la hoja (`quad`).
+- **Impresora de referencia**: la HP OfficeJet Pro 9010, que carga por el cajón de
+  delante. Toda imagen con impresora toma su forma, siempre sin logotipo, nombre
+  ni modelo a la vista. Le toca a ANI-002; PRT-003 no enseña ninguna impresora.
 - La foto de la cruz a lápiz no se usa: la prueba de las X la sustituye.
 
 ## Lo que no se encarga, y por qué
@@ -234,21 +237,19 @@ Criterios de aceptación: a 130 px de ancho nadie confunde PRT-001 con PRT-002; 
 ```text
 SOLICITUD DE RECURSO GRÁFICO — CHATGPT
 
-Identificador: ANI-001, ANI-002, ANI-003 y ANI-004 (cuatro series de fotogramas)
+Identificador: ANI-002, ANI-003 y ANI-004 (tres series de fotogramas)
 
 Nombre del archivo:
-- ANI-001: mark-sheet-1 a mark-sheet-4
 - ANI-002: side-guides-1 a side-guides-3
 - ANI-003: fold-booklet-1 a fold-booklet-5
 - ANI-004: case-assembly-1 a case-assembly-5
 
-Finalidad: enseñar cuatro gestos manuales al imprimir y montar un CD. La aplicación pasa los fotogramas uno detrás de otro y pone los botones de pausa y de repetir, así que NO hace falta un GIF: necesito cada fotograma como imagen suelta.
+Finalidad: enseñar tres gestos manuales al imprimir y montar un CD. La aplicación pasa los fotogramas uno detrás de otro y pone los botones de pausa y de repetir, así que NO hace falta un GIF: necesito cada fotograma como imagen suelta.
 
-Ubicación dentro de la aplicación: ANI-001 y ANI-002, asistente de pegatinas; ANI-002, ANI-003 y ANI-004, apartado «Cómo se monta» del espacio Imprimir. Se ven a unos 300–400 px de ancho.
+Ubicación dentro de la aplicación: ANI-002, asistente de pegatinas; ANI-002, ANI-003 y ANI-004, apartado «Cómo se monta» del espacio Imprimir. Se ven a unos 300–400 px de ancho.
 
 Descripción visual detallada:
-- ANI-001, marcar el folio: un folio A4 en blanco sobre una mesa, con un lado corto hacia arriba del encuadre. Una mano derecha con un lápiz dibuja una cruz (dos trazos en X, de unos 2 cm) en la esquina superior izquierda, cerca del borde corto de arriba.
-- ANI-002, ajustar las guías: vista desde arriba de la bandeja de una impresora con una hoja vertical en el centro y dos guías de plástico azules, una a cada lado. Dos manos las acercan.
+- ANI-002, ajustar las guías: la impresora es una HP OfficeJet Pro 9010 (úsala de referencia para la forma, SIN logotipo, nombre ni modelo). Vista desde arriba de su cajón de papel, el de delante, sacado del todo: una hoja A4 en blanco, tumbada en vertical, y una guía de plástico gris claro a cada lado. Dos manos las acercan.
 - ANI-003, doblar el librito: una hoja apaisada el doble de ancha que alta (240 × 120 mm), con la mitad izquierda gris claro y la mitad derecha azul. La mitad azul es la portada. Unas manos doblan la hoja por el centro y la portada queda por FUERA.
 - ANI-004, montar en la caja: una caja de CD transparente abierta como un libro, con la tapa a la izquierda. El librito cuadrado azul, ya doblado, entra en la tapa deslizándose por debajo de las pestañas semicirculares.
 
@@ -256,11 +257,11 @@ Elementos obligatorios: mismo encuadre, misma luz y mismos objetos en todos los 
 
 Elementos que deben evitarse: texto, números, flechas y líneas de movimiento; relojes, anillos o mangas llamativas; marcas; cambios de color o de tamaño entre fotogramas; fondo que varíe.
 
-Perspectiva: ANI-001, ANI-002 y ANI-003, desde arriba con unos 60° de inclinación. ANI-004, tres cuartos desde arriba, unos 45°.
+Perspectiva: ANI-002 y ANI-003, desde arriba con unos 60° de inclinación. ANI-004, tres cuartos desde arriba, unos 45°.
 
-Estilo artístico: el mismo de las láminas PRT-001 a PRT-003: ilustración técnica limpia, volúmenes sencillos, contornos suaves, luz única desde arriba a la izquierda y sombra de contacto suave. Adjunto esas láminas como referencia de estilo.
+Estilo artístico: fotografía de producto realista, con la misma impresora, mesa de madera clara y luz suave que la foto adjunta (`front-cassette`). Nada de ilustración.
 
-Paleta: papel #F7F5EF; plásticos gris claro #DFE4E2 con sombras #B7C0BD; acento azul #1592D0 en la pieza que se mueve; cruz a lápiz gris #5C5A55; piel de tono medio.
+Paleta: la de la foto adjunta: impresora blanca y gris oscuro, papel blanco, madera clara. En ANI-003 y ANI-004, la portada del librito es azul #1592D0. Piel de tono medio.
 
 Dimensiones: 1200 × 900 px cada fotograma.
 
@@ -268,22 +269,21 @@ Relación de aspecto: 4:3.
 
 Formato recomendado: PNG, un archivo por fotograma. Si es más fiable, una sola lámina con los fotogramas en fila, del mismo tamaño y sin separación.
 
-Fondo transparente o sólido: sólido #F0F1F0.
+Fondo transparente o sólido: la mesa de madera de la foto adjunta.
 
-Referencias visuales: las láminas PRT-001 a PRT-003.
+Referencias visuales: la foto adjunta (`front-cassette`).
 
 Variantes necesarias: ninguna.
 
-Requisitos de coherencia con otros recursos: tienen que parecer del mismo manual que PRT-001 a PRT-003.
+Requisitos de coherencia con otros recursos: tienen que parecer de la misma sesión que la foto adjunta.
 
 Consideraciones técnicas: el objeto fijo (folio, bandeja, mesa, caja) debe caer en los mismos píxeles en toda la serie; si no, la animación tiembla.
 
 Duración: 1 segundo por fotograma; el último se queda 2 segundos.
 
-Número de fotogramas: ANI-001, 4. ANI-002, 3. ANI-003, 5. ANI-004, 5.
+Número de fotogramas: ANI-002, 3. ANI-003, 5. ANI-004, 5.
 
 Etapas del movimiento:
-- ANI-001: 1) folio vacío y mano con el lápiz a un lado; 2) primer trazo de la X; 3) segundo trazo; 4) X completa y mano retirándose.
 - ANI-002: 1) guías separadas unos 3 cm de la hoja; 2) a medio camino; 3) tocando los bordes de la hoja sin doblarla.
 - ANI-003: 1) hoja abierta, las dos mitades a la vista; 2) la mitad izquierda se levanta por DETRÁS; 3) hoja en forma de tienda, con la portada azul hacia fuera; 4) doblada del todo, con la portada azul arriba; 5) un dedo repasa el pliegue.
 - ANI-004: 1) caja abierta y vacía, librito a la derecha; 2) librito alineado con la tapa; 3) entra hasta la mitad por debajo de las pestañas; 4) entra del todo; 5) caja cerrada, con la portada azul vista a través de la tapa.
@@ -292,15 +292,15 @@ Posición inicial: la del fotograma 1 de cada serie.
 
 Posición final: la del último fotograma de cada serie.
 
-Elementos inmóviles: la cámara, la mesa y la luz en todas; el folio en ANI-001; la bandeja y la hoja en ANI-002; el pliegue central en ANI-003; la mitad derecha de la caja en ANI-004, salvo al cerrarla en el fotograma 5.
+Elementos inmóviles: la cámara, la mesa y la luz en todas; la bandeja y la hoja en ANI-002; el pliegue central en ANI-003; la mitad derecha de la caja en ANI-004, salvo al cerrarla en el fotograma 5.
 
 Tipo de bucle: vuelve del último fotograma al primero, sin transición.
 
-Acciones que deben mostrarse con precisión: la cruz queda junto al borde CORTO de arriba; las guías tocan la hoja, no la montan; el librito se dobla con la portada hacia FUERA; el librito pasa por DEBAJO de las pestañas, no por encima.
+Acciones que deben mostrarse con precisión: las guías tocan la hoja, no la montan; el librito se dobla con la portada hacia FUERA; el librito pasa por DEBAJO de las pestañas, no por encima.
 
-Errores visuales a evitar: dedos de más o fundidos; la cruz en el centro del folio; la hoja doblada por el lado que no es; el librito atravesando el plástico; pestañas que aparecen o desaparecen entre fotogramas.
+Errores visuales a evitar: dedos de más o fundidos; la hoja doblada por el lado que no es; el librito atravesando el plástico; pestañas que aparecen o desaparecen entre fotogramas.
 
-Criterios de aceptación: vistos seguidos, el objeto fijo no se mueve; el gesto se entiende sin texto; el fotograma 4 de ANI-001, el 3 de ANI-002, el 4 de ANI-003 y el 5 de ANI-004 explican el gesto por sí solos, porque son los que se enseñan quietos a quien prefiere no ver animaciones.
+Criterios de aceptación: vistos seguidos, el objeto fijo no se mueve; el gesto se entiende sin texto; el fotograma 3 de ANI-002, el 4 de ANI-003 y el 5 de ANI-004 explican el gesto por sí solos, porque son los que se enseñan quietos a quien prefiere no ver animaciones.
 ```
 
 ---
