@@ -1,0 +1,5764 @@
+{
+ "revision": "99dc5b93a8dbbefb58b4bc16dd1c6b08c3ffa754",
+ "version": "4.0.2",
+ "pesos": {
+  "identidad": 20,
+  "composicion": 15,
+  "tipografia": 15,
+  "adecuacionDiscografica": 15,
+  "originalidad": 10,
+  "coherencia": 10,
+  "adaptacion": 10,
+  "colorTextura": 5
+ },
+ "clases": {
+  "A": "85-100",
+  "B": "70-84",
+  "C": "50-69",
+  "D": "0-49"
+ },
+ "total": "suma de nota (0-10) × peso / 10",
+ "familias": [
+  {
+   "id": "g-trama",
+   "nombre": "Trama de puntos",
+   "categoria": "Generativas",
+   "notas": {
+    "identidad": 8,
+    "composicion": 8,
+    "tipografia": 8,
+    "adecuacionDiscografica": 8,
+    "originalidad": 7,
+    "coherencia": 9,
+    "adaptacion": 7,
+    "colorTextura": 9
+   },
+   "total": 79.5,
+   "clase": "B",
+   "observacion": "Esfera de puntos negros sobre amarillo con aros rojos: tres tintas, aire de cartel serigrafiado y el disco mejor resuelto del catálogo. En la contraportada la trama se corta y deja una franja amarilla vacía; el título tapa la esfera en portada.",
+   "mejora": "Trama al ancho de la contraportada y título que conviva con la esfera.",
+   "destino": "refinar",
+   "familiaPropuesta": "Trama",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 0,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 6.2,
+    "cuerpoMinimoPt30": 3.79,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Una esfera hecha con puntos de imprenta y ondas a su alrededor.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "propia",
+    "tipografias": [
+     "Archivo Black",
+     "Bricolage Grotesque"
+    ],
+    "colores": [
+     "#F7D83F",
+     "#17130B",
+     "#E4572E",
+     "#C2331A"
+    ],
+    "adornos": [],
+    "estructura": "imagen o dibujo arriba y lista debajo",
+    "archivo": "src/shared/templates/generativas.js",
+    "dependencias": [
+     "factory.js",
+     "kit.js"
+    ],
+    "similares": ""
+   }
+  },
+  {
+   "id": "g-moare",
+   "nombre": "Moaré",
+   "categoria": "Generativas",
+   "notas": {
+    "identidad": 8,
+    "composicion": 8,
+    "tipografia": 8,
+    "adecuacionDiscografica": 8,
+    "originalidad": 6,
+    "coherencia": 9,
+    "adaptacion": 8,
+    "colorTextura": 8
+   },
+   "total": 79.0,
+   "clase": "B",
+   "observacion": "Óptico en blanco y negro con franja lateral: rotundo, imprimible con una tinta y legible hasta con 30 pistas. El texto del disco se pierde en la trama; las líneas finas pueden dar interferencias al imprimir.",
+   "mejora": "Franja lisa para el texto del disco y grosor mínimo de línea.",
+   "destino": "refinar",
+   "familiaPropuesta": "Óptica",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 0,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 6.2,
+    "cuerpoMinimoPt30": 4.55,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Dos juegos de círculos que al cruzarse dibujan un tercero.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "propia",
+    "tipografias": [
+     "Space Grotesk"
+    ],
+    "colores": [
+     "#FFFFFF",
+     "#111111",
+     "#6A6A6A"
+    ],
+    "adornos": [],
+    "estructura": "imagen o dibujo a un lado y lista al otro",
+    "archivo": "src/shared/templates/generativas.js",
+    "dependencias": [
+     "factory.js",
+     "kit.js"
+    ],
+    "similares": "g-espiro"
+   }
+  },
+  {
+   "id": "g-relieve",
+   "nombre": "Curvas de nivel",
+   "categoria": "Generativas",
+   "notas": {
+    "identidad": 8,
+    "composicion": 7,
+    "tipografia": 8,
+    "adecuacionDiscografica": 8,
+    "originalidad": 6,
+    "coherencia": 9,
+    "adaptacion": 7,
+    "colorTextura": 8
+   },
+   "total": 76.5,
+   "clase": "B",
+   "observacion": "Curvas de nivel con sepia y Fraunces: parece un mapa impreso y las cuatro piezas son del mismo disco. El recuadro crema tapa casi todo el mapa en la contraportada y queda medio vacío con pocas canciones; en el borde derecho las curvas se cortan antes de llegar.",
+   "mejora": "Recuadro que mida lo que ocupa la lista y mapa a sangre en 138 mm.",
+   "destino": "refinar",
+   "familiaPropuesta": "Relieve",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 16,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 6.2,
+    "cuerpoMinimoPt30": 6.2,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "El mapa de un relieve imaginario, distinto para cada título.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "propia",
+    "tipografias": [
+     "Fraunces",
+     "DM Sans"
+    ],
+    "colores": [
+     "#F3EEDF",
+     "#FBF8EF",
+     "#B7A67F",
+     "#7A5C2E",
+     "#2C2A21",
+     "#A2461F"
+    ],
+    "adornos": [],
+    "estructura": "panel o tarjeta sobre fondo, una columna",
+    "archivo": "src/shared/templates/generativas.js",
+    "dependencias": [
+     "factory.js",
+     "kit.js"
+    ],
+    "similares": ""
+   }
+  },
+  {
+   "id": "g-azulejo",
+   "nombre": "Azulejo",
+   "categoria": "Generativas",
+   "notas": {
+    "identidad": 8,
+    "composicion": 7,
+    "tipografia": 8,
+    "adecuacionDiscografica": 8,
+    "originalidad": 6,
+    "coherencia": 8,
+    "adaptacion": 7,
+    "colorTextura": 8
+   },
+   "total": 75.5,
+   "clase": "B",
+   "observacion": "Loseta de arcos azul cobalto con Abril Fatface: fuerza, dos tintas y memoria de cerámica. En la contraportada el dibujo se corta y queda un tramo liso a la derecha; el texto contorneado del disco no se lee.",
+   "mejora": "Loseta completa en 138 mm y texto del disco en un aro liso.",
+   "destino": "refinar",
+   "familiaPropuesta": "Azulejo",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 16,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 6.2,
+    "cuerpoMinimoPt30": 6.2,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Baldosas de dos colores que se encadenan en una cenefa.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "propia",
+    "tipografias": [
+     "Abril Fatface",
+     "Rubik"
+    ],
+    "colores": [
+     "#FFFDF6",
+     "#F2E8D5",
+     "#1F5AA6",
+     "#1A2B45",
+     "#C4552D"
+    ],
+    "adornos": [],
+    "estructura": "panel o tarjeta sobre fondo, una columna",
+    "archivo": "src/shared/templates/generativas.js",
+    "dependencias": [
+     "factory.js",
+     "kit.js"
+    ],
+    "similares": ""
+   }
+  },
+  {
+   "id": "b-duraciones",
+   "nombre": "Duraciones",
+   "categoria": "Básicas",
+   "notas": {
+    "identidad": 7,
+    "composicion": 8,
+    "tipografia": 8,
+    "adecuacionDiscografica": 8,
+    "originalidad": 6,
+    "coherencia": 7,
+    "adaptacion": 7,
+    "colorTextura": 7
+   },
+   "total": 73.5,
+   "clase": "B",
+   "observacion": "La barra que representa el disco es una idea con sentido musical y bien integrada bajo el título. Portada y disco desarrollan el mismo dato en barras verticales y radiales. Las barras redondeadas recuerdan a un gráfico de oficina y el texto del disco lleva contorno negro.",
+   "mejora": "Extremos rectos, portada más atrevida (barras a sangre) y texto del disco en tinta.",
+   "destino": "refinar",
+   "familiaPropuesta": "Tiempos",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 0,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 6.2,
+    "cuerpoMinimoPt30": 4.7,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Una barra representa el disco completo: cada tramo equivale a la duración de una canción.",
+    "variantes": 8,
+    "variantesPropias": 3,
+    "portada": "barras",
+    "tipografias": [
+     "Fraunces",
+     "Inter"
+    ],
+    "colores": [
+     "#F7F5EF",
+     "#1C1C1C",
+     "#3A7D5C"
+    ],
+    "adornos": [
+     "Barras de duración"
+    ],
+    "estructura": "cabecera arriba y una columna",
+    "archivo": "src/shared/templates/basicas.js",
+    "dependencias": [
+     "factory.js"
+    ],
+    "similares": "x-onda, g-ciudad"
+   }
+  },
+  {
+   "id": "rock-duro",
+   "nombre": "Rock duro",
+   "categoria": "Carátula + lista",
+   "notas": {
+    "identidad": 8,
+    "composicion": 7,
+    "tipografia": 8,
+    "adecuacionDiscografica": 8,
+    "originalidad": 6,
+    "coherencia": 7,
+    "adaptacion": 6,
+    "colorTextura": 7
+   },
+   "total": 73.0,
+   "clase": "B",
+   "observacion": "Estarcido hueso, cinta roja y negro: identidad inmediata y la misma voz en las cuatro piezas. El aspa de la portada tiene peso y el disco la usa bien. Fallan el hueco inferior con 14 pistas (la lista ocupa un tercio), los títulos cortados en listas largas y rayones idénticos repartidos al azar.",
+   "mejora": "Escalar la lista para ocupar la hoja, filas de dos líneas y desgaste con dirección (bordes y cinta) en vez de puntos sueltos.",
+   "destino": "refinar",
+   "familiaPropuesta": "Estarcido",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 10,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 7.42,
+    "cuerpoMinimoPt30": 6.26,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Negro sucio, letras de estarcido, cinta roja y rayones.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "propia",
+    "tipografias": [
+     "Black Ops One",
+     "Oswald"
+    ],
+    "colores": [
+     "#0E0D0C",
+     "#E8E2D0",
+     "#C1121F"
+    ],
+    "adornos": [
+     "Cinta",
+     "Suciedad y rayones"
+    ],
+    "estructura": "cabecera arriba y dos o tres columnas sin panel",
+    "archivo": "src/shared/templates/rock-duro.js",
+    "dependencias": [
+     "common.js",
+     "kit.js"
+    ],
+    "similares": ""
+   }
+  },
+  {
+   "id": "b-suiza",
+   "nombre": "Suiza",
+   "categoria": "Básicas",
+   "notas": {
+    "identidad": 7,
+    "composicion": 8,
+    "tipografia": 8,
+    "adecuacionDiscografica": 8,
+    "originalidad": 5,
+    "coherencia": 7,
+    "adaptacion": 7,
+    "colorTextura": 7
+   },
+   "total": 72.5,
+   "clase": "B",
+   "observacion": "Retícula real: bloque de datos a la izquierda, lista en la columna derecha, filete y cifra a sangre. Portada tipográfica con fuerza. La cifra rosa pasa por detrás de las últimas duraciones y el disco es un sello genérico con texto blanco contorneado.",
+   "mejora": "Cifra fuera de la lista también con más de diez pistas; disco con la misma retícula.",
+   "destino": "refinar",
+   "familiaPropuesta": "Suiza",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 0,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 6.2,
+    "cuerpoMinimoPt30": 4.83,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Rejilla estricta, cifra enorme con las pistas y filete rojo.",
+    "variantes": 8,
+    "variantesPropias": 3,
+    "portada": "tipo",
+    "tipografias": [
+     "Inter"
+    ],
+    "colores": [
+     "#F4F3EF",
+     "#111111",
+     "#E2231A"
+    ],
+    "adornos": [
+     "Número gigante",
+     "Filete de color"
+    ],
+    "estructura": "imagen o dibujo a un lado y lista al otro",
+    "archivo": "src/shared/templates/basicas.js",
+    "dependencias": [
+     "factory.js"
+    ],
+    "similares": "b-blanco"
+   }
+  },
+  {
+   "id": "g-corrientes",
+   "nombre": "Corrientes",
+   "categoria": "Generativas",
+   "notas": {
+    "identidad": 7,
+    "composicion": 8,
+    "tipografia": 7,
+    "adecuacionDiscografica": 8,
+    "originalidad": 6,
+    "coherencia": 9,
+    "adaptacion": 5,
+    "colorTextura": 8
+   },
+   "total": 72.5,
+   "clase": "B",
+   "observacion": "Líneas que fluyen en tres colores sobre negro, con peso y movimiento; conjunto muy unido. El rótulo de portada es un rectángulo negro que muerde el dibujo; con 30 pistas las dos columnas dejan dos palabras por título.",
+   "mejora": "Reservar el hueco del título en la propia fórmula y una sola columna.",
+   "destino": "refinar",
+   "familiaPropuesta": "Corrientes",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 19,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 6.2,
+    "cuerpoMinimoPt30": 6.2,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Cientos de trazos que siguen la misma corriente.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "propia",
+    "tipografias": [
+     "Syne",
+     "DM Sans"
+    ],
+    "colores": [
+     "#101820",
+     "#F2AA4C",
+     "#E85D75",
+     "#4FB3BF",
+     "#F4EFE6"
+    ],
+    "adornos": [],
+    "estructura": "imagen o dibujo a un lado y lista al otro",
+    "archivo": "src/shared/templates/generativas.js",
+    "dependencias": [
+     "factory.js",
+     "kit.js"
+    ],
+    "similares": ""
+   }
+  },
+  {
+   "id": "g-vidriera",
+   "nombre": "Vidriera",
+   "categoria": "Generativas",
+   "notas": {
+    "identidad": 7,
+    "composicion": 8,
+    "tipografia": 7,
+    "adecuacionDiscografica": 7,
+    "originalidad": 5,
+    "coherencia": 8,
+    "adaptacion": 8,
+    "colorTextura": 7
+   },
+   "total": 71.5,
+   "clase": "B",
+   "observacion": "Celdas de color con plomo negro, banda lateral y serifa: ordenada y agradecida con cualquier número de canciones. La división en celdas es la de cualquier programa; el rojo repartido sin foco resta composición.",
+   "mejora": "Dirección de color por zonas (luz) y celdas de tamaño variable con un foco.",
+   "destino": "refinar",
+   "familiaPropuesta": "Vidriera",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 0,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 7,
+    "cuerpoMinimoPt30": 5,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Cristales de colores unidos con plomo.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "propia",
+    "tipografias": [
+     "Cinzel",
+     "EB Garamond"
+    ],
+    "colores": [
+     "#F7F1E3",
+     "#1E1B18",
+     "#1B6CA8",
+     "#D7263D",
+     "#F4B41A",
+     "#2E8B6F"
+    ],
+    "adornos": [],
+    "estructura": "imagen o dibujo a un lado y lista al otro",
+    "archivo": "src/shared/templates/generativas.js",
+    "dependencias": [
+     "factory.js",
+     "kit.js"
+    ],
+    "similares": ""
+   }
+  },
+  {
+   "id": "x-gigante",
+   "nombre": "Tipo gigante",
+   "categoria": "Experimentales",
+   "notas": {
+    "identidad": 8,
+    "composicion": 7,
+    "tipografia": 7,
+    "adecuacionDiscografica": 8,
+    "originalidad": 7,
+    "coherencia": 5,
+    "adaptacion": 6,
+    "colorTextura": 8
+   },
+   "total": 71.0,
+   "clase": "B",
+   "observacion": "Naranja pleno con el título en vertical cortado por la hoja: la más decidida de las tipográficas. El título gigante deja ver «DE LOS», no las palabras fuertes; las filas cruzan la letra; el disco cambia a un círculo blanco sin tipo gigante.",
+   "mejora": "Elegir la palabra más larga del título y usar la letra cortada también en portada y disco.",
+   "destino": "refinar",
+   "familiaPropuesta": "Tipo gigante",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 0,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 6.4,
+    "cuerpoMinimoPt30": 6.4,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Un título de gran tamaño que rebasa el panel, con la lista superpuesta.",
+    "variantes": 8,
+    "variantesPropias": 3,
+    "portada": "tipo",
+    "tipografias": [
+     "Anton",
+     "Inter"
+    ],
+    "colores": [
+     "#FF4F00",
+     "#FFB18A",
+     "#120A05",
+     "#FFFFFF"
+    ],
+    "adornos": [],
+    "estructura": "lista encima de imagen o letra a toda la hoja",
+    "archivo": "src/shared/templates/experimentales.js",
+    "dependencias": [
+     "factory.js",
+     "common.js"
+    ],
+    "similares": "acid"
+   }
+  },
+  {
+   "id": "b-numeros",
+   "nombre": "Números grandes",
+   "categoria": "Básicas",
+   "notas": {
+    "identidad": 7,
+    "composicion": 8,
+    "tipografia": 8,
+    "adecuacionDiscografica": 8,
+    "originalidad": 5,
+    "coherencia": 5,
+    "adaptacion": 7,
+    "colorTextura": 7
+   },
+   "total": 70.5,
+   "clase": "B",
+   "observacion": "Negro, amarillo y cifras en contorno con buen ritmo vertical: identidad clara con pocos medios. La portada usa el título repetido en gris apagado y no las cifras; el contorno fino puede cegarse en doble columna.",
+   "mejora": "Portada con el número como motivo; contorno con grosor mínimo.",
+   "destino": "refinar",
+   "familiaPropuesta": "Cifras",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 16,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 7,
+    "cuerpoMinimoPt30": 7,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Cada canción con su número en gran tamaño, solo con el contorno.",
+    "variantes": 8,
+    "variantesPropias": 3,
+    "portada": "eco",
+    "tipografias": [
+     "Archivo Black",
+     "Space Grotesk"
+    ],
+    "colores": [
+     "#101010",
+     "#F5F5F0",
+     "#F5D90A"
+    ],
+    "adornos": [],
+    "estructura": "cabecera arriba y una columna",
+    "archivo": "src/shared/templates/basicas.js",
+    "dependencias": [
+     "factory.js"
+    ],
+    "similares": ""
+   }
+  },
+  {
+   "id": "b-editorial",
+   "nombre": "Editorial",
+   "categoria": "Básicas",
+   "notas": {
+    "identidad": 7,
+    "composicion": 8,
+    "tipografia": 8,
+    "adecuacionDiscografica": 8,
+    "originalidad": 5,
+    "coherencia": 6,
+    "adaptacion": 6,
+    "colorTextura": 6
+   },
+   "total": 70.0,
+   "clase": "B",
+   "observacion": "Cursiva condensada grande entre filetes, folio y año: la contraportada mejor compuesta de las básicas. La portada deja la cursiva y usa un bloque granate con foto (o un degradado vacío sin ella). Con 30 pistas la letra baja a unos 4 pt.",
+   "mejora": "Portada con la misma cabecera; dos columnas antes de reducir tanto.",
+   "destino": "refinar",
+   "familiaPropuesta": "Editorial",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 0,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 8.6,
+    "cuerpoMinimoPt30": 4.73,
+    "cabe30": false
+   },
+   "inventario": {
+    "estiloDeclarado": "Estilo de revista: serif enorme en cursiva y números romanos.",
+    "variantes": 8,
+    "variantesPropias": 3,
+    "portada": "mitad",
+    "tipografias": [
+     "Instrument Serif"
+    ],
+    "colores": [
+     "#F3EEE6",
+     "#1B1A17",
+     "#8C2F1B"
+    ],
+    "adornos": [
+     "Filetes dobles"
+    ],
+    "estructura": "cabecera arriba y una columna",
+    "archivo": "src/shared/templates/basicas.js",
+    "dependencias": [
+     "factory.js"
+    ],
+    "similares": "two-columns"
+   }
+  },
+  {
+   "id": "book-index",
+   "nombre": "Índice",
+   "categoria": "White girl music",
+   "notas": {
+    "identidad": 7,
+    "composicion": 7,
+    "tipografia": 8,
+    "adecuacionDiscografica": 7,
+    "originalidad": 6,
+    "coherencia": 7,
+    "adaptacion": 7,
+    "colorTextura": 6
+   },
+   "total": 70.0,
+   "clase": "B",
+   "observacion": "Índice de novela creíble: cursiva, romanos en granate, puntos guía y «fin». Aguanta 30 pistas sin cortar títulos. Papel gris en el interior y crema en portada y lomos: dos papeles; los números elzevirianos grises quedan flojos y el disco lleva letra blanca con contorno.",
+   "mejora": "Unificar el papel, subir contraste de duraciones y diseñar portada como cubierta de novela.",
+   "destino": "refinar",
+   "familiaPropuesta": "Novela",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 0,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 7.4,
+    "cuerpoMinimoPt30": 5.99,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Como el índice de una novela: capítulos, puntos y páginas.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "editorial",
+    "tipografias": [
+     "Cormorant Garamond"
+    ],
+    "colores": [
+     "#F3ECDF",
+     "#2C2723",
+     "#8A7F72",
+     "#7A2E2E"
+    ],
+    "adornos": [
+     "Adorno — ❦ —",
+     "Grano de papel"
+    ],
+    "estructura": "cabecera arriba y una columna",
+    "archivo": "src/shared/templates/book-index.js",
+    "dependencias": [
+     "common.js"
+    ],
+    "similares": "ley-latina"
+   }
+  },
+  {
+   "id": "x-salidas",
+   "nombre": "Panel de salidas",
+   "categoria": "Experimentales",
+   "notas": {
+    "identidad": 7,
+    "composicion": 8,
+    "tipografia": 8,
+    "adecuacionDiscografica": 6,
+    "originalidad": 6,
+    "coherencia": 4,
+    "adaptacion": 8,
+    "colorTextura": 7
+   },
+   "total": 68.5,
+   "clase": "C",
+   "observacion": "Tablero de aeropuerto con las horas de cada canción encadenadas: idea ingeniosa y la que mejor aguanta 30 pistas. Faltan las duraciones reales; la portada tiene una franja blanca vacía y el disco es un círculo blanco ajeno.",
+   "mejora": "Portada con el tablero a gran tamaño y disco negro con lamas; añadir duraciones.",
+   "destino": "refinar",
+   "familiaPropuesta": "Señalética",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 0,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 6.84,
+    "cuerpoMinimoPt30": 5.24,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Panel de aeropuerto: hora de salida de cada canción, puerta y estado.",
+    "variantes": 8,
+    "variantesPropias": 3,
+    "portada": "ficha",
+    "tipografias": [
+     "Oswald",
+     "JetBrains Mono"
+    ],
+    "colores": [
+     "#111316",
+     "#1D2026",
+     "#F5D547",
+     "#FFFFFF"
+    ],
+    "adornos": [],
+    "estructura": "cabecera arriba y una columna",
+    "archivo": "src/shared/templates/experimentales.js",
+    "dependencias": [
+     "factory.js",
+     "common.js"
+    ],
+    "similares": "x-metro, x-led"
+   }
+  },
+  {
+   "id": "b-ficha",
+   "nombre": "Ficha técnica",
+   "categoria": "Básicas",
+   "notas": {
+    "identidad": 7,
+    "composicion": 7,
+    "tipografia": 7,
+    "adecuacionDiscografica": 7,
+    "originalidad": 5,
+    "coherencia": 8,
+    "adaptacion": 6,
+    "colorTextura": 7
+   },
+   "total": 68.0,
+   "clase": "C",
+   "observacion": "Ficha de línea fina con casillas y naranja técnico: portada e interior comparten de verdad el sistema. Con 30 pistas las líneas de puntos pasan por encima del texto. El disco es un sello naranja sin casillas.",
+   "mejora": "Dos columnas en listas largas y disco con la misma tabla de datos en arco.",
+   "destino": "reconstruir",
+   "familiaPropuesta": "Albarán",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 0,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 6,
+    "cuerpoMinimoPt30": 4.91,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Tabla de datos con bordes finos y letra monoespaciada.",
+    "variantes": 8,
+    "variantesPropias": 3,
+    "portada": "ficha",
+    "tipografias": [
+     "Space Grotesk",
+     "IBM Plex Mono"
+    ],
+    "colores": [
+     "#ECEDE8",
+     "#1C1F1E",
+     "#FF5B14"
+    ],
+    "adornos": [],
+    "estructura": "cabecera arriba y una columna",
+    "archivo": "src/shared/templates/basicas.js",
+    "dependencias": [
+     "factory.js"
+    ],
+    "similares": "brutalist, ticket, x-barras, x-nutricion, x-prospecto"
+   }
+  },
+  {
+   "id": "flamenco",
+   "nombre": "Flamenco",
+   "categoria": "Carátula + lista",
+   "notas": {
+    "identidad": 7,
+    "composicion": 7,
+    "tipografia": 7,
+    "adecuacionDiscografica": 7,
+    "originalidad": 6,
+    "coherencia": 8,
+    "adaptacion": 5,
+    "colorTextura": 7
+   },
+   "total": 68.0,
+   "clase": "C",
+   "observacion": "Lunares, abanico y franja negra con didona blanca forman un cartel completo y muy reconocible, también en el lomo. Con título largo la franja se encoge y el texto queda en unos 3 pt; los puntos guía aprietan y cortan títulos con 14. Cercano al recuerdo turístico.",
+   "mejora": "Franja que crezca con el texto, lista sin puntos en dos columnas y abanico con mejor dibujo.",
+   "destino": "refinar",
+   "familiaPropuesta": "Lunares",
+   "medidas": {
+    "titulosCortados14": 2,
+    "titulosCortados14Contraportada": 2,
+    "titulosCortados30": 18,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 7.07,
+    "cuerpoMinimoPt30": 6.8,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Lunares, rojo y negro, letra de cartel antiguo y rúbrica caligráfica.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "propia",
+    "tipografias": [
+     "Abril Fatface",
+     "Great Vibes",
+     "Lora"
+    ],
+    "colores": [
+     "#C8102E",
+     "#FFF4E6",
+     "#111111",
+     "#D4A64A",
+     "#1A0F0A"
+    ],
+    "adornos": [
+     "Lunares",
+     "Clavel ✿"
+    ],
+    "estructura": "panel o tarjeta sobre fondo, dos columnas",
+    "archivo": "src/shared/templates/flamenco.js",
+    "dependencias": [
+     "common.js",
+     "kit.js"
+    ],
+    "similares": ""
+   }
+  },
+  {
+   "id": "x-metro",
+   "nombre": "Línea de metro",
+   "categoria": "Experimentales",
+   "notas": {
+    "identidad": 7,
+    "composicion": 8,
+    "tipografia": 8,
+    "adecuacionDiscografica": 7,
+    "originalidad": 5,
+    "coherencia": 4,
+    "adaptacion": 7,
+    "colorTextura": 7
+   },
+   "total": 68.0,
+   "clase": "C",
+   "observacion": "Plano de línea con las pistas como estaciones: muy legible y bien proporcionado, también con pocas canciones. Inter en todo y portada de banda negra que no tiene línea ni estaciones; con 30 pistas corta títulos.",
+   "mejora": "Línea que cruce portada, lomo y disco como un único recorrido.",
+   "destino": "refinar",
+   "familiaPropuesta": "Señalética",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 15,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 6.4,
+    "cuerpoMinimoPt30": 6.4,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Las canciones como estaciones de una línea de metro.",
+    "variantes": 8,
+    "variantesPropias": 3,
+    "portada": "paleta",
+    "tipografias": [
+     "Inter"
+    ],
+    "colores": [
+     "#FFFFFF",
+     "#E4002B",
+     "#1A1A1A"
+    ],
+    "adornos": [],
+    "estructura": "cabecera arriba y una columna",
+    "archivo": "src/shared/templates/experimentales.js",
+    "dependencias": [
+     "factory.js",
+     "common.js"
+    ],
+    "similares": "x-salidas, x-led"
+   }
+  },
+  {
+   "id": "x-anillos",
+   "nombre": "Anillos",
+   "categoria": "Experimentales",
+   "notas": {
+    "identidad": 7,
+    "composicion": 8,
+    "tipografia": 7,
+    "adecuacionDiscografica": 7,
+    "originalidad": 5,
+    "coherencia": 7,
+    "adaptacion": 5,
+    "colorTextura": 7
+   },
+   "total": 67.5,
+   "clase": "C",
+   "observacion": "Arcos por duración y portada de anillos verdes grandes: emparentadas y limpias. Son arcos de reloj de actividad, y en el disco los anillos no son concéntricos con el agujero, justo donde debían encajar.",
+   "mejora": "Centrar los anillos del disco en el agujero y usar los mismos arcos de datos en la portada.",
+   "destino": "reconstruir",
+   "familiaPropuesta": "Esfera",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 0,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 6,
+    "cuerpoMinimoPt30": 4.34,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Un anillo concéntrico por canción, de longitud proporcional a su duración.",
+    "variantes": 8,
+    "variantesPropias": 3,
+    "portada": "sol",
+    "tipografias": [
+     "Bricolage Grotesque",
+     "Inter"
+    ],
+    "colores": [
+     "#FBF7F0",
+     "#0B6E4F",
+     "#F2A541",
+     "#1C1C1C"
+    ],
+    "adornos": [],
+    "estructura": "imagen o dibujo arriba y lista debajo",
+    "archivo": "src/shared/templates/experimentales.js",
+    "dependencias": [
+     "factory.js",
+     "common.js"
+    ],
+    "similares": "x-reloj, vinyl, f-circulo, gold-record"
+   }
+  },
+  {
+   "id": "brutalist",
+   "nombre": "Brutalista",
+   "categoria": "Estéticas",
+   "notas": {
+    "identidad": 7,
+    "composicion": 7,
+    "tipografia": 8,
+    "adecuacionDiscografica": 7,
+    "originalidad": 6,
+    "coherencia": 5,
+    "adaptacion": 5,
+    "colorTextura": 7
+   },
+   "total": 66.5,
+   "clase": "C",
+   "observacion": "La contraportada es de las más sólidas: retícula gruesa, título Archivo Black y casilla naranja con la cifra. La portada es una ficha pálida de línea fina, sin nada de esa fuerza. Con 30 pistas la letra baja a unos 4 pt con un tercio de la hoja libre.",
+   "mejora": "Portada con la misma retícula gruesa; recuperar cuerpo en listas largas; cerrar celdas vacías.",
+   "destino": "reconstruir",
+   "familiaPropuesta": "Albarán",
+   "medidas": {
+    "titulosCortados14": 2,
+    "titulosCortados14Contraportada": 2,
+    "titulosCortados30": 2,
+    "titulosCortados5": 1,
+    "cuerpoMinimoPt14": 8.4,
+    "cuerpoMinimoPt30": 3.85,
+    "cabe30": false
+   },
+   "inventario": {
+    "estiloDeclarado": "Retícula de bordes gruesos, letra enorme y un bloque de color.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "ficha",
+    "tipografias": [
+     "Archivo Black",
+     "Inter"
+    ],
+    "colores": [
+     "#F2F2EE",
+     "#0A0A0A",
+     "#FF4D00"
+    ],
+    "adornos": [],
+    "estructura": "cabecera arriba y dos o tres columnas sin panel",
+    "archivo": "src/shared/templates/brutalist.js",
+    "dependencias": [
+     "common.js"
+    ],
+    "similares": "b-ficha, ticket, x-barras, x-nutricion, x-prospecto"
+   }
+  },
+  {
+   "id": "x-reloj",
+   "nombre": "Reloj",
+   "categoria": "Experimentales",
+   "notas": {
+    "identidad": 7,
+    "composicion": 8,
+    "tipografia": 7,
+    "adecuacionDiscografica": 7,
+    "originalidad": 7,
+    "coherencia": 4,
+    "adaptacion": 5,
+    "colorTextura": 7
+   },
+   "total": 66.5,
+   "clase": "C",
+   "observacion": "El disco como esfera horaria repartida por duraciones es una idea con sentido, con DM Serif bien puesta. La portada y el disco pierden la esfera (un círculo salmón degradado), con 30 pistas las filas se tocan y con una sola canción el anillo desaparece.",
+   "mejora": "La esfera en la portada y, a tamaño real, en el disco; arreglar el caso de una pista.",
+   "destino": "reconstruir",
+   "familiaPropuesta": "Esfera",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 0,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 6,
+    "cuerpoMinimoPt30": 4.43,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "El disco como la esfera de un reloj: cada canción ocupa un sector según su duración.",
+    "variantes": 8,
+    "variantesPropias": 3,
+    "portada": "disco",
+    "tipografias": [
+     "DM Serif Display",
+     "DM Sans"
+    ],
+    "colores": [
+     "#F2EEE3",
+     "#264653",
+     "#E76F51",
+     "#1B1B1B"
+    ],
+    "adornos": [],
+    "estructura": "imagen o dibujo arriba y lista debajo",
+    "archivo": "src/shared/templates/experimentales.js",
+    "dependencias": [
+     "factory.js",
+     "common.js"
+    ],
+    "similares": "x-anillos, vinyl, f-circulo, gold-record"
+   }
+  },
+  {
+   "id": "bolero",
+   "nombre": "Bolero",
+   "categoria": "Carátula + lista",
+   "notas": {
+    "identidad": 7,
+    "composicion": 7,
+    "tipografia": 7,
+    "adecuacionDiscografica": 7,
+    "originalidad": 5,
+    "coherencia": 7,
+    "adaptacion": 5,
+    "colorTextura": 7
+   },
+   "total": 66.0,
+   "clase": "C",
+   "observacion": "Rayos desvaídos con trama, disco carmín y rúbrica: buen aire de imprenta antigua y conjunto unido. El círculo de la portada no representa nada y los rayos están muy usados; corta títulos con 14; lomo crema suelto.",
+   "mejora": "Motivo con sentido (micrófono, luna, orquesta a una tinta), lista más grande y lomo del color de la hoja.",
+   "destino": "reconstruir",
+   "familiaPropuesta": "Orquesta",
+   "medidas": {
+    "titulosCortados14": 2,
+    "titulosCortados14Contraportada": 2,
+    "titulosCortados30": 17,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 8.16,
+    "cuerpoMinimoPt30": 6.8,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Cartel latino antiguo: rayos desvaídos, trama de imprenta y rúbrica.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "propia",
+    "tipografias": [
+     "Yeseva One",
+     "Pacifico",
+     "Lora"
+    ],
+    "colores": [
+     "#F2C9A0",
+     "#E8B488",
+     "#3A1E14",
+     "#B23A48",
+     "#FFF6E8"
+    ],
+    "adornos": [
+     "Rayos de sol",
+     "Trama de imprenta"
+    ],
+    "estructura": "panel o tarjeta sobre fondo, dos columnas",
+    "archivo": "src/shared/templates/bolero.js",
+    "dependencias": [
+     "common.js",
+     "kit.js"
+    ],
+    "similares": "artdeco"
+   }
+  },
+  {
+   "id": "jazz",
+   "nombre": "Jazz",
+   "categoria": "Carátula + lista",
+   "notas": {
+    "identidad": 7,
+    "composicion": 7,
+    "tipografia": 7,
+    "adecuacionDiscografica": 7,
+    "originalidad": 5,
+    "coherencia": 7,
+    "adaptacion": 5,
+    "colorTextura": 7
+   },
+   "total": 66.0,
+   "clase": "C",
+   "observacion": "Bloques planos asimétricos y condensada blanca: composición moderna, sobria y nada tópica. El interior solo conserva una banda azul y pierde el juego de bloques; Montserrat en versales corta tres títulos de 14; el disco funciona.",
+   "mejora": "Llevar los bloques a la contraportada, lista en condensada y foto a una tinta dentro del bloque.",
+   "destino": "reconstruir",
+   "familiaPropuesta": "Bloques",
+   "medidas": {
+    "titulosCortados14": 2,
+    "titulosCortados14Contraportada": 2,
+    "titulosCortados30": 17,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 7.17,
+    "cuerpoMinimoPt30": 6.4,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Bloques de color plano, letra condensada enorme y filetes finos.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "propia",
+    "tipografias": [
+     "League Gothic",
+     "Montserrat"
+    ],
+    "colores": [
+     "#0E2A47",
+     "#2E7BC4",
+     "#F2A900",
+     "#FFFFFF",
+     "#F4F0E6"
+    ],
+    "adornos": [
+     "Bloques de color",
+     "Filetes"
+    ],
+    "estructura": "cabecera arriba y dos o tres columnas sin panel",
+    "archivo": "src/shared/templates/jazz.js",
+    "dependencias": [
+     "common.js",
+     "kit.js"
+    ],
+    "similares": "bauhaus, b-bloque"
+   }
+  },
+  {
+   "id": "f-mitad",
+   "nombre": "Media foto",
+   "categoria": "Con foto",
+   "notas": {
+    "identidad": 6,
+    "composicion": 8,
+    "tipografia": 8,
+    "adecuacionDiscografica": 8,
+    "originalidad": 4,
+    "coherencia": 6,
+    "adaptacion": 4,
+    "colorTextura": 7
+   },
+   "total": 65.5,
+   "clase": "C",
+   "observacion": "Foto y texto en dos campos limpios: la contraportada con foto mejor resuelta. Con 30 pistas mete dos columnas en medio panel y casi todos los títulos quedan en dos palabras. La portada es la misma de otras plantillas de foto.",
+   "mejora": "En listas largas, ceder ancho a la lista en vez de dos columnas; portada con la misma partición.",
+   "destino": "reconstruir",
+   "familiaPropuesta": "Foto y texto",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 21,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 6.2,
+    "cuerpoMinimoPt30": 6.2,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Foto en un lado y lista en el otro, con posición y ancho ajustables.",
+    "variantes": 8,
+    "variantesPropias": 3,
+    "portada": "propia",
+    "tipografias": [
+     "Young Serif",
+     "DM Sans"
+    ],
+    "colores": [
+     "#F5F1EA",
+     "#1A1A1A",
+     "#C2410C"
+    ],
+    "adornos": [],
+    "estructura": "imagen o dibujo a un lado y lista al otro",
+    "archivo": "src/shared/templates/foto.js",
+    "dependencias": [
+     "factory.js",
+     "kit.js"
+    ],
+    "similares": "f-sangre, f-ventana, f-galeria, f-revista, indie"
+   }
+  },
+  {
+   "id": "ley-latina",
+   "nombre": "Ley latina",
+   "categoria": "Rock transgresivo",
+   "notas": {
+    "identidad": 7,
+    "composicion": 7,
+    "tipografia": 7,
+    "adecuacionDiscografica": 7,
+    "originalidad": 7,
+    "coherencia": 5,
+    "adaptacion": 5,
+    "colorTextura": 6
+   },
+   "total": 65.5,
+   "clase": "C",
+   "observacion": "Portada solo de texto justificado, romana espaciada y rúbrica granate: decisión valiente y sobria, la más literaria del catálogo. El disco abandona la idea por manchas rosas con rayones; el latín es siempre el mismo y el interior se parece a Clásica.",
+   "mejora": "Texto propio del usuario (letra, manifiesto) en la portada y disco tipográfico con texto en espiral.",
+   "destino": "fundir",
+   "familiaPropuesta": "Novela",
+   "medidas": {
+    "titulosCortados14": 1,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 15,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 7.7,
+    "cuerpoMinimoPt30": 7.4,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Papel gris con un bloque de texto en latín (Cicerón) y letra clásica.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "propia",
+    "tipografias": [
+     "Cormorant Garamond"
+    ],
+    "colores": [
+     "#D8D4CC",
+     "#2A2724",
+     "#7A1E1E"
+    ],
+    "adornos": [
+     "Texto en latín",
+     "Grano de papel"
+    ],
+    "estructura": "cabecera arriba y dos o tres columnas sin panel",
+    "archivo": "src/shared/templates/transgresivo.js",
+    "dependencias": [
+     "common.js",
+     "kit.js",
+     "transgresivo-kit.js"
+    ],
+    "similares": "book-index"
+   }
+  },
+  {
+   "id": "c-contactos",
+   "nombre": "Hoja de contactos",
+   "categoria": "Collage",
+   "notas": {
+    "identidad": 7,
+    "composicion": 7,
+    "tipografia": 7,
+    "adecuacionDiscografica": 7,
+    "originalidad": 6,
+    "coherencia": 3,
+    "adaptacion": 7,
+    "colorTextura": 7
+   },
+   "total": 65.0,
+   "clase": "C",
+   "observacion": "Hoja de contactos con el fotograma marcado en rojo: idea fotográfica auténtica y lista clara. En la contraportada la tira deja un tramo negro vacío; portada y disco de mosaico geométrico no tienen relación.",
+   "mejora": "Portada con el fotograma elegido ampliado y su marca; tira que llene el ancho.",
+   "destino": "reconstruir",
+   "familiaPropuesta": "Contactos",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 7,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 5.8,
+    "cuerpoMinimoPt30": 4.41,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Negativos en tiras numeradas, con la foto elegida marcada en rojo.",
+    "variantes": 8,
+    "variantesPropias": 3,
+    "portada": "mosaico",
+    "tipografias": [
+     "Permanent Marker",
+     "IBM Plex Mono"
+    ],
+    "colores": [
+     "#F3F1EC",
+     "#1A1714",
+     "#E0301E"
+    ],
+    "adornos": [],
+    "estructura": "imagen o dibujo arriba y lista debajo",
+    "archivo": "src/shared/templates/collage.js",
+    "dependencias": [
+     "factory.js"
+    ],
+    "similares": "f-pelicula, c-dinamico, c-franjas"
+   }
+  },
+  {
+   "id": "f-sangre",
+   "nombre": "Foto a sangre",
+   "categoria": "Con foto",
+   "notas": {
+    "identidad": 6,
+    "composicion": 7,
+    "tipografia": 7,
+    "adecuacionDiscografica": 8,
+    "originalidad": 3,
+    "coherencia": 8,
+    "adaptacion": 6,
+    "colorTextura": 6
+   },
+   "total": 65.0,
+   "clase": "C",
+   "observacion": "La foto manda y el texto entra bien abajo en portada; conjunto unido con el disco. En el interior los títulos cruzan la flor con velo oscuro: legible, pero depende de la foto. Sin foto queda un gris a rayas que parece un error.",
+   "mejora": "Versión sin foto diseñada (tipografía sola) y zona de texto elegible.",
+   "destino": "reconstruir",
+   "familiaPropuesta": "Foto y texto",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 15,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 6.4,
+    "cuerpoMinimoPt30": 6.4,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "La foto a página completa, con la lista sobre un degradado.",
+    "variantes": 8,
+    "variantesPropias": 3,
+    "portada": "propia",
+    "tipografias": [
+     "Bebas Neue",
+     "Inter"
+    ],
+    "colores": [
+     "#0D0D0D",
+     "#FFFFFF",
+     "#FFD166"
+    ],
+    "adornos": [],
+    "estructura": "lista encima de imagen o letra a toda la hoja",
+    "archivo": "src/shared/templates/foto.js",
+    "dependencias": [
+     "factory.js",
+     "kit.js"
+    ],
+    "similares": "f-mitad, f-ventana, f-galeria, f-revista, indie"
+   }
+  },
+  {
+   "id": "b-archivo",
+   "nombre": "Archivo",
+   "categoria": "Básicas",
+   "notas": {
+    "identidad": 7,
+    "composicion": 7,
+    "tipografia": 7,
+    "adecuacionDiscografica": 7,
+    "originalidad": 5,
+    "coherencia": 5,
+    "adaptacion": 6,
+    "colorTextura": 6
+   },
+   "total": 64.5,
+   "clase": "C",
+   "observacion": "Carpeta con pestaña, número de expediente y máquina de escribir: ficción clara y contraportada ordenada. El sello pisa la fecha siempre y el título cuando es largo. Portada con degradado salmón que no es una carpeta.",
+   "mejora": "Portada como carpeta cerrada con etiqueta; sello en una zona reservada.",
+   "destino": "reconstruir",
+   "familiaPropuesta": "Papel de trabajo",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 0,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 6.6,
+    "cuerpoMinimoPt30": 4.89,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Carpeta de cartón con etiqueta, sello y casillas.",
+    "variantes": 8,
+    "variantesPropias": 3,
+    "portada": "etiqueta",
+    "tipografias": [
+     "Special Elite",
+     "Courier Prime"
+    ],
+    "colores": [
+     "#D9BF94",
+     "#F7F1E3",
+     "#2A2219",
+     "#B3261E"
+    ],
+    "adornos": [
+     "Sello",
+     "Pestaña de la carpeta"
+    ],
+    "estructura": "panel o tarjeta sobre fondo, una columna",
+    "archivo": "src/shared/templates/basicas.js",
+    "dependencias": [
+     "factory.js"
+    ],
+    "similares": "setlist, b-cuaderno, polaroid, c-polaroids"
+   }
+  },
+  {
+   "id": "g-ciudad",
+   "nombre": "Ciudad isométrica",
+   "categoria": "Generativas",
+   "notas": {
+    "identidad": 6,
+    "composicion": 7,
+    "tipografia": 6,
+    "adecuacionDiscografica": 7,
+    "originalidad": 5,
+    "coherencia": 8,
+    "adaptacion": 6,
+    "colorTextura": 7
+   },
+   "total": 64.5,
+   "clase": "C",
+   "observacion": "Manzanas isométricas en coral y ciruela según las canciones: idea clara y piezas unidas. Montserrat y volúmenes de ilustración de empresa; en listas largas el título crece y aplasta las canciones.",
+   "mejora": "Más densidad y detalle, encuadre a sangre y otra letra.",
+   "destino": "fundir",
+   "familiaPropuesta": "Tiempos",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 4,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 5.8,
+    "cuerpoMinimoPt30": 4.18,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Un edificio por canción, de altura proporcional a su duración.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "propia",
+    "tipografias": [
+     "Montserrat"
+    ],
+    "colores": [
+     "#FCE9D8",
+     "#FFB38A",
+     "#E8615A",
+     "#6D3B6B",
+     "#3B1F3F",
+     "#C5443F"
+    ],
+    "adornos": [],
+    "estructura": "imagen o dibujo arriba y lista debajo",
+    "archivo": "src/shared/templates/generativas.js",
+    "dependencias": [
+     "factory.js",
+     "kit.js"
+    ],
+    "similares": "b-duraciones, x-onda"
+   }
+  },
+  {
+   "id": "x-nutricion",
+   "nombre": "Información nutricional",
+   "categoria": "Experimentales",
+   "notas": {
+    "identidad": 6,
+    "composicion": 8,
+    "tipografia": 8,
+    "adecuacionDiscografica": 5,
+    "originalidad": 5,
+    "coherencia": 5,
+    "adaptacion": 8,
+    "colorTextura": 6
+   },
+   "total": 64.5,
+   "clase": "C",
+   "observacion": "Tabla nutricional muy bien compuesta: filetes, pesos y porcentajes útiles; 30 pistas legibles. «Información nutricional» es más grande que el título del disco, chiste visto mil veces, portada con casilla vacía.",
+   "mejora": "Fundir con Prospecto en una sola familia de etiqueta de producto.",
+   "destino": "fundir",
+   "familiaPropuesta": "Albarán",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 0,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 6,
+    "cuerpoMinimoPt30": 5.69,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Tabla nutricional: cada canción con su % del disco.",
+    "variantes": 8,
+    "variantesPropias": 3,
+    "portada": "ficha",
+    "tipografias": [
+     "Archivo Black",
+     "Arimo"
+    ],
+    "colores": [
+     "#F7F4EC",
+     "#000000"
+    ],
+    "adornos": [],
+    "estructura": "panel o tarjeta sobre fondo, una columna",
+    "archivo": "src/shared/templates/experimentales.js",
+    "dependencias": [
+     "factory.js",
+     "common.js"
+    ],
+    "similares": "brutalist, b-ficha, ticket, x-barras, x-prospecto"
+   }
+  },
+  {
+   "id": "f-trama",
+   "nombre": "Trama de puntos",
+   "categoria": "Con foto",
+   "notas": {
+    "identidad": 7,
+    "composicion": 7,
+    "tipografia": 7,
+    "adecuacionDiscografica": 7,
+    "originalidad": 6,
+    "coherencia": 3,
+    "adaptacion": 6,
+    "colorTextura": 7
+   },
+   "total": 64.0,
+   "clase": "C",
+   "observacion": "Amarillo pleno sobre trama en blanco y negro: contraste y carácter. El recuadro tapa casi toda la foto y la portada (foto en color y gris) y los lomos blancos no usan ni trama ni amarillo.",
+   "mejora": "Portada con trama y bloque amarillo; recuadro menor.",
+   "destino": "reconstruir",
+   "familiaPropuesta": "Dos tintas",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 8,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 6.2,
+    "cuerpoMinimoPt30": 4.94,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "La foto con trama de imprenta y un recuadro de color.",
+    "variantes": 8,
+    "variantesPropias": 3,
+    "portada": "mitad",
+    "tipografias": [
+     "Archivo Black",
+     "Space Grotesk"
+    ],
+    "colores": [
+     "#FFFFFF",
+     "#111111",
+     "#FFE500"
+    ],
+    "adornos": [],
+    "estructura": "panel o tarjeta sobre fondo, una columna",
+    "archivo": "src/shared/templates/foto.js",
+    "dependencias": [
+     "factory.js",
+     "kit.js"
+    ],
+    "similares": "f-duotono"
+   }
+  },
+  {
+   "id": "g-espiro",
+   "nombre": "Espirógrafo",
+   "categoria": "Generativas",
+   "notas": {
+    "identidad": 6,
+    "composicion": 7,
+    "tipografia": 6,
+    "adecuacionDiscografica": 7,
+    "originalidad": 5,
+    "coherencia": 8,
+    "adaptacion": 6,
+    "colorTextura": 6
+   },
+   "total": 64.0,
+   "clase": "C",
+   "observacion": "Dibujo de espirógrafo a tres tintas, simpático y coherente. El rótulo de portada borra parte del dibujo y deja restos sueltos por debajo; las curvas se ven quebradas, con lados rectos; Righteous vuelve a fechar.",
+   "mejora": "Curvas suaves, título fuera del dibujo y otra letra.",
+   "destino": "fundir",
+   "familiaPropuesta": "Óptica",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 0,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 6.2,
+    "cuerpoMinimoPt30": 4.85,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Curvas dibujadas como con ruedas dentadas.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "propia",
+    "tipografias": [
+     "Righteous",
+     "Quicksand"
+    ],
+    "colores": [
+     "#FBF4E6",
+     "#1F4E9C",
+     "#D0342C",
+     "#2E8B57",
+     "#23262E"
+    ],
+    "adornos": [],
+    "estructura": "imagen o dibujo arriba y lista debajo",
+    "archivo": "src/shared/templates/generativas.js",
+    "dependencias": [
+     "factory.js",
+     "kit.js"
+    ],
+    "similares": "g-moare"
+   }
+  },
+  {
+   "id": "arbol-rojo",
+   "nombre": "Árbol rojo",
+   "categoria": "Rock transgresivo",
+   "notas": {
+    "identidad": 7,
+    "composicion": 7,
+    "tipografia": 6,
+    "adecuacionDiscografica": 7,
+    "originalidad": 5,
+    "coherencia": 7,
+    "adaptacion": 4,
+    "colorTextura": 7
+   },
+   "total": 63.5,
+   "clase": "C",
+   "observacion": "Silueta del árbol con ramas finas sobre cielo rojo: imagen potente y simple, la mejor escena de la serie, y buena en el disco. El interior la entierra bajo un panel oscuro; lomo naranja que no pertenece; títulos cortados con 14 y título largo ilegible en portada.",
+   "mejora": "Ramas entrando por un lado de la contraportada, lista sin panel y lomo rojo oscuro.",
+   "destino": "reconstruir",
+   "familiaPropuesta": "Estampa",
+   "medidas": {
+    "titulosCortados14": 2,
+    "titulosCortados14Contraportada": 2,
+    "titulosCortados30": 17,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 8.3,
+    "cuerpoMinimoPt30": 6.8,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Un árbol desnudo de ramas abiertas sobre un cielo encendido.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "propia",
+    "tipografias": [
+     "Kaushan Script",
+     "Special Elite"
+    ],
+    "colores": [
+     "#FF7A3C",
+     "#B3122E",
+     "#2A0608",
+     "#3A0A0C",
+     "#FFE9C8",
+     "#2A0A0C"
+    ],
+    "adornos": [
+     "Escena pintada",
+     "Grano de papel"
+    ],
+    "estructura": "panel o tarjeta sobre fondo, dos columnas",
+    "archivo": "src/shared/templates/transgresivo.js",
+    "dependencias": [
+     "common.js",
+     "kit.js",
+     "transgresivo-kit.js"
+    ],
+    "similares": "carretera, luna-llena, hongo, naif, alambrada"
+   }
+  },
+  {
+   "id": "artdeco",
+   "nombre": "Art déco",
+   "categoria": "Estéticas",
+   "notas": {
+    "identidad": 7,
+    "composicion": 7,
+    "tipografia": 6,
+    "adecuacionDiscografica": 7,
+    "originalidad": 4,
+    "coherencia": 7,
+    "adaptacion": 5,
+    "colorTextura": 7
+   },
+   "total": 63.5,
+   "clase": "C",
+   "observacion": "Oro sobre negro con abanico y marco escalonado, sistema consistente. Poiret One es muy fina y el pie dorado oscuro desaparece; corta títulos y los números diminutos sufrirán en impresión. La portada pierde el abanico, que es la idea.",
+   "mejora": "Llevar el abanico a portada y disco, engrosar trazos y subir contraste del pie.",
+   "destino": "fundir",
+   "familiaPropuesta": "Orquesta",
+   "medidas": {
+    "titulosCortados14": 1,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 15,
+    "titulosCortados5": 1,
+    "cuerpoMinimoPt14": 7.2,
+    "cuerpoMinimoPt30": 7.2,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Negro y oro, abanico de rayos y marco escalonado de los años 20.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "editorial",
+    "tipografias": [
+     "Poiret One",
+     "Cormorant Garamond"
+    ],
+    "colores": [
+     "#0E0E0F",
+     "#D4AF6A",
+     "#F1E6CF"
+    ],
+    "adornos": [
+     "Abanico de rayos",
+     "Marco dorado",
+     "Esquinas escalonadas",
+     "Filete con rombos ◆ ◆ ◆"
+    ],
+    "estructura": "cabecera arriba y dos o tres columnas sin panel",
+    "archivo": "src/shared/templates/artdeco.js",
+    "dependencias": [
+     "common.js"
+    ],
+    "similares": "bolero"
+   }
+  },
+  {
+   "id": "setlist",
+   "nombre": "Setlist",
+   "categoria": "Clásicas",
+   "notas": {
+    "identidad": 7,
+    "composicion": 7,
+    "tipografia": 7,
+    "adecuacionDiscografica": 7,
+    "originalidad": 5,
+    "coherencia": 6,
+    "adaptacion": 4,
+    "colorTextura": 6
+   },
+   "total": 63.5,
+   "clase": "C",
+   "observacion": "Hoja pegada con cinta: idea clara, condensada negra y duraciones a máquina con contraste. Con 30 pistas las líneas del cuaderno tachan los títulos y las filas se pisan. La portada (manchas rojas y rayones) no comparte el papel.",
+   "mejora": "Dos columnas o quitar el rayado en listas largas; portada con el mismo papel y cinta.",
+   "destino": "fundir",
+   "familiaPropuesta": "Papel de trabajo",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 0,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 8.82,
+    "cuerpoMinimoPt30": 7.6,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Hoja de setlist con cinta adhesiva y letras grandes.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "papel",
+    "tipografias": [
+     "Anton",
+     "Bebas Neue",
+     "Courier Prime"
+    ],
+    "colores": [
+     "#2B2B2E",
+     "#FBFAF6",
+     "#151515",
+     "#D63A2F",
+     "#9DB8D9",
+     "#E9DFB8"
+    ],
+    "adornos": [
+     "Cinta adhesiva",
+     "Margen rojo",
+     "Líneas de cuaderno"
+    ],
+    "estructura": "panel o tarjeta sobre fondo, una columna",
+    "archivo": "src/shared/templates/setlist.js",
+    "dependencias": [
+     "common.js"
+    ],
+    "similares": "b-archivo, b-cuaderno, polaroid, c-polaroids"
+   }
+  },
+  {
+   "id": "f-duotono",
+   "nombre": "Duotono",
+   "categoria": "Con foto",
+   "notas": {
+    "identidad": 7,
+    "composicion": 7,
+    "tipografia": 6,
+    "adecuacionDiscografica": 7,
+    "originalidad": 6,
+    "coherencia": 3,
+    "adaptacion": 6,
+    "colorTextura": 7
+   },
+   "total": 62.5,
+   "clase": "C",
+   "observacion": "Duotono magenta y azul con aire de serigrafía en la contraportada. El título rosa cae sobre la flor rosa y se pierde; la portada y el disco muestran la foto en color natural, sin duotono: la idea desaparece donde más importa.",
+   "mejora": "Duotono en todas las piezas y título en crema o fuera de la foto.",
+   "destino": "reconstruir",
+   "familiaPropuesta": "Dos tintas",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 0,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 6.2,
+    "cuerpoMinimoPt30": 4.7,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "La foto a dos tintas, como un cartel serigrafiado.",
+    "variantes": 8,
+    "variantesPropias": 3,
+    "portada": "sangre",
+    "tipografias": [
+     "Anton",
+     "Space Grotesk"
+    ],
+    "colores": [
+     "#1B1464",
+     "#FF5F7E",
+     "#FFF4E8"
+    ],
+    "adornos": [],
+    "estructura": "imagen o dibujo arriba y lista debajo",
+    "archivo": "src/shared/templates/foto.js",
+    "dependencias": [
+     "factory.js",
+     "kit.js"
+    ],
+    "similares": "f-trama"
+   }
+  },
+  {
+   "id": "b-bloque",
+   "nombre": "Bloque de color",
+   "categoria": "Básicas",
+   "notas": {
+    "identidad": 6,
+    "composicion": 7,
+    "tipografia": 7,
+    "adecuacionDiscografica": 7,
+    "originalidad": 4,
+    "coherencia": 5,
+    "adaptacion": 6,
+    "colorTextura": 7
+   },
+   "total": 62.0,
+   "clase": "C",
+   "observacion": "Bloque coral con Syne grande y lista limpia: contraportada fresca y bien proporcionada. La portada es otra cosa (banda negra) y no usa el bloque. Con 30 pistas la letra es mínima.",
+   "mejora": "Portada con el bloque coral a sangre y corte variable; dos columnas en listas largas.",
+   "destino": "fundir",
+   "familiaPropuesta": "Bloques",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 0,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 6.8,
+    "cuerpoMinimoPt30": 5.25,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Medio panel de color con el título y la lista debajo.",
+    "variantes": 8,
+    "variantesPropias": 3,
+    "portada": "paleta",
+    "tipografias": [
+     "Syne",
+     "DM Sans"
+    ],
+    "colores": [
+     "#FF6B4A",
+     "#FFF8F0",
+     "#22140F"
+    ],
+    "adornos": [],
+    "estructura": "cabecera arriba y una columna",
+    "archivo": "src/shared/templates/basicas.js",
+    "dependencias": [
+     "factory.js"
+    ],
+    "similares": "jazz, bauhaus"
+   }
+  },
+  {
+   "id": "f-circulo",
+   "nombre": "Foto en círculo",
+   "categoria": "Con foto",
+   "notas": {
+    "identidad": 6,
+    "composicion": 7,
+    "tipografia": 6,
+    "adecuacionDiscografica": 7,
+    "originalidad": 4,
+    "coherencia": 7,
+    "adaptacion": 6,
+    "colorTextura": 6
+   },
+   "total": 62.0,
+   "clase": "C",
+   "observacion": "Foto como galleta de vinilo cortada por la esquina: composición asimétrica con gracia. Sigue siendo un vinilo en un CD y Righteous fecha el conjunto.",
+   "mejora": "Fundir con Vinilo en una familia circular.",
+   "destino": "fundir",
+   "familiaPropuesta": "Esfera",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 0,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 6.2,
+    "cuerpoMinimoPt30": 4.59,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "La foto recortada en un círculo, como la etiqueta central de un vinilo.",
+    "variantes": 8,
+    "variantesPropias": 3,
+    "portada": "disco",
+    "tipografias": [
+     "Righteous",
+     "Poppins"
+    ],
+    "colores": [
+     "#F0E6D8",
+     "#1A1A1A",
+     "#D1495B"
+    ],
+    "adornos": [
+     "Surcos del disco"
+    ],
+    "estructura": "imagen o dibujo a un lado y lista al otro",
+    "archivo": "src/shared/templates/foto.js",
+    "dependencias": [
+     "factory.js",
+     "kit.js"
+    ],
+    "similares": "x-reloj, x-anillos, vinyl, gold-record"
+   }
+  },
+  {
+   "id": "x-onda",
+   "nombre": "Forma de onda",
+   "categoria": "Experimentales",
+   "notas": {
+    "identidad": 6,
+    "composicion": 7,
+    "tipografia": 7,
+    "adecuacionDiscografica": 6,
+    "originalidad": 4,
+    "coherencia": 5,
+    "adaptacion": 8,
+    "colorTextura": 6
+   },
+   "total": 62.0,
+   "clase": "C",
+   "observacion": "La onda repartida por canciones ordena bien la hoja y la lista respira. La onda es un tópico y la portada la cambia por barras redondeadas de gráfico, las mismas de otras seis plantillas; el rojo del artista sobre negro apenas se lee.",
+   "mejora": "La onda, a sangre y muy grande, en portada y disco; fundir con Ecualizador y Duraciones.",
+   "destino": "fundir",
+   "familiaPropuesta": "Tiempos",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 4,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 6.2,
+    "cuerpoMinimoPt30": 4.66,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Una onda de audio generada con el disco: cada tramo es una canción.",
+    "variantes": 8,
+    "variantesPropias": 3,
+    "portada": "barras",
+    "tipografias": [
+     "Syne",
+     "Space Grotesk"
+    ],
+    "colores": [
+     "#0B0C10",
+     "#66FCF1",
+     "#C3073F",
+     "#EDEDED"
+    ],
+    "adornos": [],
+    "estructura": "imagen o dibujo arriba y lista debajo",
+    "archivo": "src/shared/templates/experimentales.js",
+    "dependencias": [
+     "factory.js",
+     "common.js"
+    ],
+    "similares": "b-duraciones, g-ciudad"
+   }
+  },
+  {
+   "id": "clasica",
+   "nombre": "Clásica",
+   "categoria": "Carátula + lista",
+   "notas": {
+    "identidad": 6,
+    "composicion": 7,
+    "tipografia": 7,
+    "adecuacionDiscografica": 7,
+    "originalidad": 4,
+    "coherencia": 6,
+    "adaptacion": 5,
+    "colorTextura": 6
+   },
+   "total": 61.5,
+   "clase": "C",
+   "observacion": "Correcta y seria: marco doble dorado, romanas y cursiva con buena jerarquía. La estrella de cuatro puntas es un icono ajeno; corta dos títulos de 14. Es intercambiable con Centrada, Índice y Carta.",
+   "mejora": "Ser la única familia clásica centrada: ornamento tipográfico real y obra, movimiento e intérprete en la lista.",
+   "destino": "reconstruir",
+   "familiaPropuesta": "Clásica",
+   "medidas": {
+    "titulosCortados14": 2,
+    "titulosCortados14Contraportada": 2,
+    "titulosCortados30": 15,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 9.73,
+    "cuerpoMinimoPt30": 7.6,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Marfil, doble marco dorado, mayúsculas romanas y números romanos.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "propia",
+    "tipografias": [
+     "Cinzel",
+     "Cormorant Garamond"
+    ],
+    "colores": [
+     "#F6F0E2",
+     "#2A2118",
+     "#B08D3C"
+    ],
+    "adornos": [
+     "Marco dorado",
+     "Adorno ✦"
+    ],
+    "estructura": "cabecera arriba y dos o tres columnas sin panel",
+    "archivo": "src/shared/templates/clasica.js",
+    "dependencias": [
+     "common.js",
+     "kit.js"
+    ],
+    "similares": "b-centrada, menu, x-carta"
+   }
+  },
+  {
+   "id": "bauhaus",
+   "nombre": "Bauhaus",
+   "categoria": "Estéticas",
+   "notas": {
+    "identidad": 6,
+    "composicion": 7,
+    "tipografia": 7,
+    "adecuacionDiscografica": 7,
+    "originalidad": 5,
+    "coherencia": 4,
+    "adaptacion": 5,
+    "colorTextura": 6
+   },
+   "total": 60.5,
+   "clase": "C",
+   "observacion": "Composición de círculo, cuarto y triángulo con peso real sobre un filete negro; minúsculas coherentes. La portada cambia de lenguaje: mosaico ocre sin rojo ni azul y título con mayúsculas. Los símbolos por pista son adorno y con cinco pistas corta un título.",
+   "mejora": "Portada con la composición del interior y tres primarios; símbolos con función (caras, bloques) o fuera.",
+   "destino": "fundir",
+   "familiaPropuesta": "Bloques",
+   "medidas": {
+    "titulosCortados14": 1,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 15,
+    "titulosCortados5": 1,
+    "cuerpoMinimoPt14": 6.2,
+    "cuerpoMinimoPt30": 6.2,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Círculos, triángulos y colores primarios; sans en minúsculas.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "formas",
+    "tipografias": [
+     "Montserrat"
+    ],
+    "colores": [
+     "#F1E9DA",
+     "#111111",
+     "#D7261E",
+     "#1E4FA3",
+     "#F2B705"
+    ],
+    "adornos": [
+     "Círculo rojo",
+     "Triángulo azul",
+     "Cuarto de círculo amarillo",
+     "Barra horizontal",
+     "Barra vertical"
+    ],
+    "estructura": "cabecera arriba y dos o tres columnas sin panel",
+    "archivo": "src/shared/templates/bauhaus.js",
+    "dependencias": [
+     "common.js"
+    ],
+    "similares": "jazz, b-bloque"
+   }
+  },
+  {
+   "id": "c-dinamico",
+   "nombre": "Collage dinámico",
+   "categoria": "Collage",
+   "notas": {
+    "identidad": 6,
+    "composicion": 6,
+    "tipografia": 6,
+    "adecuacionDiscografica": 7,
+    "originalidad": 4,
+    "coherencia": 8,
+    "adaptacion": 5,
+    "colorTextura": 6
+   },
+   "total": 60.5,
+   "clase": "C",
+   "observacion": "Rejilla de fotos con filete negro, coherente en portada, interior y disco. Repite fotos si hay pocas, aprieta 14 pistas en el pie y con 30 baja a letra ínfima.",
+   "mejora": "Dar más altura a la lista y no repetir fotos.",
+   "destino": "fundir",
+   "familiaPropuesta": "Contactos",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 0,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 5.69,
+    "cuerpoMinimoPt30": 3.41,
+    "cabe30": false
+   },
+   "inventario": {
+    "estiloDeclarado": "Permite elegir cuántas fotos se muestran, su distribución y la posición de la lista.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "propia",
+    "tipografias": [
+     "Unbounded",
+     "Inter"
+    ],
+    "colores": [
+     "#111111",
+     "#FFFFFF",
+     "#FF4D6D"
+    ],
+    "adornos": [],
+    "estructura": "imagen o dibujo arriba y lista debajo",
+    "archivo": "src/shared/templates/collage.js",
+    "dependencias": [
+     "factory.js"
+    ],
+    "similares": "c-contactos, f-pelicula, c-franjas"
+   }
+  },
+  {
+   "id": "carretera",
+   "nombre": "Carretera del desierto",
+   "categoria": "Rock transgresivo",
+   "notas": {
+    "identidad": 6,
+    "composicion": 7,
+    "tipografia": 6,
+    "adecuacionDiscografica": 6,
+    "originalidad": 5,
+    "coherencia": 7,
+    "adaptacion": 5,
+    "colorTextura": 6
+   },
+   "total": 60.5,
+   "clase": "C",
+   "observacion": "Carretera en fuga con postes y sol: portada con profundidad y rotulación bien encajada; en el disco el punto de fuga cae en el agujero, un acierto. El interior tapa la escena con un panel beis translúcido y corta títulos con 14; el título largo de la portada queda ilegible.",
+   "mejora": "Contraportada con un fragmento de la escena (asfalto, línea) y la lista directamente encima.",
+   "destino": "reconstruir",
+   "familiaPropuesta": "Estampa",
+   "medidas": {
+    "titulosCortados14": 2,
+    "titulosCortados14Contraportada": 2,
+    "titulosCortados30": 17,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 8.3,
+    "cuerpoMinimoPt30": 6.8,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Atardecer dorado, carretera recta hasta el horizonte y postes de teléfono.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "propia",
+    "tipografias": [
+     "Kaushan Script",
+     "Special Elite"
+    ],
+    "colores": [
+     "#E98A3C",
+     "#FFE3A1",
+     "#FFF3C4",
+     "#C99A5B",
+     "#9E7442",
+     "#4A4038"
+    ],
+    "adornos": [
+     "Escena pintada",
+     "Grano de papel"
+    ],
+    "estructura": "panel o tarjeta sobre fondo, dos columnas",
+    "archivo": "src/shared/templates/transgresivo.js",
+    "dependencias": [
+     "common.js",
+     "kit.js",
+     "transgresivo-kit.js"
+    ],
+    "similares": "arbol-rojo, luna-llena, hongo, naif, alambrada"
+   }
+  },
+  {
+   "id": "menu",
+   "nombre": "Carta de restaurante",
+   "categoria": "Estéticas",
+   "notas": {
+    "identidad": 6,
+    "composicion": 7,
+    "tipografia": 7,
+    "adecuacionDiscografica": 5,
+    "originalidad": 5,
+    "coherencia": 5,
+    "adaptacion": 7,
+    "colorTextura": 6
+   },
+   "total": 60.5,
+   "clase": "C",
+   "observacion": "Carta de restaurante bien compuesta, con jerarquía clásica y reparto en bloques. El chiste manda sobre el disco: las duraciones pasan a euros (3:52 es «3,52 €») y se pierde el dato. Portada idéntica a la de Índice.",
+   "mejora": "Retirar la broma y aprovechar los bloques con título para otra familia clásica.",
+   "destino": "fundir",
+   "familiaPropuesta": "Clásica",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 0,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 6.8,
+    "cuerpoMinimoPt30": 5.34,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Entrantes, principales y postres; la duración es el precio.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "editorial",
+    "tipografias": [
+     "Cormorant Garamond"
+    ],
+    "colores": [
+     "#FBF7EE",
+     "#2A2420",
+     "#8C2F39",
+     "#B9AFA3"
+    ],
+    "adornos": [
+     "Adorno ❦",
+     "Marco"
+    ],
+    "estructura": "cabecera arriba y una columna",
+    "archivo": "src/shared/templates/menu.js",
+    "dependencias": [
+     "common.js"
+    ],
+    "similares": "clasica, b-centrada, x-carta"
+   }
+  },
+  {
+   "id": "trap-gotico",
+   "nombre": "Trap gótico",
+   "categoria": "Rap / trap",
+   "notas": {
+    "identidad": 7,
+    "composicion": 6,
+    "tipografia": 6,
+    "adecuacionDiscografica": 7,
+    "originalidad": 5,
+    "coherencia": 6,
+    "adaptacion": 4,
+    "colorTextura": 6
+   },
+   "total": 60.5,
+   "clase": "C",
+   "observacion": "Identidad oscura reconocible: fraktur cromada, alambre y cadena. Sobran cruces y destellos; corta títulos con 14 y con cinco; con 30 baja a letra ínfima con un tercio libre. El lomo en fraktur mayúscula no se lee.",
+   "mejora": "Fraktur solo en minúscula, sin destellos ni cruces, lista en condensada y lomo en la sans.",
+   "destino": "reconstruir",
+   "familiaPropuesta": "Hierro",
+   "medidas": {
+    "titulosCortados14": 2,
+    "titulosCortados14Contraportada": 2,
+    "titulosCortados30": 4,
+    "titulosCortados5": 1,
+    "cuerpoMinimoPt14": 7.56,
+    "cuerpoMinimoPt30": 3.79,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Negro, letra gótica cromada, alambre de espino y cadenas.",
+    "variantes": 10,
+    "variantesPropias": 5,
+    "portada": "papel",
+    "tipografias": [
+     "UnifrakturMaguntia",
+     "Rubik Mono One",
+     "Arimo"
+    ],
+    "colores": [
+     "#050505",
+     "#2A2A2A",
+     "#FFFFFF",
+     "#8A8F98",
+     "#2B2E33",
+     "#C9CED6"
+    ],
+    "adornos": [
+     "Alambre de espino",
+     "Marco de cadena",
+     "Cruces ✝",
+     "Destellos ✦",
+     "Etiqueta «explícito»",
+     "Grano"
+    ],
+    "estructura": "cabecera arriba y dos o tres columnas sin panel",
+    "archivo": "src/shared/templates/trap-gotico.js",
+    "dependencias": [
+     "common.js"
+    ],
+    "similares": "heavy"
+   }
+  },
+  {
+   "id": "x-prospecto",
+   "nombre": "Prospecto",
+   "categoria": "Experimentales",
+   "notas": {
+    "identidad": 6,
+    "composicion": 7,
+    "tipografia": 7,
+    "adecuacionDiscografica": 5,
+    "originalidad": 6,
+    "coherencia": 5,
+    "adaptacion": 6,
+    "colorTextura": 6
+   },
+   "total": 60.5,
+   "clase": "C",
+   "observacion": "Parodia de prospecto con orden y humor sobrio. El título se une al recuento («La Casa de los Vientos 14 pistas»), Arial de fábrica y textos de broma fijos que no sirven a un disco serio.",
+   "mejora": "Dejarla como pieza de humor, con textos editables y portada de caja de medicamento.",
+   "destino": "fundir",
+   "familiaPropuesta": "Albarán",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 0,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 6.38,
+    "cuerpoMinimoPt30": 5.29,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "El folleto de un medicamento: composición, posología y advertencias.",
+    "variantes": 8,
+    "variantesPropias": 3,
+    "portada": "ficha",
+    "tipografias": [
+     "Arimo"
+    ],
+    "colores": [
+     "#FFFFFF",
+     "#111111",
+     "#00843D"
+    ],
+    "adornos": [],
+    "estructura": "cabecera arriba y una columna",
+    "archivo": "src/shared/templates/experimentales.js",
+    "dependencias": [
+     "factory.js",
+     "common.js"
+    ],
+    "similares": "brutalist, b-ficha, ticket, x-barras, x-nutricion"
+   }
+  },
+  {
+   "id": "flyer-barrio",
+   "nombre": "Flyer de barrio",
+   "categoria": "Rap / trap",
+   "notas": {
+    "identidad": 7,
+    "composicion": 6,
+    "tipografia": 6,
+    "adecuacionDiscografica": 7,
+    "originalidad": 6,
+    "coherencia": 4,
+    "adaptacion": 4,
+    "colorTextura": 7
+   },
+   "total": 60.0,
+   "clase": "C",
+   "observacion": "Buen interior: título por palabras en tiras negras, firma a rotulador y cartel pegado, con energía. Con 30 pistas los números se tocan entre sí. La portada (título repetido en gris) y el disco negro no usan ninguno de esos recursos. «Madrid» viene escrito de fábrica.",
+   "mejora": "Subir tiras y firma a la portada; pegatina editable sin ciudad fija.",
+   "destino": "reconstruir",
+   "familiaPropuesta": "Barrio",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 11,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 6.6,
+    "cuerpoMinimoPt30": 6.26,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Cartel fotocopiado con firma de grafiti, pegatina y cinta.",
+    "variantes": 10,
+    "variantesPropias": 5,
+    "portada": "eco",
+    "tipografias": [
+     "Permanent Marker",
+     "Anton",
+     "Oswald"
+    ],
+    "colores": [
+     "#E7E3D8",
+     "#111111",
+     "#FFD400",
+     "#E4002B",
+     "#FFFFFF",
+     "#D8CFA8"
+    ],
+    "adornos": [
+     "Pegatina redonda",
+     "Corona de grafiti",
+     "Cinta adhesiva",
+     "Trama de fotocopia",
+     "Banda de datos"
+    ],
+    "estructura": "panel o tarjeta sobre fondo, dos columnas",
+    "archivo": "src/shared/templates/flyer-barrio.js",
+    "dependencias": [
+     "common.js"
+    ],
+    "similares": "hiphop90, urbano"
+   }
+  },
+  {
+   "id": "indie",
+   "nombre": "Indie",
+   "categoria": "Carátula + lista",
+   "notas": {
+    "identidad": 6,
+    "composicion": 7,
+    "tipografia": 6,
+    "adecuacionDiscografica": 7,
+    "originalidad": 4,
+    "coherencia": 7,
+    "adaptacion": 4,
+    "colorTextura": 6
+   },
+   "total": 60.0,
+   "clase": "C",
+   "observacion": "Foto con borde ancho, título manuscrito y datos a máquina: sencillo y creíble con foto propia. Caveat Brush es la manuscrita de catálogo; con título largo el artista queda en letra microscópica; corta títulos con 14; sin foto es un degradado.",
+   "mejora": "Familia de foto principal: otra pareja de letras y versión sin foto diseñada.",
+   "destino": "fundir",
+   "familiaPropuesta": "Foto y texto",
+   "medidas": {
+    "titulosCortados14": 2,
+    "titulosCortados14Contraportada": 2,
+    "titulosCortados30": 18,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 7.7,
+    "cuerpoMinimoPt30": 7,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Foto con borde blanco y grano, título a mano y datos a máquina.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "propia",
+    "tipografias": [
+     "Caveat",
+     "Courier Prime"
+    ],
+    "colores": [
+     "#F3F0EA",
+     "#222222",
+     "#C0392B",
+     "#7FA6B8",
+     "#E7B07D"
+    ],
+    "adornos": [
+     "Foto (la imagen de fondo de «Imágenes»)"
+    ],
+    "estructura": "cabecera arriba y dos o tres columnas sin panel",
+    "archivo": "src/shared/templates/indie.js",
+    "dependencias": [
+     "common.js",
+     "kit.js"
+    ],
+    "similares": "f-mitad, f-sangre, f-ventana, f-galeria, f-revista"
+   }
+  },
+  {
+   "id": "western",
+   "nombre": "Country",
+   "categoria": "Carátula + lista",
+   "notas": {
+    "identidad": 6,
+    "composicion": 6,
+    "tipografia": 7,
+    "adecuacionDiscografica": 7,
+    "originalidad": 4,
+    "coherencia": 6,
+    "adaptacion": 5,
+    "colorTextura": 6
+   },
+   "total": 60.0,
+   "clase": "C",
+   "observacion": "Papel de estraza, egipcia gruesa y doble marco: cartel del oeste sobrio y legible. Es el esquema esperado, sin sorpresa; las estrellas rozan el título, corta títulos con 14 y media hoja queda libre.",
+   "mejora": "Cartel tipográfico con cuerpos distintos por línea y lista a mayor tamaño.",
+   "destino": "reconstruir",
+   "familiaPropuesta": "Cartel de imprenta",
+   "medidas": {
+    "titulosCortados14": 1,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 15,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 7,
+    "cuerpoMinimoPt30": 7,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Papel de estraza, cartel del oeste con doble marco y estrellas.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "propia",
+    "tipografias": [
+     "Alfa Slab One",
+     "Special Elite"
+    ],
+    "colores": [
+     "#D9B98C",
+     "#3A2414",
+     "#8C2F1C"
+    ],
+    "adornos": [
+     "Doble marco",
+     "Estrellas ★",
+     "Manchas del papel"
+    ],
+    "estructura": "cabecera arriba y dos o tres columnas sin panel",
+    "archivo": "src/shared/templates/western.js",
+    "dependencias": [
+     "common.js",
+     "kit.js"
+    ],
+    "similares": "verbena, lineup"
+   }
+  },
+  {
+   "id": "b-blanco",
+   "nombre": "Blanco",
+   "categoria": "Básicas",
+   "notas": {
+    "identidad": 5,
+    "composicion": 7,
+    "tipografia": 7,
+    "adecuacionDiscografica": 7,
+    "originalidad": 3,
+    "coherencia": 5,
+    "adaptacion": 7,
+    "colorTextura": 6
+   },
+   "total": 59.5,
+   "clase": "C",
+   "observacion": "Sobriedad correcta: márgenes generosos y puntos guía que unen título y duración. No hay idea detrás; el título diminuto del interior y el enorme de la portada son dos criterios; disco gris plomo.",
+   "mejora": "Fundir en Suiza como variante silenciosa.",
+   "destino": "fundir",
+   "familiaPropuesta": "Suiza",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 0,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 6.6,
+    "cuerpoMinimoPt30": 5.27,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Amplios espacios en blanco, título pequeño y lista con puntos guía.",
+    "variantes": 8,
+    "variantesPropias": 3,
+    "portada": "tipo",
+    "tipografias": [
+     "Inter"
+    ],
+    "colores": [
+     "#FAFAF7",
+     "#161616",
+     "#9A9A94"
+    ],
+    "adornos": [
+     "Línea bajo el título"
+    ],
+    "estructura": "cabecera arriba y una columna",
+    "archivo": "src/shared/templates/basicas.js",
+    "dependencias": [
+     "factory.js"
+    ],
+    "similares": "b-suiza"
+   }
+  },
+  {
+   "id": "c-recortes",
+   "nombre": "Recortes",
+   "categoria": "Collage",
+   "notas": {
+    "identidad": 7,
+    "composicion": 7,
+    "tipografia": 6,
+    "adecuacionDiscografica": 7,
+    "originalidad": 5,
+    "coherencia": 3,
+    "adaptacion": 4,
+    "colorTextura": 7
+   },
+   "total": 59.5,
+   "clase": "C",
+   "observacion": "Fotos rasgadas en blanco y negro sobre papel: la contraportada tiene oficio. Las letras recortadas parten palabras («Viento / s»), con 30 pistas la lista es ilegible y la portada (foto en color y bloque rojo con Montserrat) es de otro disco.",
+   "mejora": "Fundir con Fanzine y llevar los rasgados a la portada.",
+   "destino": "reconstruir",
+   "familiaPropuesta": "Fotocopia",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 0,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 6.6,
+    "cuerpoMinimoPt30": 3.63,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Fanzine recortado a mano: fotos rasgadas, celo y título de letras recortadas.",
+    "variantes": 8,
+    "variantesPropias": 3,
+    "portada": "mitad",
+    "tipografias": [
+     "Special Elite"
+    ],
+    "colores": [
+     "#EDE6D6",
+     "#111111",
+     "#E63946"
+    ],
+    "adornos": [
+     "Celo"
+    ],
+    "estructura": "imagen o dibujo arriba y lista debajo",
+    "archivo": "src/shared/templates/collage.js",
+    "dependencias": [
+     "factory.js"
+    ],
+    "similares": "fanzine"
+   }
+  },
+  {
+   "id": "f-ventana",
+   "nombre": "Ventana",
+   "categoria": "Con foto",
+   "notas": {
+    "identidad": 5,
+    "composicion": 7,
+    "tipografia": 7,
+    "adecuacionDiscografica": 7,
+    "originalidad": 4,
+    "coherencia": 5,
+    "adaptacion": 6,
+    "colorTextura": 6
+   },
+   "total": 59.5,
+   "clase": "C",
+   "observacion": "Arco sobre lista con buena Fraunces, amable y ordenada. La portada no usa el arco; con 30 pistas la letra es diminuta; artista largo microscópico.",
+   "mejora": "Llevar el arco a portada y disco o fundir con Media foto.",
+   "destino": "fundir",
+   "familiaPropuesta": "Foto y texto",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 0,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 6.2,
+    "cuerpoMinimoPt30": 3.41,
+    "cabe30": false
+   },
+   "inventario": {
+    "estiloDeclarado": "La foto en un hueco redondeado, como una ventana de tren.",
+    "variantes": 8,
+    "variantesPropias": 3,
+    "portada": "propia",
+    "tipografias": [
+     "Fraunces",
+     "Inter"
+    ],
+    "colores": [
+     "#E8E1D3",
+     "#20302A",
+     "#B4532A"
+    ],
+    "adornos": [],
+    "estructura": "imagen o dibujo arriba y lista debajo",
+    "archivo": "src/shared/templates/foto.js",
+    "dependencias": [
+     "factory.js",
+     "kit.js"
+    ],
+    "similares": "f-mitad, f-sangre, f-galeria, f-revista, indie"
+   }
+  },
+  {
+   "id": "hiphop90",
+   "nombre": "Hip hop 90",
+   "categoria": "Carátula + lista",
+   "notas": {
+    "identidad": 6,
+    "composicion": 6,
+    "tipografia": 6,
+    "adecuacionDiscografica": 7,
+    "originalidad": 5,
+    "coherencia": 6,
+    "adaptacion": 4,
+    "colorTextura": 7
+   },
+   "total": 59.0,
+   "clase": "C",
+   "observacion": "Cuadros girados con borde grueso y negra ancha: portada con pegada. En el interior la firma queda medio tapada por la tarjeta; con título largo todo se amontona y la portada lo deja diminuto. Los cuadros vacíos piden foto.",
+   "mejora": "Foto dentro de los cuadros, firma libre de solapes y lista a sangre sin tarjeta.",
+   "destino": "reconstruir",
+   "familiaPropuesta": "Barrio",
+   "medidas": {
+    "titulosCortados14": 1,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 15,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 7.56,
+    "cuerpoMinimoPt30": 7,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Bloques de color con borde grueso, letra ancha y firma a rotulador.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "propia",
+    "tipografias": [
+     "Bowlby One",
+     "Permanent Marker",
+     "Oswald"
+    ],
+    "colores": [
+     "#FFD23F",
+     "#7B2CBF",
+     "#00A6A6",
+     "#111111",
+     "#FFFFFF"
+    ],
+    "adornos": [
+     "Bloques de color"
+    ],
+    "estructura": "panel o tarjeta sobre fondo, dos columnas",
+    "archivo": "src/shared/templates/hiphop90.js",
+    "dependencias": [
+     "common.js",
+     "kit.js"
+    ],
+    "similares": "flyer-barrio, urbano"
+   }
+  },
+  {
+   "id": "ticket",
+   "nombre": "Ticket",
+   "categoria": "Clásicas",
+   "notas": {
+    "identidad": 7,
+    "composicion": 6,
+    "tipografia": 7,
+    "adecuacionDiscografica": 5,
+    "originalidad": 5,
+    "coherencia": 5,
+    "adaptacion": 5,
+    "colorTextura": 6
+   },
+   "total": 59.0,
+   "clase": "C",
+   "observacion": "Parodia de tique bien resuelta en el interior (guiones, puntos guía, código de barras). La portada es una ficha azul vacía que no habla de tiques, y dos tercios del ancho de la contraportada son fondo liso. Quita tildes y eñes: «ANOS DE PAPEL».",
+   "mejora": "Portada y disco propios (tique ampliado, corte dentado); conservar tildes y eñes; tique más ancho.",
+   "destino": "fundir",
+   "familiaPropuesta": "Albarán",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 4,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 6.2,
+    "cuerpoMinimoPt30": 4.87,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "La lista como un ticket de compra sobre un fondo.",
+    "variantes": 10,
+    "variantesPropias": 5,
+    "portada": "ficha",
+    "tipografias": [
+     "Space Mono"
+    ],
+    "colores": [
+     "#163A82",
+     "#F5F0E6",
+     "#1E1E1E",
+     "#E2766B",
+     "#555555"
+    ],
+    "adornos": [],
+    "estructura": "panel o tarjeta sobre fondo, una columna",
+    "archivo": "src/shared/templates/ticket.js",
+    "dependencias": [
+     "common.js"
+    ],
+    "similares": "brutalist, b-ficha, x-barras, x-nutricion, x-prospecto"
+   }
+  },
+  {
+   "id": "verbena",
+   "nombre": "Verbena",
+   "categoria": "Carátula + lista",
+   "notas": {
+    "identidad": 6,
+    "composicion": 6,
+    "tipografia": 6,
+    "adecuacionDiscografica": 6,
+    "originalidad": 5,
+    "coherencia": 7,
+    "adaptacion": 5,
+    "colorTextura": 6
+   },
+   "total": 59.0,
+   "clase": "C",
+   "observacion": "Banderines consistentes y tono popular claro. En la contraportada la guirnalda no llega a los bordes y queda cortada en el aire; tarjeta blanca con borde discontinuo de cupón; la portada tiene el centro vacío.",
+   "mejora": "Guirnalda a sangre, cartel de fiestas con más tipografía y lista sin tarjeta.",
+   "destino": "fundir",
+   "familiaPropuesta": "Cartel de imprenta",
+   "medidas": {
+    "titulosCortados14": 1,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 15,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 7.42,
+    "cuerpoMinimoPt30": 7,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Fiesta de pueblo: guirnaldas de banderines y cartel de fiestas.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "propia",
+    "tipografias": [
+     "Lilita One",
+     "Fredoka"
+    ],
+    "colores": [
+     "#FFF3D6",
+     "#E63946",
+     "#2A9D8F",
+     "#F4A261",
+     "#457B9D",
+     "#2B1D14"
+    ],
+    "adornos": [
+     "Banderines"
+    ],
+    "estructura": "panel o tarjeta sobre fondo, dos columnas",
+    "archivo": "src/shared/templates/verbena.js",
+    "dependencias": [
+     "common.js",
+     "kit.js"
+    ],
+    "similares": "western, lineup"
+   }
+  },
+  {
+   "id": "x-carta",
+   "nombre": "Carta mística",
+   "categoria": "Experimentales",
+   "notas": {
+    "identidad": 6,
+    "composicion": 7,
+    "tipografia": 7,
+    "adecuacionDiscografica": 6,
+    "originalidad": 4,
+    "coherencia": 5,
+    "adaptacion": 5,
+    "colorTextura": 6
+   },
+   "total": 59.0,
+   "clase": "C",
+   "observacion": "Naipe con sol, numeración romana y Cormorant: compuesto con corrección. La carta debería estar en la portada, que es un marco dorado vacío; sol y luna de catálogo; no muestra duraciones; 30 pistas ilegibles.",
+   "mejora": "Portada con la carta entera e ilustración propia, o fundir con Art déco.",
+   "destino": "fundir",
+   "familiaPropuesta": "Clásica",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 0,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 7.6,
+    "cuerpoMinimoPt30": 4.18,
+    "cabe30": false
+   },
+   "inventario": {
+    "estiloDeclarado": "Una carta de adivinación con marco ornamental, sol y luna.",
+    "variantes": 8,
+    "variantesPropias": 3,
+    "portada": "editorial",
+    "tipografias": [
+     "Cinzel",
+     "Cormorant Garamond"
+    ],
+    "colores": [
+     "#1B1430",
+     "#F2E6C9",
+     "#2A1E3F",
+     "#B8862B"
+    ],
+    "adornos": [],
+    "estructura": "panel o tarjeta sobre fondo, una columna",
+    "archivo": "src/shared/templates/experimentales.js",
+    "dependencias": [
+     "factory.js",
+     "common.js"
+    ],
+    "similares": "clasica, b-centrada, menu"
+   }
+  },
+  {
+   "id": "coquette",
+   "nombre": "Coquette",
+   "categoria": "White girl music",
+   "notas": {
+    "identidad": 7,
+    "composicion": 6,
+    "tipografia": 5,
+    "adecuacionDiscografica": 6,
+    "originalidad": 5,
+    "coherencia": 6,
+    "adaptacion": 4,
+    "colorTextura": 6
+   },
+   "total": 57.5,
+   "clase": "C",
+   "observacion": "Conjunto rosa coherente, con puntilla y lazo reconocibles. La lista en cursiva fina de unos 6 pt con romanos rosas casi no se lee; el lazo tapa el título y el lomo en letra caligráfica en mayúsculas es ilegible.",
+   "mejora": "Subir cuerpo de lista, bajar el título, lomo en la romana y puntilla que cierre en los 118 mm.",
+   "destino": "reserva",
+   "familiaPropuesta": null,
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 5,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 7,
+    "cuerpoMinimoPt30": 6.47,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Tarjeta rosa con lazo, perlas y letra caligráfica.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "editorial",
+    "tipografias": [
+     "Great Vibes",
+     "Cormorant Garamond"
+    ],
+    "colores": [
+     "#F6CCD8",
+     "#FFF8F5",
+     "#6B3A4B",
+     "#C2577A",
+     "#E58FAB",
+     "#F08DAE"
+    ],
+    "adornos": [
+     "Lazo",
+     "Perlas del borde",
+     "Borde festoneado",
+     "Corazones ♡ ♡ ♡ bajo el título"
+    ],
+    "estructura": "panel o tarjeta sobre fondo, una columna",
+    "archivo": "src/shared/templates/coquette.js",
+    "dependencias": [
+     "common.js"
+    ],
+    "similares": "clasica, menu"
+   }
+  },
+  {
+   "id": "vinyl",
+   "nombre": "Vinilo",
+   "categoria": "Objetos",
+   "notas": {
+    "identidad": 6,
+    "composicion": 6,
+    "tipografia": 7,
+    "adecuacionDiscografica": 6,
+    "originalidad": 4,
+    "coherencia": 5,
+    "adaptacion": 5,
+    "colorTextura": 6
+   },
+   "total": 57.5,
+   "clase": "C",
+   "observacion": "Funda y vinilo dibujados con limpieza y lista en Cara A / Cara B, bien jerarquizada. Es un vinilo dibujado en un CD; la galleta corta el título («A CASA DE») y con una pista hay una Cara B vacía. Sin foto, degradados.",
+   "mejora": "Que el objeto pase al disco (surcos reales) y no a la contraportada; galleta que no corte el texto.",
+   "destino": "fundir",
+   "familiaPropuesta": "Esfera",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 10,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 6.68,
+    "cuerpoMinimoPt30": 5.75,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "La funda con el vinilo parcialmente visible y la lista en Cara A / Cara B.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "disco",
+    "tipografias": [
+     "Fraunces",
+     "Inter",
+     "Space Mono"
+    ],
+    "colores": [
+     "#EFE6D8",
+     "#2A211B",
+     "#8C7B6B",
+     "#D9502F",
+     "#F2A541",
+     "#FFF6E8"
+    ],
+    "adornos": [
+     "Disco de vinilo"
+    ],
+    "estructura": "imagen o dibujo arriba y lista debajo",
+    "archivo": "src/shared/templates/vinyl.js",
+    "dependencias": [
+     "common.js"
+    ],
+    "similares": "x-reloj, x-anillos, f-circulo, gold-record"
+   }
+  },
+  {
+   "id": "b-centrada",
+   "nombre": "Centrada",
+   "categoria": "Básicas",
+   "notas": {
+    "identidad": 5,
+    "composicion": 7,
+    "tipografia": 6,
+    "adecuacionDiscografica": 7,
+    "originalidad": 3,
+    "coherencia": 6,
+    "adaptacion": 5,
+    "colorTextura": 6
+   },
+   "total": 57.0,
+   "clase": "C",
+   "observacion": "Azul noche y dorado, simétrica y tranquila. Los números minúsculos quedan a 30 mm del título y no se asocian; no da duraciones; estrella decorativa. Tercera versión del mismo esquema clásico.",
+   "mejora": "Fundir con Clásica.",
+   "destino": "fundir",
+   "familiaPropuesta": "Clásica",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 12,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 8.4,
+    "cuerpoMinimoPt30": 8.4,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Composición centrada y simétrica, con un pequeño adorno sobre el título.",
+    "variantes": 8,
+    "variantesPropias": 3,
+    "portada": "editorial",
+    "tipografias": [
+     "Cormorant Garamond"
+    ],
+    "colores": [
+     "#1E2A38",
+     "#F1E9DA",
+     "#D8B26E"
+    ],
+    "adornos": [
+     "Adorno"
+    ],
+    "estructura": "cabecera arriba y una columna",
+    "archivo": "src/shared/templates/basicas.js",
+    "dependencias": [
+     "factory.js"
+    ],
+    "similares": "clasica, menu, x-carta"
+   }
+  },
+  {
+   "id": "fanzine",
+   "nombre": "Fanzine",
+   "categoria": "Estéticas",
+   "notas": {
+    "identidad": 7,
+    "composicion": 6,
+    "tipografia": 6,
+    "adecuacionDiscografica": 6,
+    "originalidad": 6,
+    "coherencia": 4,
+    "adaptacion": 3,
+    "colorTextura": 6
+   },
+   "total": 57.0,
+   "clase": "C",
+   "observacion": "Las letras recortadas tienen gracia, pero parten palabras a mitad («del B / arrio») y la portada usa una sans corriente sobre manchas rosas, justo lo contrario de una fotocopia. Corta tres títulos de 14 y uno de cinco. Celo, estrella y aspa colocados de relleno.",
+   "mejora": "Fotocopia real en portada y disco, recortes por palabra y no por letra, filas de dos líneas.",
+   "destino": "fundir",
+   "familiaPropuesta": "Fotocopia",
+   "medidas": {
+    "titulosCortados14": 2,
+    "titulosCortados14Contraportada": 2,
+    "titulosCortados30": 17,
+    "titulosCortados5": 1,
+    "cuerpoMinimoPt14": 9.05,
+    "cuerpoMinimoPt30": 7.8,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Fotocopia punk con letras recortadas y máquina de escribir.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "papel",
+    "tipografias": [
+     "Special Elite"
+    ],
+    "colores": [
+     "#E9E6DF",
+     "#141414",
+     "#E3262E",
+     "#F2E7B5"
+    ],
+    "adornos": [
+     "Cinta adhesiva (arriba)",
+     "Cinta adhesiva (abajo)",
+     "Tachón rojo ✕",
+     "Estrella ★",
+     "Línea de datos (banda negra)"
+    ],
+    "estructura": "cabecera arriba y dos o tres columnas sin panel",
+    "archivo": "src/shared/templates/fanzine.js",
+    "dependencias": [
+     "common.js"
+    ],
+    "similares": "c-recortes"
+   }
+  },
+  {
+   "id": "movida",
+   "nombre": "Movida 80",
+   "categoria": "Carátula + lista",
+   "notas": {
+    "identidad": 6,
+    "composicion": 6,
+    "tipografia": 5,
+    "adecuacionDiscografica": 6,
+    "originalidad": 5,
+    "coherencia": 7,
+    "adaptacion": 4,
+    "colorTextura": 7
+   },
+   "total": 57.0,
+   "clase": "C",
+   "observacion": "Memphis alegre y constante en portada, interior y disco. Demasiados signos sueltos cruzan el título; la lista vive en una tarjeta redondeada; con título largo la portada lo deja a tamaño de pie de foto y corta títulos con 14.",
+   "mejora": "Menos piezas y mayores, título siempre limpio y lista sin tarjeta.",
+   "destino": "reserva",
+   "familiaPropuesta": null,
+   "medidas": {
+    "titulosCortados14": 2,
+    "titulosCortados14Contraportada": 2,
+    "titulosCortados30": 16,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 8.84,
+    "cuerpoMinimoPt30": 6.8,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Pop español de los 80: formas tipo Memphis y colores pastel.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "propia",
+    "tipografias": [
+     "Bungee",
+     "Poppins"
+    ],
+    "colores": [
+     "#FFE8D6",
+     "#FF5DA2",
+     "#22C3B6",
+     "#FFC93C",
+     "#1E1E2E",
+     "#FFFFFF"
+    ],
+    "adornos": [
+     "Formas geométricas"
+    ],
+    "estructura": "panel o tarjeta sobre fondo, dos columnas",
+    "archivo": "src/shared/templates/movida.js",
+    "dependencias": [
+     "common.js",
+     "kit.js"
+    ],
+    "similares": "bauhaus, pop3d"
+   }
+  },
+  {
+   "id": "c-franjas",
+   "nombre": "Franjas diagonales",
+   "categoria": "Collage",
+   "notas": {
+    "identidad": 5,
+    "composicion": 7,
+    "tipografia": 7,
+    "adecuacionDiscografica": 7,
+    "originalidad": 4,
+    "coherencia": 4,
+    "adaptacion": 4,
+    "colorTextura": 6
+   },
+   "total": 56.5,
+   "clase": "C",
+   "observacion": "Cortes diagonales con ritmo y condensada fuerte. En la contraportada las franjas no llegan al borde derecho y dejan una cuña negra; con 14 pistas la lista va muy apretada; portada de foto genérica.",
+   "mejora": "Franjas a sangre en 138 mm y en la portada.",
+   "destino": "fundir",
+   "familiaPropuesta": "Contactos",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 0,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 6.2,
+    "cuerpoMinimoPt30": 3.41,
+    "cabe30": false
+   },
+   "inventario": {
+    "estiloDeclarado": "Las fotos en franjas inclinadas que cruzan la parte superior.",
+    "variantes": 8,
+    "variantesPropias": 3,
+    "portada": "sangre",
+    "tipografias": [
+     "Big Shoulders Display",
+     "Space Grotesk"
+    ],
+    "colores": [
+     "#0F0F12",
+     "#F5F5F5",
+     "#00E5A0"
+    ],
+    "adornos": [],
+    "estructura": "imagen o dibujo arriba y lista debajo",
+    "archivo": "src/shared/templates/collage.js",
+    "dependencias": [
+     "factory.js"
+    ],
+    "similares": "c-contactos, f-pelicula, c-dinamico"
+   }
+  },
+  {
+   "id": "gold-record",
+   "nombre": "Disco de oro",
+   "categoria": "Objetos",
+   "notas": {
+    "identidad": 6,
+    "composicion": 6,
+    "tipografia": 6,
+    "adecuacionDiscografica": 6,
+    "originalidad": 4,
+    "coherencia": 6,
+    "adaptacion": 5,
+    "colorTextura": 5
+   },
+   "total": 56.5,
+   "clase": "C",
+   "observacion": "Certificado enmarcado, chiste comprensible. El oro metálico no existe en impresión doméstica: saldrá mostaza; el pie y el rótulo pierden contraste. El disco reproduce un degradado oliva sin surcos.",
+   "mejora": "Llevar el concepto al disco y sustituir brillos por tinta plana ocre.",
+   "destino": "fundir",
+   "familiaPropuesta": "Esfera",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 12,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 6.86,
+    "cuerpoMinimoPt30": 6.6,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Certificado enmarcado con el disco dorado y una placa grabada.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "disco",
+    "tipografias": [
+     "Cinzel",
+     "Cormorant Garamond"
+    ],
+    "colores": [
+     "#151515",
+     "#2A2420",
+     "#FFF1B8",
+     "#C9A227",
+     "#7A5A12",
+     "#D9B65A"
+    ],
+    "adornos": [
+     "Marco dorado",
+     "Disco de oro",
+     "Tornillos de la placa"
+    ],
+    "estructura": "panel o tarjeta sobre fondo, dos columnas",
+    "archivo": "src/shared/templates/gold-record.js",
+    "dependencias": [
+     "common.js"
+    ],
+    "similares": "x-reloj, x-anillos, vinyl, f-circulo"
+   }
+  },
+  {
+   "id": "naif",
+   "nombre": "Pintura naíf",
+   "categoria": "Rock transgresivo",
+   "notas": {
+    "identidad": 6,
+    "composicion": 5,
+    "tipografia": 5,
+    "adecuacionDiscografica": 6,
+    "originalidad": 6,
+    "coherencia": 7,
+    "adaptacion": 4,
+    "colorTextura": 7
+   },
+   "total": 56.5,
+   "clase": "C",
+   "observacion": "Color valiente y marco de ladrillo inesperado: tiene personalidad. El sol son trazos de plantilla y no una pintura; en la contraportada el ladrillo pierde los tramos de arriba y abajo; el disco corta el marco cuadrado; panel traslúcido encima.",
+   "mejora": "Ilustración pintada original y marco resuelto para cada formato.",
+   "destino": "fundir",
+   "familiaPropuesta": "Estampa",
+   "medidas": {
+    "titulosCortados14": 2,
+    "titulosCortados14Contraportada": 2,
+    "titulosCortados30": 17,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 8.3,
+    "cuerpoMinimoPt30": 6.8,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Atardecer psicodélico pintado a mano: sol con rayos, campo a rayas y marco de ladrillo.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "propia",
+    "tipografias": [
+     "Kaushan Script",
+     "Special Elite"
+    ],
+    "colores": [
+     "#E84A8A",
+     "#FF9A3C",
+     "#FFD84A",
+     "#FFF36B",
+     "#E8C23A",
+     "#C9962A"
+    ],
+    "adornos": [
+     "Escena pintada",
+     "Grano de papel"
+    ],
+    "estructura": "panel o tarjeta sobre fondo, dos columnas",
+    "archivo": "src/shared/templates/transgresivo.js",
+    "dependencias": [
+     "common.js",
+     "kit.js",
+     "transgresivo-kit.js"
+    ],
+    "similares": "arbol-rojo, carretera, luna-llena, hongo, alambrada"
+   }
+  },
+  {
+   "id": "x-barras",
+   "nombre": "Código de barras",
+   "categoria": "Experimentales",
+   "notas": {
+    "identidad": 5,
+    "composicion": 7,
+    "tipografia": 7,
+    "adecuacionDiscografica": 6,
+    "originalidad": 4,
+    "coherencia": 3,
+    "adaptacion": 6,
+    "colorTextura": 6
+   },
+   "total": 56.0,
+   "clase": "C",
+   "observacion": "Etiqueta de almacén con retícula clara y código de barras. Chiste muy usado; la portada tiene barras de gráfico, no de código, y el disco en blanco con texto contorneado parece sin terminar.",
+   "mejora": "Fundir con Ficha en una familia de albarán industrial.",
+   "destino": "fundir",
+   "familiaPropuesta": "Albarán",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 15,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 5.8,
+    "cuerpoMinimoPt30": 4.87,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Etiqueta de producto con un código de barras generado a partir del título.",
+    "variantes": 8,
+    "variantesPropias": 3,
+    "portada": "barras",
+    "tipografias": [
+     "Archivo Black",
+     "Space Mono"
+    ],
+    "colores": [
+     "#FFFFFF",
+     "#000000",
+     "#FF3B30"
+    ],
+    "adornos": [
+     "Franja de color"
+    ],
+    "estructura": "cabecera arriba y una columna",
+    "archivo": "src/shared/templates/experimentales.js",
+    "dependencias": [
+     "factory.js",
+     "common.js"
+    ],
+    "similares": "brutalist, b-ficha, ticket, x-nutricion, x-prospecto"
+   }
+  },
+  {
+   "id": "acid",
+   "nombre": "Verde ácido",
+   "categoria": "White girl music",
+   "notas": {
+    "identidad": 6,
+    "composicion": 5,
+    "tipografia": 6,
+    "adecuacionDiscografica": 6,
+    "originalidad": 5,
+    "coherencia": 6,
+    "adaptacion": 4,
+    "colorTextura": 6
+   },
+   "total": 55.5,
+   "clase": "C",
+   "observacion": "Gesto de un solo color y Arial estrechada, tomado de una tendencia pop muy fechada. La portada pierde la minúscula y el estrechado del interior; con 30 pistas la lista baja a letra diminuta con media hoja vacía; el título centrado convive con una lista a la izquierda.",
+   "mejora": "Si se conserva, un sistema propio: color plano elegible, minúscula en todas las piezas y lista a tamaño digno.",
+   "destino": "fundir",
+   "familiaPropuesta": "Tipo gigante",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 0,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 9.79,
+    "cuerpoMinimoPt30": 4.85,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Un color ácido, minúsculas estiradas y composición mínima.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "tipo",
+    "tipografias": [
+     "Arimo"
+    ],
+    "colores": [
+     "#8ACE00",
+     "#000000"
+    ],
+    "adornos": [],
+    "estructura": "cabecera arriba y dos o tres columnas sin panel",
+    "archivo": "src/shared/templates/acid.js",
+    "dependencias": [
+     "common.js"
+    ],
+    "similares": "x-gigante"
+   }
+  },
+  {
+   "id": "hongo",
+   "nombre": "Hongo atómico",
+   "categoria": "Rock transgresivo",
+   "notas": {
+    "identidad": 5,
+    "composicion": 6,
+    "tipografia": 6,
+    "adecuacionDiscografica": 6,
+    "originalidad": 4,
+    "coherencia": 7,
+    "adaptacion": 5,
+    "colorTextura": 5
+   },
+   "total": 55.5,
+   "clase": "C",
+   "observacion": "Explosión reconocible y tono oscuro continuo en portada, lomo y disco. El dibujo es una elipse con degradado y un tubo: ilustración vectorial torpe para un tema así. Panel translúcido encima en el interior.",
+   "mejora": "Imagen a alto contraste o grabado propio; sin panel.",
+   "destino": "fundir",
+   "familiaPropuesta": "Estampa",
+   "medidas": {
+    "titulosCortados14": 2,
+    "titulosCortados14Contraportada": 2,
+    "titulosCortados30": 17,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 8.3,
+    "cuerpoMinimoPt30": 6.8,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Una explosión en forma de hongo sobre un horizonte en llamas.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "propia",
+    "tipografias": [
+     "Kaushan Script",
+     "Special Elite"
+    ],
+    "colores": [
+     "#1A0A08",
+     "#7A2A12",
+     "#FFF1A8",
+     "#FF7A1A",
+     "#5A1E10",
+     "#140806"
+    ],
+    "adornos": [
+     "Escena pintada",
+     "Grano de papel"
+    ],
+    "estructura": "panel o tarjeta sobre fondo, dos columnas",
+    "archivo": "src/shared/templates/transgresivo.js",
+    "dependencias": [
+     "common.js",
+     "kit.js",
+     "transgresivo-kit.js"
+    ],
+    "similares": "arbol-rojo, carretera, luna-llena, naif, alambrada"
+   }
+  },
+  {
+   "id": "comic",
+   "nombre": "Cómic",
+   "categoria": "Estéticas",
+   "notas": {
+    "identidad": 6,
+    "composicion": 6,
+    "tipografia": 6,
+    "adecuacionDiscografica": 6,
+    "originalidad": 5,
+    "coherencia": 3,
+    "adaptacion": 5,
+    "colorTextura": 6
+   },
+   "total": 55.0,
+   "clase": "C",
+   "observacion": "Estallido rojo con título en relieve, bocadillo y trama de puntos: contraportada con ganas. «¡POW!» de fábrica sobra y la portada (título repetido en ocre sobre amarillo) y el disco de dos anillos no usan ni viñeta ni estallido.",
+   "mejora": "Portada con el estallido y viñeta; quitar la onomatopeya fija.",
+   "destino": "reserva",
+   "familiaPropuesta": null,
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 14,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 6.2,
+    "cuerpoMinimoPt30": 6.2,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Trama de puntos, título en un estallido y la lista en una viñeta.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "eco",
+    "tipografias": [
+     "Bangers",
+     "Luckiest Guy"
+    ],
+    "colores": [
+     "#FFE45C",
+     "#F2A900",
+     "#E4002B",
+     "#111111",
+     "#FFFFFF"
+    ],
+    "adornos": [
+     "Trama de puntos",
+     "Estallido del título",
+     "Bocadillo",
+     "«¡POW!»"
+    ],
+    "estructura": "panel o tarjeta sobre fondo, dos columnas",
+    "archivo": "src/shared/templates/comic.js",
+    "dependencias": [
+     "common.js"
+    ],
+    "similares": "pop3d, collage-ls"
+   }
+  },
+  {
+   "id": "newspaper",
+   "nombre": "Periódico",
+   "categoria": "Estéticas",
+   "notas": {
+    "identidad": 7,
+    "composicion": 6,
+    "tipografia": 6,
+    "adecuacionDiscografica": 6,
+    "originalidad": 5,
+    "coherencia": 3,
+    "adaptacion": 3,
+    "colorTextura": 6
+   },
+   "total": 55.0,
+   "clase": "C",
+   "observacion": "Cabecera y titular verosímiles con foto en blanco y negro. Tres columnas fijas cortan muchos títulos de 30 y uno de cinco; el titular largo se vuelve microscópico; «Edición Nº» queda vacío. La portada no es un periódico, sino una foto en color con Montserrat.",
+   "mejora": "La portada debe ser la primera plana; una o dos columnas según contenido.",
+   "destino": "reserva",
+   "familiaPropuesta": null,
+   "medidas": {
+    "titulosCortados14": 2,
+    "titulosCortados14Contraportada": 2,
+    "titulosCortados30": 16,
+    "titulosCortados5": 1,
+    "cuerpoMinimoPt14": 6.57,
+    "cuerpoMinimoPt30": 5.3,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Portada de diario: cabecera, titular, foto y columnas.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "mitad",
+    "tipografias": [
+     "Playfair Display",
+     "Lora"
+    ],
+    "colores": [
+     "#F4F1EA",
+     "#151515"
+    ],
+    "adornos": [],
+    "estructura": "cabecera arriba y dos o tres columnas sin panel",
+    "archivo": "src/shared/templates/newspaper.js",
+    "dependencias": [
+     "common.js"
+    ],
+    "similares": "f-revista"
+   }
+  },
+  {
+   "id": "c-polaroids",
+   "nombre": "Polaroids esparcidas",
+   "categoria": "Collage",
+   "notas": {
+    "identidad": 6,
+    "composicion": 6,
+    "tipografia": 5,
+    "adecuacionDiscografica": 6,
+    "originalidad": 4,
+    "coherencia": 4,
+    "adaptacion": 6,
+    "colorTextura": 6
+   },
+   "total": 54.5,
+   "clase": "C",
+   "observacion": "Instantáneas y nota inclinada: cálido con fotos reales. Con la inclinación, título y duración de una pista quedan a distinta altura y cuesta emparejarlos. Portada de etiqueta sobre foto, ajena. Casi igual que Polaroid.",
+   "mejora": "Fundir con Polaroid; filas unidas con filete.",
+   "destino": "fundir",
+   "familiaPropuesta": "Papel de trabajo",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 6,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 8.8,
+    "cuerpoMinimoPt30": 6.35,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Fotos instantáneas esparcidas sobre una mesa y la lista en una nota.",
+    "variantes": 8,
+    "variantesPropias": 3,
+    "portada": "etiqueta",
+    "tipografias": [
+     "Permanent Marker",
+     "Caveat"
+    ],
+    "colores": [
+     "#C9B79C",
+     "#FFF8E1",
+     "#2B2118",
+     "#C0392B"
+    ],
+    "adornos": [
+     "Celo",
+     "Textura de madera"
+    ],
+    "estructura": "panel o tarjeta sobre fondo, una columna",
+    "archivo": "src/shared/templates/collage.js",
+    "dependencias": [
+     "factory.js"
+    ],
+    "similares": "b-archivo, setlist, b-cuaderno, polaroid"
+   }
+  },
+  {
+   "id": "two-columns",
+   "nombre": "Dos columnas",
+   "categoria": "Clásicas",
+   "notas": {
+    "identidad": 5,
+    "composicion": 6,
+    "tipografia": 7,
+    "adecuacionDiscografica": 7,
+    "originalidad": 3,
+    "coherencia": 5,
+    "adaptacion": 4,
+    "colorTextura": 5
+   },
+   "total": 54.5,
+   "clase": "C",
+   "observacion": "Cabecera serif con filete, correcta y discográfica. Con 14 pistas ya corta títulos a ras y la mitad inferior queda vacía con un filete central huérfano; sin foto, la portada es un degradado marrón que parece un hueco.",
+   "mejora": "Fundir con Editorial en una sola familia de texto; filas de dos líneas en vez de corte.",
+   "destino": "fundir",
+   "familiaPropuesta": "Editorial",
+   "medidas": {
+    "titulosCortados14": 1,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 15,
+    "titulosCortados5": 1,
+    "cuerpoMinimoPt14": 6.86,
+    "cuerpoMinimoPt30": 6.6,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Cabecera tipográfica y lista en dos columnas.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "marco",
+    "tipografias": [
+     "Playfair Display",
+     "Inter"
+    ],
+    "colores": [
+     "#F4EFE6",
+     "#1C1B19",
+     "#8A5A3B",
+     "#2A2826",
+     "#B4572E",
+     "#8C857C"
+    ],
+    "adornos": [],
+    "estructura": "cabecera arriba y dos o tres columnas sin panel",
+    "archivo": "src/shared/templates/two-columns.js",
+    "dependencias": [
+     "common.js"
+    ],
+    "similares": "b-editorial"
+   }
+  },
+  {
+   "id": "postcard",
+   "nombre": "Postal",
+   "categoria": "Estéticas",
+   "notas": {
+    "identidad": 7,
+    "composicion": 6,
+    "tipografia": 4,
+    "adecuacionDiscografica": 6,
+    "originalidad": 5,
+    "coherencia": 5,
+    "adaptacion": 3,
+    "colorTextura": 6
+   },
+   "total": 54.0,
+   "clase": "C",
+   "observacion": "Letras rellenas de foto y dorso con sello: concepto completo y claro. Con un título largo las letras se convierten en una mancha ilegible; lista manuscrita diminuta que corta títulos; el remitente se corta («Polígono Sur»). La portada debería llevar las letras grandes y no lo hace.",
+   "mejora": "Mover las letras con foto a la portada y dejar el dorso limpio.",
+   "destino": "reserva",
+   "familiaPropuesta": null,
+   "medidas": {
+    "titulosCortados14": 1,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 16,
+    "titulosCortados5": 1,
+    "cuerpoMinimoPt14": 7.6,
+    "cuerpoMinimoPt30": 7.6,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "«Saludos desde…» con letras rellenas de foto y sello.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "sangre",
+    "tipografias": [
+     "Great Vibes",
+     "Anton",
+     "Caveat"
+    ],
+    "colores": [
+     "#F2E7D3",
+     "#2E86C1",
+     "#F5B041",
+     "#1B2631",
+     "#22313F",
+     "#C0392B"
+    ],
+    "adornos": [
+     "Sello",
+     "Matasellos",
+     "Ondas del matasellos",
+     "Línea entre anverso y reverso"
+    ],
+    "estructura": "cabecera arriba y dos o tres columnas sin panel",
+    "archivo": "src/shared/templates/postcard.js",
+    "dependencias": [
+     "common.js"
+    ],
+    "similares": "newspaper"
+   }
+  },
+  {
+   "id": "polaroid",
+   "nombre": "Polaroid",
+   "categoria": "Objetos",
+   "notas": {
+    "identidad": 6,
+    "composicion": 6,
+    "tipografia": 5,
+    "adecuacionDiscografica": 6,
+    "originalidad": 4,
+    "coherencia": 5,
+    "adaptacion": 4,
+    "colorTextura": 6
+   },
+   "total": 53.5,
+   "clase": "C",
+   "observacion": "Álbum de recortes agradable con foto. Corazones y destellos sueltos de relleno; corta un título con 14 pistas y con cinco; el pie de la foto se corta. Sin foto queda un degradado rosa y azul vacío.",
+   "mejora": "Fundir con las demás familias de instantáneas en una sola, sin garabatos y con filas que no corten.",
+   "destino": "fundir",
+   "familiaPropuesta": "Papel de trabajo",
+   "medidas": {
+    "titulosCortados14": 1,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 15,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 9.46,
+    "cuerpoMinimoPt30": 8.6,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Álbum de recortes: polaroid, cinta washi y hoja de cuaderno.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "marco",
+    "tipografias": [
+     "Caveat"
+    ],
+    "colores": [
+     "#E9DCC9",
+     "#FFFEFA",
+     "#B8CDE6",
+     "#F4B6C2",
+     "#9BC1E8",
+     "#F7C8D4"
+    ],
+    "adornos": [
+     "Cinta de la polaroid",
+     "Cinta de la hoja",
+     "Destello ✦",
+     "Corazón ♡",
+     "Estrellita ✧",
+     "Subrayado del título"
+    ],
+    "estructura": "imagen o dibujo arriba y lista debajo",
+    "archivo": "src/shared/templates/polaroid.js",
+    "dependencias": [
+     "common.js"
+    ],
+    "similares": "b-archivo, setlist, b-cuaderno, c-polaroids"
+   }
+  },
+  {
+   "id": "cassette",
+   "nombre": "Casete",
+   "categoria": "Objetos",
+   "notas": {
+    "identidad": 6,
+    "composicion": 6,
+    "tipografia": 5,
+    "adecuacionDiscografica": 6,
+    "originalidad": 4,
+    "coherencia": 3,
+    "adaptacion": 5,
+    "colorTextura": 6
+   },
+   "total": 52.5,
+   "clase": "C",
+   "observacion": "La cinta con etiqueta es simpática y reconocible. La portada (barras de colores) y el disco no tienen nada que ver con ella; la etiqueta corta el título largo sin aviso y ocupa casi media contraportada.",
+   "mejora": "Pasar la cinta o su etiqueta J-card a la portada; retirar las barras.",
+   "destino": "retirar",
+   "familiaPropuesta": null,
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 13,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 9,
+    "cuerpoMinimoPt30": 9,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Una cinta con etiqueta escrita a mano y la lista por caras.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "barras",
+    "tipografias": [
+     "Caveat",
+     "Space Mono"
+    ],
+    "colores": [
+     "#F3EBDD",
+     "#2E3A4B",
+     "#FFF9EE",
+     "#E85D3F",
+     "#F2B33D",
+     "#1E3A8A"
+    ],
+    "adornos": [],
+    "estructura": "imagen o dibujo arriba y lista debajo",
+    "archivo": "src/shared/templates/cassette.js",
+    "dependencias": [
+     "common.js"
+    ],
+    "similares": "vinyl"
+   }
+  },
+  {
+   "id": "f-galeria",
+   "nombre": "Galería",
+   "categoria": "Con foto",
+   "notas": {
+    "identidad": 6,
+    "composicion": 6,
+    "tipografia": 6,
+    "adecuacionDiscografica": 5,
+    "originalidad": 5,
+    "coherencia": 3,
+    "adaptacion": 4,
+    "colorTextura": 6
+   },
+   "total": 52.5,
+   "clase": "C",
+   "observacion": "Marco, paspartú y cartela: idea bonita. La cartela aprieta 14 pistas en letra mínima, los números desalinean los títulos a partir del 10 y en la contraportada la última pista sale cortada por abajo. La portada no tiene marco ni pared.",
+   "mejora": "Portada con la obra colgada y lista a toda la hoja.",
+   "destino": "fundir",
+   "familiaPropuesta": "Foto y texto",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 4,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 5.6,
+    "cuerpoMinimoPt30": 4.42,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "La foto enmarcada con paspartú y la cartela del museo.",
+    "variantes": 8,
+    "variantesPropias": 3,
+    "portada": "propia",
+    "tipografias": [
+     "Cormorant Garamond",
+     "Inter"
+    ],
+    "colores": [
+     "#E9E6E0",
+     "#2B2522",
+     "#FBFAF7",
+     "#8A6E4B"
+    ],
+    "adornos": [],
+    "estructura": "panel o tarjeta sobre fondo, una columna",
+    "archivo": "src/shared/templates/foto.js",
+    "dependencias": [
+     "factory.js",
+     "kit.js"
+    ],
+    "similares": "f-mitad, f-sangre, f-ventana, f-revista, indie"
+   }
+  },
+  {
+   "id": "f-pelicula",
+   "nombre": "Película",
+   "categoria": "Con foto",
+   "notas": {
+    "identidad": 5,
+    "composicion": 6,
+    "tipografia": 6,
+    "adecuacionDiscografica": 6,
+    "originalidad": 3,
+    "coherencia": 4,
+    "adaptacion": 6,
+    "colorTextura": 5
+   },
+   "total": 52.5,
+   "clase": "C",
+   "observacion": "Tira de carrete con la misma foto tres veces: cliché, aunque la lista está bien compuesta. Portada y disco no llevan carrete.",
+   "mejora": "Fundir en Hoja de contactos.",
+   "destino": "fundir",
+   "familiaPropuesta": "Contactos",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 0,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 6,
+    "cuerpoMinimoPt30": 4.2,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "La foto en fotogramas de carrete, con las perforaciones.",
+    "variantes": 8,
+    "variantesPropias": 3,
+    "portada": "marco",
+    "tipografias": [
+     "Oswald",
+     "IBM Plex Mono"
+    ],
+    "colores": [
+     "#141210",
+     "#F2EDE4",
+     "#E8A33D"
+    ],
+    "adornos": [],
+    "estructura": "imagen o dibujo a un lado y lista al otro",
+    "archivo": "src/shared/templates/foto.js",
+    "dependencias": [
+     "factory.js",
+     "kit.js"
+    ],
+    "similares": "c-contactos, c-dinamico, c-franjas"
+   }
+  },
+  {
+   "id": "b-cuaderno",
+   "nombre": "Cuaderno",
+   "categoria": "Básicas",
+   "notas": {
+    "identidad": 6,
+    "composicion": 5,
+    "tipografia": 6,
+    "adecuacionDiscografica": 6,
+    "originalidad": 4,
+    "coherencia": 3,
+    "adaptacion": 5,
+    "colorTextura": 5
+   },
+   "total": 52.0,
+   "clase": "C",
+   "observacion": "Hoja rayada y rotulador azul creíbles. La letra no se apoya en las líneas (unas las cruzan y otras flotan), y la estrella y la nota son adorno. La portada, manchas rosas, no es papel de cuaderno.",
+   "mejora": "Fundir con Setlist en una familia manuscrita con renglón y texto alineados.",
+   "destino": "fundir",
+   "familiaPropuesta": "Papel de trabajo",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 15,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 9.5,
+    "cuerpoMinimoPt30": 9.5,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Hoja rayada con margen rojo y escritura a bolígrafo.",
+    "variantes": 8,
+    "variantesPropias": 3,
+    "portada": "papel",
+    "tipografias": [
+     "Permanent Marker",
+     "Caveat"
+    ],
+    "colores": [
+     "#FBFAF4",
+     "#9CC3E6",
+     "#E5625E",
+     "#1D3D8F"
+    ],
+    "adornos": [
+     "Agujeros de anillas",
+     "Garabato"
+    ],
+    "estructura": "cabecera arriba y una columna",
+    "archivo": "src/shared/templates/basicas.js",
+    "dependencias": [
+     "factory.js"
+    ],
+    "similares": "b-archivo, setlist, polaroid, c-polaroids"
+   }
+  },
+  {
+   "id": "header-list",
+   "nombre": "Cabecera + lista",
+   "categoria": "Clásicas",
+   "notas": {
+    "identidad": 4,
+    "composicion": 6,
+    "tipografia": 6,
+    "adecuacionDiscografica": 5,
+    "originalidad": 3,
+    "coherencia": 5,
+    "adaptacion": 7,
+    "colorTextura": 5
+   },
+   "total": 51.0,
+   "clase": "C",
+   "observacion": "Filas en píldoras alternas y barra coral vertical: tabla de aplicación, no contraportada. El nombre cae sobre el centro de la foto y pierde lectura; con textos largos la línea de datos queda microscópica. Sin foto es una banda azul plana.",
+   "mejora": "Quitar píldoras y barra; lista con filetes o sin fondo, y zona de texto separada de la foto.",
+   "destino": "retirar",
+   "familiaPropuesta": null,
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 0,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 8.4,
+    "cuerpoMinimoPt30": 7.32,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Cabecera con imagen, título y datos; lista en una columna.",
+    "variantes": 10,
+    "variantesPropias": 5,
+    "portada": "mitad",
+    "tipografias": [
+     "Fraunces",
+     "Inter"
+    ],
+    "colores": [
+     "#FAF8F3",
+     "#1F4A98",
+     "#FFFFFF",
+     "#1F2430",
+     "#2A4E8F",
+     "#7A7F8C"
+    ],
+    "adornos": [
+     "Barra vertical a la izquierda",
+     "Sombra del título"
+    ],
+    "estructura": "cabecera arriba y una columna",
+    "archivo": "src/shared/templates/header-list.js",
+    "dependencias": [
+     "common.js"
+    ],
+    "similares": "b-bloque, two-columns"
+   }
+  },
+  {
+   "id": "heavy",
+   "nombre": "Heavy metal",
+   "categoria": "Carátula + lista",
+   "notas": {
+    "identidad": 5,
+    "composicion": 4,
+    "tipografia": 6,
+    "adecuacionDiscografica": 6,
+    "originalidad": 3,
+    "coherencia": 6,
+    "adaptacion": 6,
+    "colorTextura": 4
+   },
+   "total": 51.0,
+   "clase": "C",
+   "observacion": "La letra cromada funciona, pero el fuego son óvalos borrosos naranjas que parecen bombillas y los rayos de las esquinas, iconos de aplicación. Título largo bien resuelto en tres líneas.",
+   "mejora": "Reconstruir: grabado, metal o ilustración a una tinta en vez de brillos desenfocados.",
+   "destino": "fundir",
+   "familiaPropuesta": "Hierro",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 11,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 7.28,
+    "cuerpoMinimoPt30": 7,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Logo cromado con resplandor de fuego, rayos y llamas.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "propia",
+    "tipografias": [
+     "Metal Mania",
+     "Oswald"
+    ],
+    "colores": [
+     "#070505",
+     "#3A0806",
+     "#FFFFFF",
+     "#8E96A3",
+     "#FF5A1F",
+     "#FFC02E"
+    ],
+    "adornos": [
+     "Llamas",
+     "Rayos ⚡"
+    ],
+    "estructura": "cabecera arriba y dos o tres columnas sin panel",
+    "archivo": "src/shared/templates/heavy.js",
+    "dependencias": [
+     "common.js",
+     "kit.js"
+    ],
+    "similares": "trap-gotico"
+   }
+  },
+  {
+   "id": "luna-llena",
+   "nombre": "Luna llena",
+   "categoria": "Rock transgresivo",
+   "notas": {
+    "identidad": 5,
+    "composicion": 5,
+    "tipografia": 5,
+    "adecuacionDiscografica": 6,
+    "originalidad": 4,
+    "coherencia": 6,
+    "adaptacion": 4,
+    "colorTextura": 5
+   },
+   "total": 50.5,
+   "clase": "C",
+   "observacion": "Luna con cráteres de plantilla, estrellas esparcidas y colinas: escena infantil. En el interior el título y el artista cruzan el borde de la luna y pierden contraste, y el panel translúcido la tapa a medias. Los agujeros de la luna y del disco no coinciden.",
+   "mejora": "Reconstruir: luna a gran tamaño, casi abstracta, centrada en el agujero del disco y fuera de los textos.",
+   "destino": "fundir",
+   "familiaPropuesta": "Estampa",
+   "medidas": {
+    "titulosCortados14": 2,
+    "titulosCortados14Contraportada": 2,
+    "titulosCortados30": 17,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 8.3,
+    "cuerpoMinimoPt30": 6.8,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Noche violeta, luna llena enorme, estrellas y colinas.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "propia",
+    "tipografias": [
+     "Kaushan Script",
+     "Special Elite"
+    ],
+    "colores": [
+     "#0D0A22",
+     "#4B2A6E",
+     "#F4EFD8",
+     "#1A1033",
+     "#0D081C",
+     "#FFFFFF"
+    ],
+    "adornos": [
+     "Escena pintada",
+     "Grano de papel"
+    ],
+    "estructura": "panel o tarjeta sobre fondo, dos columnas",
+    "archivo": "src/shared/templates/transgresivo.js",
+    "dependencias": [
+     "common.js",
+     "kit.js",
+     "transgresivo-kit.js"
+    ],
+    "similares": "arbol-rojo, carretera, hongo, naif, alambrada"
+   }
+  },
+  {
+   "id": "terminal",
+   "nombre": "Terminal",
+   "categoria": "Clásicas",
+   "notas": {
+    "identidad": 6,
+    "composicion": 5,
+    "tipografia": 6,
+    "adecuacionDiscografica": 5,
+    "originalidad": 3,
+    "coherencia": 4,
+    "adaptacion": 5,
+    "colorTextura": 5
+   },
+   "total": 50.5,
+   "clase": "C",
+   "observacion": "Fósforo verde legible con guiño .FLAC, pero es el tópico literal. La portada y el disco son barras redondeadas verdes, sin relación con una terminal. Quita tildes y eñes («ANOS»); duraciones verde oscuro sobre negro casi invisibles al imprimir.",
+   "mejora": "Rehacer portada en la misma pantalla; subir contraste de duraciones; respetar tildes y eñes.",
+   "destino": "retirar",
+   "familiaPropuesta": null,
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 0,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 7.3,
+    "cuerpoMinimoPt30": 6.4,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Pantalla de fósforo verde con la lista como archivos.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "barras",
+    "tipografias": [
+     "JetBrains Mono"
+    ],
+    "colores": [
+     "#0B120C",
+     "#7CFF7A",
+     "#3E8F43",
+     "#E6FF6B"
+    ],
+    "adornos": [],
+    "estructura": "cabecera arriba y una columna",
+    "archivo": "src/shared/templates/terminal.js",
+    "dependencias": [
+     "common.js"
+    ],
+    "similares": "x-led"
+   }
+  },
+  {
+   "id": "x-constelacion",
+   "nombre": "Constelación",
+   "categoria": "Experimentales",
+   "notas": {
+    "identidad": 5,
+    "composicion": 6,
+    "tipografia": 6,
+    "adecuacionDiscografica": 6,
+    "originalidad": 4,
+    "coherencia": 3,
+    "adaptacion": 4,
+    "colorTextura": 5
+   },
+   "total": 50.5,
+   "clase": "C",
+   "observacion": "Un punto por canción unido con línea: intención hay, pero el resultado es cielo estrellado con degradado azul violeta y Cinzel, un recurso muy gastado. Portada y disco son un marco dorado sin una estrella; la lista de 30 no se lee.",
+   "mejora": "Retirar o rehacer como carta celeste impresa, sin degradado.",
+   "destino": "retirar",
+   "familiaPropuesta": null,
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 0,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 7.6,
+    "cuerpoMinimoPt30": 4.18,
+    "cabe30": false
+   },
+   "inventario": {
+    "estiloDeclarado": "Cada canción es una estrella; unidas, forman la constelación del disco.",
+    "variantes": 8,
+    "variantesPropias": 3,
+    "portada": "editorial",
+    "tipografias": [
+     "Cinzel",
+     "Cormorant Garamond"
+    ],
+    "colores": [
+     "#0A1030",
+     "#1E1250",
+     "#FFF3C4",
+     "#E9E6FF",
+     "#FFD86B"
+    ],
+    "adornos": [],
+    "estructura": "imagen o dibujo arriba y lista debajo",
+    "archivo": "src/shared/templates/experimentales.js",
+    "dependencias": [
+     "factory.js",
+     "common.js"
+    ],
+    "similares": "x-carta, artdeco"
+   }
+  },
+  {
+   "id": "x-ecualizador",
+   "nombre": "Ecualizador",
+   "categoria": "Experimentales",
+   "notas": {
+    "identidad": 4,
+    "composicion": 6,
+    "tipografia": 6,
+    "adecuacionDiscografica": 4,
+    "originalidad": 3,
+    "coherencia": 5,
+    "adaptacion": 7,
+    "colorTextura": 5
+   },
+   "total": 49.5,
+   "clase": "D",
+   "observacion": "Medidor verde y rojo de aparato: literal, con aspecto de interfaz. Con una pista sale un bloque enorme de rayas. Mismas barras de portada que Forma de onda.",
+   "mejora": "Retirar.",
+   "destino": "retirar",
+   "familiaPropuesta": null,
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 8,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 6.2,
+    "cuerpoMinimoPt30": 5.59,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Una barra por canción, de altura proporcional a su duración, con picos.",
+    "variantes": 8,
+    "variantesPropias": 3,
+    "portada": "barras",
+    "tipografias": [
+     "Audiowide",
+     "Rubik"
+    ],
+    "colores": [
+     "#0E0E14",
+     "#00E676",
+     "#FF1744",
+     "#F1F1F1"
+    ],
+    "adornos": [],
+    "estructura": "imagen o dibujo arriba y lista debajo",
+    "archivo": "src/shared/templates/experimentales.js",
+    "dependencias": [
+     "factory.js",
+     "common.js"
+    ],
+    "similares": "x-onda, b-duraciones"
+   }
+  },
+  {
+   "id": "alambrada",
+   "nombre": "Alambrada",
+   "categoria": "Rock transgresivo",
+   "notas": {
+    "identidad": 5,
+    "composicion": 5,
+    "tipografia": 4,
+    "adecuacionDiscografica": 6,
+    "originalidad": 4,
+    "coherencia": 6,
+    "adaptacion": 4,
+    "colorTextura": 5
+   },
+   "total": 49.0,
+   "clase": "D",
+   "observacion": "La malla en diagonal es buena idea, pero no aparece ninguna foto detrás aunque el proyecto la tenga: queda una trama marrón. El rojo con filo blanco sobre la malla vibra y se lee mal, sobre todo el subtítulo.",
+   "mejora": "Usar de verdad la foto, malla con grosor irregular y rotulación en una tinta sobre zona limpia.",
+   "destino": "fundir",
+   "familiaPropuesta": "Estampa",
+   "medidas": {
+    "titulosCortados14": 2,
+    "titulosCortados14Contraportada": 2,
+    "titulosCortados30": 17,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 8.3,
+    "cuerpoMinimoPt30": 6.8,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Foto sepia detrás de una alambrada en diagonal y rotulación roja.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "propia",
+    "tipografias": [
+     "Kaushan Script",
+     "Special Elite"
+    ],
+    "colores": [
+     "#D9C8A8",
+     "#5A4A38",
+     "#1A140E",
+     "#C41E1E",
+     "#FFF3DC",
+     "#EFE6D6"
+    ],
+    "adornos": [
+     "Escena pintada",
+     "Grano de papel"
+    ],
+    "estructura": "panel o tarjeta sobre fondo, dos columnas",
+    "archivo": "src/shared/templates/transgresivo.js",
+    "dependencias": [
+     "common.js",
+     "kit.js",
+     "transgresivo-kit.js"
+    ],
+    "similares": "arbol-rojo, carretera, luna-llena, hongo, naif"
+   }
+  },
+  {
+   "id": "f-revista",
+   "nombre": "Revista",
+   "categoria": "Con foto",
+   "notas": {
+    "identidad": 5,
+    "composicion": 5,
+    "tipografia": 5,
+    "adecuacionDiscografica": 6,
+    "originalidad": 4,
+    "coherencia": 5,
+    "adaptacion": 4,
+    "colorTextura": 4
+   },
+   "total": 49.0,
+   "clase": "D",
+   "observacion": "Cabecera didona con filetes. Las duraciones caen sobre la flor y no se leen, el rojo sobre verde oscuro vibra y la portada, justo donde debería haber una revista, es la de foto genérica.",
+   "mejora": "Hacer la revista en la portada y una página de sumario detrás.",
+   "destino": "fundir",
+   "familiaPropuesta": "Foto y texto",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 4,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 7,
+    "cuerpoMinimoPt30": 7,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Portada de revista: cabecera enorme y las canciones como titulares.",
+    "variantes": 8,
+    "variantesPropias": 3,
+    "portada": "propia",
+    "tipografias": [
+     "Abril Fatface",
+     "Oswald"
+    ],
+    "colores": [
+     "#111111",
+     "#E10600",
+     "#FFFFFF",
+     "#FFE600"
+    ],
+    "adornos": [],
+    "estructura": "lista encima de imagen o letra a toda la hoja",
+    "archivo": "src/shared/templates/foto.js",
+    "dependencias": [
+     "factory.js",
+     "kit.js"
+    ],
+    "similares": "f-mitad, f-sangre, f-ventana, f-galeria, indie"
+   }
+  },
+  {
+   "id": "boarding",
+   "nombre": "Tarjeta de embarque",
+   "categoria": "Estéticas",
+   "notas": {
+    "identidad": 5,
+    "composicion": 6,
+    "tipografia": 6,
+    "adecuacionDiscografica": 5,
+    "originalidad": 3,
+    "coherencia": 3,
+    "adaptacion": 5,
+    "colorTextura": 4
+   },
+   "total": 48.5,
+   "clase": "D",
+   "observacion": "Tarjeta de embarque ordenada, pero es una broma manida y su acabado (tarjeta blanca flotante, esquinas redondas, sombra) es de aplicación de viajes. La portada es la ficha genérica con banda roja y el disco no guarda relación.",
+   "mejora": "Retirar.",
+   "destino": "retirar",
+   "familiaPropuesta": null,
+   "medidas": {
+    "titulosCortados14": 1,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 17,
+    "titulosCortados5": 1,
+    "cuerpoMinimoPt14": 5.9,
+    "cuerpoMinimoPt30": 5.9,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Billete de avión con origen, destino y la lista como itinerario.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "ficha",
+    "tipografias": [
+     "Archivo Black",
+     "DM Mono"
+    ],
+    "colores": [
+     "#DCE6F2",
+     "#FFFFFF",
+     "#1F4FA3",
+     "#14213D",
+     "#7A869E",
+     "#E8505B"
+    ],
+    "adornos": [
+     "Avión ✈",
+     "Código de barras",
+     "Muescas del troquel"
+    ],
+    "estructura": "panel o tarjeta sobre fondo, dos columnas",
+    "archivo": "src/shared/templates/boarding.js",
+    "dependencias": [
+     "common.js"
+    ],
+    "similares": "ticket, x-salidas"
+   }
+  },
+  {
+   "id": "collage-ls",
+   "nombre": "Collage Los Santos",
+   "categoria": "Radio de Los Santos",
+   "notas": {
+    "identidad": 5,
+    "composicion": 6,
+    "tipografia": 6,
+    "adecuacionDiscografica": 5,
+    "originalidad": 3,
+    "coherencia": 3,
+    "adaptacion": 4,
+    "colorTextura": 6
+   },
+   "total": 48.5,
+   "clase": "D",
+   "observacion": "Viñetas con tinta gruesa y título inclinado con impacto, pero los iconos (palmera, sol, nota, estrella) no cuentan nada y remiten a una saga de videojuegos concreta. Portada de mosaico rosa ajena al interior; corta títulos con 14 y con cinco.",
+   "mejora": "Fundir su viñeta con Cómic y retirar la referencia.",
+   "destino": "retirar",
+   "familiaPropuesta": null,
+   "medidas": {
+    "titulosCortados14": 2,
+    "titulosCortados14Contraportada": 2,
+    "titulosCortados30": 18,
+    "titulosCortados5": 1,
+    "cuerpoMinimoPt14": 6.38,
+    "cuerpoMinimoPt30": 5.8,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Viñetas de portada de videojuego con trama de cómic.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "mosaico",
+    "tipografias": [
+     "Anton",
+     "Montserrat"
+    ],
+    "colores": [
+     "#0A0A0A",
+     "#FF5E8A",
+     "#FFB067",
+     "#17B6C2",
+     "#FFD23F",
+     "#8B5CFF"
+    ],
+    "adornos": [
+     "Silueta de la ciudad",
+     "Palmera",
+     "Sol a rayas",
+     "Nota musical ♪",
+     "Trama de cómic"
+    ],
+    "estructura": "imagen o dibujo arriba y lista debajo",
+    "archivo": "src/shared/templates/collage-ls.js",
+    "dependencias": [
+     "common.js",
+     "radio-pop.js"
+    ],
+    "similares": "radio-pop, comic"
+   }
+  },
+  {
+   "id": "gameboy",
+   "nombre": "8 bits",
+   "categoria": "Estéticas",
+   "notas": {
+    "identidad": 6,
+    "composicion": 6,
+    "tipografia": 5,
+    "adecuacionDiscografica": 5,
+    "originalidad": 4,
+    "coherencia": 2,
+    "adaptacion": 3,
+    "colorTextura": 5
+   },
+   "total": 47.5,
+   "clase": "D",
+   "observacion": "Marco pixelado y verde de cristal líquido conseguidos. La portada, un mosaico de cuadros verdes, y el disco no son de píxeles. Quita tildes y eñes («ANOS»), corta títulos incluso con cinco pistas y el contraste verde sobre verde es bajo para imprimir.",
+   "mejora": "Retirar o rehacer como sistema de píxel en todas las piezas, con tildes y eñes.",
+   "destino": "retirar",
+   "familiaPropuesta": null,
+   "medidas": {
+    "titulosCortados14": 2,
+    "titulosCortados14Contraportada": 1,
+    "titulosCortados30": 17,
+    "titulosCortados5": 1,
+    "cuerpoMinimoPt14": 9.58,
+    "cuerpoMinimoPt30": 8.4,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Pantalla de consola portátil con letra de píxeles y menú.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "mosaico",
+    "tipografias": [
+     "Press Start 2P",
+     "VT323"
+    ],
+    "colores": [
+     "#0F380F",
+     "#306230",
+     "#8BAC0F",
+     "#9BBC0F"
+    ],
+    "adornos": [],
+    "estructura": "cabecera arriba y dos o tres columnas sin panel",
+    "archivo": "src/shared/templates/gameboy.js",
+    "dependencias": [
+     "common.js"
+    ],
+    "similares": "x-pixel"
+   }
+  },
+  {
+   "id": "lineup",
+   "nombre": "Cartel",
+   "categoria": "Clásicas",
+   "notas": {
+    "identidad": 4,
+    "composicion": 5,
+    "tipografia": 6,
+    "adecuacionDiscografica": 6,
+    "originalidad": 3,
+    "coherencia": 3,
+    "adaptacion": 6,
+    "colorTextura": 3
+   },
+   "total": 47.0,
+   "clase": "D",
+   "observacion": "El párrafo centrado de cartel funciona, pero el fondo es el degradado naranja-morado genérico y hay estrellas huérfanas al empezar línea. Portada naranja y marrón, interior degradado y disco crema: tres proyectos distintos.",
+   "mejora": "Cartel de verdad: jerarquía de cabezas de cartel y tintas planas; separadores que no abran línea.",
+   "destino": "fundir",
+   "familiaPropuesta": "Cartel de imprenta",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 0,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 14.82,
+    "cuerpoMinimoPt30": 7.23,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Canciones en párrafo, como el cartel de un festival.",
+    "variantes": 8,
+    "variantesPropias": 4,
+    "portada": "tipo",
+    "tipografias": [
+     "Archivo Black",
+     "Space Mono",
+     "Oswald"
+    ],
+    "colores": [
+     "#FF6B3D",
+     "#7B2FF7",
+     "#FFF8EC",
+     "#FFE3A3"
+    ],
+    "adornos": [],
+    "estructura": "párrafo centrado seguido",
+    "archivo": "src/shared/templates/lineup.js",
+    "dependencias": [
+     "common.js"
+    ],
+    "similares": "western, verbena"
+   }
+  },
+  {
+   "id": "x-pixel",
+   "nombre": "Pixel",
+   "categoria": "Experimentales",
+   "notas": {
+    "identidad": 5,
+    "composicion": 6,
+    "tipografia": 4,
+    "adecuacionDiscografica": 5,
+    "originalidad": 5,
+    "coherencia": 2,
+    "adaptacion": 5,
+    "colorTextura": 5
+   },
+   "total": 47.0,
+   "clase": "D",
+   "observacion": "El bicho de píxeles generado con el título tiene gracia, pero la letra convierte C en O y 5 en S («La Oasa»), y la portada con cuartos de círculo rosas es de otro disco.",
+   "mejora": "Fundir con 8 bits; bicho a gran tamaño en portada y letra sin confusiones.",
+   "destino": "retirar",
+   "familiaPropuesta": null,
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 0,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 7,
+    "cuerpoMinimoPt30": 5.21,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Un personaje de píxeles único, generado a partir del título del disco.",
+    "variantes": 8,
+    "variantesPropias": 3,
+    "portada": "mosaico",
+    "tipografias": [
+     "Pixelify Sans"
+    ],
+    "colores": [
+     "#1B1B3A",
+     "#7CFF6B",
+     "#F4F4F4",
+     "#FF6BD6"
+    ],
+    "adornos": [],
+    "estructura": "cabecera arriba y una columna",
+    "archivo": "src/shared/templates/experimentales.js",
+    "dependencias": [
+     "factory.js",
+     "common.js"
+    ],
+    "similares": "gameboy"
+   }
+  },
+  {
+   "id": "rave",
+   "nombre": "Rave",
+   "categoria": "Carátula + lista",
+   "notas": {
+    "identidad": 4,
+    "composicion": 4,
+    "tipografia": 5,
+    "adecuacionDiscografica": 5,
+    "originalidad": 3,
+    "coherencia": 6,
+    "adaptacion": 5,
+    "colorTextura": 5
+   },
+   "total": 45.5,
+   "clase": "D",
+   "observacion": "Rejilla en perspectiva verde: la misma de Synthwave en otro color. En la portada el título queda pequeño en el centro y el artista se superpone al horizonte. Orbitron es la letra futurista por defecto.",
+   "mejora": "Reconstruir desde la gráfica de octavilla y etiqueta blanca, sin rejilla.",
+   "destino": "sustituir",
+   "familiaPropuesta": "Etiqueta blanca (nueva)",
+   "medidas": {
+    "titulosCortados14": 2,
+    "titulosCortados14Contraportada": 2,
+    "titulosCortados30": 17,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 7.32,
+    "cuerpoMinimoPt30": 6.2,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Electrónica: rejilla en perspectiva, verde ácido y letra futurista.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "propia",
+    "tipografias": [
+     "Orbitron",
+     "Space Mono"
+    ],
+    "colores": [
+     "#050505",
+     "#C6FF00",
+     "#F2F2F2",
+     "#FF2E88"
+    ],
+    "adornos": [
+     "Rejilla",
+     "Título repetido en contorno"
+    ],
+    "estructura": "panel o tarjeta sobre fondo, dos columnas",
+    "archivo": "src/shared/templates/rave.js",
+    "dependencias": [
+     "common.js",
+     "kit.js"
+    ],
+    "similares": "synthwave, y2k"
+   }
+  },
+  {
+   "id": "x-led",
+   "nombre": "Panel LED",
+   "categoria": "Experimentales",
+   "notas": {
+    "identidad": 5,
+    "composicion": 6,
+    "tipografia": 4,
+    "adecuacionDiscografica": 4,
+    "originalidad": 4,
+    "coherencia": 3,
+    "adaptacion": 5,
+    "colorTextura": 5
+   },
+   "total": 45.5,
+   "clase": "D",
+   "observacion": "Matriz ámbar reconocible, pero la trama de puntos se come la letra pequeña y el naranja del artista casi no se lee. Marco redondeado de aparato; portada con texto inclinado apenas visible y disco naranja liso.",
+   "mejora": "Retirar o absorber en Panel de salidas.",
+   "destino": "fundir",
+   "familiaPropuesta": "Señalética",
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 18,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 9.5,
+    "cuerpoMinimoPt30": 9.5,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Letrero de puntos luminosos, como el de un autobús.",
+    "variantes": 8,
+    "variantesPropias": 3,
+    "portada": "eco",
+    "tipografias": [
+     "VT323"
+    ],
+    "colores": [
+     "#0A0A0A",
+     "#FFB000",
+     "#FF5A1F"
+    ],
+    "adornos": [
+     "Rejilla de puntos",
+     "Brillo"
+    ],
+    "estructura": "panel o tarjeta sobre fondo, una columna",
+    "archivo": "src/shared/templates/experimentales.js",
+    "dependencias": [
+     "factory.js",
+     "common.js"
+    ],
+    "similares": "x-salidas, x-metro"
+   }
+  },
+  {
+   "id": "pop-moderno",
+   "nombre": "Pop",
+   "categoria": "Carátula + lista",
+   "notas": {
+    "identidad": 3,
+    "composicion": 5,
+    "tipografia": 6,
+    "adecuacionDiscografica": 4,
+    "originalidad": 2,
+    "coherencia": 5,
+    "adaptacion": 5,
+    "colorTextura": 4
+   },
+   "total": 42.5,
+   "clase": "D",
+   "observacion": "Manchas difuminadas y panel de cristal: el ejemplo de manual del diseño genérico. Podría ser una aplicación de meditación o una presentación. La letra (Syne) es lo único con carácter.",
+   "mejora": "Retirar.",
+   "destino": "retirar",
+   "familiaPropuesta": null,
+   "medidas": {
+    "titulosCortados14": 1,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 7,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 7.07,
+    "cuerpoMinimoPt30": 5.18,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Manchas de color difuminadas, título enorme y panel de cristal.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "propia",
+    "tipografias": [
+     "Syne",
+     "DM Sans"
+    ],
+    "colores": [
+     "#FFE9DD",
+     "#FF8FB1",
+     "#FFC46B",
+     "#B69CFF",
+     "#2A1B3D",
+     "#FFFFFF"
+    ],
+    "adornos": [
+     "Manchas de color",
+     "Grano"
+    ],
+    "estructura": "panel o tarjeta sobre fondo, dos columnas",
+    "archivo": "src/shared/templates/pop-moderno.js",
+    "dependencias": [
+     "common.js",
+     "kit.js"
+    ],
+    "similares": "b-degradado, f-desenfoque, y2k"
+   }
+  },
+  {
+   "id": "c-bento",
+   "nombre": "Bento",
+   "categoria": "Collage",
+   "notas": {
+    "identidad": 3,
+    "composicion": 6,
+    "tipografia": 6,
+    "adecuacionDiscografica": 3,
+    "originalidad": 2,
+    "coherencia": 3,
+    "adaptacion": 6,
+    "colorTextura": 5
+   },
+   "total": 42.0,
+   "clase": "D",
+   "observacion": "Tarjetas redondeadas como panel de aplicación (la propia descripción lo dice). Ordenado, pero no es un disco.",
+   "mejora": "Retirar.",
+   "destino": "retirar",
+   "familiaPropuesta": null,
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 2,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 6,
+    "cuerpoMinimoPt30": 5.36,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Recuadros redondeados con fotos, título y lista, como el panel de una aplicación.",
+    "variantes": 8,
+    "variantesPropias": 3,
+    "portada": "mosaico",
+    "tipografias": [
+     "Bricolage Grotesque",
+     "Inter"
+    ],
+    "colores": [
+     "#EDEBE6",
+     "#FFFFFF",
+     "#1F1F1F",
+     "#FF6B35"
+    ],
+    "adornos": [],
+    "estructura": "panel o tarjeta sobre fondo, una columna",
+    "archivo": "src/shared/templates/collage.js",
+    "dependencias": [
+     "factory.js"
+    ],
+    "similares": "c-dinamico"
+   }
+  },
+  {
+   "id": "urbano",
+   "nombre": "Urbano",
+   "categoria": "Carátula + lista",
+   "notas": {
+    "identidad": 3,
+    "composicion": 5,
+    "tipografia": 5,
+    "adecuacionDiscografica": 4,
+    "originalidad": 2,
+    "coherencia": 5,
+    "adaptacion": 6,
+    "colorTextura": 4
+   },
+   "total": 42.0,
+   "clase": "D",
+   "observacion": "Fondo negro violeta con puntos y destellos de cuatro puntas, letra con degradado cromado. Los destellos caen sobre el número de la pista 1. Sin imagen ni idea del género.",
+   "mejora": "Retirar y sustituir por una dirección urbana con foto y tipografía propia.",
+   "destino": "fundir",
+   "familiaPropuesta": "Barrio",
+   "medidas": {
+    "titulosCortados14": 1,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 15,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 7.34,
+    "cuerpoMinimoPt30": 6.8,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Reguetón y trap latino: cromado Y2K, neón y destellos.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "propia",
+    "tipografias": [
+     "Rubik Mono One",
+     "Space Grotesk"
+    ],
+    "colores": [
+     "#0A0A12",
+     "#2A0E3A",
+     "#FFFFFF",
+     "#9AA3B5",
+     "#FF2EA6",
+     "#F2F2F7"
+    ],
+    "adornos": [
+     "Destellos ✦",
+     "Grano"
+    ],
+    "estructura": "cabecera arriba y dos o tres columnas sin panel",
+    "archivo": "src/shared/templates/urbano.js",
+    "dependencias": [
+     "common.js",
+     "kit.js"
+    ],
+    "similares": "flyer-barrio, hiphop90"
+   }
+  },
+  {
+   "id": "f-desenfoque",
+   "nombre": "Desenfoque",
+   "categoria": "Con foto",
+   "notas": {
+    "identidad": 3,
+    "composicion": 5,
+    "tipografia": 6,
+    "adecuacionDiscografica": 4,
+    "originalidad": 1,
+    "coherencia": 4,
+    "adaptacion": 6,
+    "colorTextura": 4
+   },
+   "total": 41.5,
+   "clase": "D",
+   "observacion": "Tarjeta redondeada translúcida sobre foto borrosa: pantalla de móvil. Sin foto, mancha violeta y naranja.",
+   "mejora": "Retirar.",
+   "destino": "retirar",
+   "familiaPropuesta": null,
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 0,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 6.2,
+    "cuerpoMinimoPt30": 4.55,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "La foto desenfocada de fondo y una tarjeta nítida con la lista.",
+    "variantes": 8,
+    "variantesPropias": 3,
+    "portada": "propia",
+    "tipografias": [
+     "Poppins",
+     "Inter"
+    ],
+    "colores": [
+     "#20232A",
+     "#FFFFFF",
+     "#16181D",
+     "#6C63FF"
+    ],
+    "adornos": [],
+    "estructura": "panel o tarjeta sobre fondo, una columna",
+    "archivo": "src/shared/templates/foto.js",
+    "dependencias": [
+     "factory.js",
+     "kit.js"
+    ],
+    "similares": "b-degradado, pop-moderno"
+   }
+  },
+  {
+   "id": "pop3d",
+   "nombre": "Pop 3D",
+   "categoria": "Estéticas",
+   "notas": {
+    "identidad": 4,
+    "composicion": 5,
+    "tipografia": 5,
+    "adecuacionDiscografica": 4,
+    "originalidad": 3,
+    "coherencia": 3,
+    "adaptacion": 4,
+    "colorTextura": 5
+   },
+   "total": 41.5,
+   "clase": "D",
+   "observacion": "Rayos amarillos, título en relieve y tarjeta blanca redondeada con sombra: banner promocional. Números en círculos azules como botones. La portada son arcos azules sobre blanco, sin relación. Corta títulos con cinco pistas.",
+   "mejora": "Retirar.",
+   "destino": "retirar",
+   "familiaPropuesta": null,
+   "medidas": {
+    "titulosCortados14": 2,
+    "titulosCortados14Contraportada": 2,
+    "titulosCortados30": 16,
+    "titulosCortados5": 1,
+    "cuerpoMinimoPt14": 8.19,
+    "cuerpoMinimoPt30": 6.4,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Rayos de sol, título con relieve 3D y tarjeta con sombra dura.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "sol",
+    "tipografias": [
+     "Bungee",
+     "Montserrat"
+    ],
+    "colores": [
+     "#FFD23F",
+     "#FFC21A",
+     "#FFFFFF",
+     "#E4002B",
+     "#111111",
+     "#3D5AFE"
+    ],
+    "adornos": [
+     "Rayos de sol",
+     "Estrella con el nº de temas",
+     "Destellos ✦"
+    ],
+    "estructura": "panel o tarjeta sobre fondo, dos columnas",
+    "archivo": "src/shared/templates/pop3d.js",
+    "dependencias": [
+     "common.js"
+    ],
+    "similares": "comic"
+   }
+  },
+  {
+   "id": "synthwave",
+   "nombre": "Synthwave",
+   "categoria": "Estéticas",
+   "notas": {
+    "identidad": 4,
+    "composicion": 5,
+    "tipografia": 4,
+    "adecuacionDiscografica": 4,
+    "originalidad": 2,
+    "coherencia": 3,
+    "adaptacion": 4,
+    "colorTextura": 5
+   },
+   "total": 39.0,
+   "clase": "D",
+   "observacion": "Sol a rayas y rejilla de neón: el tópico exacto del género, sin aportación. La lista va en un panel oscuro translúcido con borde de neón y monoespaciada diminuta. Los espacios entre palabras casi desaparecen («LACASADELOS VIENTOS») y la portada son arcos rosas sin sol ni rejilla.",
+   "mejora": "Retirar; la electrónica necesita otra dirección.",
+   "destino": "sustituir",
+   "familiaPropuesta": "Etiqueta blanca (nueva)",
+   "medidas": {
+    "titulosCortados14": 1,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 15,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 5.72,
+    "cuerpoMinimoPt30": 5.4,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Sol a rayas, cuadrícula de neón y letras luminosas de los 80.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "sol",
+    "tipografias": [
+     "Monoton",
+     "Space Mono"
+    ],
+    "colores": [
+     "#140A2E",
+     "#4B1564",
+     "#FFD34E",
+     "#FF3D8B",
+     "#FF3DF2",
+     "#0B0420"
+    ],
+    "adornos": [
+     "Sol a rayas",
+     "Cuadrícula del suelo"
+    ],
+    "estructura": "panel o tarjeta sobre fondo, dos columnas",
+    "archivo": "src/shared/templates/synthwave.js",
+    "dependencias": [
+     "common.js"
+    ],
+    "similares": "rave, y2k"
+   }
+  },
+  {
+   "id": "radio-pop",
+   "nombre": "Radio pop FM",
+   "categoria": "Radio de Los Santos",
+   "notas": {
+    "identidad": 4,
+    "composicion": 4,
+    "tipografia": 5,
+    "adecuacionDiscografica": 3,
+    "originalidad": 2,
+    "coherencia": 3,
+    "adaptacion": 4,
+    "colorTextura": 4
+   },
+   "total": 37.0,
+   "clase": "D",
+   "observacion": "Palmeras, sol a rayas, degradado y panel oscuro con fila resaltada en rosa: menú de videojuego, no contraportada. El nombre cruza el borde del sol y el logo redondo aprieta el título. La portada son otra vez barras.",
+   "mejora": "Retirar.",
+   "destino": "retirar",
+   "familiaPropuesta": null,
+   "medidas": {
+    "titulosCortados14": 1,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 15,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 6.36,
+    "cuerpoMinimoPt30": 6,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Emisora de pop al atardecer: logo redondo, palmeras y menú de radio.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "barras",
+    "tipografias": [
+     "Montserrat"
+    ],
+    "colores": [
+     "#2B1055",
+     "#C2378F",
+     "#FF9F5A",
+     "#FFE08A",
+     "#1A0B2E",
+     "#FF3EA5"
+    ],
+    "adornos": [
+     "Sol del atardecer",
+     "Palmeras",
+     "Ondas de radio",
+     "Ecualizador en la canción que suena"
+    ],
+    "estructura": "panel o tarjeta sobre fondo, dos columnas",
+    "archivo": "src/shared/templates/radio-pop.js",
+    "dependencias": [
+     "common.js"
+    ],
+    "similares": "synthwave, collage-ls"
+   }
+  },
+  {
+   "id": "y2k",
+   "nombre": "Y2K holográfico",
+   "categoria": "White girl music",
+   "notas": {
+    "identidad": 4,
+    "composicion": 4,
+    "tipografia": 4,
+    "adecuacionDiscografica": 4,
+    "originalidad": 3,
+    "coherencia": 2,
+    "adaptacion": 3,
+    "colorTextura": 4
+   },
+   "total": 36.0,
+   "clase": "D",
+   "observacion": "Panel de cristal redondeado sobre degradado iridiscente, destellos en las esquinas y números en burbujas: interfaz, no disco. La portada de arcos rosas es de otra familia. Con 30 pistas la letra es ilegible con el panel medio vacío y corta un título incluso con cinco.",
+   "mejora": "Reconstruir desde el diseño gráfico del cambio de siglo (tecno, cromo, tipografía técnica) o retirar.",
+   "destino": "sustituir",
+   "familiaPropuesta": "Etiqueta blanca (nueva)",
+   "medidas": {
+    "titulosCortados14": 1,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 0,
+    "titulosCortados5": 1,
+    "cuerpoMinimoPt14": 6.3,
+    "cuerpoMinimoPt30": 3.46,
+    "cabe30": false
+   },
+   "inventario": {
+    "estiloDeclarado": "Fondo iridiscente, título cromado y burbujas de cristal.",
+    "variantes": 8,
+    "variantesPropias": 4,
+    "portada": "sol",
+    "tipografias": [
+     "Archivo Black",
+     "Poppins"
+    ],
+    "colores": [
+     "#C9B8FF",
+     "#A8F0FF",
+     "#FFC2E8",
+     "#C8FFD9",
+     "#FFFFFF",
+     "#56608F"
+    ],
+    "adornos": [
+     "Destellos ✦"
+    ],
+    "estructura": "panel o tarjeta sobre fondo, dos columnas",
+    "archivo": "src/shared/templates/y2k.js",
+    "dependencias": [
+     "common.js"
+    ],
+    "similares": "rave, synthwave"
+   }
+  },
+  {
+   "id": "b-degradado",
+   "nombre": "Degradado suave",
+   "categoria": "Básicas",
+   "notas": {
+    "identidad": 2,
+    "composicion": 5,
+    "tipografia": 5,
+    "adecuacionDiscografica": 4,
+    "originalidad": 1,
+    "coherencia": 2,
+    "adaptacion": 6,
+    "colorTextura": 3
+   },
+   "total": 35.5,
+   "clase": "D",
+   "observacion": "Degradado melocotón y azul con tarjeta de cristal: la plantilla genérica por definición. La portada son arcos morados de otra plantilla. Sin una sola decisión propia.",
+   "mejora": "Retirar.",
+   "destino": "retirar",
+   "familiaPropuesta": null,
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 0,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 6.6,
+    "cuerpoMinimoPt30": 4.69,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Manchas de color difuminadas y la lista en una tarjeta translúcida.",
+    "variantes": 8,
+    "variantesPropias": 3,
+    "portada": "sol",
+    "tipografias": [
+     "Unbounded",
+     "DM Sans"
+    ],
+    "colores": [
+     "#F2E9FF",
+     "#FF9A8B",
+     "#8EC5FC",
+     "#E0C3FC",
+     "#1E1B2E",
+     "#6B4FD8"
+    ],
+    "adornos": [
+     "Tarjeta de cristal"
+    ],
+    "estructura": "panel o tarjeta sobre fondo, una columna",
+    "archivo": "src/shared/templates/basicas.js",
+    "dependencias": [
+     "factory.js"
+    ],
+    "similares": "pop-moderno, f-desenfoque"
+   }
+  },
+  {
+   "id": "lofi",
+   "nombre": "Lo-fi",
+   "categoria": "Carátula + lista",
+   "notas": {
+    "identidad": 3,
+    "composicion": 4,
+    "tipografia": 4,
+    "adecuacionDiscografica": 3,
+    "originalidad": 2,
+    "coherencia": 5,
+    "adaptacion": 3,
+    "colorTextura": 3
+   },
+   "total": 34.0,
+   "clase": "D",
+   "observacion": "Es el ejemplo B: degradado morado y naranja, luna, estrellas y un panel translúcido redondeado que con 14 pistas queda medio vacío. Parece un widget del tiempo. Corta «Nit de llevant (feat. Quim Ferran» y 15 de 30 títulos; el pie blanco sobre naranja no se lee y la luna pisa el artista largo. La ventana de la portada es la única idea y el interior la abandona.",
+   "mejora": "Retirar. Si interesa lo nocturno, partir de una sola imagen (la ventana) y texto directo sobre fondo plano.",
+   "destino": "retirar",
+   "familiaPropuesta": null,
+   "medidas": {
+    "titulosCortados14": 1,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 15,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 6.8,
+    "cuerpoMinimoPt30": 6.8,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Estética lo-fi: atardecer, ventana con luna y estrellas, letra redondeada.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "propia",
+    "tipografias": [
+     "Comfortaa",
+     "Quicksand"
+    ],
+    "colores": [
+     "#2B2357",
+     "#C86B98",
+     "#FFB48A",
+     "#FFF1C9",
+     "#FFFFFF",
+     "#3B2A3F"
+    ],
+    "adornos": [
+     "Estrellas",
+     "Luna"
+    ],
+    "estructura": "panel o tarjeta sobre fondo, dos columnas",
+    "archivo": "src/shared/templates/lofi.js",
+    "dependencias": [
+     "common.js",
+     "kit.js"
+    ],
+    "similares": "pop-moderno, b-degradado, luna-llena"
+   }
+  },
+  {
+   "id": "notes",
+   "nombre": "Notas del móvil",
+   "categoria": "White girl music",
+   "notas": {
+    "identidad": 3,
+    "composicion": 5,
+    "tipografia": 4,
+    "adecuacionDiscografica": 2,
+    "originalidad": 3,
+    "coherencia": 1,
+    "adaptacion": 6,
+    "colorTextura": 3
+   },
+   "total": 34.0,
+   "clase": "D",
+   "observacion": "Es una captura de una aplicación de notas, con botones, flecha de volver y cámara que no hacen nada en papel. Añade por defecto «para llorar en el coche» al título del usuario. La portada con bandas negra y mostaza no tiene relación alguna.",
+   "mejora": "Retirar.",
+   "destino": "retirar",
+   "familiaPropuesta": null,
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 0,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 7.8,
+    "cuerpoMinimoPt30": 6.1,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "La lista apuntada en las notas del teléfono, con casillas.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "paleta",
+    "tipografias": [
+     "Inter"
+    ],
+    "colores": [
+     "#FFFFFF",
+     "#1C1C1E",
+     "#8E8E93",
+     "#E3A500"
+    ],
+    "adornos": [],
+    "estructura": "cabecera arriba y una columna",
+    "archivo": "src/shared/templates/notes.js",
+    "dependencias": [
+     "common.js"
+    ],
+    "similares": "playlist"
+   }
+  },
+  {
+   "id": "playlist",
+   "nombre": "Playlist",
+   "categoria": "White girl music",
+   "notas": {
+    "identidad": 2,
+    "composicion": 5,
+    "tipografia": 4,
+    "adecuacionDiscografica": 1,
+    "originalidad": 1,
+    "coherencia": 3,
+    "adaptacion": 6,
+    "colorTextura": 3
+   },
+   "total": 30.5,
+   "clase": "D",
+   "observacion": "Calco de la pantalla de un servicio de streaming: botón verde de reproducir, corazón, descarga y reloj. Elementos inertes en papel e identidad visual ajena reconocible.",
+   "mejora": "Retirar.",
+   "destino": "retirar",
+   "familiaPropuesta": null,
+   "medidas": {
+    "titulosCortados14": 0,
+    "titulosCortados14Contraportada": 0,
+    "titulosCortados30": 0,
+    "titulosCortados5": 0,
+    "cuerpoMinimoPt14": 5.9,
+    "cuerpoMinimoPt30": 5.17,
+    "cabe30": true
+   },
+   "inventario": {
+    "estiloDeclarado": "Pantalla de un reproductor: portada, botón de reproducción y canciones.",
+    "variantes": 9,
+    "variantesPropias": 4,
+    "portada": "marco",
+    "tipografias": [
+     "Montserrat",
+     "Caveat"
+    ],
+    "colores": [
+     "#8E5A7E",
+     "#121212",
+     "#FFFFFF",
+     "#A7A7A7",
+     "#1ED760",
+     "#F7A8C4"
+    ],
+    "adornos": [],
+    "estructura": "cabecera arriba y una columna",
+    "archivo": "src/shared/templates/playlist.js",
+    "dependencias": [
+     "common.js"
+    ],
+    "similares": "notes"
+   }
+  }
+ ]
+}
