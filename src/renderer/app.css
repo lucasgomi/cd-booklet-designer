@@ -88,6 +88,7 @@ select {
   background-position: right 7px center;
   background-size: 15px;
   cursor: pointer;
+  overflow: hidden; /* en Safari, una opción larga ensanchaba el panel entero */
   text-overflow: ellipsis;
 }
 select option, select optgroup { background: var(--panel); color: var(--text); }

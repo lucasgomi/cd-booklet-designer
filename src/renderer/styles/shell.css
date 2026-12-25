@@ -138,6 +138,7 @@ button.link-btn:hover { background: none; text-decoration: underline; text-under
 
 .warnings { flex: none; max-height: 112px; overflow-y: auto; background: var(--bg); }
 .warnings:not(:empty) { border-top: 1px solid var(--line); padding: var(--s2) var(--s4); }
+.warnings button { max-width: 100%; white-space: normal; text-align: left; }
 .warning { display: flex; align-items: flex-start; gap: var(--s2); padding: 4px 0; color: var(--text-2); font-size: var(--fs-sm); line-height: 1.45; }
 .warning > .ico { flex: none; margin-top: 1px; color: var(--muted); }
 .warning.warn > .ico { color: var(--warn); }

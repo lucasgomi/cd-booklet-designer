@@ -39,7 +39,12 @@ export function pageView(host, { overlay = null, onChange = null } = {}) {
     }
     onChange?.(Math.round(k * 100));
   };
-  new ResizeObserver(() => requestAnimationFrame(scale)).observe(host);
+  let seen = false;
+  new ResizeObserver(() => {
+    // Al aparecer se ajusta ya: un fotograma después se vería la hoja sin reducir.
+    if (host.clientWidth && !seen) scale(); else requestAnimationFrame(scale);
+    seen = !!host.clientWidth;
+  }).observe(host);
   return {
     async show(payload) {
       turn += 1;
