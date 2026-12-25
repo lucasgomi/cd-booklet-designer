@@ -100,7 +100,9 @@ export async function runSmoke({ commands, showTab, exportPdf, exportLabelsPdf, 
         const gl = c.getContext('webgl2');
         const px = new Uint8Array(c.width * c.height * 4);
         gl.readPixels(0, 0, c.width, c.height, gl.RGBA, gl.UNSIGNED_BYTE, px);
-        if (px.filter((v, i) => i % 4 === 3 && v > 40).length < c.width * c.height * 0.1) throw new Error(`las de ${id} no pintan`);
+        // Las de Titanium son líneas finas: en una ventana pequeña cubren un 8 %. Sin pintar, 0.
+        const share = px.filter((v, i) => i % 4 === 3 && v > 40).length / (c.width * c.height);
+        if (share < 0.04) throw new Error(`las de ${id} no pintan (${c.width} × ${c.height}, ${(share * 100).toFixed(1)} %)`);
       }
     });
     setWorkspace('design');

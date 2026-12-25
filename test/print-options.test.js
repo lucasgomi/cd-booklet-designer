@@ -36,3 +36,9 @@ test('dos carátulas en un folio: sólo con caja normal y sin librito de varias 
   // 14 de margen + 120 + 14 + 118 de trasera + 9 de marcas, de pie en cualquiera de los papeles.
   for (const p of Object.values(PAPERS)) assert.ok(14 + 120 + 14 + 118 + 9 < p.h && 151 + 2 * 9 < p.w);
 });
+
+test('la hoja imprime sus colores aunque el navegador traiga quitados los fondos', () => {
+  // Chrome, Edge y Firefox quitan los fondos si la página no lo pide así.
+  const html = readFileSync(new URL('../src/print/print.html', import.meta.url), 'utf8');
+  assert.match(html, /html \{ -webkit-print-color-adjust: exact; print-color-adjust: exact; \}/);
+});

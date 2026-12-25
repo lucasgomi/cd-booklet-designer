@@ -31,6 +31,13 @@ function clipBox(el, root) {
   return box;
 }
 
+/** Alto del hueco que recorta el texto. Vale también para los inclinados: no cuenta el giro. */
+function roomFor(el, root) {
+  let a = el.parentElement;
+  while (a && a !== root && a.style.overflow !== 'hidden') a = a.parentElement;
+  return (a || root).clientHeight;
+}
+
 /** Líneas que ocupa y cuánto se sale del hueco visible (en alturas de línea). */
 function measure(el, node, box) {
   const range = document.createRange();
@@ -73,7 +80,9 @@ export function fitHeadings(root) {
     const big = parseFloat(getComputedStyle(el).fontSize) >= BIG_PX;
     const skew = tilted(el, root);
     const box = clipBox(el, root);
+    const room = big && skew ? roomFor(el, root) + 1 : Infinity;
     const bad = () => {
+      if (el.offsetHeight > room) return true;
       const m = measure(el, node, box);
       return !!m && ((big && m.lines > MAX_LINES) || (!skew && m.out > 0.12));
     };

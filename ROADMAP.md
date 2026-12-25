@@ -17,7 +17,23 @@ en un iPhone emulado (sin errores de consola, sin scroll horizontal).
 
 ---
 
-## Rediseño integral (en curso)
+## Desde la 4.0: mantenimiento
+
+Disc Studio se da por terminado. Ya no crece porque sí: lo que hace tiene que hacerlo bien
+durante muchos años. A partir de aquí sólo entran, y sin calendario:
+
+- errores corregidos y actualizaciones de seguridad;
+- compatibilidad con sistemas, navegadores e impresoras nuevos;
+- mejoras pequeñas de uso, o las que pida gente que lo usa;
+- rendimiento, si se mide que hace falta;
+- documentación al día.
+
+Lo marcado ⬜ más abajo son ideas, no promesas. Sigue siendo gratis, local, sin publicidad,
+sin telemetría y sin cuentas. Estado comprobado de cada cosa: [AUDIT-4.0.md](AUDIT-4.0.md).
+
+---
+
+## Rediseño integral
 
 Antes y después, y dónde ha ido cada función:
 [docs/rediseno/auditoria.md](docs/rediseno/auditoria.md). Arte encargado fuera:
@@ -52,7 +68,7 @@ Qué había antes de empezar Disc Studio:
 | Electron (Windows, NSIS y portable) con actualización automática | ✅ | `src/main`, `build.yml` |
 | Versión web en GitHub Pages, carpeta por versión | ✅ | `scripts/build-web.js` |
 | Diseño para móvil | ✅ | bloque `@media (max-width: 820px)` de `app.css` |
-| 103 plantillas editables (HTML/CSS, medidas en mm) con estilos de un clic | ✅ | `src/shared/templates`. 817 estilos: 344 hechos a mano y 473 de la biblioteca (`src/shared/style-library.js`: 78 paletas con nombre y 16 parejas de letras, repartidas por plantilla con el contraste comprobado). |
+| 103 plantillas editables (HTML/CSS, medidas en mm) con estilos de un clic | ✅ | `src/shared/templates`. 889 estilos: los hechos a mano y los de la biblioteca (`src/shared/style-library.js`: 78 paletas con nombre y 16 parejas de letras, repartidas por plantilla con el contraste comprobado). |
 | Galería con buscador, categorías y favoritas | ✅ | `panels/gallery.js` |
 | Explorador de estilos | ✅ | `src/renderer/style-explorer.js` (Ctrl+E): todos los estilos en grande, filtros por ambiente y color con recuento, buscador, favoritos, vista previa grande al pasar el ratón, comparar con el actual, aplicar todo / sólo colores / sólo letras, teclado y versión móvil. |
 | Guardar ajustes como plantilla propia (archivo) | ✅ | `panels/design.js` |
@@ -116,7 +132,7 @@ Qué había antes de empezar Disc Studio:
 | Vista previa 3D | ✅ | «Ver en 3D» (`src/renderer/preview3d.js`): caja negra con la lista por dentro, transparente con su trasera, o fina; cerrada, abierta, disco, librito y todo junto. Imagen de 3000 px con fondo transparente, blanco u oscuro. Three.js se carga sólo al abrirla. |
 | Libretos multipágina con imposición | ✅ | 4, 8, 12 o 16 páginas (`src/shared/pages.js`, tests en `test/pages.test.js`): la lista en la página que se elija, páginas libres con capas y PDF ya montado a caballete para imprimir a doble cara. |
 | Formatos: jewel, slim, digipak, OBI, DVD… | 🟡 | Hay librito slim/jewel (120 × 120) y trasera de jewel. |
-| Plantillas nuevas | 🟡 | 103 plantillas. Faltan las de la lista nueva (OBI, Frutiger Aero, Ruta del Bakalao…). |
+| Plantillas nuevas | ✅ | 103 plantillas y 889 estilos. |
 | Colecciones multidisco | ✅ | Herramienta «Proyecto»: añadir discos con el mismo diseño, pasar de uno a otro, llevar el diseño a los demás (con copia de lo anterior) y `{coleccion}`, `{disco}`, `{discos}` en los textos. Pegatinas de varios discos en una hoja. Cada disco es un proyecto (`src/shared/collection.js`, `test/collection.test.js`). |
 
 ## Fase 4: impresión
@@ -129,7 +145,7 @@ Qué había antes de empezar Disc Studio:
 | SVG | ✅ | `export-svg.js`: la hoja a tamaño real en mm, con imágenes y tipografías dentro. Va con `foreignObject`: se ve bien en los navegadores, pero Inkscape e Illustrator no leen bien su texto (para la imprenta, el PDF). |
 | Hoja de calibración con reglas | ✅ | «Hoja de calibración (PDF)» (menú *Archivo* y «⋯»): reglas de 150 y 200 mm, cuadrado de 120 mm, círculo de 117 mm con agujero de 15 mm, cuadrado de 50 mm y recuadro a 5 mm del borde. Probada: el PDF sale en A4 a tamaño real. |
 | Marcas de corte y plegado | ✅ | Ya existían en el PDF. |
-| Inspector de calidad | 🟡 | Avisos de títulos que no caben, lista que no cabe, duración > 80 min, imágenes de baja resolución (nuevo). Faltan textos pequeños y elementos fuera del área. |
+| Inspector de calidad | ✅ | Títulos o lista que no caben, más de 80 min, fotos con poca resolución, letra pequeña, contraste, textos junto al corte y hojas imposibles (`preflight.js`, `print-parts.js`). |
 | PDF/X, CMYK, perfiles ICC | 🚫 | Ni Chromium ni el navegador generan PDF/X ni CMYK. No se simula. |
 
 ## Fase 5: música
@@ -156,7 +172,7 @@ Qué había antes de empezar Disc Studio:
 | Escritorio en Linux y macOS | ⬜ | Electron ya lo permite; falta configurarlo en `build.yml` y probarlo. |
 | Grabación nativa en escritorio | 🟡 | App de Windows, con IMAPI2 (`src/main/burn.js`, `burn/imapi-burn.ps1`, `burn-dialog.js`): del tirón sin pausas o canción a canción, y comprobación del índice. El montaje de la imagen se prueba en Windows sin grabadora (`windows-check.yml`) y el diálogo, con una simulada; **falta probarlo con una grabadora de verdad**. Pendiente: borrar CD-RW; Linux/macOS. |
 | Grabación en la web | 🚫 | El navegador no tiene acceso a la grabadora: la web guarda los WAV y la lista (carpeta o ZIP). |
-| Intercambio de plantillas | 🟡 | Ya se exportan e importan ajustes como archivo. Faltan autor, licencia, miniatura y paquetes. |
+| Intercambio de plantillas | ✅ | Paquetes `.cdtemplate` con autor, licencia y miniatura. |
 
 ---
 
@@ -183,82 +199,10 @@ Qué había antes de empezar Disc Studio:
 | Recuperación tras cierres inesperados | ✅ | `autosave.js`. |
 | Historial de versiones y copias de seguridad | ✅ | Una versión cada 10 minutos de trabajo y otra al guardar (hasta 15 por proyecto), y se restaura desde la pantalla de inicio. Se quedan en el navegador o en el equipo, nunca se suben. |
 | Importar fuentes TTF/OTF/WOFF/WOFF2 propias | ✅ | `src/shared/user-fonts.js`. |
-| Ajustes de imagen no destructivos (brillo, contraste…) | 🟡 | Las plantillas «Con foto» tienen filtros (B/N, sepia, saturado…). Falta un panel general. |
+| Ajustes de imagen no destructivos (brillo, contraste…) | ✅ | «Retocar», en cualquier foto. |
 | Accesibilidad: foco visible, etiquetas, teclado | ✅ | Recorrido con el tabulador y comprobación automática de nombres, foco y botones anidados en todos los espacios y diálogos; contraste alto de Windows; móvil tumbado. Falta oírla con un lector de pantalla de verdad (NVDA, VoiceOver). |
 | Reducir animaciones | ✅ | Sigue al sistema y se puede forzar en Ajustes. |
 | Privacidad: sin cuentas, sin telemetría, todo local | ✅ | Explicado en Ajustes y en el README. Conexiones externas: tipografías del catálogo, listas de música y MusicBrainz / Cover Art Archive, sólo cuando se piden. |
 | Formatos de proyecto portables | ✅ | `.cdbook` es JSON con las imágenes dentro. |
 
-## Registro
-
-- **Sin publicar**: en el iPhone y el iPad se imprime con el PDF exacto desde el menú del
-  sistema, porque Safari pone sus márgenes y corta las pegatinas (visto en una captura
-  real; **falta probarlo en un iPhone con papel**). La pegatina sin foto de portada
-  estrena fondos redondos a juego con cada plantilla; antes enseñaba la hoja de la lista
-  vacía, con recuadros y rótulos sueltos.
-  Impresión: corrección de escala por impresora midiendo la hoja de calibración, formatos
-  de hoja propios (hasta 8 pegatinas), lista de hojas empezadas, empezar de cero la
-  calibración e inspector antes de imprimir (fotos, letra pequeña, contraste, textos
-  junto al corte, hojas imposibles), que separa lo que impide imprimir de los avisos.
-  Editor: grupos, recuadro de selección, copiar y pegar entre páginas y proyectos, agrandar
-  y girar varias a la vez, imanes que cuentan el giro y buscan el mismo hueco, y datos
-  del disco con un botón (con aviso si hay una errata).
-  Escritorio: Electron 45, ventanas aisladas, comprobación de todo lo que pide la
-  interfaz y una sola ventana. Los proyectos se guardan de golpe (un corte no estropea el
-  archivo), los `.cdbook` cortados se reparan, los dañados se recuperan de la copia de
-  la app y el original de un proyecto adaptado queda en sus versiones.
-- **v3.3.0**: cómo se mete la hoja de pegatinas se ve con fotos de unas manos,
-  paso a paso, con las pegatinas del proyecto encima. Cinco temas llevan ondas
-  animadas en Inicio (en el móvil, en la barra). Interfaz del móvil rehecha, y las
-  ilustraciones de la bienvenida y de las pantallas vacías. En el móvil, el buscador
-  de proyectos ya no tapa el título y nada se sale en pantallas de 320 px.
-- **v3.2.0**: en el iPhone y Safari, imprimir vuelve a abrir directamente el
-  diálogo de la impresora, a tamaño real y sin hoja en blanco (medido con WebKitGTK;
-  falta probarlo en un iPhone de verdad); el PDF, en un botón aparte. Las fotos y los
-  dibujos de «Imprimir» llevan el diseño del proyecto: pegatinas elegidas, reparto
-  en el folio y caja montada. Arreglada la animación «Ver cómo se coloca».
-  En «Imágenes», las fotos (fondo, portada y collages) se encuadran como en un
-  editor: la foto entera, apagada donde queda fuera, para moverla y ampliarla.
-  El aviso de poca resolución ya no confunde la portada con la foto de fondo.
-  15 diseños de portada, vista 3D rehecha, y buscador de plantillas y estilos por
-  color y ambiente. Revisión completa de la app: los títulos largos se ajustan
-  solos, la lista crece con pocas canciones, el selector de tipografías se usa bien
-  en el móvil y no se pisa nada en ventanas estrechas. **En Chrome y Edge, guardar un
-  proyecto nuevo ya no escribe encima del archivo del anterior.**
-- **v3.1.0**: Imprimir junta dos carátulas en un folio (portada o interior
-  con la trasera) y deja elegir el reparto. Móvil: los avisos son un icono que
-  abre la lista, y las plantillas van a tres columnas con una sola fila de
-  controles. Grabar: una lista de Tidal, Spotify… da también títulos y artistas.
-  Pegatinas: asistente nuevo (guiado o «ya sé lo que hago»), prueba de las X sin
-  gastar pegatinas, fotos de la bandeja y código en las hojas empezadas. iPhone y
-  Safari: se imprime un PDF exacto, sin hoja en blanco ni cambios de escala.
-- **v3.0.0**: logotipo nuevo.
-- **v3.0.0**: sangrado en el librito y la trasera; la cuadrícula de
-  «Synthwave» y «Rave» vuelve a verse y la barra lateral de «Cabecera + lista»
-  sale en el PDF igual que en pantalla con listas cortas.
-- **v3.0.0**: rediseño integral de la interfaz (temas, cuatro espacios,
-  partes del disco, Imprimir con asistente de pegatinas, Grabar con reproductor
-  y medidores). Web: imprimir ya no estropea el uso sin conexión, y
-  funciona también sin ella; las letras de la interfaz se guardan al instalar.
-- **v2.2.0**: 473 estilos nuevos y explorador de estilos; arreglos de
-  la barra superior y de la de la vista previa entre 821 y 1720 px de ancho.
-- **v2.1.0**: editor libre con capas e inspector,
-  pantalla de inicio con proyectos recientes y versiones, tipografías propias,
-  exportar SVG, vista previa 3D, librito de 4 a 16 páginas con imposición,
-  búsqueda en MusicBrainz con portada de Cover Art Archive, y grabación
-  directa en Windows. Pruebas: `npm test` (83), `npm run smoke` y la web con
-  Playwright en ordenador e iPhone emulado (capas, inicio, tipografía, 3D,
-  librito de 8 páginas con su PDF), sin errores y sin scroll horizontal.
-- **Grabación directa** (v2.1.0): pestaña «Grabar» en la app de
-  Windows, con IMAPI2 (Track-At-Once). Pruebas: `test/disc-burn.test.js`,
-  `npm run smoke` (fuera de Windows los botones salen desactivados) y la
-  web con Playwright (no aparece el botón). Sin probar en una grabadora real.
-- **v2.0.0** (fase 1 y partes de las fases 2, 4 y 6): nombre e identidad
-  Disc Studio, traducciones del armazón (es/en/ca), ajustes, barra de estado,
-  nombre del proyecto y estado de guardado, colores de la portada con
-  armonías y contraste, PNG/JPEG a 150/300/600 ppp, hoja de calibración,
-  aviso de imágenes con poca resolución, PWA instalable y sin conexión.
-  Pruebas: `npm test` (unitarias, incluidas paleta, JPEG e idiomas),
-  `npm run smoke` completo y la web con Playwright en ordenador y iPhone
-  emulado (sin errores, sin scroll horizontal, exportación JPEG, ajustes en
-  los tres idiomas, recarga sin conexión).
+El historial de versiones está en [CHANGELOG.md](CHANGELOG.md).

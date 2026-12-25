@@ -9,6 +9,7 @@ on:
     branches: [main]
     paths:
       - src/main/**
+      - src/renderer/smoke.js
       - package-lock.json
       - .github/workflows/windows-check.yml
 

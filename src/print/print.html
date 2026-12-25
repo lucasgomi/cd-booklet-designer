@@ -6,6 +6,9 @@
   <title>Exportación</title>
   <link rel="stylesheet" href="../vendor/fonts/fonts.css">
   <style>
+    /* Los colores de fondo se imprimen siempre, aunque el navegador traiga
+       quitado «Gráficos de fondo» (así vienen Chrome, Edge y Firefox). */
+    html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     html, body { margin: 0; padding: 0; background: #fff; }
     body.png { overflow: hidden; }
     .print-page { break-after: page; }
