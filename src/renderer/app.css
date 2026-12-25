@@ -516,6 +516,7 @@ dialog textarea { font-family: var(--font-mono); font-size: var(--fs-sm); margin
 #paste-preview { min-height: 18px; }
 @media (max-width: 820px), (max-height: 500px) and (pointer: coarse) { #dlg-paste .dlg-actions { flex-wrap: wrap; } #dlg-paste .dlg-actions .check { flex: 1 0 100%; } #dlg-paste .dlg-actions button { flex: 1; } #dlg-paste .spacer { display: none; } }
 dialog.about { width: min(720px, 94vw); max-height: 88vh; }
+dialog.about > button { max-width: 100%; white-space: normal; }
 .about-title { display: flex; align-items: center; gap: var(--s3); }
 dialog.about h3 { font-size: var(--fs-md); color: var(--text-2); margin: var(--s4) 0 4px; }
 .about-list { columns: 2; column-gap: 24px; margin: 6px 0 10px; padding-left: 18px; font-size: var(--fs-sm); }

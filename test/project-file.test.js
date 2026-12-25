@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { readProjectFile, repairJson, cleanStyle, assetIds } from '../src/shared/project-file.js';
 import { defaultState, FILE_FORMAT, FILE_VERSION } from '../src/shared/model.js';
 import { TEMPLATES } from '../src/shared/templates/index.js';
@@ -89,4 +90,19 @@ test('imágenes en uso: portada, fotos, capas y tipografías', () => {
   const s = defaultState();
   s.images.cover = 'a'; s.images.photos = ['b', 'a']; s.layers = [{ type: 'image', asset: 'c' }, { type: 'text' }]; s.userFonts = [{ family: 'X', asset: 'd' }];
   assert.deepEqual(assetIds(s).sort(), ['a', 'b', 'c', 'd']);
+});
+
+test('proyectos hechos con versiones antiguas: se abren sin perder nada', () => {
+  // Sacados de las propias versiones 1.8.0, 2.0.0, 3.0.0 y 3.3.0.
+  for (const v of ['1.8.0', '2.0.0', '3.0.0', '3.3.0']) {
+    const text = fs.readFileSync(new URL(`./fixtures/proyecto-${v}.cdbook`, import.meta.url), 'utf8');
+    const old = JSON.parse(text).state;
+    const { state } = readProjectFile(text);
+    assert.equal(state.templateId, old.templateId, v);
+    assert.deepEqual(state.tracks.map((t) => [t.title, t.duration, t.group]), old.tracks.map((t) => [t.title, t.duration, t.group]), v);
+    for (const [k, x] of Object.entries(old.disc)) assert.deepEqual(state.disc[k], x, `${v} disc.${k}`);
+    const style = Object.entries(old.styles[old.templateId]);
+    assert.ok(style.length > 5);
+    for (const [k, x] of style) assert.deepEqual(state.styles[old.templateId][k], x, `${v} estilo ${k}`);
+  }
 });
