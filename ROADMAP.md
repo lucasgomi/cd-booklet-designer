@@ -187,7 +187,7 @@ Qué había antes de empezar Disc Studio:
 
 ## Registro
 
-- **Sin publicar**: cómo se mete la hoja de pegatinas se ve con fotos de unas manos,
+- **v3.3.0**: cómo se mete la hoja de pegatinas se ve con fotos de unas manos,
   paso a paso, con las pegatinas del proyecto encima. Cinco temas llevan ondas
   animadas en Inicio (en el móvil, en la barra). Interfaz del móvil rehecha, y las
   ilustraciones de la bienvenida y de las pantallas vacías. En el móvil, el buscador

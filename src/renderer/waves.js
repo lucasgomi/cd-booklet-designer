@@ -45,8 +45,8 @@ vec4 paint(vec2 q, float x, float y) {
   analog: `
 vec4 paint(vec2 q, float x, float y) {
   vec3 c[5] = vec3[5](vec3(.92, .65, .36), vec3(.85, .43, .18), vec3(.68, .28, .16), vec3(.46, .20, .14), vec3(.31, .22, .16));
-  float mid = .62 + .2 * sin(q.x * .85 - t * .28) + .07 * sin(q.x * 1.9 + t * .21);
-  float wide = mix(.045, .2, x * x);
+  float mid = .54 + .19 * sin(q.x * .85 - t * .28) + .07 * sin(q.x * 1.9 + t * .21);
+  float wide = mix(.045, .18, x * x);
   float s = (q.y - mid) / wide + 2.5, e = fwidth(s);
   int k = int(clamp(s, 0., 4.));
   vec3 col = mix(c[k], c[min(k + 1, 4)], k < 4 ? clamp((fract(s) - 1.) / e + 1., 0., 1.) : 0.);
@@ -77,7 +77,7 @@ vec4 paint(vec2 q, float x, float y) {
 }`,
   // Swiss: barras y un círculo. La onda es la largura de las barras.
   swiss: `
-float bar(float k) { return .64 + .26 * sin(k * .27 - t * .42) + .13 * sin(k * .13 + t * .23); }
+float bar(float k) { return .6 + .24 * sin(k * .27 - t * .42) + .11 * sin(k * .13 + t * .23); }
 vec4 paint(vec2 q, float x, float y) {
   float pitch = .15, k = floor(q.x / pitch), w = size.x / unit;
   float at = w * .7, r = .34;
@@ -181,7 +181,7 @@ function place(theme) {
   const w = box.right - (title ? textRight(title) : box.left + 280) - 36;
   // Acaban con la fila del título: debajo ya hay texto.
   const tall = Math.min(144, title ? title.parentNode.getBoundingClientRect().bottom + 8 - box.top : 144);
-  return w < 160 ? null : { host, w, h: tall, off: 0, unit: 100, fade: [Math.min(300, w * 0.45), 82] };
+  return w < 160 ? null : { host, w, h: tall, off: 0, unit: 100, fade: [Math.min(300, w * 0.45), 30] };
 }
 
 /** Pone las ondas en su sitio: al cambiar de tema, de espacio, de tamaño o de contenido. */
