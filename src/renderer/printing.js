@@ -123,21 +123,22 @@ export function labelPayload(extra = {}) {
 }
 
 const PDF_TIP = 'PDF guardado. Imprime al 100 % / tamaño real, sin «ajustar a la página».';
-/** Consejo tras imprimir desde la web: con el diálogo del navegador o con el PDF (Safari y iPhone). */
-export const webPrintHint = (res) => (res?.pdf ? 'Imprímelo en A4, con la escala al 100 % y sin «doble cara».'
+/** Consejo tras imprimir desde la web: con el diálogo del navegador, directo (Safari y iPhone) o en PDF. */
+export const webPrintHint = (res) => (res?.pdf ? 'PDF listo: imprímelo al 100 %.'
+  : res?.direct ? 'Imprime en A4 y sin «doble cara».'
   : 'En el diálogo de imprimir elige «Guardar como PDF» (o tu impresora), escala 100 % / tamaño real y sin márgenes.');
 
 /**
  * Pegatinas en PDF, la hoja de prueba (`test`) o la X número `trial` de la
- * prueba. Con `open`, en el escritorio se abre el PDF para imprimirlo ya.
+ * prueba. `asPdf`: en Safari y el iPhone, guardar el PDF en vez de imprimir. Con `open`, en el escritorio se abre el PDF para imprimirlo ya.
  * Devuelve el resultado o null.
  */
-export async function exportLabelsPdf(test = false, { trial = null, open = false } = {}) {
+export async function exportLabelsPdf(test = false, { trial = null, open = false, asPdf = false } = {}) {
   const isTrial = trial !== null;
   if (!test && !isTrial && !sheet.selected.length) { toast('Elige al menos una pegatina de la hoja.', 'warn'); return null; }
   toast(test || isTrial ? 'Generando la prueba…' : 'Generando PDF de pegatinas…', 'info', 20000);
   try {
-    const res = await window.api.exportLabels(labelPayload(), { test, trial });
+    const res = await window.api.exportLabels(labelPayload(), { test, trial, asPdf });
     if (!res) { toast('Exportación cancelada.'); return null; }
     // En el asistente los consejos ya están en los pasos.
     if (open) { if (res.path) toast('PDF abierto: imprímelo desde ahí.', 'ok', 4000); else hideToast(); }

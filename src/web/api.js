@@ -251,12 +251,8 @@ async function exportLabelPng(payload) {
 
 // ------------------------------------------------------------ PDF
 
-/**
- * PDF de verdad, con cada página como imagen a 300 ppp. Para WebKit: al imprimir
- * la página, cambia la escala (un cuadrado de 120 mm sale de 113 o de 128) y
- * añade una hoja en blanco; en un PDF A4 las medidas son las que son.
- */
-export async function pdfBlob(payload, mode) {
+/** Cada hoja del trabajo como JPEG a 300 ppp: [{ data, w, h }], con las medidas en mm. */
+async function pageImages(payload, mode) {
   const state = payload.state ? normalizeState(payload.state) : null;
   const fonts = state?.customFonts;
   if (state) await loadCustomFonts(fonts);
@@ -268,16 +264,21 @@ export async function pdfBlob(payload, mode) {
     for (const page of await buildPages(root, { ...payload, mode }, state)) {
       const w = parseFloat(page.style.width);
       const h = parseFloat(page.style.height);
-      const img = await mountedImage(page, w, h, fonts, { dpi: DPI, format: 'jpg', quality: 95 });
-      // El tamaño real del lienzo, que puede diferir en un píxel del calculado.
-      const px = await jpegSize(img.data);
-      out.push({ data: img.data, ...px, w, h });
+      out.push({ data: (await mountedImage(page, w, h, fonts, { dpi: DPI, format: 'jpg', quality: 95 })).data, w, h });
       page.remove();
     }
-    return new Blob(imagePdfParts(out, payload.suggestedName || 'Disc Studio'), { type: 'application/pdf' });
+    return out;
   } finally {
     root.remove();
   }
+}
+
+/** PDF exacto. Para WebKit, que desde su diálogo de imprimir no lo da con las medidas exactas (ver webkitPrint). */
+export async function pdfBlob(payload, mode) {
+  const pages = [];
+  // El tamaño real del lienzo puede diferir en un píxel del calculado.
+  for (const p of await pageImages(payload, mode)) pages.push({ ...p, ...await jpegSize(p.data) });
+  return new Blob(imagePdfParts(pages, payload.suggestedName || 'Disc Studio'), { type: 'application/pdf' });
 }
 async function jpegSize(bytes) {
   const img = new Image();
@@ -287,43 +288,48 @@ async function jpegSize(bytes) {
 
 const PDF_NAMES = { labels: 'pegatinas', 'labels-test': 'hoja de prueba', 'labels-x': 'prueba X', tray: 'trasera', calibration: 'calibración', pdf: 'carátulas' };
 
+/** Guarda el PDF exacto (sólo hace falta en WebKit; los demás lo dan en su diálogo de imprimir). */
+async function savePdf(payload, mode) {
+  download(await pdfBlob(payload, mode), `${[safeName(payload.suggestedName), PDF_NAMES[mode]].filter(Boolean).join(' - ')}.pdf`);
+  return { path: '', pdf: true };
+}
+
 /**
- * Prepara el PDF y enseña el botón para imprimirlo: el menú de compartir sólo
- * se puede abrir justo después de un toque, y el PDF tarda unos segundos.
+ * Safari y todos los navegadores del iPhone. Dos diferencias con los demás:
+ * - Al imprimir un marco sale la página que lo contiene. Por eso las hojas se
+ *   montan en la propia app, que se esconde sólo en el papel.
+ * - La web no puede fijar el papel ni los márgenes: cada píxel se pinta a 0,8 pt en
+ *   vez de a 0,75 (un 6,7 % más grande) y, si algo es más ancho que la zona
+ *   imprimible, lo encoge todo. Cada hoja va en una caja del tamaño que diga él, sin
+ *   salirse, centrada y reducida justo lo que él amplía: sale a tamaño real sea cual
+ *   sea el margen. Las apaisadas van giradas, porque el folio sale de pie.
+ * Cada hoja va como imagen: en vivo, WebKit pinta mal en papel algunos recortes y fotos.
  */
-async function pdfJob(payload, mode) {
-  const blob = await pdfBlob(payload, mode);
-  const name = `${[safeName(payload.suggestedName), PDF_NAMES[mode]].filter(Boolean).join(' - ')}.pdf`;
-  const file = new File([blob], name, { type: 'application/pdf' });
-  const share = !!navigator.canShare?.({ files: [file] });
-  return new Promise((resolve) => {
-    let res = null;
-    const dlg = document.createElement('dialog');
-    dlg.className = 'pdf-ready';
-    const add = (tag, text, cls = '') => { const e = document.createElement(tag); e.textContent = text; e.className = cls; return e; };
-    const act = (text, cls, fn) => { const b = add('button', text, cls); b.type = 'button'; b.addEventListener('click', fn); return b; };
-    const row = add('div', '', 'pdf-ready-actions');
-    if (share) {
-      row.append(act('Imprimir…', 'primary', async () => {
-        try {
-          await navigator.share({ files: [file] });
-        } catch (err) {
-          // Al cerrar el menú no se sabe si se ha llegado a imprimir: que lo diga quien lo ha hecho.
-          if (err?.name === 'AbortError') { res = { path: '', pdf: true }; quit.textContent = 'Ya está impresa'; return; }
-          download(blob, name);
-        }
-        res = { path: '', pdf: true };
-        dlg.close();
-      }));
-    }
-    const quit = act('Cancelar', 'ghost', () => dlg.close());
-    row.append(act('Guardar el PDF', share ? '' : 'primary', () => { download(blob, name); res = { path: '', pdf: true }; dlg.close(); }), quit);
-    dlg.append(add('h2', 'La hoja está lista'),
-      add('p', share ? 'Toca «Imprimir…» y, en el menú que sale, elige «Imprimir». Papel A4 y escala 100 %.' : 'Guarda el PDF, ábrelo e imprímelo en A4 con la escala al 100 %.'), row);
-    dlg.addEventListener('close', () => { dlg.remove(); resolve(res); });
-    document.body.appendChild(dlg);
-    dlg.showModal();
-  });
+const WEBKIT_ZOOM = 0.75 / 0.8;
+let printed = null; // lo último que se ha mandado imprimir
+async function webkitPrint(payload, mode) {
+  const pages = await pageImages(payload, mode);
+  for (const img of printed?.querySelectorAll('img') || []) URL.revokeObjectURL(img.src);
+  printed?.remove();
+  printed = document.createElement('div');
+  printed.className = 'webkit-print';
+  printed.setAttribute('aria-hidden', 'true');
+  for (const { data, w, h } of pages) {
+    const img = new Image();
+    img.src = URL.createObjectURL(new Blob([data], { type: 'image/jpeg' }));
+    img.alt = '';
+    img.style.cssText = `width:${w}mm;height:${h}mm;transform:translate(-50%,-50%)${w > h ? ' rotate(90deg)' : ''} scale(${WEBKIT_ZOOM})`;
+    const box = document.createElement('div');
+    box.className = 'webkit-page';
+    box.appendChild(img);
+    printed.appendChild(box);
+  }
+  document.body.appendChild(printed);
+  await Promise.all([...printed.querySelectorAll('img')].map((im) => im.decode()));
+  // En el iPhone print() no espera y se sigue leyendo la hoja mientras se elige la
+  // impresora: se queda montada (fuera de la vista) hasta la siguiente impresión.
+  window.print();
+  return { path: '', direct: true };
 }
 
 /**
@@ -331,7 +337,8 @@ async function pdfJob(payload, mode) {
  * diálogo de imprimir del navegador (ahí se elige «Guardar como PDF»).
  */
 function printJob(payload, mode) {
-  if (WEBKIT) return pdfJob(payload, mode);
+  if (payload.asPdf) return savePdf(payload, mode);
+  if (WEBKIT) return webkitPrint(payload, mode);
   return new Promise((resolve, reject) => {
     const frame = document.createElement('iframe');
     frame.style.cssText = 'position:fixed;left:-30000px;top:0;width:1200px;height:900px;border:0';
@@ -413,10 +420,12 @@ const api = {
   pathForFile: () => '',
   exportPdf: (payload) => printJob(payload, 'pdf'),
   exportPng,
-  exportLabels: (payload, { test = false, trial = null } = {}) => (Number.isInteger(trial) ? printJob({ ...payload, trial }, 'labels-x') : printJob(payload, test ? 'labels-test' : 'labels')),
+  exportLabels: (payload, { test = false, trial = null, asPdf = false } = {}) => (Number.isInteger(trial) ? printJob({ ...payload, trial }, 'labels-x') : printJob({ ...payload, asPdf }, test ? 'labels-test' : 'labels')),
   exportLabelPng,
   exportTray: (payload) => printJob(payload, 'tray'),
-  exportCalibration: () => printJob({}, 'calibration'),
+  exportCalibration: ({ asPdf = false } = {}) => printJob({ asPdf }, 'calibration'),
+  // ¿Hace falta un botón aparte para guardar el PDF?
+  separatePdf: () => WEBKIT,
   pickOutputFolder,
   writeOutput,
   finishOutput,

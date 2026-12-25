@@ -63,14 +63,14 @@
 .mo-sheet { position: relative; width: 100%; transform-style: preserve-3d; }
 .mo-face { position: absolute; inset: 0; background: #fbfaf7; border-radius: 3px; backface-visibility: hidden; box-shadow: 0 2px 10px rgba(0, 0, 0, .35); }
 .mo-face.back { transform: rotateY(180deg); background: #e9e6de; }
-.mo-face svg { display: block; width: 100%; height: 100%; }
-.mo-face circle { fill: #dcd8ce; }
-.mo-face circle.on { fill: #6fb7dc; }
-.mo-face circle.hole { fill: #fbfaf7; }
-.mo-face circle.ghost { fill: none; stroke: #b9b4a7; stroke-width: 1.6; stroke-dasharray: 6 5; }
-.mo-face.back .hole { fill: none; }
-.mo-face text { font: 700 18px var(--font-ui); fill: #33312c; text-anchor: middle; }
-.mo-face text.edge { font-size: 12px; }
+.mo-face > svg { display: block; width: 100%; height: 100%; }
+.mo-face > svg > circle { fill: #dcd8ce; }
+.mo-face > svg > circle.on { fill: #6fb7dc; }
+.mo-face > svg > circle.hole { fill: #fbfaf7; }
+.mo-face > svg > circle.ghost { fill: none; stroke: #b9b4a7; stroke-width: 1.6; stroke-dasharray: 6 5; }
+.mo-face.back > svg > .hole { fill: none; }
+.mo-face > svg > text { font: 700 18px var(--font-ui); fill: #33312c; text-anchor: middle; }
+.mo-face > svg > text.edge { font-size: 12px; }
 .mo-text { margin: 0; min-height: 3.2em; max-width: 34ch; text-align: center; font-size: var(--fs-sm); line-height: 1.5; color: var(--text-2); }
 .art-pending { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s2); padding: var(--s4); border: 1px dashed var(--line-2); border-radius: var(--r-md); color: var(--muted); background: var(--sunken); }
 .art-pending figcaption { font-size: 10.5px; color: var(--muted); }
@@ -144,11 +144,9 @@ dialog.welcome[open] { display: grid; grid-template-columns: 1fr 1.15fr; }
 .layout-btn span:last-child { display: flex; flex-direction: column; line-height: 1.3; min-width: 0; }
 .layout-btn small { color: var(--muted); font-weight: 400; }
 .layout-btn.on { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); background: var(--ink-soft); }
-.layout-pic { flex: 0 0 44px; display: grid; place-items: center; }
-.layout-pic svg { fill: none; stroke: var(--muted); stroke-width: 1; }
-.layout-pic .page { fill: var(--sunken); stroke: var(--line-2); }
-.layout-pic rect:not(.page) { fill: var(--line-2); }
-.layout-pic .on { fill: var(--ink); stroke: var(--ink); }
+.layout-pic { flex: 0 0 62px; display: grid; place-items: center; }
+.layout-pic > span { position: relative; display: block; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .4); }
+.layout-pic .piece-thumb { position: absolute; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .3); }
 .print-stage { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--stage); }
 .print-bar { flex: none; display: flex; align-items: center; gap: var(--s2); min-height: 48px; padding: 0 var(--s4); background: var(--bg); border-bottom: 1px solid var(--line); color: var(--text-2); }
 .print-bar .spacer { flex: 1; }
@@ -178,6 +176,13 @@ dialog.welcome[open] { display: grid; grid-template-columns: 1fr 1.15fr; }
 .feed-steps.small li::before { width: 20px; height: 20px; font-size: var(--fs-xs); }
 .feed-steps li button { grid-column: 2; justify-self: start; }
 .assembly .art { margin-bottom: var(--s3); }
+/* La caja montada con las carátulas de verdad: la tapa (con su bisagra) y la parte de atrás. */
+.cases { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s4); margin: 0 0 var(--s4); padding: var(--s4) var(--s2); background: var(--stage); border-radius: var(--r-md); }
+.cases figure { margin: 0; text-align: center; }
+.cases figcaption { margin-top: 6px; color: var(--muted); font-size: var(--fs-xs); }
+.case { position: relative; padding: 2px 2px 2px 11px; border-radius: 3px; background: linear-gradient(90deg, #17191d 0 8px, #3a3e46 8px 9px, #24272d 9px); box-shadow: 0 6px 16px rgba(0, 0, 0, .45), inset 0 0 0 1px rgba(255, 255, 255, .22); }
+.case.rear { padding: 2px; background: #24272d; }
+.case::after { content: ''; position: absolute; inset: 0; border-radius: 3px; background: linear-gradient(115deg, rgba(255, 255, 255, .24), rgba(255, 255, 255, .03) 32%, transparent 60%); pointer-events: none; }
 
 /* Asistente de pegatinas */
 dialog.sticker-assistant { width: min(980px, 95vw); padding: 0; overflow: hidden; }
@@ -233,7 +238,7 @@ dialog.sticker-assistant[open] { display: grid; grid-template: auto minmax(0, 1f
 .sa-end p { margin: 0; line-height: 1.5; }
 .sa-bigcode code { display: block; padding: var(--s2) var(--s5); border: 1px dashed var(--line-2); border-radius: var(--r-md); font: 700 34px var(--font-mono); letter-spacing: .08em; }
 .feed-photo { position: relative; margin: 0; }
-.feed-photo img { display: block; width: 100%; height: auto; }
+.feed-photo > img { display: block; width: 100%; height: auto; }
 .feed-over { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* Sobre la foto: colores del papel y de la tinta, iguales en todos los temas. */
 .feed-over .slot { fill: rgba(120, 125, 135, .12); stroke: #5d626c; stroke-width: 3; }
@@ -245,8 +250,28 @@ dialog.sticker-assistant[open] { display: grid; grid-template: auto minmax(0, 1f
 .feed-over.down .slot { fill: none; stroke-dasharray: 11 9; }
 .feed-over.down .slot.on { fill: rgba(15, 123, 179, .16); stroke: #0f7bb3; stroke-width: 4; }
 .feed-over.down .n.on { fill: #0a5880; }
-dialog.pdf-ready { width: min(420px, 92vw); }
-.pdf-ready-actions { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s4); }
+/* El diseño real sobre dibujos y fotos (design-pics.js). Boca abajo no se ve: va al trasluz. */
+.design-over { position: absolute; inset: 0; pointer-events: none; }
+/* Dentro de un botón o una foto heredarían su letra centrada, en negrita o sin interlínea. */
+.design-disc, .piece-thumb { text-align: start; white-space: normal; font: 400 var(--fs-md)/1.45 var(--font-ui); letter-spacing: normal; color: #000; }
+.design-in { transform-origin: 0 0; }
+.design-disc { position: absolute; left: 0; top: 0; transform-origin: 0 0; width: max-content; }
+.design-over.down { opacity: .34; }
+.feed-over { z-index: 1; }
+.feed-over .slot.on, .feed-over.down .slot.on { fill: none; }
+.feed-over .n.on, .feed-over.down .n.on { fill: #0a5880; font-size: 30px; }
+.piece-thumb { display: block; position: relative; overflow: hidden; flex: none; background: #fff; }
+/* Hojas que se imprimen desde la propia página en Safari y el iPhone (web/api.js). */
+.webkit-print { position: fixed; left: -30000px; top: 0; background: #fff; }
+@media print {
+  @page { margin: 0; }
+  html:has(.webkit-print), body:has(> .webkit-print) { height: 100%; width: 100%; margin: 0; padding: 0; background: #fff; overflow: visible; display: block; }
+  body > *:not(.webkit-print) { display: none !important; }
+  .webkit-print { position: static; height: 100%; }
+  .webkit-page { position: relative; width: 100%; height: calc(100% - 2px); overflow: hidden; break-after: page; }
+  .webkit-page:last-child { break-after: auto; }
+  .webkit-page img { position: absolute; left: 50%; top: 50%; max-width: none; }
+}
 
 /* ------------------------------------------------------------- Grabar */
 .ws-burn { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: var(--gap); }

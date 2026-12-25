@@ -4,6 +4,7 @@
 // orientacion-papel.md): boca arriba se ven las pegatinas; boca abajo, el
 // dorso liso con las siluetas en espejo.
 import { h } from '../shared/dom.js';
+import { designLayer } from './design-pics.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const list = (a) => a.map((i) => i + 1).join(', ').replace(/, (\d+)$/, ' y $1');
@@ -113,14 +114,14 @@ export function feedDiagram(cfg, p) {
   if (down) add('rect', { x: x0, y: y0, width: sw, height: sh, rx: 2, fill: 'url(#fd-back)' }, sheet);
 
   // Dónde cae cada pegatina vista así (girada, o del revés si va boca abajo).
-  const place = (sl) => {
-    let x = cfg.rotated ? pw - sl.x : sl.x;
-    const y = cfg.rotated ? ph - sl.y : sl.y;
+  const at = (mx, my) => {
+    let x = cfg.rotated ? pw - mx : mx;
+    const y = cfg.rotated ? ph - my : my;
     if (down) x = pw - x;
     return P(x, y);
   };
   cfg.slots.forEach((sl, i) => {
-    const [cx, cy] = place(sl);
+    const [cx, cy] = at(sl.x, sl.y);
     const rx = R * s;
     const ry = R * s * k;
     const chosen = cfg.selected.includes(i);
@@ -133,8 +134,8 @@ export function feedDiagram(cfg, p) {
       add('ellipse', { cx, cy, rx: Math.max(2, cfg.hole / 2) * s, ry: Math.max(2, cfg.hole / 2) * s * k, fill: C.paper, stroke: chosen ? C.inkDark : C.cut, 'stroke-width': 0.8 }, sheet);
       if (used) add('path', { d: `M ${cx - rx * 0.4} ${cy - ry * 0.4} L ${cx + rx * 0.4} ${cy + ry * 0.4} M ${cx + rx * 0.4} ${cy - ry * 0.4} L ${cx - rx * 0.4} ${cy + ry * 0.4}`, stroke: '#a9a397', 'stroke-width': 1.6, 'stroke-linecap': 'round' }, sheet);
     }
-    const color = down ? (chosen ? C.inkDark : '#a9a397') : chosen ? '#ffffff' : '#6f6a60';
-    add('text', { x: cx, y: cy + ry * 0.62, 'text-anchor': 'middle', 'font-family': 'Bricolage Grotesque, Inter, sans-serif', 'font-size': 13, 'font-weight': 800, fill: color }, sheet, String(i + 1));
+    // Con el diseño puesto, el número va en el agujero, como sale impreso.
+    add('text', { x: cx, y: chosen ? cy + 3.5 : cy + ry * 0.62, 'text-anchor': 'middle', 'font-family': 'Bricolage Grotesque, Inter, sans-serif', 'font-size': chosen ? 10 : 13, 'font-weight': 800, fill: chosen ? C.inkDark : down ? '#a9a397' : '#6f6a60' }, sheet, String(i + 1));
   });
 
   if (down) {
@@ -170,5 +171,5 @@ export function feedDiagram(cfg, p) {
     add('circle', { r: 11, fill: '#e8b94a' }, q);
     add('text', { y: 5, 'text-anchor': 'middle', 'font-family': 'Bricolage Grotesque, Inter, sans-serif', 'font-size': 15, 'font-weight': 800, fill: '#2a2108' }, q, '?');
   }
-  return svg;
+  return h('div', { class: 'feed-pic' }, svg, designLayer(cfg, W, at, { cls: down ? 'down' : '' }));
 }

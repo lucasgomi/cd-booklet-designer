@@ -6,6 +6,7 @@
 import { h } from '../shared/dom.js';
 import { icon } from './icons.js';
 import { getPref } from './prefs.js';
+import { designLayer } from './design-pics.js';
 
 export const stillPreferred = () => getPref('reduceMotion') || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -58,12 +59,13 @@ export function frameSequence({ urls, ms = 900, key = urls.length - 1, alt = '',
 const list = (cfg, back) => cfg.slots.map((o, i) => {
   const on = cfg.selected.includes(i);
   const x = back ? cfg.page.w - o.x : o.x;
-  return `<circle cx="${x}" cy="${o.y}" r="${cfg.diameter / 2}" class="${back ? 'ghost' : on ? 'on' : ''}"/><circle cx="${x}" cy="${o.y}" r="${cfg.hole / 2}" class="hole"/>${back ? '' : `<text x="${x}" y="${o.y - cfg.diameter * 0.28}">${i + 1}</text>`}`;
+  return `<circle cx="${x}" cy="${o.y}" r="${cfg.diameter / 2}" class="${back ? 'ghost' : on ? 'on' : ''}"/><circle cx="${x}" cy="${o.y}" r="${cfg.hole / 2}" class="hole"/>${back ? '' : `<text x="${x}" y="${on ? o.y + 6 : o.y - cfg.diameter * 0.28}">${i + 1}</text>`}`;
 }).join('');
 const face = (cfg, back) => {
   const el = h('div', { class: `mo-face${back ? ' back' : ''}` });
   const { w, h: hh } = cfg.page;
   el.innerHTML = `<svg viewBox="0 0 ${w} ${hh}">${list(cfg, back)}<text class="edge" x="${back ? w - 9 : 9}" y="17" style="text-anchor:${back ? 'end' : 'start'}">${back ? 'ARRIBA (dorso)' : 'ARRIBA'}</text></svg>`;
+  if (!back) el.appendChild(designLayer(cfg, w, (x, y) => [x, y]));
   return el;
 };
 

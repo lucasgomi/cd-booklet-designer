@@ -265,10 +265,10 @@ async function exportPdf(extra = {}) {
   }
 }
 
-async function exportTray() {
+async function exportTray({ asPdf = false } = {}) {
   toast('Generando la trasera…', 'info', 20000);
   try {
-    const res = await window.api.exportTray(exportPayload());
+    const res = await window.api.exportTray({ ...exportPayload(), asPdf });
     if (!res) { toast('Exportación cancelada.'); return null; }
     toast(res.path ? 'Trasera guardada. Imprime al 100 % / tamaño real.' : webPrintHint(res), 'ok', 8000);
     if (!(await window.api.smokeDir())) window.api.showInFolder(res.path);
@@ -311,9 +311,9 @@ async function exportSvg() {
   }
 }
 
-async function exportCalibration() {
+async function exportCalibration({ asPdf = false } = {}) {
   try {
-    const res = await window.api.exportCalibration();
+    const res = await window.api.exportCalibration({ asPdf });
     if (!res) return null;
     toast(res.path ? t('calib.done') : webPrintHint(res), 'ok', 8000);
     if (res.path && !(await window.api.smokeDir())) window.api.showInFolder(res.path);

@@ -1,6 +1,6 @@
 // PDF mínimo con una imagen JPEG a página completa en cada hoja, del tamaño
-// exacto en milímetros. Lo usa la web en Safari y en el iPhone, donde imprimir
-// la página directamente cambia la escala y añade hojas en blanco. Puro.
+// exacto en milímetros. Lo usa la web para «Guardar PDF» en Safari y en el iPhone,
+// que desde su diálogo de imprimir no lo dan con las medidas exactas. Puro.
 
 const PT = 72 / 25.4;
 const n2 = (v) => String(Math.round(v * 100) / 100);

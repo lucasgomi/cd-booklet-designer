@@ -8,6 +8,7 @@ import { PANEL_MM } from '../shared/model.js';
 import { store } from './store.js';
 import { sheetConfig, setSheet, printer } from './printing.js';
 import { isCalibrated } from '../shared/printers.js';
+import { designLayer } from './design-pics.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 
@@ -111,7 +112,9 @@ export function sheetMap({ over = false, onChange = null } = {}) {
       g.addEventListener('click', flip);
       g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
     });
-    wrap.replaceChildren(svg);
+    // Encima, el diseño de verdad en las elegidas (en «Imprimir» ya está debajo, en la hoja).
+    if (over) wrap.replaceChildren(svg);
+    else wrap.replaceChildren(h('div', { class: 'label-map-box', style: { aspectRatio: `${w} / ${hh}`, width: `min(100%, 300px, ${((52 * w) / hh).toFixed(1)}vh)` } }, svg, designLayer(sheet, w, (x, y) => [x, y])));
   };
   draw();
   wrap.redraw = draw;

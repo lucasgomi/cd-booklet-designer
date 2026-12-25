@@ -5,7 +5,8 @@ import { h, section, propSection, row, select, toggle, button, numberInput, toas
 import { icon } from '../icons.js';
 import { store, commit } from '../store.js';
 import { getPref, setPref } from '../prefs.js';
-import { artSlot } from '../art.js';
+import { artSlot, findArt } from '../art.js';
+import { pieceThumb } from '../design-pics.js';
 import { pictogram } from '../pictograms.js';
 import { hasTray } from '../surfaces.js';
 import { setWorkspace } from '../workspace.js';
@@ -114,25 +115,31 @@ const ASSEMBLY = {
   calibration: () => null,
 };
 
+/** Cómo queda la caja, con las carátulas del proyecto. */
+function casePics() {
+  const front = item === 'booklet';
+  const one = (kind, width, rear, text) => h('figure', {}, h('div', { class: `case${rear ? ' rear' : ''}` }, pieceThumb(kind, width)), h('figcaption', { text }));
+  return h('div', { class: 'cases', role: 'img', 'aria-label': 'Así queda la caja con tus carátulas' },
+    front ? one(store.state.booklet.enabled ? 'cover' : 'inside', 92, false, 'Por delante') : null,
+    item === 'tray' || printParts().some((x) => x === 'pair' || x === 'tray') ? one('tray', front ? 114 : 190, true, 'Por detrás') : null);
+}
+
 function assembly() {
   const a = ASSEMBLY[item]();
   if (!a) return h('p', { class: 'help', text: 'Mide con una regla lo impreso. Si 150 mm no miden 150 mm, tu impresora está cambiando la escala: busca «100 %» o «tamaño real» en su diálogo.' });
   const [[use, pic], steps] = a;
-  return h('div', { class: 'assembly' }, artSlot(use, { fallback: pic ? pictogram(pic) : null }),
+  return h('div', { class: 'assembly' }, item === 'label' ? null : casePics(), item === 'label' || findArt(use)?.ready ? artSlot(use, { fallback: pic ? pictogram(pic) : null }) : null,
     h('ol', { class: 'feed-steps' }, ...steps.map((t) => h('li', {}, h('span', {}, ...richText(t))))));
 }
 
-/** Dibujo pequeño de cómo queda el papel: folio, piezas y línea de doblez. */
+/** El folio en pequeño, con las carátulas de verdad en su sitio. */
 function layoutPic(id) {
-  const cover = store.state.booklet.enabled;
-  const wide = id !== 'pair';
-  const [w, hh] = wide ? [44, 31] : [31, 44];
-  const box = (x, y, bw, bh, on) => `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" class="${on ? 'on' : ''}"/>`;
-  const inside = id === 'fold' ? `${box(4.2, 6.6, 17.8, 17.8)}${box(22, 6.6, 17.8, 17.8, true)}<path d="M22 3v4M22 24v4"/>`
-    : id === 'pair' ? `${box(6.6, 2.4, 17.8, 17.8, cover)}${box(4.3, 22.4, 22.4, 17.5)}` : box(13.1, 6.6, 17.8, 17.8);
-  const s = h('span', { class: 'layout-pic', 'aria-hidden': 'true' });
-  s.innerHTML = `<svg viewBox="0 0 ${w} ${hh}" width="${w}" height="${hh}"><rect class="page" x=".5" y=".5" width="${w - 1}" height="${hh - 1}"/>${inside}</svg>`;
-  return s;
+  const k = 0.2; // puntos por milímetro
+  const [w, hh] = id === 'pair' ? [210, 297] : [297, 210];
+  const at = (kind, x, y, mm) => { const t = pieceThumb(kind, mm * k); t.style.left = `${x * k}px`; t.style.top = `${y * k}px`; return t; };
+  const inside = id === 'pair' ? [at(store.state.booklet.enabled ? 'cover' : 'inside', 45, 14, 120), at('tray', 29.5, 148, 151)]
+    : id === 'fold' ? [at('inside', 28.5, 45, 120), at('cover', 148.5, 45, 120)] : [at('inside', 88.5, 45, 120)];
+  return h('span', { class: 'layout-pic', 'aria-hidden': 'true' }, h('span', { style: { width: `${w * k}px`, height: `${hh * k}px` } }, ...inside));
 }
 
 /** «En qué folio va cada carátula». */
@@ -245,6 +252,7 @@ function labelOptions() {
     propSection('Otros formatos y pruebas', [
       h('div', { class: 'toolbar col' },
         button('Imprimir sin el asistente', () => exportLabelsPdf(false), { icon: 'print' }),
+        window.api.separatePdf?.() ? button('Guardar las pegatinas en PDF', () => exportLabelsPdf(false, { asPdf: true }), { icon: 'download' }) : null,
         button('Sólo los contornos, para probar', () => exportLabelsPdf(true), { icon: 'ruler' }),
         button(`Guardar la pegatina en PNG (${getPref('dpi')} ppp)`, exportLabelPng, { icon: 'download' })),
     ], { icon: 'sliders', id: 'print-other' }),
@@ -258,12 +266,16 @@ function paintOptions() {
   ui.options.replaceChildren(...(item === 'label' ? labelOptions() : item === 'calibration' ? [] : paperOptions()), checks);
   ui.options.scrollTop = top;
   const web = document.documentElement.classList.contains('web');
-  const verb = web ? 'Imprimir o guardar PDF…' : 'Guardar PDF para imprimir…';
+  // En Safari y el iPhone el diálogo de imprimir no da un PDF exacto: va aparte.
+  const apart = !!window.api.separatePdf?.();
+  const verb = apart ? 'Imprimir…' : web ? 'Imprimir o guardar PDF…' : 'Guardar PDF para imprimir…';
+  const send = (asPdf = false) => (item === 'calibration' ? actions.exportCalibration({ asPdf }) : item === 'tray' ? actions.exportTray({ asPdf }) : actions.exportPdf({ parts: job().parts, asPdf }));
   ui.foot.replaceChildren(...(item === 'label' ? [
     button('Imprimir pegatinas…', () => openAssistant(), { class: 'primary wide-btn', icon: 'print' }),
   ] : [
-    button(verb, () => (item === 'calibration' ? actions.exportCalibration() : item === 'tray' ? actions.exportTray() : actions.exportPdf({ parts: job().parts })), { class: 'primary wide-btn', icon: 'print' }),
-  ]));
+    apart ? button('Guardar PDF', () => send(true), { class: 'ghost', icon: 'download' }) : null,
+    button(verb, () => send(), { class: 'primary wide-btn', icon: 'print' }),
+  ].filter(Boolean)));
 }
 
 function paintAll() { paintItems(); paintOptions(); show(); }

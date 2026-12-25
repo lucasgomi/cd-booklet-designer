@@ -544,7 +544,8 @@ dialog.about h3 { font-size: var(--fs-md); color: var(--text-2); margin: var(--s
 .lp-card:hover .lp-mini { transform: scale(1.04); }
 /* Mapa de la hoja de pegatinas: papel siempre claro, como la hoja real. */
 .label-map-host { display: flex; justify-content: center; }
-.label-map { display: block; width: 100%; max-width: 300px; max-height: 52vh; }
+.label-map { display: block; width: 100%; }
+.label-map-box { position: relative; }
 .label-map .page { fill: #fbfaf7; stroke: #8a8d96; stroke-width: .8; }
 .label-map .slot { cursor: pointer; }
 .label-map .slot circle { fill: #e9e7e1; stroke: #9a9da6; stroke-width: .8; }
@@ -561,7 +562,7 @@ dialog.about h3 { font-size: var(--fs-md); color: var(--text-2); margin: var(--s
 .label-map .arrow { font: 700 8px var(--font-ui); fill: #5f626c; }
 /* Encima de la hoja a escala: se ve el diseño y se tocan los huecos. */
 .label-map-host.over { position: absolute; inset: 0; }
-.label-map.over { max-width: none; max-height: none; height: 100%; }
+.label-map.over { height: 100%; }
 .label-map.over .slot.on circle:not(.hole) { fill: transparent; stroke: #0f7bb3; stroke-width: 1.6; }
 .label-map.over .slot.on text.st { display: none; }
 /* Pictogramas: siempre sobre «papel» claro, como un manual impreso. */
@@ -571,7 +572,7 @@ dialog.about h3 { font-size: var(--fs-md); color: var(--text-2); margin: var(--s
 .wide-btn { white-space: normal; }
 
 /* «Mete la hoja así»: la escena de la impresora */
-.feed-pic { border-radius: var(--r-md); overflow: hidden; background: var(--stage); line-height: 0; }
+.feed-pic { position: relative; border-radius: var(--r-md); overflow: hidden; background: var(--stage); line-height: 0; }
 .feed-scene { display: block; width: 100%; height: auto; }
 
 /* Importar lista (Spotify, Deezer, Tidal, YouTube o texto) */

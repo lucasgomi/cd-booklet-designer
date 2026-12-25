@@ -225,7 +225,7 @@ export function openAssistant(start = 'stickers') {
     load: () => {
       const s = sheetConfig();
       const pr = printer();
-      const move = known() ? sheetMotion(s, pr) : null;
+      const move = known() && (pr.face === 'down' || s.rotated);
       const host = h('div', {}, feedPicture(s, pr));
       const more = h('details', { class: 'sa-more' }, h('summary', { text: 'La impresora no coge bien este borde' }),
         row('Esta hoja la meto', select(s.rotated ? 'r' : 'n', [{ value: 'n', label: 'Con el borde de arriba primero' }, { value: 'r', label: 'Con el borde de abajo primero' }], (v) => { setSheet({ rotated: v === 'r' }); paint(); }),
@@ -235,7 +235,7 @@ export function openAssistant(start = 'stickers') {
         known() ? null : h('p', { class: 'context-note' }, ...richText('Sin la prueba de las X, esto **no es seguro**: hazla antes de gastar pegatinas.')),
         split(host,
           steps(...feedSteps(s, pr), 'Al imprimir: A4, **100 %** y sin doble cara.'),
-          move ? button('Ver cómo se coloca', (e) => { host.replaceChildren(move); e.currentTarget.remove(); }, { class: 'ghost', icon: 'rotate' }) : null,
+          move ? button('Ver cómo se coloca', (e) => { host.replaceChildren(sheetMotion(s, pr)); e.currentTarget.remove(); }, { class: 'ghost', icon: 'rotate' }) : null,
           more),
       ];
     },

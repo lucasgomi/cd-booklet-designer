@@ -110,10 +110,16 @@ importantes:
   El reparto en folios (`layouts()` en `spaces/print.js`, parte `pair` en
   `pages.js`): `pair` (carátula y trasera en un A4 de pie, lo normal), `fold` o
   `single`.
-- **Imprimir desde la web**: en WebKit (Safari, iPhone) `printJob` no imprime la
-  página, porque cambia la escala y añade una hoja en blanco: hace un PDF con
-  `pdfBlob` (`image-pdf.js`). No lo quites. Para probarlo hay que usar WebKit de
-  verdad (WebKitGTK), no Chromium emulando un iPhone.
+- **Imprimir desde la web**: siempre abre directamente el diálogo de la impresora;
+  nada de pasar antes por un archivo. En WebKit (Safari, iPhone) lo hace
+  `webkitPrint`: las hojas, como imágenes a 300 ppp, se montan en la propia app
+  (`.webkit-print`) con una corrección de escala, porque allí `@page` no manda y
+  todo sale un 6,7 % más grande. El PDF exacto (`pdfBlob`, `image-pdf.js`) queda
+  en un botón aparte (`separatePdf`). Para probarlo hay que usar WebKit de verdad
+  (WebKitGTK), no Chromium emulando un iPhone.
+- **El diseño en los dibujos** (`design-pics.js`): `designLayer` pone las pegatinas
+  reales sobre la foto, el mapa de la hoja o la animación y
+  `pieceThumb`, las carátulas en pequeño. Boca abajo van al trasluz.
 - **Asistente de pegatinas** (`spaces/sticker-assistant.js`): modos guiado y libre
   (`stickerMode` en `prefs.js`). `print-trial.js` es la prueba de las X (modo
   `labels-x`), siempre en esquinas sin CDs; `sheet-code.js`, el código de la hoja;

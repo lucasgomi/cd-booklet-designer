@@ -186,6 +186,11 @@ Qué había antes de empezar Disc Studio:
 
 ## Registro
 
+- **Sin publicar**: en el iPhone y Safari, imprimir vuelve a abrir directamente el
+  diálogo de la impresora, a tamaño real y sin hoja en blanco (medido con WebKitGTK;
+  falta probarlo en un iPhone de verdad); el PDF, en un botón aparte. Las fotos y los
+  dibujos de «Imprimir» llevan el diseño del proyecto: pegatinas elegidas, reparto
+  en el folio y caja montada. Arreglada la animación «Ver cómo se coloca».
 - **v3.1.0**: Imprimir junta dos carátulas en un folio (portada o interior
   con la trasera) y deja elegir el reparto. Móvil: los avisos son un icono que
   abre la lista, y las plantillas van a tres columnas con una sola fila de

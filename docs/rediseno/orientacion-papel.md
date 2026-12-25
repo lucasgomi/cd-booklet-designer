@@ -53,11 +53,15 @@ el otro borde, la app gira la página.
 ## El papel, en cada navegador
 
 Al imprimir una página web, WebKit (Safari y todos los navegadores del iPhone) no
-respeta la escala ni el tamaño de `@page`: un cuadrado de 120 mm sale de 113 o de
-128 según los márgenes, y añade una hoja en blanco. Comprobado con WebKitGTK. Por
-eso ahí se genera un PDF con las medidas exactas (`pdfBlob` en `src/web/api.js`,
-`src/shared/image-pdf.js`) y se imprime ese. En los demás navegadores se imprime la
-página, con medio milímetro menos de alto para que el redondeo no eche otra hoja.
+respeta el tamaño de `@page` y pinta cada píxel a 0,8 pt en vez de a 0,75: un
+cuadrado de 120 mm sale de 128 y, si algo es más ancho que la zona imprimible, lo
+encoge todo. Con hojas de 297 mm de alto añade además una en blanco. Por eso ahí
+(`webkitPrint` en `src/web/api.js`) cada hoja va en una caja del tamaño que diga el
+navegador, centrada y reducida justo lo que él amplía. Medido con WebKitGTK: con
+márgenes de 0, 6 y 13 mm sale una sola hoja y 120 mm miden 120. El centro es el de la
+zona imprimible: si los márgenes de arriba y abajo no son iguales, se corrige una vez
+en «Ajuste fino». En los demás navegadores se imprime la página, con medio milímetro
+menos de alto para que el redondeo no eche otra hoja.
 
 ## Todas las combinaciones
 
