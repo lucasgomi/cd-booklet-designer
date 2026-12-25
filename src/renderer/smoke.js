@@ -238,19 +238,29 @@ export async function runSmoke({ commands, showTab, exportPdf, exportLabelsPdf, 
   const printView = async (id) => {
     setWorkspace('print');
     document.querySelector(`[data-print="${id}"]`).click();
-    for (let i = 0; i < 40 && !document.querySelector('#print-stage .print-page'); i += 1) await wait(100);
-    await wait(600);
-    return document.querySelectorAll('#print-stage .print-page').length;
+    return printPages();
   };
-  await step('07a2-imprimir-librito', async () => { const n = await printView('booklet'); if (n !== 2) throw new Error(`se esperaban 2 páginas y hay ${n}`); });
+  // Sólo las páginas ya puestas: mientras se monta otra vista hay una copia en `.print-work`.
+  const printPages = async () => {
+    await wait(600);
+    for (let i = 0; i < 80 && (document.querySelector('#print-stage .print-work') || !document.querySelector('#print-stage .print-fig')); i += 1) await wait(100);
+    return document.querySelectorAll('#print-stage .print-fig .print-page').length;
+  };
+  await step('07a2-imprimir-librito', async () => {
+    const first = await printView('booklet');
+    if (first !== 1) throw new Error(`portada y trasera juntas: se esperaba 1 página y hay ${first}`);
+    document.querySelector('[data-layout]:not([data-layout="pair"])').click();
+    const n = await printPages();
+    if (n !== 2) throw new Error(`librito y trasera por separado: se esperaban 2 páginas y hay ${n}`);
+  });
   report.steps.push({ name: 'export-pdf-conjunto', ok: !!(await exportPdf({ parts: ['booklet', 'tray'], suggestedName: 'conjunto' })) });
   report.steps.push({ name: 'export-pdf-carta-2', ok: !!(await window.api.exportPdf({ state: { ...store.state, booklet: { ...store.state.booklet, enabled: false } }, assets: usedAssets(), suggestedName: 'carta-2', fitScale, fitCols, print: { paper: 'letter', copies: 2, marks: true } })) });
   // Portada (o interior) y trasera juntas en un folio de pie.
   await step('07a2b-imprimir-juntas', async () => {
     await printView('booklet');
     document.querySelector('[data-layout="pair"]').click();
-    await wait(900);
-    const pages = document.querySelectorAll('#print-stage .print-page');
+    await printPages();
+    const pages = document.querySelectorAll('#print-stage .print-fig .print-page');
     if (pages.length !== 1 || !pages[0].querySelector('.cdb-spine')) throw new Error('la portada y la trasera no salen en el mismo folio');
   });
   report.steps.push({ name: 'export-pdf-juntas', ok: !!(await exportPdf({ parts: ['pair'], suggestedName: 'juntas' })) });
