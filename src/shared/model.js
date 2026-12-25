@@ -1,6 +1,7 @@
 // Modelo del proyecto. El estado es JSON puro (sin imágenes): las imágenes
 // viven en `assets` (id -> data URL) para que el historial de deshacer y
 // las copias sean ligeras.
+import { normalizeViews } from './photo-view.js';
 import { TEMPLATES, getTemplate } from './templates/index.js';
 import { newId } from './tracklist.js';
 import { totalSeconds, formatTotal } from './time.js';
@@ -41,6 +42,7 @@ export function defaultState() {
       cover: null,
       stickers: [],           // { id, asset, x, y, w, rot, shadow, flip }
       photos: [],             // ids de asset: fotos de los collages
+      views: {},              // encuadre de cada foto, por id de asset (photo-view.js)
     },
     // coverMode: auto | design | image. pages: 0 (portada + lista en una hoja)
     // o 4/8/12/16 páginas (pages.js); listPage: página de la lista.
@@ -65,6 +67,7 @@ export function normalizeState(state) {
   const s = { ...base, ...state };
   s.disc = { ...base.disc, ...state.disc, show: { ...base.disc.show, ...(state.disc?.show || {}) } };
   s.images = { ...base.images, ...state.images };
+  s.images.views = normalizeViews(s.images.views);
   s.booklet = { ...base.booklet, ...state.booklet };
   s.tray = { ...base.tray, ...state.tray };
   s.guides = state.guides && typeof state.guides === 'object' ? state.guides : {};

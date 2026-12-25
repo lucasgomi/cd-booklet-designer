@@ -4,6 +4,7 @@ import { h, section, propSection, row, button, toggle, numberInput, opacityInput
 import { newId } from '../../shared/tracklist.js';
 import { getTemplate } from '../../shared/templates/index.js';
 import { coverSection } from './booklet.js';
+import { cropper } from './cropper.js';
 
 let selectedSticker = null;
 export const getSelectedSticker = () => selectedSticker;
@@ -84,20 +85,24 @@ export function stickerSections() {
 
 export function renderImagesPanel(root) {
   const { state, assets } = store;
-  const tplName = getTemplate(state.templateId).id === 'ticket' ? 'Fondo detrás del ticket' : 'Fondo de la cabecera';
+  const bg = state.images.background;
+  const crop = bg ? cropper(bg) : null;
+  const name = getTemplate(state.templateId).name;
   root.replaceChildren(coverSection());
   root.appendChild(section('Imagen de fondo',
-    h('p', { class: 'help', text: `${tplName}. Se recorta para cubrir el área; el encuadre y el zoom se ajustan en «Propiedades».` }),
-    h('div', { class: 'image-pick' }, thumb(assets[state.images.background]),
-      h('div', { class: 'toolbar col' },
-        button(state.images.background ? 'Cambiar imagen…' : 'Subir imagen…', async () => {
+    h('p', { class: 'help', text: crop ? 'Arrastra la foto para encuadrarla. Lo apagado queda fuera.'
+      : bg ? `«${name}» no enseña esta imagen: se verá en las plantillas con foto.` : 'La enseñan las plantillas con foto. Al subirla podrás encuadrarla.' }),
+    crop,
+    h('div', { class: 'image-pick' }, crop ? null : thumb(assets[bg]),
+      h('div', { class: `toolbar${crop ? '' : ' col'}` },
+        button(bg ? 'Cambiar imagen…' : 'Subir imagen…', async () => {
           const [f] = await pickImages();
           if (!f) return;
           const id = newId('img');
           addAsset(id, f.url);
           commit((s) => { s.images.background = id; }, { rebuild: 'images' });
         }),
-        state.images.background ? button('Quitar', () => commit((s) => { s.images.background = null; }, { rebuild: 'images' }), { class: 'danger' }) : null))));
+        bg ? button('Quitar', () => commit((s) => { s.images.background = null; }, { rebuild: 'images' }), { class: 'danger' }) : null))));
 
   root.appendChild(photosSection());
 
@@ -108,9 +113,12 @@ export function renderImagesPanel(root) {
 }
 
 /** Fotos de los collages: las usan las plantillas de la categoría «Collage». */
+let chosenPhoto = null; // foto del collage que se está encuadrando
 function photosSection() {
   const { state, assets } = store;
   const photos = state.images.photos || [];
+  if (!photos.includes(chosenPhoto)) chosenPhoto = null;
+  const crop = chosenPhoto ? cropper(chosenPhoto) : null;
   const add = async () => {
     const files = await pickImages({ multiple: true });
     if (!files.length) return;
@@ -118,13 +126,15 @@ function photosSection() {
     commit((s) => { s.images.photos = [...(s.images.photos || []), ...ids]; }, { rebuild: 'images' });
     toast(`${ids.length} foto${ids.length === 1 ? '' : 's'} añadida${ids.length === 1 ? '' : 's'}. Elige una plantilla de «Collage» para verlas.`, 'ok', 5000);
   };
-  const grid = h('div', { class: 'photo-grid' }, ...photos.map((id, i) => h('div', { class: 'photo-tile', 'data-i': i },
+  const pick = (id) => { chosenPhoto = chosenPhoto === id ? null : id; commit(() => {}, { rebuild: 'images' }); };
+  const grid = h('div', { class: 'photo-grid' }, ...photos.map((id, i) => h('div', { class: `photo-tile${id === chosenPhoto ? ' on' : ''}`, 'data-i': i },
     h('img', { src: assets[id] || '', alt: `Foto ${i + 1}` }),
     h('span', { class: 'photo-n', text: String(i + 1) }),
+    button('Encuadrar', () => pick(id), { class: 'icon small ghost icon-only photo-crop', icon: 'crop', title: `Encuadrar la foto ${i + 1}` }),
     button('✕', () => commit((s) => { s.images.photos.splice(i, 1); }, { rebuild: 'images' }), { class: 'icon small photo-x', title: 'Quitar foto' }))));
   if (window.Sortable && photos.length > 1) {
     window.Sortable.create(grid, {
-      animation: 140, delayOnTouchOnly: true, delay: 120, filter: '.photo-x',
+      animation: 140, delayOnTouchOnly: true, delay: 120, filter: '.photo-x, .photo-crop', preventOnFilter: false,
       onEnd: (e) => {
         if (e.oldIndex === e.newIndex) return;
         commit((s) => { const [m] = s.images.photos.splice(e.oldIndex, 1); s.images.photos.splice(e.newIndex, 0, m); }, { rebuild: 'images' });
@@ -132,8 +142,9 @@ function photosSection() {
     });
   }
   return section('Fotos para collages',
-    h('p', { class: 'help', text: 'Las plantillas de «Collage» las reparten solas; en «Propiedades» eliges cuántas se ven y cómo. Arrastra para cambiar el orden.' }),
+    h('p', { class: 'help', text: 'Las plantillas de «Collage» las reparten solas; en «Propiedades» eliges cuántas se ven y cómo. Arrastra para cambiar el orden y toca el recuadro de una para encuadrarla.' }),
     photos.length ? grid : h('div', { class: 'empty', text: 'Todavía no hay fotos. Sube unas cuantas (sirven las del móvil).' }),
+    crop || (chosenPhoto ? h('p', { class: 'help', text: 'La plantilla de ahora no enseña esa foto.' }) : null),
     h('div', { class: 'toolbar' },
       button('Añadir fotos…', add, { icon: 'images' }),
       photos.length ? button('Quitar todas', () => commit((s) => { s.images.photos = []; }, { rebuild: 'images' }), { class: 'danger' }) : null));

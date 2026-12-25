@@ -191,6 +191,9 @@ Qué había antes de empezar Disc Studio:
   falta probarlo en un iPhone de verdad); el PDF, en un botón aparte. Las fotos y los
   dibujos de «Imprimir» llevan el diseño del proyecto: pegatinas elegidas, reparto
   en el folio y caja montada. Arreglada la animación «Ver cómo se coloca».
+  En «Imágenes», las fotos (fondo, portada y collages) se encuadran como en un
+  editor: la foto entera, apagada donde queda fuera, para moverla y ampliarla.
+  El aviso de poca resolución ya no confunde la portada con la foto de fondo.
 - **v3.1.0**: Imprimir junta dos carátulas en un folio (portada o interior
   con la trasera) y deja elegir el reparto. Móvil: los avisos son un icono que
   abre la lista, y las plantillas van a tres columnas con una sola fila de

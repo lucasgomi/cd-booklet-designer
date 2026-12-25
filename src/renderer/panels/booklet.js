@@ -1,4 +1,5 @@
 // Caja y librito (herramienta «Proyecto») y portada (herramienta «Imágenes»).
+import { cropper } from './cropper.js';
 import { store, commit, addAsset } from '../store.js';
 import { h, section, propSection, row, button, toggle, select, colorInput, textInput, numberInput, pickImages, imageSize, toast } from '../ui.js';
 import { newId } from '../../shared/tracklist.js';
@@ -37,6 +38,7 @@ export function bookletSection() {
 }
 
 /** Portada: la de la plantilla o una imagen tuya. */
+const COVER_SLOT = { w: 120, h: 120, radius: '0px' };
 export function coverSection() {
   const { state, assets } = store;
   const b = state.booklet;
@@ -45,15 +47,19 @@ export function coverSection() {
     return section('Portada', h('p', { class: 'help', text: 'Este proyecto no lleva portada.' }),
       button('Añadir portada', () => commit((s) => { s.booklet.enabled = true; }, { rebuild: true }), { icon: 'plus' }));
   }
+  // Sólo se encuadra si la portada es tu imagen.
+  const own = assets[state.images.cover] && (b.coverMode || 'auto') !== 'design';
+  const crop = own ? cropper(state.images.cover, { slot: COVER_SLOT }) : null;
   return section('Portada',
     row('Qué se ve', select(b.coverMode || 'auto', [
       { value: 'auto', label: 'Tu imagen si la subes; si no, la del diseño' },
       { value: 'design', label: 'La que diseña la plantilla' },
       { value: 'image', label: 'Tu imagen' },
     ], (v) => commit((s) => { s.booklet.coverMode = v; }, re))),
+    crop,
     h('div', { class: 'image-pick' },
-      h('div', { class: 'thumb square' }, assets[state.images.cover] ? h('img', { src: assets[state.images.cover], alt: 'Portada' }) : h('span', { class: 'muted', text: '120 × 120 mm' })),
-      h('div', { class: 'toolbar col' },
+      crop ? null : h('div', { class: 'thumb square' }, assets[state.images.cover] ? h('img', { src: assets[state.images.cover], alt: 'Portada' }) : h('span', { class: 'muted', text: '120 × 120 mm' })),
+      h('div', { class: `toolbar${crop ? '' : ' col'}` },
         button(state.images.cover ? 'Cambiar portada…' : 'Subir portada…', async () => {
           const [f] = await pickImages();
           if (!f) return;
@@ -64,7 +70,7 @@ export function coverSection() {
           if (size && Math.min(size.width, size.height) < 1000) {
             toast(`La portada mide ${size.width} × ${size.height} px: para 300 ppp lo ideal son 1417 × 1417 px. Puede verse pixelada.`, 'warn', 7000);
           } else if (size && Math.abs(size.width / size.height - 1) > 0.03) {
-            toast('La portada no es cuadrada: se recortará por los lados para llenar 120 × 120 mm.', 'warn', 6000);
+            toast('La portada no es cuadrada: elige aquí qué parte se ve.', 'info', 6000);
           }
         }, { icon: 'images' }),
         state.images.cover ? button('Quitar', () => commit((s) => { s.images.cover = null; }, re), { class: 'danger' }) : null)));

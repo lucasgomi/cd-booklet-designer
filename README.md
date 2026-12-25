@@ -370,8 +370,10 @@ discos. También se pueden exportar e importar como archivo
   los lomos.
 
 **Imágenes**
-- Imagen de fondo de la cabecera, o del fondo del ticket, con encuadre y
-  zoom.
+- Imagen de fondo para las plantillas con foto, y la de la portada.
+- Encuadre como en un editor: se ve la foto entera, apagada donde queda fuera
+  del hueco de la plantilla, y se mueve y amplía con el ratón, el dedo, la rueda
+  o el teclado. También para cada foto de un collage, y en grande.
 - *Fotos para collages*: sube varias de una vez (sirven las del móvil) y
   ordénalas arrastrando. Las usan las plantillas de «Collage».
 - Stickers PNG con transparencia. Se colocan con el ratón: arrastra para

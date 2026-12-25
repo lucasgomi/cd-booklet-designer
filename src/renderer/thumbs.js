@@ -11,7 +11,7 @@ const CACHE_LIMIT = 220;
 const cache = new Map(); // clave -> nodo ya maquetado (se clona al reutilizar)
 
 function dataKey(state) {
-  return JSON.stringify([state.disc, state.tracks, state.images.background, state.images.photos, state.groups, state.colorByGroup, state.customFonts, state.userFonts]);
+  return JSON.stringify([state.disc, state.tracks, state.images.background, state.images.photos, state.images.views, state.groups, state.colorByGroup, state.customFonts, state.userFonts]);
 }
 
 /** Estado del proyecto con otra plantilla y otro estilo (sin librito ni stickers). */

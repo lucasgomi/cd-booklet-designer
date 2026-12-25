@@ -298,6 +298,12 @@ importantes:
   - Fuentes de color: Chrome sólo pinta las COLR, no las que traen el
     color en SVG. Algunas de Fontsource vienen así (Nabla, Bungee Spice), y
     esas no se incluyen: se descargan de Google, que las da en COLRv1.
+- **Encuadre de las fotos** (`src/shared/photo-view.js`): `state.images.views`
+  guarda, por id de asset, qué parte se ve (`x`, `y` en % como `object-position`)
+  y el zoom (`z`). `applyPhotoViews` lo aplica a la hoja ya pintada (`<img>` con
+  `objectFit: 'cover'` o fondo CSS `cover`), así que una plantilla nueva con foto
+  sólo tiene que pintarla de una de esas dos formas y recortar el hueco
+  (`overflow: hidden`). El editor es `src/renderer/panels/cropper.js`.
 - **Hoja de pegatinas**: la de 3 CD (`a4-3` en `disc-label.js`) está medida
   sobre una hoja real escaneada; `normalizeSheetConfig` corrige la que
   quedó guardada con las medidas antiguas. La configuración (`used`, `rotated`, `marks`…)

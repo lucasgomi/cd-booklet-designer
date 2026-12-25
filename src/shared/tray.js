@@ -1,6 +1,7 @@
 // Trasera de la caja de CD normal (jewel case): 151 × 118 mm, con los dos
 // lomos de 6,5 mm. La parte central es la plantilla del librito pintada a
 // ese tamaño; los lomos llevan artista y título con sus colores.
+import { applyPhotoViews } from './photo-view.js';
 import { getTemplate } from './templates/index.js';
 import { currentStyle, placeholderValues } from './model.js';
 import { prepareTracks } from './render.js';
@@ -50,6 +51,7 @@ export function renderTray(state, assets, opts = {}) {
     class: 'cdb-panel cdb-panel-list',
     style: { position: 'absolute', left: `${TRAY.spine}mm`, top: 0, width: `${backW}mm`, height: `${TRAY.h}mm`, overflow: 'hidden' },
   }, tpl.render(ctx));
+  applyPhotoViews(back, state, assets, ctx.afterMount);
   const out = h('div', { class: 'cdb-tray', style: { position: 'relative', width: `${TRAY.w}mm`, height: `${TRAY.h}mm`, overflow: 'hidden', background: '#fff' } },
     spine(0), back, spine(TRAY.w - TRAY.spine));
   if (opts.editor) {

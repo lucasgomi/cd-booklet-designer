@@ -109,10 +109,6 @@ export default {
       { key: 'rowRounded', label: 'Filas redondeadas', type: 'toggle' },
       { key: 'sidebarWidth', label: 'Grosor de la barra', type: 'number', min: 0.4, max: 4, step: 0.1, unit: 'mm', when: (s) => s.showSidebar },
     ] },
-    { section: 'Imagen de cabecera', items: [
-      { key: 'bgPosY', label: 'Encuadre vertical', type: 'number', min: 0, max: 100, step: 1, unit: '%' },
-      { key: 'bgZoom', label: 'Zoom', type: 'number', min: 100, max: 300, step: 5, unit: '%' },
-    ] },
     { section: 'Espaciado', items: [
       { key: 'headerHeight', label: 'Alto de la cabecera', type: 'number', min: 10, max: 60, step: 0.5, unit: 'mm' },
       { key: 'headerPadX', label: 'Margen del título', type: 'number', min: 2, max: 25, step: 0.5, unit: 'mm' },

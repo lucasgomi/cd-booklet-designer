@@ -391,9 +391,34 @@ input[type=search].gallery-search { width: 100%; min-height: 42px; padding-left:
 .fit-toggle .help { display: block; margin-top: 4px; }
 
 /* Fotos de los collages */
-.photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; margin-bottom: var(--s2); }
+.photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; margin: var(--s2) 0; }
 .photo-tile { position: relative; aspect-ratio: 1; border-radius: var(--r-sm); overflow: hidden; background: var(--sunken); box-shadow: 0 0 0 1px var(--line); cursor: grab; }
 .photo-tile img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.photo-tile.on { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--ink); }
+.photo-tile .photo-crop { position: absolute; right: 2px; bottom: 2px; background: rgba(0, 0, 0, .55); color: #fff; }
+
+/* Encuadre de una foto (panels/cropper.js): entera y apagada, con su hueco encima. */
+.crop { margin: var(--s2) 0 var(--s3); }
+.crop-stage { position: relative; height: clamp(190px, 30vh, 270px); overflow: hidden; border-radius: var(--r-md); background: var(--stage); touch-action: none; cursor: grab; user-select: none; }
+.crop-stage.moving { cursor: grabbing; }
+.crop-stage:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.crop-stage img { position: absolute; left: 0; top: 0; max-width: none; pointer-events: none; -webkit-user-drag: none; }
+.crop-ghost { opacity: .32; }
+.crop-frame { position: absolute; overflow: hidden; box-shadow: 0 0 0 2px #fff, 0 0 0 3px rgba(0, 0, 0, .5); pointer-events: none; }
+.crop-grid { position: absolute; inset: 0; opacity: 0; transition: opacity .15s; background: linear-gradient(90deg, transparent calc(33.33% - .5px), rgba(255, 255, 255, .6) 0 calc(33.33% + .5px), transparent 0 calc(66.66% - .5px), rgba(255, 255, 255, .6) 0 calc(66.66% + .5px), transparent 0), linear-gradient(transparent calc(33.33% - .5px), rgba(255, 255, 255, .6) 0 calc(33.33% + .5px), transparent 0 calc(66.66% - .5px), rgba(255, 255, 255, .6) 0 calc(66.66% + .5px), transparent 0); }
+.moving .crop-grid { opacity: 1; }
+.crop-bar { display: flex; align-items: center; gap: var(--s2); margin-top: var(--s2); }
+.crop-bar input { flex: 1; min-width: 0; }
+.crop-pct { min-width: 44px; text-align: right; color: var(--muted); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.crop-actions { margin: var(--s1) 0 0; }
+dialog.crop-dialog { width: min(820px, 94vw); }
+.crop-dialog header { display: flex; align-items: center; } .crop-dialog header h2 { flex: 1; margin: 0; }
+.crop.big .crop-stage { height: min(60vh, 560px); }
+@media (max-width: 820px) {
+  dialog.crop-dialog[open] { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; border-radius: 0; box-sizing: border-box; display: flex; flex-direction: column; }
+  .crop.big { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .crop.big .crop-stage { flex: 1; height: auto; min-height: 0; }
+}
 .photo-n { position: absolute; left: 4px; top: 4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--r-pill); background: rgba(0, 0, 0, .6); color: #fff; font-size: 10.5px; font-weight: 700; display: grid; place-items: center; }
 .photo-x { position: absolute; right: 3px; top: 3px; background: rgba(0, 0, 0, .55); color: #fff; border: 0; }
 .photo-x:hover { background: var(--bad); color: #fff; }

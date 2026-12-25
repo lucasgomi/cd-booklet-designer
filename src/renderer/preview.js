@@ -1,4 +1,5 @@
 // Vista previa en vivo, zoom, edición de stickers con el ratón y avisos.
+import { photoFrames } from '../shared/photo-view.js';
 import { icon } from './icons.js';
 import { store, commit } from './store.js';
 import { t } from './i18n.js';
@@ -426,16 +427,15 @@ function lowResWarnings(state, sheet) {
     if (!url) continue;
     const size = imageSize(id);
     if (!size) continue;
-    const probe = url.slice(120, 220);
     let worst = Infinity;
-    for (const el of sheet.querySelectorAll('img, [style*="background"]')) {
-      const src = el.tagName === 'IMG' ? el.getAttribute('src') : el.style.backgroundImage;
-      if (!src || !src.includes(probe)) continue;
+    for (const { el, bg } of photoFrames(sheet, url)) {
       const r = el.getBoundingClientRect();
       const w = r.width * mmPerPx;
       const hgt = r.height * mmPerPx;
       if (w < 5 || hgt < 5) continue;
-      const shownW = Math.max(w, hgt * (size.w / size.h)); // ancho de la imagen al cubrir la caja
+      // Ancho de la imagen: el zoom de un <img> ya va en su caja; el de un fondo CSS, en su tamaño.
+      const zoomed = bg ? /([\d.]+)% auto$/.exec(el.style.backgroundSize) : null;
+      const shownW = zoomed ? (w * parseFloat(zoomed[1])) / 100 : Math.max(w, hgt * (size.w / size.h));
       worst = Math.min(worst, size.w / (shownW / 25.4));
     }
     if (!Number.isFinite(worst)) continue;
