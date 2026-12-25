@@ -1,5 +1,6 @@
 # Lo que sólo se puede comprobar en Windows, sin publicar nada: el montaje de la imagen
-# del CD con IMAPI2 (sin grabadora) y los tests.
+# del CD con IMAPI2 (sin grabadora) y el instalador de verdad: actualizar desde la última
+# versión publicada, recorrer la app instalada y desinstalar sin perder los proyectos.
 name: Comprobar en Windows
 
 on:
@@ -7,7 +8,8 @@ on:
   push:
     branches: [main]
     paths:
-      - src/main/burn/**
+      - src/main/**
+      - package-lock.json
       - .github/workflows/windows-check.yml
 
 permissions:
@@ -26,3 +28,94 @@ jobs:
         run: node --test test/disc-burn.test.js test/disc-image.test.js
       - name: Imagen del CD sin pausas (IMAPI2)
         run: node scripts/check-burn.mjs
+
+  instalador:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Compilar instalador y portable
+        run: |
+          npm version 3.99.0 --no-git-tag-version
+          npx electron-builder --win nsis portable --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - name: Protecciones y contenido del paquete
+        run: |
+          npx --no-install electron-fuses read --app "dist/win-unpacked/Disc Studio.exe"
+          node scripts/check-package.mjs dist
+      - name: Instalar la última versión publicada y usarla
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo $env:GITHUB_REPOSITORY --pattern "*Setup*.exe" --dir vieja
+          Start-Process (Get-ChildItem vieja/*.exe).FullName -ArgumentList '/S' -Wait
+          $exe = (Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'Disc Studio.exe').FullName
+          if (-not $exe) { throw 'La versión publicada no se ha instalado' }
+          "Instalada: $exe $((Get-Item $exe).VersionInfo.ProductVersion)"
+          "EXE=$exe" >> $env:GITHUB_ENV
+          $p = Start-Process $exe -PassThru
+          Start-Sleep 25
+          if ($p.HasExited) { throw 'La versión publicada se ha cerrado sola' }
+          $p.CloseMainWindow() | Out-Null
+          Start-Sleep 4
+          Get-Process 'Disc Studio' -ErrorAction SilentlyContinue | Stop-Process -Force
+          $datos = "$env:APPDATA\CD Booklet Designer"
+          if (-not (Test-Path "$datos\IndexedDB")) { throw 'No ha creado sus datos' }
+          'del usuario' | Set-Content "$datos\marca.txt"
+      - name: Actualizar encima y arrancar
+        run: |
+          Start-Process (Get-ChildItem dist/*Setup*.exe).FullName -ArgumentList '/S' -Wait
+          $v = (Get-Item $env:EXE).VersionInfo.ProductVersion
+          "Ahora: $v"
+          if ($v -notlike '3.99.0*') { throw "No se ha actualizado: $v" }
+          $datos = "$env:APPDATA\CD Booklet Designer"
+          if ((Get-Content "$datos\marca.txt") -ne 'del usuario' -or -not (Test-Path "$datos\IndexedDB")) { throw 'Se han perdido los datos' }
+          $p = Start-Process $env:EXE -PassThru
+          Start-Sleep 15
+          if ($p.HasExited) { throw 'La versión nueva se ha cerrado sola' }
+          Get-Process 'Disc Studio' | Stop-Process -Force
+      - name: Recorrer la app instalada
+        env:
+          CDBOOK_SMOKE_ONLY: header-list
+          CDBOOK_SMOKE_FIXTURES: ${{ github.workspace }}\test\fixtures
+          CDBOOK_SMOKE: ${{ github.workspace }}\smoke-out
+        run: |
+          New-Item -ItemType Directory -Force smoke-out | Out-Null
+          $p = Start-Process $env:EXE -PassThru -RedirectStandardOutput smoke-out/consola.txt
+          if (-not $p.WaitForExit(1500000)) { $p.Kill(); throw 'La prueba no ha terminado' }
+          node scripts/check-package.mjs --report smoke-out/report.json
+      - name: La portátil arranca
+        run: |
+          $p = Start-Process (Get-ChildItem dist/*Portable*.exe).FullName -PassThru
+          Start-Sleep 40
+          $n = @(Get-Process 'Disc Studio' -ErrorAction SilentlyContinue).Count
+          "Procesos: $n"
+          if ($n -lt 2) { throw 'La portátil no ha arrancado' }
+          Get-Process 'Disc Studio' | Stop-Process -Force
+      - name: Desinstalar sin borrar los proyectos
+        run: |
+          $dir = Split-Path $env:EXE
+          Start-Process (Get-ChildItem "$dir\Uninstall*.exe").FullName -ArgumentList '/S', "_?=$dir" -Wait
+          if (Test-Path $env:EXE) { throw 'Sigue instalada' }
+          if (-not (Test-Path "$env:APPDATA\CD Booklet Designer\marca.txt")) { throw 'Ha borrado los datos del usuario' }
+          'Desinstalada; los datos siguen ahí.'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows
+          retention-days: 7
+          path: |
+            smoke-out/*.png
+            smoke-out/*.json
+            smoke-out/*.txt
+            smoke-out/*.pdf

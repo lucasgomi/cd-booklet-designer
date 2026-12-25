@@ -584,7 +584,8 @@ app.on('will-quit', () => burner.cleanup());
 // Audios de prueba para la prueba automática.
 handle('app:smoke-fixtures', () => {
   if (!SMOKE_DIR) return [];
-  const dir = path.join(here, '..', '..', 'test', 'fixtures');
+  // La app instalada no lleva los archivos de prueba: se le dice dónde están.
+  const dir = process.env.CDBOOK_SMOKE_FIXTURES || path.join(here, '..', '..', 'test', 'fixtures');
   return fs.readdirSync(dir).map((name) => ({ name, data: new Uint8Array(fs.readFileSync(path.join(dir, name))) }));
 });
 

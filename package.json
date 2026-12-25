@@ -201,6 +201,12 @@
         "owner": "lucasgomi",
         "repo": "cd-booklet-designer"
       }
+    ],
+    "electronLanguages": [
+      "es",
+      "ca",
+      "en-US",
+      "en-GB"
     ]
   },
   "repository": {
