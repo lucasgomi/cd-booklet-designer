@@ -514,6 +514,7 @@ handle('export:label-png', async (_e, raw) => {
 
 let burnDir = null;
 handle('burn:pick-folder', async () => {
+  burnStarted.clear();
   if (SMOKE_DIR) {
     burnDir = path.join(SMOKE_DIR, 'grabar');
     fs.rmSync(burnDir, { recursive: true, force: true });
@@ -525,14 +526,27 @@ handle('burn:pick-folder', async () => {
   burnDir = r.filePaths[0];
   return { name: burnDir };
 });
-handle('burn:write', async (_e, rel, bytes) => {
+const burnStarted = new Set(); // archivos que se escriben por trozos en esta tanda
+/** Ruta dentro de la carpeta elegida, y sólo ahí. */
+function outputFile(rel) {
   if (!burnDir) throw new Error('No hay carpeta elegida');
   const root = path.resolve(burnDir);
   const file = path.resolve(root, String(rel));
   if (!file.startsWith(root + path.sep)) throw new Error('Ruta no válida');
+  return file;
+}
+handle('burn:write', async (_e, rel, bytes, opts) => {
+  const file = outputFile(rel);
   if (!(bytes instanceof Uint8Array)) throw new Error('Datos no válidos');
   await fsp.mkdir(path.dirname(file), { recursive: true });
-  await writeAtomic(file, Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength));
+  const data = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  if (!opts?.append) { await writeAtomic(file, data); burnStarted.add(file); } else if (burnStarted.has(file)) await fsp.appendFile(file, data);
+  else throw new Error('Ese archivo no está empezado');
+});
+// Un archivo a medias se borra, pero sólo si se ha escrito en esta tanda.
+handle('burn:drop', async (_e, rel) => {
+  const file = outputFile(rel);
+  if (burnStarted.delete(file)) await fsp.rm(file, { force: true });
 });
 handle('burn:finish', () => {
   if (burnDir && !SMOKE_DIR) shell.openPath(burnDir);

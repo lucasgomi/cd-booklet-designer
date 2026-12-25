@@ -110,8 +110,9 @@ test('argumentos de PowerShell: separados, validados y sin texto del usuario', (
 
 test('trabajo de grabación: se comprueba todo', () => {
   const drive = '\\\\?\\scsi#cdrom&ven_marca&prod_modelo#5&1a2b3c&0&000000#{53f56308-b6bf-11d0-94f2-00a0c91efb8b}';
-  const job = makeBurnJob({ drive, tracks: ['C:\\t\\pista-01.pcm', 'C:\\t\\pista-02.pcm'], speed: 16, eject: 1, cancelFile: 'C:\\t\\cancelar' });
-  assert.deepEqual(job, { version: 1, drive, tracks: ['C:\\t\\pista-01.pcm', 'C:\\t\\pista-02.pcm'], speedSectors: 1200, eject: true, cancelFile: 'C:\\t\\cancelar' });
+  const job = makeBurnJob({ drive, tracks: ['C:\\t\\pista-01.pcm', 'C:\\t\\pista-02.pcm'], speed: 16, eject: 1, mode: 'dao', verify: 1, cancelFile: 'C:\\t\\cancelar' });
+  assert.throws(() => makeBurnJob({ drive, tracks: ['/t/a.pcm'], mode: 'x', cancelFile: '/t/c' }), /modo/);
+  assert.deepEqual(job, { version: 1, mode: 'dao', verify: true, drive, tracks: ['C:\\t\\pista-01.pcm', 'C:\\t\\pista-02.pcm'], speedSectors: 1200, eject: true, cancelFile: 'C:\\t\\cancelar' });
   assert.equal(makeBurnJob({ drive, tracks: ['/t/a.pcm'], cancelFile: '/t/c' }).speedSectors, 0, 'sin velocidad: la máxima');
   assert.throws(() => makeBurnJob({ drive, tracks: [], cancelFile: '/t/c' }), /pistas/);
   assert.throws(() => makeBurnJob({ drive, tracks: Array(100).fill('/t/a.pcm'), cancelFile: '/t/c' }), /99/);
@@ -136,7 +137,7 @@ test('el script de PowerShell lleva BOM y no ejecuta texto', () => {
   const raw = fs.readFileSync(SCRIPT);
   assert.deepEqual([...raw.subarray(0, 3)], [0xef, 0xbb, 0xbf], 'UTF-8 con BOM para Windows PowerShell 5.1');
   const src = raw.toString('utf8');
-  assert.match(src, /\[ValidateSet\('drives', 'burn'\)\]/);
+  assert.match(src, /\[ValidateSet\('drives', 'burn', 'check'\)\]/);
   assert.doesNotMatch(src, /Invoke-Expression|\biex\b|-EncodedCommand|\[ScriptBlock\]::Create/i);
   assert.doesNotMatch(src, /Get-Content -Path|Test-Path -Path|Get-Item -Path/, 'las rutas van con -LiteralPath');
   assert.match(src, /IMAPI2\.MsftDiscFormat2TrackAtOnce/);

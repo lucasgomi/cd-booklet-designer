@@ -136,10 +136,11 @@ Qué había antes de empezar Disc Studio:
 | Metadatos avanzados (compositor, ISRC, sello…) | ⬜ | |
 | MusicBrainz / Cover Art Archive / Discogs | 🟡 | MusicBrainz y Cover Art Archive hechos («Buscar en MusicBrainz» en *Canciones*, `src/shared/musicbrainz.js` y `src/renderer/musicbrainz-dialog.js`): busca ediciones, trae pistas con duración (elige disco si hay varios), artista, título, año y portada; escritorio y web (CORS), una petición por segundo y User-Agent propio en escritorio. Falta Discogs: pide un token del usuario. |
 | Reproductor | ✅ | Forma de onda real, medidores de nivel por canal, anterior y siguiente. Sigue sonando al cambiar de espacio. |
-| LUFS, ReplayGain, clipping, silencios | ⬜ | |
-| Fundidos, pausas, transiciones | ⬜ | |
-| WAV de CD 44,1 kHz/16 bits | ✅ | |
-| CUE, BIN/CUE, CD-Text | ⬜ | La `.m3u8` ya sirve para CDBurnerXP. |
+| Medir: LUFS, pico real, contraste, saturación y silencios | ✅ | `src/shared/audio/measure.js`; comparado con ffmpeg (`scripts/check-audio.mjs`). |
+| Masterizar: volumen por canción o álbum, ecualizador, compresor, limitador, fundidos y recorte | ✅ | «Sonido» (`sound-dialog.js`), con comparación al mismo volumen. Ver `docs/audio.md`. |
+| Pausas y mezclas entre canciones | ✅ | `discTracks` en `disc-audio.js`. |
+| WAV de CD 44,1 kHz/16 bits | ✅ | Exacto si el archivo ya es de CD. |
+| BIN/CUE y WAV/CUE | ✅ | `src/shared/disc-image.js`. El `.cue` lleva los títulos (CD-Text). |
 
 ## Fase 6: distribución
 
@@ -149,7 +150,7 @@ Qué había antes de empezar Disc Studio:
 | Funcionamiento sin conexión (Service Worker) | ✅ | `sw.js`: guarda la app de la versión actual al instalarse; las tipografías se guardan al usarse. Las listas de música y las fuentes del catálogo en línea necesitan conexión. |
 | Canal de pruebas (beta) | ⬜ | Para probar los cambios antes de que lleguen a `main` y a la web de todos. Aplazado a petición del autor. |
 | Escritorio en Linux y macOS | ⬜ | Electron ya lo permite; falta configurarlo en `build.yml` y probarlo. |
-| Grabación nativa en escritorio | 🟡 | App de Windows: botón «Grabar CD…» por cada CD del reparto, con IMAPI2 desde PowerShell (`src/main/burn.js`, `src/main/burn/imapi-burn.ps1`, `burn-dialog.js`, `shared/disc-burn.js`). Modo Track-At-Once: **2 s de silencio entre pistas siempre y sin CD-Text**. Probado sin grabadora (tests del PCM, el protocolo y los argumentos; el script se analiza con PowerShell 7; diálogo con Playwright y una grabadora de mentira); **falta probarlo en un Windows con grabadora**. Siguiente paso: sin pausas y con CD-Text (Disc-At-Once con `IMAPI2.MsftDiscFormat2RawCD` + `IMAPI2.MsftRawCDImageCreator`); borrar CD-RW; Linux/macOS (`cdrdao`/`drutil`). |
+| Grabación nativa en escritorio | 🟡 | App de Windows, con IMAPI2 (`src/main/burn.js`, `burn/imapi-burn.ps1`, `burn-dialog.js`): del tirón sin pausas o canción a canción, y comprobación del índice. El montaje de la imagen se prueba en Windows sin grabadora (`windows-check.yml`) y el diálogo, con una simulada; **falta probarlo con una grabadora de verdad**. Pendiente: borrar CD-RW; Linux/macOS. |
 | Grabación en la web | 🚫 | El navegador no tiene acceso a la grabadora: la web guarda los WAV y la lista (carpeta o ZIP). |
 | Intercambio de plantillas | 🟡 | Ya se exportan e importan ajustes como archivo. Faltan autor, licencia, miniatura y paquetes. |
 
@@ -159,10 +160,9 @@ Qué había antes de empezar Disc Studio:
 
 - **La web no puede grabar discos** ni leer la grabadora. Exporta los WAV y
   la lista para un programa de grabación.
-- **Grabación directa (Windows)**: IMAPI2 en Track-At-Once pone siempre 2 s
-  entre pistas y no escribe CD-Text. Para un CD sin pausas o con CD-Text hay
-  que usar Disc-At-Once (pendiente) o guardar los WAV y grabarlos con otro
-  programa.
+- **Grabación directa (Windows)**: canción a canción, IMAPI2 pone siempre 2 s
+  entre pistas; sin pausas hace falta una grabadora que admita grabar del
+  tirón. IMAPI2 no escribe CD-Text: para eso está la imagen BIN + CUE.
 - **Listas de música en la web**: sólo Deezer (JSONP). Spotify, Tidal y
   YouTube no envían cabeceras CORS: hay que usar el escritorio o pegar la
   lista.

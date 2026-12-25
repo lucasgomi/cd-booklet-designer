@@ -98,7 +98,7 @@ export function createBurner({ script, tmpRoot, platform = process.platform, spa
   }
 
   /** Graba las pistas del trabajo. onProgress recibe los mensajes 'progress' y 'log'. */
-  async function burn(id, { drive, speed = 0, eject = true } = {}, onProgress = () => {}) {
+  async function burn(id, { drive, mode = 'tao', verify = false, speed = 0, eject = true } = {}, onProgress = () => {}) {
     if (notWindows()) return fail('platform');
     if (running) return fail('busy');
     const job = jobs.get(id);
@@ -112,7 +112,7 @@ export function createBurner({ script, tmpRoot, platform = process.platform, spa
     }
     let data;
     try {
-      data = makeBurnJob({ drive, tracks, speed, eject, cancelFile: path.join(job.dir, 'cancelar') });
+      data = makeBurnJob({ drive, tracks, mode, verify, speed, eject, cancelFile: path.join(job.dir, 'cancelar') });
     } catch (e) {
       return fail('job', e.message);
     }

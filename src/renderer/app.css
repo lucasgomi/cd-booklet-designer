@@ -798,7 +798,7 @@ dialog.burn-dlg { width: min(600px, 94vw); max-height: 90vh; overflow: auto; }
 .burn-dlg-grid .field.half { width: calc(50% - var(--s3) / 2); min-width: 0; }
 .burn-dlg-drive { display: flex; gap: var(--s2); min-width: 0; }
 .burn-dlg-drive select { flex: 1; min-width: 0; }
-.burn-dlg-eject { display: flex; align-items: flex-end; padding-bottom: var(--s2); }
+.burn-dlg-eject { display: flex; align-items: flex-start; padding-bottom: var(--s2); }
 .burn-media, .burn-result { display: flex; align-items: flex-start; gap: var(--s2); width: 100%; padding: var(--s2) var(--s3); margin: 0 0 var(--s3); border-radius: var(--r-md); border: 1px solid var(--line); background: var(--sunken); font-size: var(--fs-sm); line-height: 1.45; }
 .burn-media svg, .burn-result svg { flex: none; margin-top: 1px; }
 .burn-media.ok, .burn-result.ok { border-color: var(--ok); background: var(--ok-soft); }

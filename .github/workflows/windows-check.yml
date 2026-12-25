@@ -1,0 +1,28 @@
+# Lo que sólo se puede comprobar en Windows, sin publicar nada: el montaje de la imagen
+# del CD con IMAPI2 (sin grabadora) y los tests.
+name: Comprobar en Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - src/main/burn/**
+      - .github/workflows/windows-check.yml
+
+permissions:
+  contents: read
+
+jobs:
+  grabacion:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tests de la grabación
+        run: node --test test/disc-burn.test.js test/disc-image.test.js
+      - name: Imagen del CD sin pausas (IMAPI2)
+        run: node scripts/check-burn.mjs

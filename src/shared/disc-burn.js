@@ -120,15 +120,18 @@ export function checkDriveId(id) {
 
 /**
  * Comprueba y normaliza el trabajo de grabación antes de escribirlo:
- * { drive, tracks: [rutas .pcm], speed (x, 0 = la máxima), eject, cancelFile }.
+ * { drive, tracks: [rutas .pcm], mode ('dao' | 'tao'), verify, speed (x, 0 = la máxima), eject, cancelFile }.
  */
-export function makeBurnJob({ drive, tracks, speed = 0, eject = true, cancelFile }) {
+export function makeBurnJob({ drive, tracks, mode = 'tao', verify = false, speed = 0, eject = true, cancelFile }) {
   if (!Array.isArray(tracks) || !tracks.length) throw new Error('no hay pistas');
   if (tracks.length > MAX_TRACKS) throw new Error(`un CD de audio admite como mucho ${MAX_TRACKS} pistas`);
   const x = Number(speed) || 0;
   if (!Number.isInteger(x) || x < 0 || x > 100) throw new Error('velocidad no válida');
+  if (!['dao', 'tao'].includes(mode)) throw new Error('modo de grabación no válido');
   return {
     version: 1,
+    mode,
+    verify: !!verify,
     drive: checkDriveId(drive),
     tracks: tracks.map((p) => checkPath(p, 'pista')),
     speedSectors: x ? speedToSectors(x) : 0,
@@ -163,6 +166,8 @@ const ERROR_TEXT = {
   media: 'El disco no vale para grabar música: hace falta un CD-R o CD-RW vacío.',
   notblank: 'El CD no está vacío.',
   nospace: 'Las canciones no caben en el CD.',
+  nodao: 'Esta grabadora no puede grabar este disco del tirón. Elige «Canción a canción».',
+  image: 'Windows no ha podido montar el disco sin pausas. No se ha grabado nada: prueba «Canción a canción».',
   job: 'Los datos de la grabación no son válidos.',
   track: 'Una de las pistas preparadas no es válida.',
   helper: 'No se ha podido preparar la lectura de las pistas (PowerShell sin Add-Type).',
@@ -196,5 +201,6 @@ export const PHASE_TEXT = {
   preparing: 'Preparando el CD',
   writing: 'Grabando',
   closing: 'Cerrando el CD (puede tardar un par de minutos)',
+  verifying: 'Comprobando el CD',
   ejecting: 'Expulsando',
 };

@@ -201,6 +201,23 @@ export function is16bit(channels) {
 }
 
 /**
+ * Chrome pasa los 16 bits a decimales dividiendo lo positivo entre 32767 y lo negativo
+ * entre 32768. Si la canción viene así, se deshace (en el sitio): un archivo que ya es de
+ * CD vuelve a ser exactamente el que era, y no hay que redondearlo otra vez.
+ */
+export function exact16(channels) {
+  const list = [...new Set(channels)];
+  for (const c of list) {
+    for (let i = 0; i < c.length; i += 1) {
+      const v = c[i] * (c[i] > 0 ? 32767 : 32768);
+      if (Math.abs(v - Math.round(v)) > 0.004) return channels;
+    }
+  }
+  for (const c of list) for (let i = 0; i < c.length; i += 1) if (c[i] > 0) c[i] = Math.round(c[i] * 32767) / 32768;
+  return channels;
+}
+
+/**
  * PCM de CD (16 bits, intercalado, little-endian). Si hay que redondear añade ruido
  * triangular de ±1 LSB, para que el redondeo no suene a distorsión en lo muy flojo; lo
  * que ya es de 16 bits pasa tal cual y el silencio se queda en silencio.

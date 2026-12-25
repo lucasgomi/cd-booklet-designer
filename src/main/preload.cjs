@@ -38,6 +38,7 @@ contextBridge.exposeInMainWorld('api', {
   // Grabar CD: carpeta donde se guardan los WAV.
   pickOutputFolder: invoke('burn:pick-folder'),
   writeOutput: invoke('burn:write'),
+  dropOutput: invoke('burn:drop'),
   finishOutput: invoke('burn:finish'),
   // Grabar CD directamente en la grabadora (sólo Windows, IMAPI2).
   canBurnDisc: () => (process.platform === 'win32' ? { available: true } : { available: false, reason: 'platform' }),

@@ -8,8 +8,12 @@
 import { store, commit } from '../store.js';
 import { h, section, row, button, toggle, select, toast } from '../ui.js';
 import { readAudioTags } from '../../shared/audio-tags.js';
-import { audioDuration } from '../../shared/audio-duration.js';
-import { layoutDiscs, encodeWav, wavNames, m3u, clock, decodeAiff, SONG_TOOLS, CD_RATE } from '../../shared/audio-cd.js';
+import { audioInfo } from '../../shared/audio-duration.js';
+import { layoutDiscs, wavFromPcm, wavNames, m3u, clock, SONG_TOOLS, CD_RATE } from '../../shared/audio-cd.js';
+import { SECTOR } from '../../shared/disc-burn.js';
+import { balancedBreaks, capacitySec, cueSheet, packOrder, trackSec } from '../../shared/disc-image.js';
+import { analysisOf, decodeSong, discTracks, isTouched, lengthOf } from '../disc-audio.js';
+import { openSound } from '../sound-dialog.js';
 import { TITLE_TOOLS, makeTrack, newId } from '../../shared/tracklist.js';
 import { openPlaylistDialog } from '../playlist-dialog.js';
 import { openBurnDialog, burnSupport } from '../burn-dialog.js';
@@ -20,12 +24,12 @@ import { initPlayer, transport, play, toggle as playPause, playing, currentSong,
 const AUDIO_RE = /\.(wav|mp3|flac|m4a|aac|ogg|oga|opus|aiff?|webm|weba|mp4)$/i;
 const FIELDS = [['title', 'Título'], ['artist', 'Artista'], ['album', 'Álbum'], ['albumArtist', 'Artista del álbum'], ['year', 'Año'], ['genre', 'Género']];
 const PREFS_KEY = 'cdb-burn';
-const prefs = { limit: 80, gap: 2, auto: true, numbered: false, withArtist: false };
+const prefs = { limit: 80, gap: 2, auto: true, even: false, numbered: false, withArtist: false, output: 'wav' };
 try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREFS_KEY) || '{}')); } catch { /* sin preferencias */ }
 const savePrefs = () => { try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch { /* sin almacenamiento */ } };
 
 // Las canciones viven sólo en memoria: son archivos del equipo, no del proyecto.
-const S = { songs: [], breaks: new Set(), sel: new Set(), anchor: null, busy: false, cancel: false };
+const S = { songs: [], breaks: new Set(), sel: new Set(), anchor: null, busy: false, abort: null };
 let root = null;
 let stage = null;
 let listEl = null;
@@ -81,7 +85,8 @@ function mediaDuration(file) {
 async function readSong(s) {
   const read = fileReader(s.file);
   const tags = await readAudioTags(read, s.size);
-  let d = await audioDuration(read, s.size);
+  s.info = await audioInfo(read, s.size).catch(() => null);
+  let d = s.info?.duration;
   if (!(d > 0) || !Number.isFinite(d)) d = await mediaDuration(s.file);
   s.duration = d > 0 ? d : null;
   s.loading = false;
@@ -180,21 +185,23 @@ const pickFiles = () => root.querySelector('#burn-files-input').click();
 // ---------------------------------------------------------- CDs y lista
 
 /** Reparte las canciones en CDs (automático o donde diga el usuario). */
+const limitSec = () => capacitySec(prefs.limit);
 function computeDiscs() {
-  const limitSec = prefs.limit * 60;
-  const items = S.songs.map((s) => ({ id: s.id, duration: s.duration || 0 }));
-  if (prefs.auto) {
-    const discs = layoutDiscs(items, { limitSec, gapSec: prefs.gap, split: true });
+  const room = { limitSec: limitSec(), gapSec: prefs.gap };
+  const items = S.songs.map((s) => ({ id: s.id, duration: trackSec(lengthOf(s)) }));
+  if (prefs.auto && !prefs.even) {
+    const discs = layoutDiscs(items, { ...room, split: true });
     S.breaks = new Set(discs.slice(1).map((d) => d.items[0].id));
     return discs;
   }
+  if (prefs.auto) S.breaks = new Set(balancedBreaks(items.map((x) => x.duration), room).map((i) => items[i].id));
   const groups = [];
   let cur = null;
   for (const it of items) {
     if (!cur || S.breaks.has(it.id)) { cur = []; groups.push(cur); }
     cur.push(it);
   }
-  return groups.map((g) => layoutDiscs(g, { limitSec, gapSec: prefs.gap, split: false })[0]);
+  return groups.map((g) => layoutDiscs(g, { ...room, split: false })[0]);
 }
 
 function markDuplicates() {
@@ -217,6 +224,7 @@ function rowEl(s, num, over, end = 0) {
     over ? h('em', { class: 'tag bad', text: 'no entra' }) : null,
     s.dup ? h('em', { class: 'tag warn', text: 'repetida', title: 'Hay otra con el mismo título y artista' }) : null,
     s.error ? h('em', { class: 'tag bad', text: 'no se lee' }) : null,
+    s.sound ? h('em', { class: 'tag', text: 'sonido propio', title: 'Tiene sus propios ajustes de sonido' }) : null,
     h('span', { class: 'd', text: s.duration == null ? (s.loading ? '…' : '?') : clock(s.duration) }),
     h('span', { class: 'acc', text: s.duration == null ? '' : clock(end), title: 'Por dónde va el CD al acabar esta canción' }));
 }
@@ -245,7 +253,7 @@ function renderList() {
     renderTools(discs);
     return;
   }
-  const limit = prefs.limit * 60;
+  const limit = limitSec();
   discs.forEach((d, di) => {
     const left = limit - d.total;
     const movable = di > 0 && !prefs.auto;
@@ -253,7 +261,7 @@ function renderList() {
     listEl.append(h('div', { class: `burn-disc-head${movable ? ' movable' : ''}${left < 0 ? ' over' : ''}`, 'data-break': di ? d.items[0].id : '' },
       movable ? h('span', { class: 'drag', text: '⋮⋮', title: 'Arrastra para cambiar dónde empieza este CD' }) : null,
       button(`CD ${di + 1}`, () => { S.sel = new Set(songs.map((s) => s.id)); refresh(); }, { class: 'disc-name', title: 'Elegir todas las canciones de este CD' }),
-      h('span', { class: 'muted', text: `${songs.length} canci${songs.length === 1 ? 'ón' : 'ones'} · ${clock(d.total)} de ${prefs.limit}:00` }),
+      h('span', { class: 'muted', text: `${songs.length} canci${songs.length === 1 ? 'ón' : 'ones'} · ${clock(d.total)} de ${prefs.limit} min` }),
       h('span', { class: left < 0 ? 'bad' : 'ok', text: left < 0 ? `se pasa ${clock(-left)}` : `quedan ${clock(left)}` }),
       movable ? button('✕', () => { S.breaks.delete(d.items[0].id); refresh(); }, { class: 'icon', title: 'Juntar con el CD anterior' }) : null,
       h('div', { class: 'burn-bar' }, h('i', { style: { width: `${Math.min(100, (d.total / limit) * 100)}%` } }))));
@@ -291,7 +299,7 @@ function renderTools(discs = computeDiscs()) {
   const sort = select('', [
     { value: '', label: 'Ordenar…' }, { value: 'path', label: 'Por carpeta y archivo' }, { value: 'artist', label: 'Por artista' },
     { value: 'title', label: 'Por título' }, { value: 'album', label: 'Por álbum' }, { value: 'long', label: 'De más larga a más corta' },
-    { value: 'reverse', label: 'Al revés' }, { value: 'playlist', label: 'Como una lista de Spotify, Tidal…' },
+    { value: 'reverse', label: 'Al revés' }, { value: 'pack', label: 'Para llenar menos CDs' }, { value: 'playlist', label: 'Como una lista de Spotify, Tidal…' },
   ], (v) => (v === 'playlist' ? sortByPlaylistDialog() : sortSongs(v)));
   toolsEl.hidden = !S.songs.length;
   toolsEl.replaceChildren(
@@ -330,6 +338,14 @@ function sortSongs(kind) {
   else if (kind === 'album') S.songs.sort((a, b) => cmp('album')(a, b) || a.rel.localeCompare(b.rel, 'es', { numeric: true }));
   else if (kind === 'long') S.songs.sort((a, b) => (b.duration || 0) - (a.duration || 0));
   else if (kind === 'reverse') S.songs.reverse();
+  else if (kind === 'pack') {
+    const was = computeDiscs().length;
+    const order = packOrder(S.songs.map((s) => trackSec(lengthOf(s))), { limitSec: limitSec(), gapSec: prefs.gap });
+    const old = S.songs;
+    S.songs = order.map((i) => old[i]);
+    const now = computeDiscs().length;
+    if (now >= was) { S.songs = old; toast('Con otro orden no salen menos CDs.', 'info'); } else toast(`Ahora caben en ${now} CD${now === 1 ? '' : 's'} en vez de ${was}.`, 'ok');
+  }
   else return;
   refresh();
 }
@@ -444,13 +460,13 @@ function onSortEnd(e) {
 
 /** Lo que hay en cada CD: pistas, duración, lo que queda y lo que ocupa. */
 function discInfo() {
-  const limit = prefs.limit * 60;
+  const limit = limitSec();
   return computeDiscs().flatMap((d, i) => {
     const left = limit - d.total;
     const info = h('dl', { class: 'burn-info' });
     const add = (k, v, cls) => info.append(h('dt', { text: k }), h('dd', { text: v, class: cls || null }));
     add('Pistas', String(d.items.length));
-    add('Duración', `${clock(d.total)} con las pausas`);
+    add('Duración', `${clock(d.total)}${prefs.gap > 0 ? ' con las pausas' : ''}`);
     add(left < 0 ? 'Se pasa' : 'Libre', clock(Math.abs(left)), left < 0 ? 'bad' : 'ok');
     add('Tamaño en WAV', `${Math.round(d.items.reduce((t, it) => t + it.duration, 0) * CD_RATE * 4 / 1048576)} MB`);
     return [h('h3', { text: `CD ${i + 1}` }), info];
@@ -521,14 +537,17 @@ function renderDetail() {
     const s = sel[0];
     add('Archivo', s.name);
     if (s.rel.includes('/')) add('Carpeta', s.rel.slice(0, s.rel.lastIndexOf('/')));
-    add('Formato', s.ext);
+    const i = s.info || {};
+    add('Formato', [i.codec || s.ext, i.rate && `${(i.rate / 1000).toLocaleString('es-ES')} kHz`, i.bits && `${i.bits} bits`, i.kbps && `${i.kbps} kbps`].filter(Boolean).join(' · '));
+    const a = analysisOf(s);
+    if (a && Number.isFinite(a.loudness)) add('Volumen', `${a.loudness.toFixed(1).replace('.', ',').replace('-', '−')} LUFS`);
     add('Duración', s.duration == null ? 'desconocida' : clock(s.duration));
     add('Tamaño', `${(s.size / 1048576).toFixed(1)} MB → ${Math.round((s.duration || 0) * CD_RATE * 4 / 1048576)} MB en WAV`);
   }
   detailEl.append(h('h4', { text: 'Archivo' }), info);
   if (!many) {
     const s = sel[0];
-    detailEl.append(h('div', { class: 'btn-row' }, button('Oír la canción', () => play(s), { icon: 'play' })));
+    detailEl.append(h('div', { class: 'btn-row' }, button('Oír la canción', () => play(s), { icon: 'play' }), s.error ? null : button('Sonido…', () => sound(s), { icon: 'sliders' })));
     if (s.picture) {
       const url = URL.createObjectURL(s.picture);
       const img = h('img', { class: 'burn-cover', src: url, alt: 'Carátula del archivo' });
@@ -544,7 +563,7 @@ let summaryEl = null;
 function renderSummary() {
   if (!summaryEl) return;
   const discs = computeDiscs();
-  const over = discs.filter((d) => d.total > prefs.limit * 60).length;
+  const over = discs.filter((d) => d.total > limitSec()).length;
   summaryEl.textContent = S.songs.length
     ? `${S.songs.length} canciones en ${discs.length} CD${discs.length === 1 ? '' : 's'}${over ? ` · ${over} se pasa${over === 1 ? '' : 'n'} de tiempo` : ''}.`
     : 'Todavía no hay canciones.';
@@ -556,7 +575,7 @@ function renderOptions() {
   const discs = computeDiscs();
   summaryEl = h('p', { class: 'help' });
   progressEl = h('div', { class: 'burn-progress', hidden: !S.busy }, h('progress', { max: 1, value: 0 }), h('span', { class: 'muted' }),
-    button('Cancelar', () => { S.cancel = true; }));
+    button('Cancelar', () => S.abort?.abort()));
   const setPref = (k, v) => { prefs[k] = v; savePrefs(); refresh(); renderOptions(); };
   const top = root.querySelector('.burn-side-body')?.scrollTop || 0;
   const bodyEl = h('div', { class: 'burn-side-body' }, ...[
@@ -572,15 +591,21 @@ function renderOptions() {
       }, { class: 'danger ghost wide-btn' }) : null),
     section('Discos',
       row('Tamaño del CD', select(prefs.limit, [{ value: 80, label: '80 min (700 MB), el normal' }, { value: 74, label: '74 min (650 MB)' }], (v) => setPref('limit', Number(v)))),
-      row('Pausa entre canciones', select(prefs.gap, [{ value: 2, label: '2 segundos (lo normal)' }, { value: 0, label: 'Sin pausa' }, { value: 1, label: '1 segundo' }, { value: 3, label: '3 segundos' }], (v) => setPref('gap', Number(v))),
-        { help: 'Pon la misma en el programa de grabación: cuenta para lo que cabe.' }),
-      row('Reparto en CDs', select(prefs.auto ? 'auto' : 'manual', [
-        { value: 'auto', label: 'Automático: llena un CD y sigue en el siguiente' }, { value: 'manual', label: 'A mano: tú decides dónde empieza cada CD' },
-      ], (v) => setPref('auto', v === 'auto')), { help: prefs.auto ? '' : 'Arrastra el encabezado «CD 2», «CD 3»… o usa «Empezar un CD aquí». Lo que no cabe sale en rojo.' })),
-    section('Guardar en WAV',
+      row('Pausa entre canciones', select(prefs.gap, GAPS, (v) => setPref('gap', Number(v))),
+        { help: prefs.gap < 0 ? 'El final de cada canción se funde con el principio de la siguiente. Al grabar, sin pausas.' : prefs.gap ? 'Si grabas con otro programa, pon la misma.' : 'Para directos y discos que van seguidos. Si grabas con otro programa, elige «sin pausa» también en él.' }),
+      row('Reparto en CDs', select(prefs.auto ? (prefs.even ? 'even' : 'auto') : 'manual', [
+        { value: 'auto', label: 'Automático: llena un CD y sigue en el siguiente' }, { value: 'even', label: 'Equilibrado: los CDs, de duración parecida' }, { value: 'manual', label: 'A mano: tú decides dónde empieza cada CD' },
+      ], (v) => { prefs.even = v === 'even'; setPref('auto', v !== 'manual'); }), { help: prefs.auto ? '' : 'Arrastra el encabezado «CD 2», «CD 3»… o usa «Empezar un CD aquí». Lo que no cabe sale en rojo.' })),
+    section('Sonido',
+      h('p', { class: 'help', text: S.songs.some(isTouched) ? 'Hay ajustes puestos: se aplican al guardar y al grabar.' : 'Iguala el volumen de las canciones, compáralo con el original y retócalo si quieres. Sin tocar nada, van al CD tal como están.' }),
+      button('Escuchar y ajustar…', () => sound(selected()[0] || currentSong()), { icon: 'sliders', class: 'wide-btn', disabled: !S.songs.some((s) => !s.error && !s.loading) })),
+    section('Guardar',
+      row('Qué guardar', select(prefs.output, [{ value: 'wav', label: 'Un WAV por canción, con su lista' }, { value: 'bin', label: 'Imagen del CD (BIN + CUE)' }], (v) => setPref('output', v)),
+        { help: prefs.output === 'bin' ? 'El disco entero en un archivo, con las pausas y los títulos (CD-Text) en el .cue. Se graba con ImgBurn o CDBurnerXP. Un CD lleno ocupa unos 800 MB.' : '' }),
+      ...(prefs.output === 'bin' ? [] : [
       row('Nombre de los archivos', select(prefs.withArtist ? 'artist' : 'title', [{ value: 'title', label: 'Título.wav' }, { value: 'artist', label: 'Artista - Título.wav' }], (v) => setPref('withArtist', v === 'artist'))),
       toggle(prefs.numbered, (v) => setPref('numbered', v), 'Número delante (01 - …)'),
-      h('p', { class: 'help', text: `WAV de CD (44,1 kHz, 16 bits, estéreo) con título, artista, álbum y número de pista dentro.${discs.length > 1 ? ' Una carpeta por CD.' : ''} Cada CD lleva su lista «Lista en orden.m3u8»: en CDBurnerXP elige «Disco de audio» y arrastra esa lista abajo, a las pistas. Entran en este orden.` })),
+      h('p', { class: 'help', text: `WAV de CD (44,1 kHz, 16 bits, estéreo) con título, artista, álbum y número de pista dentro.${discs.length > 1 ? ' Una carpeta por CD.' : ''} En CDBurnerXP elige «Disco de audio» y arrastra a las pistas «Lista en orden.m3u8». Con ImgBurn abre el .cue, que además lleva las pausas y los títulos.` })])),
     nativeSection(discs),
     section('Librito',
       h('p', { class: 'help', text: 'Pasa los títulos y duraciones a «Canciones» para el librito.' }),
@@ -614,6 +639,16 @@ function nativeSection(discs) {
       : [button('Grabar CD…', () => {}, { icon: 'burn', disabled: true, title: off ? 'Sólo en Windows' : 'Primero elige las canciones' })])));
 }
 
+/** Pausas entre canciones; las negativas son mezclas. */
+const GAPS = [{ value: 2, label: '2 segundos (lo normal)' }, { value: 0, label: 'Sin pausa' }, { value: 1, label: '1 segundo' }, { value: 3, label: '3 segundos' }, { value: 5, label: '5 segundos' },
+  { value: -2, label: 'Mezcladas 2 segundos' }, { value: -4, label: 'Mezcladas 4 segundos' }, { value: -8, label: 'Mezcladas 8 segundos' }];
+
+/** Abre «Sonido» en esta canción (o en la primera). */
+function sound(song) {
+  const songs = S.songs.filter((s) => !s.error && !s.loading);
+  openSound({ songs, song: songs.includes(song) ? song : null, onChange: () => { renderList(); renderSummary(); }, onClose: refresh });
+}
+
 /** Abre el diálogo de grabar para el CD `di` del reparto. */
 function burnDisc(di) {
   if (S.songs.some((s) => s.loading)) { toast('Espera a que termine de leer las canciones.', 'warn'); return; }
@@ -623,12 +658,12 @@ function burnDisc(di) {
   const songs = d.items.map((it) => map.get(it.id));
   const bad = songs.filter((s) => s.error || s.duration == null);
   if (bad.length) { toast(`Hay ${bad.length} canci${bad.length === 1 ? 'ón que no se lee' : 'ones que no se leen'} en este CD: quítalas antes de grabar.`, 'warn', 7000); return; }
-  if (d.total > prefs.limit * 60 && !confirm('Este CD se pasa de tiempo. ¿Seguir? (Antes de grabar se mira lo que cabe en el disco metido.)')) return;
-  const ctx = new OfflineAudioContext(2, 1, CD_RATE);
+  if (d.total > limitSec() && !confirm('Este CD se pasa de tiempo. ¿Seguir? (Antes de grabar se mira lo que cabe en el disco metido.)')) return;
   openBurnDialog({
     title: `CD ${di + 1}`,
-    songs: songs.map((s) => ({ title: s.tags.title || s.name, artist: s.tags.artist, duration: s.duration, file: s.file })),
-    decode: async (song) => stereo(await decode(ctx, song.file)),
+    songs: songs.map((s) => ({ title: s.tags.title || s.name, duration: trackSec(lengthOf(s)) })),
+    gapSec: prefs.gap,
+    tracks: (o) => discTracks(songs, { ...o, gapSec: prefs.gap, album: S.songs }),
     log,
   });
 }
@@ -650,38 +685,6 @@ function refresh() {
 
 // ------------------------------------------------------- convertir a WAV
 
-/** Decodifica a 44,1 kHz. Lo que el navegador no entiende (AIFF) se hace a mano. */
-async function decode(ctx, file) {
-  const bytes = await file.arrayBuffer();
-  try {
-    return await ctx.decodeAudioData(bytes.slice(0));
-  } catch (e) {
-    const aiff = decodeAiff(new Uint8Array(bytes));
-    if (!aiff) throw new Error('formato que no se puede leer');
-    const n = aiff.channels[0].length;
-    const off = new OfflineAudioContext(aiff.channels.length, Math.ceil((n * CD_RATE) / aiff.rate), CD_RATE);
-    const buf = off.createBuffer(aiff.channels.length, n, aiff.rate);
-    aiff.channels.forEach((c, i) => buf.copyToChannel(c, i));
-    const src = off.createBufferSource();
-    src.buffer = buf;
-    src.connect(off.destination);
-    src.start();
-    return off.startRendering();
-  }
-}
-
-async function stereo(audio) {
-  if (audio.numberOfChannels === 1) { const c = audio.getChannelData(0); return [c, c]; }
-  if (audio.numberOfChannels === 2) return [audio.getChannelData(0), audio.getChannelData(1)];
-  const off = new OfflineAudioContext(2, audio.length, CD_RATE);
-  const src = off.createBufferSource();
-  src.buffer = audio;
-  src.connect(off.destination);
-  src.start();
-  const r = await off.startRendering();
-  return [r.getChannelData(0), r.getChannelData(1)];
-}
-
 function setProgress(done, total, text) {
   if (!progressEl) return;
   progressEl.hidden = false;
@@ -689,60 +692,75 @@ function setProgress(done, total, text) {
   progressEl.querySelector('span').textContent = text;
 }
 
+/** Datos del disco (título, artista, año y género) sacados de sus canciones. */
+const discMeta = (songs) => ({ title: common(songs, 'album'), artist: common(songs, 'albumArtist') || common(songs, 'artist') || (songs.length ? 'Varios artistas' : ''), year: common(songs, 'year'), genre: common(songs, 'genre') });
+
 async function convert() {
   if (S.busy || !S.songs.length) return;
   const discs = computeDiscs();
   const map = byId();
   if (S.songs.some((s) => s.loading)) return toast('Espera a que termine de leer las canciones.', 'warn');
-  if (discs.some((d) => d.total > prefs.limit * 60) && !confirm('Algún CD se pasa de tiempo (lo que pone «no entra»). ¿Guardar igualmente?')) return;
+  if (discs.some((d) => d.total > limitSec()) && !confirm('Algún CD se pasa de tiempo (lo que pone «no entra»). ¿Guardar igualmente?')) return;
   const out = await window.api.pickOutputFolder();
   if (!out) return;
   S.busy = true;
-  S.cancel = false;
-  log('info', `Convirtiendo ${S.songs.length} canciones a WAV en «${out.name}»…`);
+  S.abort = new AbortController();
+  const { signal } = S.abort;
+  const image = prefs.output === 'bin';
+  log('info', `${image ? 'Preparando la imagen de' : 'Convirtiendo'} ${S.songs.length} canciones en «${out.name}»…`);
   renderOptions();
   const total = S.songs.length;
   const multi = discs.length > 1;
   const errors = [];
+  const text = (t) => new TextEncoder().encode(t);
   let done = 0;
   let written = 0;
+  let open = ''; // archivo a medio escribir
   try {
-    // Al decodificar con un contexto de 44,1 kHz el navegador ya remuestrea.
-    const ctx = new OfflineAudioContext(2, 1, CD_RATE);
     for (let di = 0; di < discs.length; di += 1) {
       const songs = discs[di].items.map((it) => map.get(it.id));
       const names = wavNames(songs.map((s) => s.tags), prefs.numbered, prefs.withArtist);
       const dir = multi ? `CD ${di + 1}/` : '';
-      const ok = [];
-      for (let k = 0; k < songs.length; k += 1) {
-        if (S.cancel) throw new Error('cancelado');
-        const s = songs[k];
-        setProgress(done, total, `${done + 1} de ${total}: ${s.tags.title}`);
-        try {
-          const audio = await decode(ctx, s.file);
-          const bytes = encodeWav(await stereo(audio), CD_RATE, { ...s.tags, track: k + 1 });
-          await window.api.writeOutput(dir + names[k], bytes);
-          ok.push({ ...s.tags, duration: s.duration, name: names[k] });
-          written += 1;
-        } catch (e) {
-          errors.push(`${s.name}: ${e.message || 'no se puede leer'}`);
-          log('bad', errors[errors.length - 1]);
-        }
-        done += 1;
+      const base = multi ? `CD ${di + 1}` : 'CD';
+      const tracks = [];
+      let gap = 0;
+      const before = done;
+      const steps = {
+        gapSec: prefs.gap, album: S.songs, signal,
+        onSong: (k, s) => { done = before + k; setProgress(done, total, `${done + 1} de ${total}: ${s.tags.title}`); },
+        onProgress: (i, n) => setProgress(done, total, `Midiendo el volumen: ${i + 1} de ${n}`),
+        onError: (s, e) => { errors.push(`${s.name}: ${e.message || 'no se puede leer'}`); log('bad', errors.at(-1)); },
+      };
+      for await (const t of discTracks(songs, steps)) {
+        const s = songs[t.index];
+        const sectors = t.pcm.length / SECTOR;
+        if (image) {
+          open = `${dir}${base}.bin`;
+          await window.api.writeOutput(open, t.pcm, { append: tracks.length > 0 });
+          if (t.gap) await window.api.writeOutput(open, new Uint8Array(t.gap * SECTOR), { append: true });
+        } else await window.api.writeOutput(dir + names[t.index], wavFromPcm(t.pcm, CD_RATE, { ...s.tags, track: t.index + 1 }));
+        tracks.push({ ...s.tags, file: names[t.index], sectors, gap, duration: sectors / 75 });
+        gap = t.gap;
+        written += 1;
       }
-      const base = multi ? `Lista en orden - CD ${di + 1}` : 'Lista en orden';
-      const fileNames = ok.map((x) => x.name);
-      await window.api.writeOutput(`${dir}${base}.m3u8`, new TextEncoder().encode(m3u(ok, fileNames)));
+      open = '';
+      done = before + songs.length;
+      if (!tracks.length) continue;
+      await window.api.writeOutput(`${dir}${base}.cue`, text(cueSheet({ ...discMeta(songs), file: image ? `${base}.bin` : '', tracks })));
+      if (!image) await window.api.writeOutput(`${dir}${multi ? `Lista en orden - CD ${di + 1}` : 'Lista en orden'}.m3u8`, text(m3u(tracks, tracks.map((t) => t.file))));
     }
     setProgress(total, total, 'Terminando…');
     const all = S.songs;
     await window.api.finishOutput(common(all, 'album') || common(all, 'artist') || 'CD de audio');
-    log('ok', `${written} WAV guardados en «${out.name}», con sus listas .m3u8.`);
-    toast(`${written} WAV guardados en ${out.name}${multi ? `, en ${discs.length} carpetas (una por CD)` : ''}.${errors.length ? ` ${errors.length} no se pudieron convertir: ${errors.slice(0, 3).join('; ')}` : ''}`,
+    const what = image ? `${discs.length === 1 ? 'Imagen del CD guardada' : `${discs.length} imágenes de CD guardadas`}` : `${written} WAV guardados`;
+    log('ok', `${what} en «${out.name}».`);
+    toast(`${what} en ${out.name}${multi ? `, en ${discs.length} carpetas (una por CD)` : ''}.${errors.length ? ` ${errors.length} no se pudieron convertir: ${errors.slice(0, 3).join('; ')}` : ''}`,
       errors.length ? 'warn' : 'ok', 12000);
   } catch (e) {
-    log('bad', e.message === 'cancelado' ? `Conversión cancelada: ${written} WAV guardados.` : `No se pudo guardar: ${e.message}`);
-    toast(e.message === 'cancelado' ? `Cancelado: se guardaron ${written}.` : `No se pudo guardar: ${e.message}`, 'warn', 8000);
+    if (open) await window.api.dropOutput(open).catch(() => {}); // una imagen a medias no vale
+    const msg = e.name === 'AbortError' ? `Cancelado: ${image ? 'la imagen a medias se ha borrado' : `se guardaron ${written}`}.` : `No se pudo guardar: ${e.message}`;
+    log('bad', msg);
+    toast(msg, 'warn', 8000);
   } finally {
     S.busy = false;
     renderOptions();
@@ -783,7 +801,7 @@ export function renderBurnPanel(rootEl, stageEl, options = {}) {
     listEl = h('div', { class: 'burn-list', tabindex: 0, 'aria-label': 'Canciones' });
     detailEl = h('div', { class: 'burn-detail' });
     logEl = h('div', { class: 'burn-log-body', role: 'log', 'aria-label': 'Registro' });
-    initPlayer({ list: () => S.songs.filter((s) => !s.error), decode: async (file) => stereo(await decode(new OfflineAudioContext(2, 1, CD_RATE), file)) });
+    initPlayer({ list: () => S.songs.filter((s) => !s.error), decode: decodeSong });
     playerEl = transport();
     const body = h('div', { class: 'burn-info-body' }, detailEl, logEl);
     const tabs = h('div', { class: 'insp-tabs', role: 'tablist' });

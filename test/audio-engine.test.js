@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { analyze, integrated, kEnergy, silenceEdges, clipping, toDb, truePeak } from '../src/shared/audio/measure.js';
-import { crossfade, is16bit, limit, resample, toCdPcm } from '../src/shared/audio/dsp.js';
+import { exact16, crossfade, is16bit, limit, resample, toCdPcm } from '../src/shared/audio/dsp.js';
 import { gainFor, isNeutral, loudnessOf, master, normalizeMaster, shape } from '../src/shared/audio/process.js';
 import { REFERENCES, signals, tone } from './fixtures/audio-signals.js';
 
@@ -147,4 +147,15 @@ test('ajustes guardados raros: se limpian', () => {
   assert.ok(isNeutral(normalizeMaster(null)));
   const s = normalizeMaster({ mode: 'x', target: 'nada', gain: 99, eq: [1, 'a', 50], comp: 'sí', ratio: null });
   assert.deepEqual([s.mode, s.target, s.gain, s.eq, s.comp, s.ratio], ['off', -14, 24, [1, 0, 12, 0, 0], false, 2]);
+});
+
+test('16 bits leídos por Chrome: se recuperan las muestras exactas, y lo demás no se toca', () => {
+  const ints = Int16Array.from({ length: 65536 }, (_, i) => i - 32768);
+  const chrome = Float32Array.from(ints, (v) => (v > 0 ? v / 32767 : v / 32768));
+  const pcm = new Int16Array(toCdPcm(exact16([chrome, chrome])).buffer);
+  assert.ok(ints.every((v, i) => pcm[2 * i] === v && pcm[2 * i + 1] === v));
+  const plain = Float32Array.from(ints, (v) => v / 32768);
+  assert.deepEqual(exact16([plain.slice()])[0], plain, 'si ya eran exactas se quedan igual');
+  const fine = Float32Array.from({ length: 5000 }, (_, i) => Math.sin(i / 9) * 0.7);
+  assert.deepEqual(exact16([fine.slice()])[0], fine);
 });

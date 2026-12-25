@@ -539,13 +539,25 @@ discos. También se pueden exportar e importar como archivo
   Spotify, Deezer, Tidal o YouTube: pegas el enlace y busca cada archivo por
   parecido del nombre (también lee el artista y la duración para
   desempatar). La lista se reparte en CDs de 80 o 74 minutos
-  (contando la pausa entre canciones), automáticamente o a mano, y marca en
-  rojo lo que no entra.
+  (contando la pausa entre canciones): llenando uno tras otro, con CDs de
+  duración parecida o a mano, y marca en rojo lo que no entra. «Ordenar… →
+  Para llenar menos CDs» busca el orden que gasta menos discos.
+- Entre canciones: de 0 a 5 segundos de pausa, o **mezcladas** (el final de una
+  se funde con el principio de la siguiente).
+- **Sonido**: escucha cada canción como es y como quedará, al mismo volumen para
+  comparar de verdad. Mide volumen, picos, contraste, saturación y silencios.
+  - Un toque basta: «Como está», «Un álbum», «Recopilatorio» (todas igual de
+    altas), «Para el coche» o «Voz».
+  - «A mano»: volumen, ecualizador, compresor, limitador, silencios y fundidos,
+    para todas o sólo para una canción.
+  - Tus archivos no cambian. Sin ajustes, un archivo que ya es de CD se graba
+    exacto. Más en [docs/audio.md](docs/audio.md).
 - «Convertir y guardar» las pasa a WAV de CD (44,1 kHz, 16 bits, estéreo)
   con sus datos dentro.
   - Una carpeta por CD, con una lista «Lista en orden.m3u8» (UTF-8). En
     CDBurnerXP: «Disco de audio» y arrastra esa lista a las pistas; entran
-    en ese orden.
+    en ese orden. El `.cue` lleva además las pausas y los títulos.
+  - O una **imagen del CD** (BIN + CUE), para ImgBurn y programas parecidos.
   - Los archivos se llaman «Título.wav» (opcional: «Artista - Título» y el
     número delante).
   - En la web, Chrome y Edge en el ordenador guardan en una carpeta; los
@@ -558,9 +570,12 @@ discos. También se pueden exportar e importar como archivo
   - Barra de progreso por canción, «Cancelar» y «Expulsar al terminar».
     Si cancelas entre dos canciones el CD se cierra con las que ya estén; a
     mitad de una, un CD-R se queda inservible.
-  - Se graba canción a canción (Track-At-Once): quedan siempre 2 segundos
-    de silencio entre pistas y el CD no lleva CD-Text. Si necesitas otra
-    cosa, guarda los WAV y grábalos con otro programa.
+  - **Del tirón** (Disc-At-Once), sin pausas, si tu grabadora y el disco lo
+    admiten; si no, canción a canción (Track-At-Once), con 2 segundos de
+    silencio como poco.
+  - Al terminar comprueba que estén todas las pistas con su duración.
+  - No lleva CD-Text: para eso, guarda la imagen BIN + CUE.
+  - Todavía no se ha probado con una grabadora real.
   - En la web no aparece: el navegador no puede usar la grabadora.
 - Un botón pasa la lista de cada CD a «Canciones» para el librito.
 

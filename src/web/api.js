@@ -5,7 +5,7 @@ import { renderLabel, normalizeSheetConfig } from '../shared/disc-label.js';
 import { normalizeState, sheetWidth, PANEL_MM } from '../shared/model.js';
 import { loadCustomFonts } from '../shared/fonts.js';
 import { fontCss } from '../renderer/font-embed.js';
-import { zipParts } from '../shared/zip.js';
+import { crc32, zipParts } from '../shared/zip.js';
 import { jpegWithDpi } from '../shared/image-dpi.js';
 import { fetchPlaylist, detectService, SERVICE_NAMES } from '../shared/playlist.js';
 import { isAllowedMbUrl } from '../shared/musicbrainz.js';
@@ -87,14 +87,33 @@ async function pickOutputFolder() {
   zipFiles = [];
   return { name: 'un archivo ZIP', zip: true };
 }
-async function writeOutput(rel, bytes) {
-  if (zipFiles) { zipFiles.push({ name: rel, data: bytes }); return; }
+/** Escribe un archivo; con `append`, un trozo más al final (las imágenes de CD son enormes). */
+async function writeOutput(rel, bytes, { append = false } = {}) {
+  if (zipFiles) {
+    // En Blob, el navegador puede dejarlo en el disco en vez de en la memoria.
+    let f = append && zipFiles.find((x) => x.name === rel);
+    if (!f) { f = { name: rel, parts: [], crc: 0, size: 0 }; zipFiles.push(f); }
+    f.parts.push(new Blob([bytes]));
+    f.crc = crc32(bytes, f.crc);
+    f.size += bytes.length;
+    return;
+  }
   const parts = String(rel).split('/');
   let dir = outDir;
   for (const p of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(p, { create: true });
-  const w = await (await dir.getFileHandle(parts.at(-1), { create: true })).createWritable();
+  const handle = await dir.getFileHandle(parts.at(-1), { create: true });
+  const w = await handle.createWritable({ keepExistingData: append });
+  if (append) await w.seek((await handle.getFile()).size);
   await w.write(bytes);
   await w.close();
+}
+/** Borra un archivo a medio escribir (se ha cancelado o ha fallado). */
+async function dropOutput(rel) {
+  if (zipFiles) { zipFiles = zipFiles.filter((f) => f.name !== rel); return; }
+  const parts = String(rel).split('/');
+  let dir = outDir;
+  for (const p of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(p);
+  await dir.removeEntry(parts.at(-1));
 }
 async function finishOutput(name) {
   if (zipFiles) {
@@ -158,15 +177,6 @@ const readTemplates = () => { try { return JSON.parse(localStorage.getItem(TPL_K
 const writeTemplates = (list) => localStorage.setItem(TPL_KEY, JSON.stringify(list));
 
 // ------------------------------------------------------------ PNG
-
-function crc32(bytes) {
-  let c = ~0;
-  for (const b of bytes) {
-    c ^= b;
-    for (let k = 0; k < 8; k += 1) c = (c >>> 1) ^ (0xedb88320 & -(c & 1));
-  }
-  return ~c >>> 0;
-}
 
 /** Inserta el bloque pHYs (resolución en ppp) tras IHDR. */
 function withDpi(png, dpi) {
@@ -459,6 +469,7 @@ const api = {
   separatePdf: () => BROWSER === 'webkit',
   pickOutputFolder,
   writeOutput,
+  dropOutput,
   finishOutput,
   // La web no graba CDs: sólo la app de Windows (con IMAPI2).
   canBurnDisc: () => ({ available: false, reason: 'web' }),

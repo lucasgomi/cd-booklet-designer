@@ -280,9 +280,13 @@ importantes:
     `audio-tags.js`. Reparto en CDs, WAV con etiquetas (LIST/INFO e ID3),
     la lista `.m3u8` (UTF-8, la que importa CDBurnerXP), AIFF y limpieza de
     títulos en `audio-cd.js`.
-  - Decodifica con `decodeAudioData` a 44,1 kHz (igual en escritorio y web).
-  - Guarda con `window.api.pickOutputFolder` / `writeOutput` / `finishOutput`.
-    En la web usa la API de carpetas o, si no la hay, un ZIP (`src/shared/zip.js`).
+  - **Un solo camino para el audio**: `disc-audio.js` (`decodeSong`, `renderSong`,
+    `discTracks`) descodifica, masteriza y une las pistas para escuchar, guardar y
+    grabar. No conviertas audio por otro lado. Los cálculos, puros, están en
+    `src/shared/audio/` y van en `audio-worker.js`; los sectores, `.cue` y reparto, en
+    `src/shared/disc-image.js`. El diálogo es `sound-dialog.js`. Lee `docs/audio.md`.
+  - Guarda con `window.api.pickOutputFolder` / `writeOutput` (con
+    `append`, por trozos) / `dropOutput` / `finishOutput`. En la web usa la API de carpetas o, si no la hay, un ZIP (`src/shared/zip.js`).
   - Los audios de prueba están en `test/fixtures` (los usan los tests y la
     prueba automática).
   - Grabación directa (sólo Windows): `src/renderer/burn-dialog.js` (diálogo
@@ -290,12 +294,13 @@ importantes:
     sale desactivado). `window.api.burnDrives`/`burnPrepare`/
     `burnWriteTrack`/`burnDisc`/`burnCancel`/`burnDiscard`/`onBurnProgress`
     van a `src/main/burn.js`, que lanza `src/main/burn/imapi-burn.ps1`
-    (IMAPI2, Track-At-Once) con `powershell.exe -STA -File`, sin shell. El
+    (IMAPI2, `mode` `dao` o `tao`) con `powershell.exe -STA -File`, sin shell. El
     trabajo va en un JSON aparte; el script responde con una línea JSON por
     mensaje. Las pistas son PCM crudo rellenado a 2352 bytes en archivos
     temporales (`src/shared/disc-burn.js`, tests en `test/disc-burn.test.js`).
     El `.ps1` va en UTF-8 **con BOM** (PowerShell 5.1) y fuera del asar
-    (`asarUnpack`). Limitación: 2 s entre pistas y sin CD-Text.
+    (`asarUnpack`). Sin CD-Text. `-Action check`
+    monta la imagen sin grabadora: lo prueba `windows-check.yml` al subir cambios.
 - **Traducciones**: `src/renderer/i18n.js` (es, en, ca). En JS `t('clave',
   { var })`; en el HTML `data-i18n`, `data-i18n-title`, `data-i18n-aria` y
   `data-i18n-placeholder`. Un texto nuevo de la barra, los menús o los avisos

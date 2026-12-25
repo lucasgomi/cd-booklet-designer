@@ -1,15 +1,13 @@
 // Diálogo «Grabar CD» (sólo en la app de Windows): elige la grabadora, mira
 // si hay un CD vacío, prepara las pistas (PCM de CD en archivos temporales) y
-// las graba con IMAPI2 en modo Track-At-Once, con progreso y cancelar.
+// las graba con IMAPI2, del tirón (sin pausas) o canción a canción, con progreso y cancelar.
 import { h, button, toggle, select, toast } from './ui.js';
 import { icon } from './icons.js';
 import { clock } from '../shared/audio-cd.js';
-import {
-  cdTrackPcm, MEDIA_TEXT, PHASE_TEXT, MAX_TRACKS, burnErrorText, driveLabel,
-} from '../shared/disc-burn.js';
+import { MEDIA_TEXT, PHASE_TEXT, MAX_TRACKS, SECTOR, burnErrorText, driveLabel } from '../shared/disc-burn.js';
 
 const KEY = 'cdb-burn-native';
-const saved = { drive: '', speed: 0, eject: true };
+const saved = { drive: '', speed: 0, eject: true, verify: true, mode: 'auto' };
 try { Object.assign(saved, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { /* sin preferencias */ }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch { /* sin almacenamiento */ } };
 
@@ -21,24 +19,39 @@ export function burnSupport() {
 /**
  * Abre el diálogo para un CD. opts:
  *  - title: «CD 1»
- *  - songs: [{ title, artist, duration, file }] en orden
+ *  - songs: [{ title, duration }] en orden, con lo que ocupan en el CD
+ *  - gapSec: pausa entre canciones (negativa: van mezcladas)
  *  - log(nivel, texto): apunta en el registro
- *  - decode(song): Promise<[Float32Array, Float32Array]> a 44,1 kHz
+ *  - tracks({ signal, onSong, onProgress }): pistas ya masterizadas ({ index, pcm, gap })
  */
-export function openBurnDialog({ title, songs, decode, log = () => {} }) {
+export function openBurnDialog({ title, songs, gapSec = 2, tracks, log = () => {} }) {
   let drives = [];
   let state = 'loading'; // loading | ready | decoding | burning | done
   let jobId = null;
   let stopAsked = false;
+  let abort = null;
 
-  // Track-At-Once pone siempre 2 s entre pistas.
-  const needed = songs.reduce((t, s) => t + (s.duration || 0), 0) + 2 * Math.max(0, songs.length - 1);
+  const music = songs.reduce((t, s) => t + (s.duration || 0), 0);
+  // Canción a canción, Windows pone siempre 2 segundos entre pistas.
+  const pause = () => (mode() === 'dao' ? gapSec : Math.max(2, gapSec));
+  const need = () => music + pause() * Math.max(0, songs.length - 1);
+  /** Del tirón si se puede y hace falta (pausas de menos de 2 s), o si se elige. */
+  function mode() {
+    const can = !!current()?.media?.dao;
+    if (!can) return 'tao';
+    return saved.mode === 'auto' ? (gapSec < 2 ? 'dao' : 'tao') : saved.mode;
+  }
 
   const driveSel = h('select', { 'aria-label': 'Grabadora' });
   const recheck = button('Volver a mirar', () => loadDrives(), { title: 'Vuelve a mirar las grabadoras y el disco metido' });
   const media = h('div', { class: 'burn-media', role: 'status', 'aria-live': 'polite' });
   const speedSel = h('select', { 'aria-label': 'Velocidad' });
   const eject = toggle(saved.eject, (v) => { saved.eject = v; save(); }, 'Expulsar al terminar');
+  const verify = toggle(saved.verify, (v) => { saved.verify = v; save(); }, 'Comprobar el CD al terminar');
+  const modeSel = select(saved.mode, [{ value: 'auto', label: 'Lo que convenga' }, { value: 'dao', label: 'Del tirón (Disc-At-Once)' }, { value: 'tao', label: 'Canción a canción (Track-At-Once)' }], (v) => { saved.mode = v; save(); renderDrive(); });
+  modeSel.setAttribute('aria-label', 'Modo');
+  const info = h('p', { class: 'muted' });
+  const note = h('span', {});
   const bar = h('progress', { max: 100, value: 0 });
   const phase = h('div', { class: 'burn-phase' });
   const trackLine = h('div', { class: 'muted burn-phase-track' });
@@ -49,15 +62,14 @@ export function openBurnDialog({ title, songs, decode, log = () => {} }) {
 
   const dlg = h('dialog', { class: 'burn-dlg', 'aria-labelledby': 'burn-dlg-title' },
     h('h2', { id: 'burn-dlg-title', text: `Grabar el ${title}` }),
-    h('p', { class: 'muted', text: `${songs.length} canci${songs.length === 1 ? 'ón' : 'ones'} · ${clock(needed)} con las pausas` }),
+    info,
     h('div', { class: 'burn-dlg-grid' },
       h('label', { class: 'field wide' }, h('span', { class: 'field-label', text: 'Grabadora' }), h('div', { class: 'burn-dlg-drive' }, driveSel, recheck)),
       media,
       h('label', { class: 'field half' }, h('span', { class: 'field-label', text: 'Velocidad' }), speedSel),
-      h('div', { class: 'field half burn-dlg-eject' }, eject)),
-    h('p', { class: 'help burn-dlg-note' }, icon('info', { size: 15 }), h('span', {
-      text: 'Se graba canción a canción (Track-At-Once): entre una y otra quedan siempre 2 segundos de silencio y el CD no lleva CD-Text (los títulos no salen en la pantalla del equipo de música). Mientras graba, no uses la grabadora ni apagues el equipo.',
-    })),
+      h('label', { class: 'field half' }, h('span', { class: 'field-label', text: 'Modo' }), modeSel),
+      h('div', { class: 'field half burn-dlg-eject' }, eject), h('div', { class: 'field half burn-dlg-eject' }, verify)),
+    h('p', { class: 'help burn-dlg-note' }, icon('info', { size: 15 }), note),
     progress, result,
     h('div', { class: 'dialog-actions' }, closeBtn, burnBtn));
 
@@ -77,10 +89,10 @@ export function openBurnDialog({ title, songs, decode, log = () => {} }) {
 
   function setControls() {
     const b = busy();
-    for (const el of [driveSel, recheck, speedSel, eject.querySelector('input')]) el.disabled = b || state === 'loading';
+    for (const el of [driveSel, recheck, speedSel, modeSel, eject.querySelector('input'), verify.querySelector('input')]) el.disabled = b || state === 'loading';
     closeBtn.textContent = b ? 'Cancelar' : 'Cerrar';
     const d = current();
-    const fits = d?.media?.freeSeconds == null || needed <= d.media.freeSeconds;
+    const fits = d?.media?.freeSeconds == null || need() <= d.media.freeSeconds;
     burnBtn.disabled = b || state === 'loading' || !d || d.media?.state !== 'blank' || !fits || songs.length > MAX_TRACKS || !songs.length;
   }
 
@@ -120,6 +132,8 @@ export function openBurnDialog({ title, songs, decode, log = () => {} }) {
     const m = d?.media;
     const speeds = m?.speeds || [];
     speedSel.replaceChildren(h('option', { value: 0, text: 'La más rápida' }), ...speeds.map((x) => h('option', { value: x, text: `${x}x` })));
+    paintMode(m);
+    const needed = need();
     speedSel.value = speeds.includes(saved.speed) ? String(saved.speed) : '0';
     if (!d) status('bad', 'Elige una grabadora.');
     else if (d.error) status('bad', `No se puede leer la grabadora: ${d.error}`);
@@ -131,6 +145,18 @@ export function openBurnDialog({ title, songs, decode, log = () => {} }) {
     } else status(m?.state === 'none' || m?.state === 'busy' ? 'warn' : 'bad', `${MEDIA_TEXT[m?.state] || MEDIA_TEXT.unknown}.`);
     if (songs.length > MAX_TRACKS) status('bad', `Un CD de audio admite como mucho ${MAX_TRACKS} canciones.`);
     setControls();
+  }
+
+  function paintMode(m) {
+    const dao = mode() === 'dao';
+    modeSel.querySelector('[value=dao]').disabled = m?.state === 'blank' && !m.dao;
+    info.textContent = `${songs.length} canci${songs.length === 1 ? 'ón' : 'ones'} · ${clock(need())}${pause() > 0 ? ' con las pausas' : ''}`;
+    note.textContent = [
+      dao ? `Se graba del tirón${gapSec > 0 ? `, con ${gapSec} s entre canciones` : ', sin pausas entre canciones'}.`
+        : `Se graba canción a canción, con ${pause()} segundos de silencio entre una y otra.`,
+      !dao && gapSec < 2 ? (m?.state === 'blank' && !m.dao ? 'Tu grabadora no deja grabar este disco sin pausas: puedes guardar la imagen BIN + CUE y probar con otro programa.' : 'Has pedido menos pausa: para eso tiene que ir del tirón.') : '',
+      'El CD no lleva CD-Text (los títulos en la pantalla del equipo); para eso, guarda la imagen BIN + CUE. Mientras graba, no uses la grabadora ni apagues el equipo.',
+    ].filter(Boolean).join(' ');
   }
 
   function setPhase(text, pct, track = '') {
@@ -149,8 +175,8 @@ export function openBurnDialog({ title, songs, decode, log = () => {} }) {
 
   async function onClose() {
     if (!busy()) { dlg.close(); return; }
-    if (state === 'decoding') { stopAsked = true; return; }
-    if (!confirm('¿Parar la grabación?\n\nSi para entre dos canciones, el CD se cierra con las que ya estén. Si para a mitad de una, un CD-R se queda inservible.')) return;
+    if (state === 'decoding') { abort?.abort(); return; }
+    if (!confirm(mode() === 'dao' ? '¿Parar la grabación?\n\nSe graba del tirón: si para ahora, un CD-R se queda inservible.' : '¿Parar la grabación?\n\nSi para entre dos canciones, el CD se cierra con las que ya estén. Si para a mitad de una, un CD-R se queda inservible.')) return;
     stopAsked = true;
     setPhase('Parando…', null);
     await window.api.burnCancel(jobId);
@@ -162,24 +188,25 @@ export function openBurnDialog({ title, songs, decode, log = () => {} }) {
     if (!d || busy()) return;
     result.hidden = true;
     stopAsked = false;
+    abort = new AbortController();
+    const how = mode();
     state = 'decoding';
     setControls();
     const prep = await window.api.burnPrepare();
     if (!prep.ok) { state = 'ready'; setControls(); showResult('bad', burnErrorText(prep.error)); return; }
     jobId = prep.id;
     try {
-      for (let k = 0; k < songs.length; k += 1) {
-        if (stopAsked) throw Object.assign(new Error('cancelado'), { code: 'cancelled' });
-        const s = songs[k];
-        setPhase(`${PHASE_TEXT.decoding}: ${k + 1} de ${songs.length}`, (k / songs.length) * 100, s.title);
-        let pcm;
-        try {
-          pcm = cdTrackPcm(await decode(s));
-        } catch (e) {
-          throw new Error(`No se puede leer «${s.title}»: ${e.message || 'formato desconocido'}`);
-        }
-        const w = await window.api.burnWriteTrack(jobId, k, pcm);
-        if (!w.ok) throw new Error(burnErrorText(w.error));
+      const steps = {
+        signal: abort.signal,
+        onSong: (k) => setPhase(`${PHASE_TEXT.decoding}: ${k + 1} de ${songs.length}`, (k / songs.length) * 100, songs[k].title),
+        onProgress: (i, n) => setPhase(`Midiendo el volumen: ${i + 1} de ${n}`, null),
+      };
+      for await (const t of tracks(steps)) {
+        const send = async (bytes, append) => { const w = await window.api.burnWriteTrack(jobId, t.index, bytes, { append }); if (!w.ok) throw new Error(burnErrorText(w.error)); };
+        await send(t.pcm, false);
+        // La pausa va al final de la pista; canción a canción, 2 segundos los pone Windows.
+        const silence = Math.max(0, t.gap - (how === 'tao' ? 150 : 0));
+        if (silence) await send(new Uint8Array(silence * SECTOR), true);
       }
     } catch (e) {
       await window.api.burnDiscard(jobId);
@@ -187,7 +214,8 @@ export function openBurnDialog({ title, songs, decode, log = () => {} }) {
       state = 'ready';
       setControls();
       progress.hidden = true;
-      showResult(e.code === 'cancelled' ? 'warn' : 'bad', e.code === 'cancelled' ? 'Cancelado antes de empezar a grabar: el CD no se ha tocado.' : e.message);
+      if (e.name === 'AbortError') showResult('warn', 'Cancelado antes de empezar a grabar: el CD no se ha tocado.');
+      else showResult('bad', e.song ? `No se puede leer «${e.song.tags.title || e.song.name}»: ${e.message}` : e.message);
       return;
     }
 
@@ -199,9 +227,9 @@ export function openBurnDialog({ title, songs, decode, log = () => {} }) {
       if (stopAsked && m.phase === 'writing') return;
       const text = PHASE_TEXT[m.phase] || m.phase;
       if (m.phase === 'writing' && m.track) setPhase(`${text}: canción ${m.track} de ${m.tracks}`, m.total, `${songs[m.track - 1]?.title || ''} · ${Math.round(m.percent || 0)} %`);
-      else setPhase(text, m.phase === 'closing' || m.phase === 'ejecting' ? null : m.total);
+      else setPhase(text, ['closing', 'verifying', 'ejecting'].includes(m.phase) ? null : m.total);
     });
-    const opts = { drive: d.id, speed: Number(speedSel.value) || 0, eject: saved.eject };
+    const opts = { drive: d.id, mode: how, verify: saved.verify, speed: Number(speedSel.value) || 0, eject: saved.eject };
     let r;
     try {
       r = await window.api.burnDisc(jobId, opts);
@@ -215,12 +243,13 @@ export function openBurnDialog({ title, songs, decode, log = () => {} }) {
     progress.hidden = true;
     setControls();
     if (r.ok) {
-      showResult('ok', `CD grabado: ${r.tracks} canci${r.tracks === 1 ? 'ón' : 'ones'}.${r.ejected ? ' Ya puedes sacarlo.' : ''}`);
+      const check = { ok: ' Comprobado: las pistas y sus duraciones están bien.', bad: ' Ojo: el índice del CD no coincide con lo que se ha mandado grabar. Pruébalo antes de darlo por bueno.', unknown: ' No se ha podido comprobar: sácalo, vuelve a meterlo y pruébalo.' }[r.verified] || '';
+      showResult(r.verified === 'bad' ? 'warn' : 'ok', `CD grabado: ${r.tracks} canci${r.tracks === 1 ? 'ón' : 'ones'}.${check}${r.ejected ? ' Ya puedes sacarlo.' : ''}`);
       toast(`${title} grabado.`, 'ok', 6000);
     } else if (r.error?.code === 'cancelled') {
       const n = r.error.written || 0;
       showResult('warn', r.error.midTrack
-        ? `Parado a mitad de una canción: el CD ha quedado a medias${n ? ` (con ${n} completas)` : ''}.`
+        ? how === 'dao' ? 'Parado a mitad: el CD ha quedado inservible.' : `Parado a mitad de una canción: el CD ha quedado a medias${n ? ` (con ${n} completas)` : ''}.`
         : `Parado: el CD se ha cerrado con ${n} canci${n === 1 ? 'ón' : 'ones'}.`);
     } else {
       const n = r.error?.written;

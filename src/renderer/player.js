@@ -51,7 +51,7 @@ async function computePeaks(s) {
   if (peaks.has(s.file) || !hooks.decode || s.file.size > MAX_WAVE) return;
   peaks.set(s.file, 'loading');
   try {
-    const [l, r] = await hooks.decode(s.file);
+    const { channels: [l, r] } = await hooks.decode(s);
     const out = new Float32Array(PEAKS);
     const n = l.length / PEAKS;
     for (let i = 0; i < PEAKS; i += 1) {
@@ -83,7 +83,7 @@ export async function play(s) {
   } catch (e) {
     // Lo que el reproductor no abre (AIFF) se decodifica y suena como WAV.
     if (song === s && e.name === 'NotSupportedError' && hooks.decode) {
-      try { load(s, new Blob([encodeWav(await hooks.decode(s.file), CD_RATE)], { type: 'audio/wav' })); await audio.play(); } catch { emit('error'); }
+      try { load(s, new Blob([encodeWav((await hooks.decode(s)).channels, CD_RATE)], { type: 'audio/wav' })); await audio.play(); } catch { emit('error'); }
     } else if (e.name !== 'AbortError') emit('error');
   }
   computePeaks(s);
