@@ -39,16 +39,17 @@ export function makeTranslator(dict) {
     const quoted = new Set();
     parts.forEach((p, i) => { if (i % 2) { slots.push(p); if (parts[i - 1].endsWith('«') && parts[i + 1]?.startsWith('»')) quoted.add(p); } });
     const re = new RegExp(`^${parts.map((p, i) => (i % 2 ? '(.*?)' : escape(p))).join('')}$`, 's');
-    patterns.push({ re, to, slots, quoted, link: !quoted.size && !clean(parts[0]) && (parts.filter((_, i) => i % 2 === 0).join('').match(/\p{L}/gu) || []).length < 4, dots: es.includes(' · '), weight: parts.filter((_, i) => i % 2 === 0).join('').length, short: (parts.filter((_, i) => i % 2 === 0).join('').match(/\p{L}/gu) || []).length < 8, words: parts.filter((p, i) => i % 2 === 0 && /\p{L}{2}/u.test(p)) });
+    patterns.push({ re, to, slots, quoted, link: !quoted.size && !clean(parts[0]) && (parts.filter((_, i) => i % 2 === 0).join('').match(/\p{L}/gu) || []).length < 4, multi: /[.!?…] \S/.test(es), dots: es.includes(' · '), weight: parts.filter((_, i) => i % 2 === 0).join('').length, short: (parts.filter((_, i) => i % 2 === 0).join('').match(/\p{L}/gu) || []).length < 8, words: parts.filter((p, i) => i % 2 === 0 && /\p{L}{2}/u.test(p)) });
   }
   patterns.sort((a, b) => b.weight - a.weight); // primero, la más concreta
 
-  const whole = (text) => {
+  const whole = (text, group = false) => {
     const hit = exact.get(text);
     if (hit != null) return hit;
     // «Colocación de la hoja.»: el mismo texto con el punto de una enumeración.
     if (/[^.]\.$/.test(text) && exact.has(text.slice(0, -1))) return `${exact.get(text.slice(0, -1))}.`;
     for (const p of patterns) {
+      if (group && !p.multi) continue; // un grupo de frases sólo encaja con un texto de varias
       if (!p.words.every((w) => text.includes(w))) continue;
       const m = p.re.exec(text);
       // «Abierto {0}» no puede tragarse los trozos siguientes de «Abierto ahora · hace 5 min».
@@ -83,7 +84,18 @@ export function makeTranslator(dict) {
         const bits = text.split(cut);
         if (bits.length < 3) continue;
         let some = false;
-        const done = bits.map((b, i) => { if (i % 2 || !b) return b; const r = translate(b); if (r != null) some = true; return r ?? b; });
+        const done = [];
+        // Cada trozo por su lado, empezando por el grupo más largo: una explicación de
+        // varias frases pegada a otra es un solo texto en el diccionario.
+        for (let i = 0; i < bits.length;) {
+          let j = Math.min(bits.length - 1, i + 10);
+          let r = null;
+          for (; j > i; j -= 2) { r = j - i === bits.length - 1 ? null : whole(bits.slice(i, j + 1).join(''), true); if (r != null) break; }
+          if (r == null) r = bits[i] && translate(bits[i]);
+          if (r) some = true;
+          done.push(r || bits[i], bits[j + 1] ?? '');
+          i = j + 2;
+        }
         if (some) { out = done.join(''); break; }
       }
     }

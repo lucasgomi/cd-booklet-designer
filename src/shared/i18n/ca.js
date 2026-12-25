@@ -76,7 +76,7 @@ export default {
   'Máxima': 'Màxima',
   'Selecciona una grabadora.': 'Selecciona una gravadora.',
   'El CD está vacío, pero su capacidad ({0}) es inferior a la duración de este disco ({1}).': 'El CD està buit, però la seua capacitat ({0}) és inferior a la durada d’este disc ({1}).',
-  '(capacidad: {0}; duración: {1})': '(capacitat: {0}; durada: {1})',
+  'CD vacío, listo para grabar (capacidad: {0}; duración: {1}).': 'CD buit, preparat per a gravar (capacitat: {0}; durada: {1}).',
   'Un CD-Audio admite un máximo de {0} pistas.': 'Un CD-Àudio admet un màxim de {0} pistes.',
   'Grabación sin interrupciones{0}.': 'Gravació sense interrupcions{0}.',
   ', con {0} s entre canciones': ', amb {0} s entre cançons',

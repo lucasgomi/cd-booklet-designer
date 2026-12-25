@@ -76,7 +76,7 @@ export default {
   'Máxima': 'Maximum',
   'Selecciona una grabadora.': 'Select a burner.',
   'El CD está vacío, pero su capacidad ({0}) es inferior a la duración de este disco ({1}).': 'The CD is blank, but its capacity ({0}) is less than the length of this disc ({1}).',
-  '(capacidad: {0}; duración: {1})': '(capacity: {0}; length: {1})',
+  'CD vacío, listo para grabar (capacidad: {0}; duración: {1}).': 'Blank CD, ready to burn (capacity: {0}; length: {1}).',
   'Un CD-Audio admite un máximo de {0} pistas.': 'An audio CD can hold a maximum of {0} tracks.',
   'Grabación sin interrupciones{0}.': 'Uninterrupted burning{0}.',
   ', con {0} s entre canciones': ', with {0} s between songs',

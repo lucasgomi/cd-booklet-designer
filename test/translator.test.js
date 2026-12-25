@@ -101,4 +101,8 @@ test('un aviso de varias frases se traduce entero, también con dos puntos o con
   assert.equal(t('CD grabado: 3 canciones. Verificación correcta: el índice del CD contiene todas las pistas con su duración. Ya puedes retirarlo.'),
     'CD burned: 3 songs. Verification passed: the CD’s index contains all the tracks with their length. You can now remove it.');
   assert.equal(t('La grabación ha fallado. Código de error de Windows: 0xC0AA0300. Canciones grabadas: 1.'), 'Burning failed. Windows error code: 0xC0AA0300. Songs burned: 1.');
+  // Una explicación de varias frases pegada a otra: es un solo texto del diccionario.
+  const note = t('Grabación pista a pista, con 2 segundos de pausa entre canciones. Esta grabación no incluye CD-Text (los títulos que muestran algunos reproductores). Para incluirlo, guarda la imagen BIN + CUE. No utilices la grabadora ni apagues el equipo durante la grabación.');
+  assert.match(note, /^Track-by-track burning, with a 2-second gap between songs\. This recording does not include CD-Text/);
+  assert.doesNotMatch(note, /grabaci|utilices/);
 });

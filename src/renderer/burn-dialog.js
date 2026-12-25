@@ -142,7 +142,7 @@ export function openBurnDialog({ title, songs, gapSec = 2, tracks, log = () => {
     else if (m?.state === 'blank') {
       const room = m.freeSeconds;
       if (room != null && needed > room) status('bad', `El CD está vacío, pero su capacidad (${clock(room)}) es inferior a la duración de este disco (${clock(needed)}).`);
-      else status('ok', `${MEDIA_TEXT.blank}${room != null ? ` (capacidad: ${clock(room)}; duración: ${clock(needed)})` : ''}.`);
+      else status('ok', room != null ? `CD vacío, listo para grabar (capacidad: ${clock(room)}; duración: ${clock(needed)}).` : `${MEDIA_TEXT.blank}.`);
     } else status(m?.state === 'none' || m?.state === 'busy' ? 'warn' : 'bad', `${MEDIA_TEXT[m?.state] || MEDIA_TEXT.unknown}.`);
     if (songs.length > MAX_TRACKS) status('bad', `Un CD-Audio admite un máximo de ${MAX_TRACKS} pistas.`);
     setControls();

@@ -40,7 +40,8 @@ Se han eliminado 38 claves del armazón que ya no se usaban.
 1. **Los títulos del usuario podían traducirse.** Con la aplicación en inglés, una regla del
    traductor convertía «Artistas de Ejemplo» en «Artistas of Ejemplo» en la interfaz. No afectaba
    a los diseños ni a los archivos.
-2. **Avisos de varias frases traducidos a medias**, por ejemplo, el resultado de la grabación.
+2. **Avisos de varias frases traducidos a medias**, como el resultado de la grabación y las notas
+   del diálogo *Grabar CD*.
 3. **Textos sin traducir** en inglés y valenciano: color de la X en la prueba de orientación,
    bandas del ecualizador, propuestas de título abreviado, recuento de estilos, «actual» y «sin
    conexión», entre otros.
@@ -58,7 +59,16 @@ Se han eliminado 38 claves del armazón que ya no se usaban.
 - `npm run check:screens`: avisa si queda español a la vista en inglés o valenciano, incluidos los
   nombres accesibles, y recorre también *Grabar* con canciones y el diálogo *Sonido*.
 
-RESULTADOS
+## Resultados de las pruebas
+
+| Prueba | Resultado |
+|---|---|
+| `npm test` | 208 correctas, 0 fallidas y 1 omitida (solo se ejecuta en Windows) |
+| Textos sin traducir (`scripts/ui-texts.js`) | 0 en inglés y 0 en valenciano |
+| Recorrido de la aplicación de escritorio en Linux, con una selección de plantillas | 102 pasos, 0 fallos |
+| Firefox, 1366 × 768, tres idiomas y tres temas | 111 pantallas por idioma, sin textos cortados. Un aviso interno de `ResizeObserver`, sin efecto visible |
+| Pantallas, temas e idiomas (`check:screens`) | En curso |
+
 ## Traducciones pendientes de revisión humana
 
 La revisión no la ha hecho una persona especialista. Conviene confirmar:
