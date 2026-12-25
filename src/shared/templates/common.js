@@ -37,6 +37,9 @@ export function rowSizing(s, { maxFactor = 2, minFactor = 1.05, size = s.listSiz
   };
 }
 
+/** Medida en mm de la pieza que se pinta: 120 × 120 o, en la contraportada, 138 × 118. */
+export const panelOf = (ctx) => ctx.panel || { w: 120, h: 120 };
+
 /** Título de canción medible (avisos de «no cabe»). */
 export function fitTitle(t, style = {}, transform = null) {
   const el = h('span', {

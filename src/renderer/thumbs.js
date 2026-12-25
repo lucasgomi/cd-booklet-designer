@@ -4,7 +4,7 @@
 import { store } from './store.js';
 import { h } from './ui.js';
 import { renderFitted, renderSheet, mountSheet } from '../shared/render.js';
-import { PANEL_MM } from '../shared/model.js';
+import { PANEL_MM, LAYOUT } from '../shared/model.js';
 
 const PX_PER_MM = 96 / 25.4;
 const CACHE_LIMIT = 220;
@@ -15,7 +15,7 @@ function coverKey(state) {
 }
 
 function dataKey(state) {
-  return JSON.stringify([state.disc, state.tracks, state.images.background, state.images.photos, state.images.views, state.groups, state.colorByGroup, state.customFonts, state.userFonts]);
+  return JSON.stringify([state.layout, state.disc, state.tracks, state.images.background, state.images.photos, state.images.views, state.groups, state.colorByGroup, state.customFonts, state.userFonts]);
 }
 
 /** Estado del proyecto con otra plantilla y otro estilo (sin librito ni stickers). */
@@ -24,6 +24,7 @@ export function stateWith(templateId, style, { booklet = false } = {}) {
   return {
     ...s,
     templateId,
+    layout: templateId === s.templateId ? s.layout : LAYOUT, // como quedará al elegirla
     styles: { ...s.styles, [templateId]: style },
     booklet: booklet ? { ...s.booklet, pages: 0 } : { ...s.booklet, enabled: false, pages: 0 },
     images: { ...s.images, stickers: [] },

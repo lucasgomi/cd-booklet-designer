@@ -6,7 +6,7 @@ import { t, tr, percent } from './i18n.js';
 import { renderFitted, renderSheet, scaledState, mountSheet, analyzeSheet, FIT_MIN_SCALE, h } from '../shared/render.js';
 import { isMultipage, spreads, listPage } from '../shared/pages.js';
 import { PANEL_MM, currentStyle } from '../shared/model.js';
-import { renderTray, renderSpine } from '../shared/tray.js';
+import { renderTray, renderSpine, fitTray } from '../shared/tray.js';
 import { surface, showPanel, onSurfaceChange } from './surfaces.js';
 import { initCanvasTools, redrawRulers, drawUserGuides, guidesOf, viewOpt } from './canvas-tools.js';
 import { initStrip, refreshStrip } from './strip.js';
@@ -143,7 +143,7 @@ function render() {
     fitted = renderFitted(state, assets, { editor: false, spread: listSpread, face: 'list' }, (el) => mountSheet(fitHost, el));
     measured = fitted.sheet;
     const scaled = scaledState(state, fitted.scale, fitted.cols);
-    if (s.kind === 'tray') mountSheet(host, renderTray(scaled, assets, { editor: true }));
+    if (s.kind === 'tray') mountSheet(host, renderTray(fitTray(state, assets, fitted, (el) => mountSheet(host, el)), assets, { editor: true }));
     else if (s.kind === 'spine') mountSheet(host, renderSpine(state));
     else if (s.kind === 'sheet') mountSheet(host, renderSheet(scaled, assets, opts));
     else host.replaceChildren();

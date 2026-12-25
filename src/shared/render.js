@@ -1,7 +1,7 @@
 // Motor de maquetación común: el editor, el PDF y el PNG usan exactamente
 // este código, así lo que ves es lo que se imprime. Todo se mide en mm.
 import { applyPhotoViews } from './photo-view.js';
-import { fitHeadings, fitBoxes } from './fit-headings.js';
+import { fitHeadings, fitBoxes, wrapTitles, isCut, verticalOverflow } from './fit-headings.js';
 import { getTemplate } from './templates/index.js';
 import { currentStyle, placeholderValues, groupColor, PANEL_MM, sheetWidth } from './model.js';
 import { formatDuration } from './time.js';
@@ -76,6 +76,7 @@ export function renderSheet(state, assets, opts = {}) {
     tracks: prepareTracks(state, style),
     values: opts.values || placeholderValues(state, style),
     editor: !!opts.editor,
+    panel: { w: PANEL_MM, h: PANEL_MM },
     afterMount: [], // ajustes que necesitan medir el DOM ya montado
   };
   const panelBox = (x) => ({ position: 'absolute', left: `${x}mm`, top: 0, width: `${PANEL_MM}mm`, height: `${PANEL_MM}mm`, overflow: 'hidden' });
@@ -107,6 +108,8 @@ export function renderSheet(state, assets, opts = {}) {
   applyPhotoViews(sheet, state, assets, ctx.afterMount);
   const faces = [...sheet.children];
   ctx.afterMount.push(() => faces.forEach((f) => { fitBoxes(f); if (state.autoFit !== false) fitHeadings(f); }));
+
+  if (state.layout >= 2) ctx.afterMount.push(() => wrapTitles(sheet));
 
   // Páginas libres (librito de varias páginas): fondo y lo que se ponga con capas.
   for (const { page, x } of extra) {
@@ -192,14 +195,14 @@ export function mountSheet(parent, sheet) {
 export function analyzeSheet(sheet) {
   const overflow = [];
   for (const el of sheet.querySelectorAll('.fit')) {
-    if (el.scrollWidth <= el.clientWidth + 0.5) continue;
+    if (!isCut(el, 0.5)) continue;
     const original = el.textContent;
     const transform = el._fitTransform || ((s) => s);
     const fullTitle = el.dataset.fullTitle || original;
     let suggestion = null;
     for (const cand of abbreviationCandidates(fullTitle)) {
       el.textContent = transform(cand);
-      if (el.scrollWidth <= el.clientWidth + 0.5) { suggestion = cand; break; }
+      if (!isCut(el, 0.5)) { suggestion = cand; break; }
     }
     el.textContent = original;
     overflow.push({ index: Number(el.dataset.trackIndex), title: fullTitle, suggestion });
@@ -207,22 +210,15 @@ export function analyzeSheet(sheet) {
   return { overflow, vertical: verticalOverflow(sheet) };
 }
 
-/** ¿Alguna lista se sale por abajo? (la última fila acaba bajo su contenedor) */
-export function verticalOverflow(sheet) {
-  for (const el of sheet.querySelectorAll('.fit-v')) {
-    const last = el.lastElementChild;
-    if (!last) continue;
-    // Medidas de maquetación (no de pantalla): funcionan aunque la hoja esté girada o escalada.
-    const top = last.offsetParent === el ? last.offsetTop : last.offsetTop - el.offsetTop;
-    if (top + last.offsetHeight > el.clientHeight + 1) return true; // 1 px de tolerancia por redondeos
-  }
-  return false;
-}
+export { verticalOverflow };
 
 // ------------------------------------------------------- ajuste automático
 
 /** Escala mínima de la letra de la lista al ajustar (55 % del tamaño elegido). */
 export const FIT_MIN_SCALE = 0.55;
+
+/** Letra (pt) por debajo de la cual no se baja sólo por no cortar un título. */
+const LEGIBLE_PT = 6;
 
 /** Hasta cuántas canciones se prueba a poner en una sola columna. */
 const FEW_TRACKS = 10;
@@ -242,7 +238,8 @@ function roomIn(sheet) {
     const top = last.offsetParent === el ? last.offsetTop : last.offsetTop - el.offsetTop;
     used = Math.max(used, (top + last.offsetHeight) / el.clientHeight);
   }
-  const cut = [...sheet.querySelectorAll('.fit')].filter((el) => el.scrollWidth > el.clientWidth + 1).length;
+  // Un título en dos líneas cuenta como cortado: por agrandar la letra no compensa partirlo.
+  const cut = [...sheet.querySelectorAll('.fit')].filter((el) => el.dataset.wrapped || isCut(el)).length;
   return { used, cut };
 }
 
@@ -274,12 +271,15 @@ function templateHasColumns(id) {
  *  3. con pocas canciones hace lo contrario: agranda la letra (`autoGrow`) hasta
  *     FIT_MAX_SCALE mientras quede sitio y no se corte ningún título, y pasa a
  *     una columna las plantillas que son siempre de dos.
+ *  4. si aún se corta algún título (sólo con las reglas nuevas, `layout` 2), baja algo
+ *     más la letra, sin pasar de LEGIBLE_PT, hasta que se lean todos.
+ * `opts.paint` pinta otra pieza con las mismas reglas (la contraportada).
  * mount(sheet) debe insertar la hoja en el DOM (para poder medirla).
  * Devuelve { sheet, scale, cols, fits }.
  */
 export function renderFitted(state, assets, opts, mount) {
   const at = (scale, cols) => {
-    const sheet = renderSheet(scaledState(state, scale, cols), assets, opts);
+    const sheet = (opts.paint || renderSheet)(scaledState(state, scale, cols), assets, opts);
     mount(sheet);
     return { sheet, scale, cols, fits: !verticalOverflow(sheet) };
   };
@@ -319,6 +319,19 @@ export function renderFitted(state, assets, opts, mount) {
     return { scale: Math.max(FIT_MIN_SCALE, Math.floor(lo * 0.97 * 1000) / 1000), cols, fits: true };
   };
 
+  /** Con títulos cortados, la letra más grande con la que se cortan menos. */
+  const whole = (from) => {
+    const cuts = (r) => [...r.sheet.querySelectorAll('.fit')].filter((el) => isCut(el)).length;
+    let [pick, least] = [from, cuts(at(from.scale, from.cols))];
+    const floor = Math.max(FIT_MIN_SCALE, LEGIBLE_PT / currentStyle(state).listSize);
+    for (let k = from.scale * 0.94; least && k >= floor; k *= 0.94) {
+      const r = at(+k.toFixed(3), from.cols);
+      const n = cuts(r);
+      if (r.fits && n < least) { pick = { ...from, scale: r.scale }; least = n; }
+    }
+    return pick;
+  };
+
   let best = search(autoCols ? 1 : undefined);
   if (autoCols && (!best.fits || best.scale < COLUMN_SWITCH_SCALE)) {
     const two = search(2);
@@ -330,6 +343,7 @@ export function renderFitted(state, assets, opts, mount) {
     const one = search(1);
     if (one.fits && one.scale >= best.scale * 0.9) best = one;
   }
+  if (state.layout >= 2 && best.fits) best = whole(best);
   const final = at(best.scale, best.cols);
   return final.fits || !best.fits ? final : at(Math.min(1, best.scale / 0.97), best.cols);
 }

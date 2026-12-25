@@ -1,6 +1,6 @@
 // Collages: usan las fotos de «Imágenes → Fotos para collages» (o, si no
 // hay, la imagen de fondo troceada). Tú eliges cuántas fotos y cómo.
-import { template, h, rgba, text, fill, layer, column, list, deco, photoList, photoBox, seeded, fontStack } from './factory.js';
+import { template, h, rgba, text, fill, layer, column, list, deco, photoList, photoBox, seeded, panelOf, fontStack } from './factory.js';
 
 const C = 'Collage';
 
@@ -134,7 +134,7 @@ const polaroids = template({
     const n = Math.max(1, Math.min(8, Math.round(s.photoCount)));
     const size = n <= 2 ? 36 : n <= 4 ? 30 : 25;
     const polas = Array.from({ length: n }, (_, i) => {
-      const x = 3 + ((i + 0.5) / n) * (120 - size - 6) - size / 4 + (r() - 0.5) * 8;
+      const x = 3 + ((i + 0.5) / n) * (panelOf(ctx).w - size - 6) - size / 4 + (r() - 0.5) * 8;
       const y = 3 + r() * 12 + (i % 2) * 5;
       return h('div', { style: { position: 'absolute', left: `${x.toFixed(1)}mm`, top: `${y.toFixed(1)}mm`, width: `${size}mm`, background: '#FDFDF8', padding: '1.6mm 1.6mm 5.5mm', boxSizing: 'border-box', transform: `rotate(${((r() - 0.5) * 18).toFixed(1)}deg)`, boxShadow: `0 0.8mm 1.8mm ${rgba('#000000', 0.35)}` } },
         photoBox(pics.length ? pics[i % pics.length] : null, { style: { width: '100%', aspectRatio: '1', height: `${size - 3.2}mm` }, filter: s.photoFilter, seed: i + 2, fallback: FALLBACKS[i % FALLBACKS.length] }),
@@ -175,12 +175,13 @@ const recortes = template({
       for (let i = steps; i >= 0; i -= 1) pts.push(`${(i / steps) * 100}% ${(96 + r() * 4).toFixed(1)}%`);
       return `polygon(${pts.join(', ')})`;
     };
-    const w = 120 / Math.min(n, 3) + 6;
+    const W = panelOf(ctx).w;
+    const w = W / Math.min(n, 3) + 6;
     const pieces = Array.from({ length: n }, (_, i) => {
       const row = i < 3 ? 0 : 1;
       const col = i % 3;
       const per = Math.min(n - row * 3, 3);
-      const x = (col * (120 - w)) / Math.max(1, per - 1) + (r() - 0.5) * 4;
+      const x = (col * (W - w)) / Math.max(1, per - 1) + (r() - 0.5) * 4;
       const y = 4 + row * 26 + (r() - 0.5) * 6;
       return h('div', { style: { position: 'absolute', left: `${x.toFixed(1)}mm`, top: `${y.toFixed(1)}mm`, width: `${w.toFixed(1)}mm`, height: n > 3 ? '30mm' : '48mm', transform: `rotate(${((r() - 0.5) * 8).toFixed(1)}deg)` } },
         photoBox(pics.length ? pics[i % pics.length] : null, { style: { position: 'absolute', inset: 0, clipPath: torn() }, filter: s.photoFilter, seed: i + 5, fallback: FALLBACKS[(i + 2) % FALLBACKS.length] }),
@@ -220,7 +221,7 @@ const contactos = template({
     const per = Math.max(2, Math.min(6, Math.round(s.perRow)));
     const rowsN = Math.ceil(n / per);
     const stripH = Math.min(22, 54 / rowsN);
-    const frameW = (100 - (per - 1) * 1) / per;
+    const frameW = (panelOf(ctx).w - 20 - (per - 1)) / per;
     const strips = Array.from({ length: rowsN }, (_, row) => h('div', { style: { position: 'relative', height: `${stripH}mm`, background: s.film, display: 'flex', gap: '1mm', padding: '2.2mm 2mm', boxSizing: 'border-box', flex: 'none' } },
       h('div', { style: { position: 'absolute', left: 0, right: 0, top: '0.6mm', height: '1mm', background: `repeating-linear-gradient(90deg, transparent 0 1.2mm, ${rgba('#FFFFFF', 0.7)} 1.2mm 2.4mm, transparent 2.4mm 3.6mm)` } }),
       h('div', { style: { position: 'absolute', left: 0, right: 0, bottom: '0.6mm', height: '1mm', background: `repeating-linear-gradient(90deg, transparent 0 1.2mm, ${rgba('#FFFFFF', 0.7)} 1.2mm 2.4mm, transparent 2.4mm 3.6mm)` } }),
@@ -282,7 +283,7 @@ const franjas = template({
     const n = Math.max(1, Math.min(8, Math.round(s.photoCount)));
     const pics = photoList(ctx);
     const skew = Math.tan((s.angle * Math.PI) / 180) * s.bandH;
-    const w = (120 + Math.abs(skew)) / n;
+    const w = (panelOf(ctx).w + Math.abs(skew)) / n;
     const t0 = Math.min(0, skew);
     const g = 0.6; // media separación
     const strips = Array.from({ length: n }, (_, i) => {

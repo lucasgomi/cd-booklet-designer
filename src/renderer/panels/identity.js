@@ -8,6 +8,7 @@ import { h, section, button, toggle, toast } from '../ui.js';
 import { getTemplate } from '../../shared/templates/index.js';
 import { currentStyle } from '../../shared/model.js';
 import { extractPalette, harmonies, paletteRoles, styleFromRoles, contrastRatio, contrastLevel, roleForKey, backgroundFor } from '../../shared/palette.js';
+import { settleText } from '../../shared/text-on.js';
 
 const cache = new Map(); // id de imagen -> colores
 let source = null;       // 'cover' | 'background' | id de foto
@@ -96,7 +97,7 @@ function contrastReport() {
 function applyRoles(roles) {
   const tpl = getTemplate(store.state.templateId);
   commit((s) => {
-    s.styles[s.templateId] = { ...currentStyle(s), ...styleFromRoles(tpl.controls, roles) };
+    s.styles[s.templateId] = settleText(tpl.id, { ...currentStyle(s), ...styleFromRoles(tpl.controls, roles) });
     if (withLabel && s.label) {
       const l = s.label;
       l.color = roles.bg;

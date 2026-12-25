@@ -8,7 +8,7 @@ import { icon } from '../icons.js';
 import { thumbObserver, thumbBox as rawThumbBox, swatchStrip } from '../thumbs.js';
 import { describeStyle, MOODS, colorNames, searchText, searchHit } from '../../shared/style-library.js';
 import { TEMPLATES, getTemplate, templateCategories } from '../../shared/templates/index.js';
-import { currentStyle } from '../../shared/model.js';
+import { currentStyle, setTemplate } from '../../shared/model.js';
 import { isMobile, closePanel } from '../workspace.js';
 import { surface, showPanel, onSurfaceChange } from '../surfaces.js';
 import { openDesignViewer } from '../design-viewer.js';
@@ -114,8 +114,7 @@ function applyFilter(root) {
 
 function applyPreset(tpl, preset) {
   commit((s) => {
-    if (s.templateId !== tpl.id && s.booklet.coverDesign === 'legacy') s.booklet.coverDesign = '';
-    s.templateId = tpl.id;
+    setTemplate(s, tpl.id);
     s.styles[tpl.id] = { ...tpl.defaults, ...preset.style };
   }, { rebuild: true });
   remember(tpl.id);

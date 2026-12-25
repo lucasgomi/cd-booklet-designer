@@ -23,6 +23,13 @@ export const GROUP_PALETTE = [
   '#2A4E8F', '#E2766B', '#3E8E6A', '#B4572E', '#7A4DA8', '#C79A1E', '#2B8C9E', '#B23A6B',
 ];
 
+/**
+ * Reglas con las que se pinta un proyecto. 1: las de antes de la 4.1. 2: la contraportada
+ * se compone a su medida (138 × 118 mm) y los títulos de canción largos ocupan dos líneas.
+ * Un proyecto guardado sin este dato se queda en la 1: un disco ya hecho no cambia.
+ */
+export const LAYOUT = 2;
+
 export function defaultState() {
   const tpl = TEMPLATES[0];
   return {
@@ -37,6 +44,7 @@ export function defaultState() {
     tracks: [],
     groups: {},               // nombre -> color
     colorByGroup: false,
+    layout: LAYOUT,
     templateId: tpl.id,
     styles: { [tpl.id]: { ...tpl.defaults } }, // ajustes por plantilla
     images: {
@@ -80,6 +88,7 @@ export function normalizeState(state) {
   if (state.booklet?.enabled && state.booklet.coverDesign === undefined) s.booklet.coverDesign = 'legacy';
   // Los proyectos de antes de «autoGrow» se quedan con la letra que tenían.
   if (state.autoGrow === undefined && state.tracks?.length) s.autoGrow = false;
+  s.layout = Number(state.layout) >= 2 ? LAYOUT : 1;
   s.collection = normalizeCollection(state.collection);
   s.tray = { ...base.tray, ...state.tray };
   s.guides = state.guides && typeof state.guides === 'object' ? state.guides : {};
@@ -99,6 +108,13 @@ export function normalizeState(state) {
 export function currentStyle(state) {
   const tpl = getTemplate(state.templateId);
   return { ...tpl.defaults, ...(state.styles[state.templateId] || {}) };
+}
+
+/** Cambia de plantilla. El diseño nuevo se pinta con las reglas de ahora, aunque el proyecto sea antiguo. */
+export function setTemplate(s, id) {
+  if (s.templateId !== id) s.layout = LAYOUT;
+  if (s.booklet.coverDesign === 'legacy' && s.templateId !== id) s.booklet.coverDesign = '';
+  s.templateId = id;
 }
 
 /** Valores para los placeholders {artista}, {titulo}... respetando los interruptores. */

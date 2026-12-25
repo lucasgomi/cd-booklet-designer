@@ -5,7 +5,7 @@ import { store, usedAssets } from './store.js';
 import { h, button, select, toast } from './ui.js';
 import { icon } from './icons.js';
 import { renderSheet, mountSheet, whenReady, scaledState } from '../shared/render.js';
-import { renderTray, TRAY } from '../shared/tray.js';
+import { renderTray, fitTray, TRAY } from '../shared/tray.js';
 import { renderLabel } from '../shared/disc-label.js';
 import { sheetWidth, PANEL_MM } from '../shared/model.js';
 import { isMultipage } from '../shared/pages.js';
@@ -78,7 +78,12 @@ async function makeTextures() {
       canvas.cover = crop(full, 0, 0, side, side);
     }
   }
-  const tray = await elementCanvas(renderTray(fitted, assets), TRAY.w, TRAY.h, Math.round(TEX * (TRAY.w / TRAY.h)));
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;left:-30000px;top:0';
+  document.body.appendChild(probe);
+  let back;
+  try { back = fitTray(state, assets, { scale: fitScale, cols: fitCols }, (el) => mountSheet(probe, el)); } finally { probe.remove(); }
+  const tray = await elementCanvas(renderTray(back, assets), TRAY.w, TRAY.h, Math.round(TEX * (TRAY.w / TRAY.h)));
   const cut = Math.round(tray.width * (TRAY.spine / TRAY.w));
   canvas.spineA = crop(tray, 0, 0, cut, tray.height);
   canvas.spineB = crop(tray, tray.width - cut, 0, cut, tray.height);

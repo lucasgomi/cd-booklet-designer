@@ -3,6 +3,18 @@
 Lo que cambia para quien usa Disc Studio. Escritorio y web salen siempre juntos con la misma
 versión. Los proyectos `.cdbook` de cualquier versión anterior se siguen abriendo.
 
+## Sin publicar
+
+**Plantillas** (sólo en discos nuevos o al cambiar de plantilla; los proyectos guardados se ven igual)
+- La contraportada se compone a su medida real: los dibujos llegan a los dos bordes y la letra se
+  ajusta a su alto.
+- Los títulos de canción largos ocupan dos líneas en lugar de cortarse. Si ni así caben, terminan
+  en «…».
+- Corregidos los estilos con textos difíciles de leer: unos cien de la biblioteca y ocho de
+  plantillas concretas (*Golden era*, *Vaporwave*, *Tropical*…). Los colores que salen de la portada
+  siguen la misma regla.
+- Las plantillas de foto tienen un filtro más: «Muy clara».
+
 ## 4.0.2 (25 de diciembre de 2026)
 
 **Windows**

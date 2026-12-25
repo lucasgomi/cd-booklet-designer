@@ -3,9 +3,9 @@
 // fotos (la imagen de fondo y las fotos de los collages).
 import { h, fontStack, rgba } from '../dom.js';
 import { standardControls, COMMON_DEFAULTS, trackColumns, text, fill, layer, svgUrl, grain } from './kit.js';
-import { seeded, hashSeed, listColumns, COLUMNS_CONTROL, deco } from './common.js';
+import { seeded, hashSeed, listColumns, COLUMNS_CONTROL, deco, panelOf } from './common.js';
 
-export { h, fontStack, rgba, trackColumns, text, fill, layer, svgUrl, grain, seeded, hashSeed, deco };
+export { h, fontStack, rgba, trackColumns, text, fill, layer, svgUrl, grain, seeded, hashSeed, deco, panelOf };
 
 /**
  * def: { id, name, description, category,

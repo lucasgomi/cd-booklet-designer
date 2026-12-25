@@ -6,7 +6,7 @@ import { h } from '../shared/dom.js';
 import { store } from './store.js';
 import { designAt } from './printing.js';
 import { renderSheet, renderFitted, mountSheet, scaledState } from '../shared/render.js';
-import { renderTray, TRAY } from '../shared/tray.js';
+import { renderTray, fitTray, TRAY } from '../shared/tray.js';
 import { renderLabel } from '../shared/disc-label.js';
 import { PANEL_MM } from '../shared/model.js';
 
@@ -84,7 +84,7 @@ export function pieceThumb(kind, width) {
       if (kind === 'cover') { mountSheet(page, renderSheet(state, assets, { editor: false, face: 'cover' })); return; }
       const alone = { ...state, booklet: { ...state.booklet, enabled: false, pages: 0 } };
       const fit = renderFitted(alone, assets, { editor: false }, (el) => mountSheet(page, el));
-      if (kind === 'tray') mountSheet(page, renderTray(scaledState(state, fit.scale, fit.cols), assets));
+      if (kind === 'tray') mountSheet(page, renderTray(fitTray(state, assets, fit, (el) => mountSheet(page, el)), assets));
     } catch (err) { console.warn(err); }
   });
   return box;

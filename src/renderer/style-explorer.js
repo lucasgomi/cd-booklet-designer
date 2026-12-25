@@ -8,7 +8,7 @@ import { store, commit } from './store.js';
 import { h, toast } from './ui.js';
 import { icon } from './icons.js';
 import { TEMPLATES, getTemplate } from '../shared/templates/index.js';
-import { currentStyle, PANEL_MM } from '../shared/model.js';
+import { currentStyle, setTemplate, PANEL_MM } from '../shared/model.js';
 import { renderFitted, mountSheet } from '../shared/render.js';
 import { describeStyle, MOODS, HUES, PALETTES, colorNames, searchText, searchHit } from '../shared/style-library.js';
 import { thumbObserver, thumbBox, swatchStrip, stateWith } from './thumbs.js';
@@ -112,7 +112,7 @@ function apply(it, mode = 'all') {
     next = { ...base };
     for (const k of keys) if (k in it.style) next[k] = it.style[k];
   }
-  commit((s) => { if (s.templateId !== tpl.id && s.booklet.coverDesign === 'legacy') s.booklet.coverDesign = ''; s.templateId = tpl.id; s.styles[tpl.id] = next; }, { rebuild: true });
+  commit((s) => { setTemplate(s, tpl.id); s.styles[tpl.id] = next; }, { rebuild: true });
   if (isMobile()) dlg.close(); // a verlo en grande
   const what = mode === 'colors' ? 'Colores:' : mode === 'fonts' ? 'Tipografías:' : '';
   toast(`${what ? `${what} ` : ''}«${tr(it.tpl.name)} · ${it.preset.name}» aplicado. Ctrl+Z para deshacer.`, 'ok');

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TEMPLATES } from '../src/shared/templates/index.js';
+import { isGround, textPairs } from '../src/shared/text-on.js';
 import { libraryPresets, describeStyle, hueFamily, legible, tonalStyle, PALETTES, colorNames, searchText, searchHit } from '../src/shared/style-library.js';
 import { contrastRatio, roleForKey, backgroundFor } from '../src/shared/palette.js';
 
@@ -37,10 +38,22 @@ test('los textos se leen sobre su fondo (4,5:1) en las plantillas con control de
     const keys = t.controls.flatMap((s) => s.items.filter((c) => c.type === 'color').map((c) => c.key));
     if (!keys.some((k) => roleForKey(k) === 'bg')) continue;
     const st = { ...t.defaults, ...p.style };
+    // Donde se sabe sobre qué va cada texto, lo comprueba la prueba siguiente con su fondo de verdad.
+    const known = new Set(textPairs(t.id).map(([k]) => k));
     for (const k of keys) {
-      if (roleForKey(k) !== 'text' || !(k in p.style)) continue;
+      if (roleForKey(k) !== 'text' || !(k in p.style) || known.has(k) || isGround(t.id, k)) continue;
       const bg = backgroundFor(k, keys);
       if (bg && bg in p.style) assert.ok(contrastRatio(st[k], st[bg]) >= 4.4, `${t.id}/${p.name}: ${k} sobre ${bg}`);
+    }
+  }
+});
+
+test('los textos que van sobre bandas, escenas o fotos también se leen', () => {
+  for (const [t, p] of lib) {
+    const st = { ...t.defaults, ...p.style };
+    for (const [k, on, min] of textPairs(t.id)) {
+      const bg = on.startsWith('#') ? on : st[on];
+      assert.ok(contrastRatio(st[k], bg) >= min - 0.1, `${t.id}/${p.name}: ${k} sobre ${on}`);
     }
   }
 });

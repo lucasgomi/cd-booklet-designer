@@ -4,7 +4,7 @@
 import { store, commit } from '../store.js';
 import { h, section, propSection, row, nameControls, textInput, textArea, toggle, select, colorInput, numberInput, opacityInput, button, toast } from '../ui.js';
 import { getTemplate } from '../../shared/templates/index.js';
-import { currentStyle } from '../../shared/model.js';
+import { currentStyle, setTemplate } from '../../shared/model.js';
 import { loadCustomFonts, BUNDLED_FONTS, fontWeights, withCustomFont } from '../../shared/fonts.js';
 import { fontButton } from '../fontpicker.js';
 
@@ -117,8 +117,7 @@ function resetTemplate() {
 
 export function switchTemplate(id) {
   commit((s) => {
-    s.templateId = id;
-    if (s.booklet.coverDesign === 'legacy') s.booklet.coverDesign = '';
+    setTemplate(s, id);
     if (!s.styles[id]) s.styles[id] = { ...getTemplate(id).defaults };
   }, { rebuild: true });
 }

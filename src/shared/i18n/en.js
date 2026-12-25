@@ -1737,6 +1737,7 @@ export default {
   'Filtro': 'Filter',
   'Saturado': 'Saturated',
   'Lavado': 'Washed out',
+  'Muy clara': 'Very light',
   'Si hay menos fotos que huecos, se repiten. Con una sola foto, se divide entre los huecos.': 'If there are fewer photos than spaces, they repeat. A single photo is divided among the spaces.',
   'Collage dinámico': 'Dynamic collage',
   'Permite elegir cuántas fotos se muestran, su distribución y la posición de la lista.': 'Lets you choose how many photos are shown, their layout and the position of the list.',

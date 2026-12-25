@@ -18,7 +18,7 @@ function photoCover(ctx, { shade = 0.55, align = 'flex-end' } = {}) {
 
 const PHOTO_FILTER = { key: 'photoFilter', label: 'Filtro de la foto', type: 'select', options: [
   { value: '', label: 'Ninguno' }, { value: 'grayscale(1)', label: 'Blanco y negro' }, { value: 'grayscale(1) contrast(1.35)', label: 'B/N con contraste' },
-  { value: 'sepia(.6) saturate(1.2)', label: 'Sepia' }, { value: 'saturate(1.6) contrast(1.1)', label: 'Saturado' }, { value: 'contrast(.9) brightness(1.08) saturate(.75)', label: 'Lavado' },
+  { value: 'sepia(.6) saturate(1.2)', label: 'Sepia' }, { value: 'saturate(1.6) contrast(1.1)', label: 'Saturado' }, { value: 'contrast(.9) brightness(1.08) saturate(.75)', label: 'Lavado' }, { value: 'contrast(.55) brightness(1.4)', label: 'Muy clara' },
 ] };
 
 // ------------------------------------------------------------ Foto a sangre
@@ -29,7 +29,7 @@ const sangre = template({
   fonts: [['Título', 'title', 'Bebas Neue', 400, 34], ['Lista', 'list', 'Inter', 600, 6.4]],
   options: [PHOTO_FILTER, { key: 'shade', label: 'Oscurecer la foto', type: 'opacity' }],
   defaults: { photoFilter: '', shade: 0.75 },
-  presets: [{ name: 'Noche', style: {} }, { name: 'Claro', style: { bg: '#FFFFFF', ink: '#111111', accent: '#E63946', shade: 0.85 } }, { name: 'B/N', style: { photoFilter: 'grayscale(1) contrast(1.35)', accent: '#FFFFFF' } }],
+  presets: [{ name: 'Noche', style: {} }, { name: 'Claro', style: { bg: '#FFFFFF', ink: '#111111', accent: '#8E0F1A', shade: 0.85, photoFilter: 'contrast(.55) brightness(1.4)' } }, { name: 'B/N', style: { photoFilter: 'grayscale(1) contrast(1.35)', accent: '#FFFFFF' } }],
   render(ctx) {
     const { style: s, tracks, values } = ctx;
     return layer({ background: s.bg },

@@ -4,6 +4,7 @@
 import { h, fontStack, rgba } from '../dom.js';
 import { fillTemplate, PLACEHOLDER_HELP } from '../text.js';
 import { TOTAL_FORMAT_CONTROL, deco } from './common.js';
+import { ensureContrast } from '../palette.js';
 
 /** Borde superior irregular (papel arrancado), determinista. */
 function tornClip() {
@@ -125,7 +126,7 @@ export default {
         filter: 'saturate(1.05) contrast(0.98)', boxShadow: `inset 0 0 6mm ${rgba('#000000', 0.12)}`,
       },
     }),
-    h('div', { text: fillTemplate(s.captionText, values), style: { ...hand(s.listSize * 1.5), textAlign: 'center', marginTop: '1.6mm', whiteSpace: 'nowrap', overflow: 'hidden' } }),
+    h('div', { text: fillTemplate(s.captionText, values), style: { ...hand(s.listSize * 1.5, state.layout >= 2 ? ensureContrast(s.inkColor, '#FFFFFF') : s.inkColor), textAlign: 'center', marginTop: '1.6mm', whiteSpace: 'nowrap', overflow: 'hidden' } }),
     deco(s, 'decoPhotoTape', () => tape({ left: '50%', top: '-2.6mm', transform: 'translateX(-50%) rotate(3deg)' }, s.tapeColor)));
 
     // Título y datos a la derecha.

@@ -27,6 +27,10 @@ El desarrollo principal de Disc Studio ha terminado. Los cambios previstos, sin 
 - rendimiento, si las mediciones lo justifican;
 - documentación.
 
+De la [auditoría de plantillas](TEMPLATE-ART-AUDIT.md) están corregidos la contraportada a su medida,
+los títulos cortados y los estilos ilegibles. Con 30 canciones de título muy largo, *Collage dinámico*,
+*Recortes* y *Constelación* todavía pueden salirse. El recorte del catálogo está sin decidir.
+
 Los elementos ⬜ son ideas sin compromiso. La aplicación es gratuita, local, sin publicidad,
 telemetría ni cuentas. Comprobaciones de la 4.0: [AUDIT-4.0.md](AUDIT-4.0.md). Revisión de
 textos: [LINGUISTIC-AUDIT.md](LINGUISTIC-AUDIT.md) y [LANGUAGE-GUIDE.md](LANGUAGE-GUIDE.md).

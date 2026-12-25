@@ -39,7 +39,7 @@ export default {
 
   presets: [
     { name: 'Outrun', style: {} },
-    { name: 'Vaporwave', style: { skyTop: '#FFB3E6', skyBottom: '#B5E8FF', sunTop: '#FFF3A8', sunBottom: '#FF7BC5', gridColor: '#6A5BFF', floorColor: '#2B2160', neonColor: '#FFFFFF', numberColor: '#FFB3E6', titleFont: 'Archivo Black' } },
+    { name: 'Vaporwave', style: { skyTop: '#FFB3E6', skyBottom: '#B5E8FF', sunTop: '#FFF3A8', sunBottom: '#FF7BC5', gridColor: '#6A5BFF', floorColor: '#2B2160', neonColor: '#B04BE0', textColor: '#FFFFFF', numberColor: '#FFB3E6', titleFont: 'Archivo Black' } },
     { name: 'Miami', style: { skyTop: '#1B1145', skyBottom: '#FF5E8A', sunTop: '#FFE36E', sunBottom: '#FF8A3D', gridColor: '#36F1CD', floorColor: '#140A2E', neonColor: '#36F1CD', numberColor: '#FF5E8A' } },
     { name: 'Matrix', style: { skyTop: '#000000', skyBottom: '#06210F', sunTop: '#B6FF9E', sunBottom: '#1E8F3A', gridColor: '#3CFF6B', floorColor: '#000000', neonColor: '#3CFF6B', textColor: '#CFFFD8', numberColor: '#3CFF6B' } },
   ],

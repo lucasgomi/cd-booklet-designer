@@ -22,7 +22,7 @@ export default {
   decorations: [{ key: 'decoRays', label: 'Rayos de sol' }, { key: 'decoHalftone', label: 'Trama de imprenta' }],
   presets: [
     { name: 'Atardecer', style: {} },
-    { name: 'Tropical', style: { ray1: '#9ED9C4', ray2: '#7CCBB0', accent: '#E8551E', ink: '#13312A' } },
+    { name: 'Tropical', style: { ray1: '#9ED9C4', ray2: '#7CCBB0', accent: '#A8320C', ink: '#13312A' } },
     { name: 'Rosa', style: { ray1: '#F7C6D9', ray2: '#F0AECB', accent: '#7A1F4B' } },
     { name: 'Noche cubana', style: { ray1: '#2B2148', ray2: '#231B3D', ink: '#F6E7C8', accent: '#F2B84B', card: '#1A1430' } },
   ],

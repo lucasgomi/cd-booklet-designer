@@ -1737,6 +1737,7 @@ export default {
   'Filtro': 'Filtre',
   'Saturado': 'Saturat',
   'Lavado': 'Llavat',
+  'Muy clara': 'Molt clara',
   'Si hay menos fotos que huecos, se repiten. Con una sola foto, se divide entre los huecos.': 'Si hi ha menys fotos que buits, es repetixen. Amb una sola foto, es dividix entre els buits.',
   'Collage dinámico': 'Collage dinàmic',
   'Permite elegir cuántas fotos se muestran, su distribución y la posición de la lista.': 'Permet triar quantes fotos es mostren, la distribució i la posició de la llista.',

@@ -21,9 +21,9 @@ export default {
   decorations: [{ key: 'decoBlocks', label: 'Bloques de color' }],
   presets: [
     { name: 'Clásico', style: {} },
-    { name: 'Golden era', style: { bg: '#E8D5A8', c1: '#B22222', c2: '#1F3A5F' } },
+    { name: 'Golden era', style: { bg: '#E8D5A8', c1: '#B22222', c2: '#6FA0C8' } },
     { name: 'Miami', style: { bg: '#FF7AC8', c1: '#2EC5FF', c2: '#FFE45C' } },
-    { name: 'Calle', style: { bg: '#B0B0B0', c1: '#FF5A1F', c2: '#111111', card: '#F2F2F2' } },
+    { name: 'Calle', style: { bg: '#B0B0B0', c1: '#FF5A1F', c2: '#F4C430', card: '#F2F2F2' } },
   ],
   controls: standardControls([['bg', 'Fondo'], ['c1', 'Bloque 1'], ['c2', 'Bloque 2'], ['ink', 'Tinta'], ['card', 'Tarjeta']], [['Título', 'title'], ['Firma (artista)', 'tag'], ['Lista', 'list']]),
 

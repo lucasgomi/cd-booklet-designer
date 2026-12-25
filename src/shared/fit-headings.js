@@ -92,3 +92,65 @@ export function fitHeadings(root) {
     do { k *= 0.93; el.style.fontSize = `calc(${base} * ${k.toFixed(3)})`; } while (k > MIN && bad());
   }
 }
+
+// ------------------------------------------------- títulos de las canciones
+
+/** ¿Alguna lista se sale por abajo? (la última fila acaba bajo su contenedor) */
+export function verticalOverflow(sheet) {
+  for (const el of sheet.querySelectorAll('.fit-v')) {
+    const last = el.lastElementChild;
+    if (!last) continue;
+    // Medidas de maquetación (no de pantalla): funcionan aunque la hoja esté girada o escalada.
+    const top = last.offsetParent === el ? last.offsetTop : last.offsetTop - el.offsetTop;
+    if (top + last.offsetHeight > el.clientHeight + 1) return true; // 1 px de tolerancia por redondeos
+  }
+  return false;
+}
+
+/** ¿Se corta este título de canción? Vale para una línea y para dos (wrapTitles). */
+export function isCut(el, slack = 1) {
+  return el.dataset.wrapped ? el.scrollHeight > el.clientHeight + slack + 1 : el.scrollWidth > el.clientWidth + slack;
+}
+
+/** Chromium guarda la altura de las filas y no ve el cambio hasta el fotograma siguiente. */
+function relayout(list) {
+  const { display } = list.style;
+  list.style.display = 'none';
+  void list.offsetHeight;
+  list.style.display = display;
+}
+
+/**
+ * Un título de canción que no cabe pasa a dos líneas, si la lista sigue cabiendo; si no,
+ * acaba en puntos suspensivos. Sólo se tocan los que no caben.
+ */
+export function wrapTitles(root) {
+  for (const el of root.querySelectorAll('.fit')) {
+    if (!isCut(el)) continue;
+    const list = el.closest('.fit-v');
+    let row = el;
+    while (row && row.parentElement !== list) row = row.parentElement;
+    const before = el.style.cssText;
+    const rowBefore = row?.style.cssText;
+    if (list && row !== el && !verticalOverflow(root)) {
+      const size = parseFloat(getComputedStyle(el).fontSize);
+      Object.assign(el.style, { whiteSpace: 'normal', overflowWrap: 'normal', lineHeight: '1.15', display: '-webkit-box', webkitBoxOrient: 'vertical', webkitLineClamp: '2' });
+      el.dataset.wrapped = '1';
+      const cs = getComputedStyle(row);
+      const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) || 0;
+      const max = parseFloat(cs.maxHeight);
+      // La fila ocupa lo de siempre más una línea: así no se come el hueco de las demás.
+      Object.assign(row.style, { minHeight: `${(size * 2.35 + pad).toFixed(2)}px`, maxHeight: max ? `${(max + size * 1.2).toFixed(2)}px` : 'none' });
+      if (row.style.height) row.style.height = 'auto';
+      if (row.style.flexGrow === '0') row.style.flexBasis = 'auto';
+      else row.style.flexBasis = `${(size * 1.2).toFixed(2)}px`;
+      relayout(list);
+      if (!verticalOverflow(root)) continue;
+      delete el.dataset.wrapped;
+      el.style.cssText = before;
+      row.style.cssText = rowBefore;
+      relayout(list);
+    }
+    el.style.textOverflow = 'ellipsis';
+  }
+}

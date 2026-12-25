@@ -58,8 +58,8 @@ export default {
   presets: [
     { name: 'Atardecer', style: {} },
     { name: 'Medianoche', style: { skyTop: '#05030F', skyMid: '#1B1446', skyBottom: '#5A1E78', sunColor: '#F2E9FF', palmColor: '#000000', badgeColor: '#8B5CFF', accentColor: '#8B5CFF' } },
-    { name: 'Playa', style: { skyTop: '#2F8FE0', skyMid: '#7FD3F0', skyBottom: '#FFE3A3', sunColor: '#FFF6C2', palmColor: '#0E3B3A', badgeColor: '#00B3A4', accentColor: '#00B3A4', panelColor: '#0E2A33' } },
-    { name: 'Chicle', style: { skyTop: '#FF7AC6', skyMid: '#FFB3DE', skyBottom: '#FFE4F2', sunColor: '#FFFFFF', palmColor: '#B0186E', badgeColor: '#FFFFFF', badgeTextColor: '#E0158A', panelColor: '#3A0A28', accentColor: '#FF3EA5' } },
+    { name: 'Playa', style: { skyTop: '#1C64AE', skyMid: '#3E93C4', skyBottom: '#FFE3A3', sunColor: '#FFF6C2', palmColor: '#0E3B3A', badgeColor: '#007A70', accentColor: '#00B3A4', panelColor: '#0E2A33' } },
+    { name: 'Chicle', style: { skyTop: '#C71F83', skyMid: '#E65CAE', skyBottom: '#FFE4F2', sunColor: '#FFFFFF', palmColor: '#B0186E', badgeColor: '#FFFFFF', badgeTextColor: '#E0158A', panelColor: '#3A0A28', accentColor: '#FF3EA5' } },
   ],
 
   controls: [

@@ -1,7 +1,7 @@
 // Generativas: el dibujo sale de una fórmula y del propio disco (el título hace de
 // semilla y las duraciones, de medidas), así que cada disco tiene el suyo. «Dibujo» en
 // los ajustes da otra variante. Todo es SVG en línea: nítido a cualquier tamaño.
-import { template, h, text, fill, layer, column, list, seeded, hashSeed } from './factory.js';
+import { template, h, text, fill, layer, column, list, seeded, hashSeed, panelOf } from './factory.js';
 import { coverTitle, coverSize } from './kit.js';
 
 const C = 'Generativas';
@@ -251,13 +251,15 @@ const make = (def, draw, render, place) => template({
   render: (ctx) => render(ctx, draw(ctx)), renderCover: cover(draw, place),
 });
 /** Dibujo arriba y la lista debajo. */
-const banner = (hgt) => ({ style: s, tracks, values }, draw) => layer({ background: s.bg, overflow: 'hidden' },
-  art(120, hgt, draw, { left: 0, top: 0 }),
-  column({ left: '8mm', right: '8mm', top: `${hgt + 5}mm`, bottom: '7mm' }, ...head(s, values), list(s, tracks), foot(s, values)));
+const banner = (hgt) => (ctx, draw) => { const { style: s, tracks, values } = ctx; return layer({ background: s.bg, overflow: 'hidden' },
+  art(panelOf(ctx).w, hgt, draw, { left: 0, top: 0 }),
+  column({ left: '8mm', right: '8mm', top: `${hgt + 5}mm`, bottom: '7mm' }, ...head(s, values), list(s, tracks), foot(s, values))); };
 /** Dibujo a un lado, de arriba abajo. */
-const side = (w, right = false) => ({ style: s, tracks, values }, draw) => layer({ background: s.bg, overflow: 'hidden' },
-  art(w, 120, draw, { [right ? 'right' : 'left']: 0, top: 0 }),
-  column({ [right ? 'left' : 'right']: '7mm', [right ? 'right' : 'left']: `${w + 7}mm`, top: '8mm', bottom: '7mm' }, ...head(s, values), list(s, tracks), foot(s, values)));
+const side = (w, right = false) => (ctx, draw) => { const { style: s, tracks, values } = ctx; return layer({ background: s.bg, overflow: 'hidden' },
+  art(w, panelOf(ctx).h, draw, { [right ? 'right' : 'left']: 0, top: 0 }),
+  column({ [right ? 'left' : 'right']: '7mm', [right ? 'right' : 'left']: `${w + 7}mm`, top: '8mm', bottom: '7mm' }, ...head(s, values), list(s, tracks), foot(s, values))); };
+/** Dibujo que llena la pieza entera. */
+const full = (ctx, draw) => art(panelOf(ctx).w, panelOf(ctx).h, draw, { left: 0, top: 0 });
 
 export default [
   make({ id: 'g-relieve', name: 'Curvas de nivel', description: 'El mapa de un relieve imaginario, distinto para cada título.',
@@ -265,8 +267,8 @@ export default [
     fonts: [['Título', 'title', 'Fraunces', 700, 20], ['Lista', 'list', 'DM Sans', 400, 6.2]],
     presets: [{ name: 'Mapa', style: {} }, { name: 'Marino', style: { bg: '#0D2B45', card: '#123757', line: '#2F6690', strong: '#81C3D7', ink: '#EAF4F8', accent: '#FFD166' } }, { name: 'Bosque', style: { bg: '#DDE5D0', card: '#F1F5E9', line: '#9BB08A', strong: '#3F6B4B', ink: '#1E2F23', accent: '#B4532A' } }, { name: 'Noche', style: { bg: '#101114', card: '#181A1F', line: '#3B3F4A', strong: '#FF6B4A', ink: '#F2F2F2', accent: '#FF6B4A' } }] },
   (ctx) => contours(ctx, ctx.style.line, ctx.style.strong),
-  ({ style: s, tracks, values }, draw) => layer({ background: s.bg, overflow: 'hidden' }, art(120, 120, draw, { left: 0, top: 0 }),
-    column({ inset: '11mm', padding: '6mm 7mm 5mm', background: s.card, boxSizing: 'border-box' }, ...head(s, values), list(s, tracks), foot(s, values)))),
+  (ctx, draw) => { const { style: s, tracks, values } = ctx; return layer({ background: s.bg, overflow: 'hidden' }, full(ctx, draw),
+    column({ inset: '11mm', padding: '6mm 7mm 5mm', background: s.card, boxSizing: 'border-box' }, ...head(s, values), list(s, tracks), foot(s, values))); }),
 
   make({ id: 'g-trama', name: 'Trama de puntos', description: 'Una esfera hecha con puntos de imprenta y ondas a su alrededor.',
     colors: [['bg', 'Fondo', '#F7D83F'], ['dot', 'Puntos', '#17130B'], ['dot2', 'Ondas', '#E4572E'], ['ink', 'Texto', '#17130B'], ['accent', 'Números', '#C2331A']],
@@ -306,8 +308,8 @@ export default [
     fonts: [['Título', 'title', 'Abril Fatface', 400, 20], ['Lista', 'list', 'Rubik', 400, 6.2]],
     presets: [{ name: 'Azul cobalto', style: {} }, { name: 'Terracota', style: { bg: '#FFF8EE', t1: '#F3D9B8', t2: '#B4481E', ink: '#4A2413', accent: '#2C7A6B' } }, { name: 'Verde', style: { bg: '#FBFDF7', t1: '#E6EFD9', t2: '#2F6B4F', ink: '#1D3A2C', accent: '#C08A1E' } }, { name: 'Hidráulico', style: { bg: '#F4F1EC', t1: '#C9C3B8', t2: '#2B2B2B', ink: '#222222', accent: '#A23B2A' } }] },
   (ctx) => tiles(ctx, ctx.style.t1, ctx.style.t2),
-  ({ style: s, tracks, values }, draw) => layer({ background: s.t1, overflow: 'hidden' }, art(120, 120, draw, { left: 0, top: 0 }),
-    column({ inset: '10mm', padding: '6mm 7mm 5mm', background: s.bg, boxSizing: 'border-box' }, ...head(s, values), list(s, tracks), foot(s, values)))),
+  (ctx, draw) => { const { style: s, tracks, values } = ctx; return layer({ background: s.t1, overflow: 'hidden' }, full(ctx, draw),
+    column({ inset: '10mm', padding: '6mm 7mm 5mm', background: s.bg, boxSizing: 'border-box' }, ...head(s, values), list(s, tracks), foot(s, values))); }),
 
   make({ id: 'g-ciudad', name: 'Ciudad isométrica', description: 'Un edificio por canción, de altura proporcional a su duración.',
     colors: [['bg', 'Fondo', '#FCE9D8'], ['top', 'Tejados', '#FFB38A'], ['left', 'Fachada con sol', '#E8615A'], ['right', 'Fachada en sombra', '#6D3B6B'], ['ink', 'Texto', '#3B1F3F'], ['accent', 'Números', '#C5443F']],

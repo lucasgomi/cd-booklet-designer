@@ -29,7 +29,7 @@ export function newDisc(from, number, discs) {
 }
 
 /** Lo que es de la hoja del diseño y no de cada disco. */
-const LOOK = ['templateId', 'styles', 'booklet', 'box', 'autoFit', 'autoGrow', 'colorByGroup', 'guides'];
+const LOOK = ['templateId', 'layout', 'styles', 'booklet', 'box', 'autoFit', 'autoGrow', 'colorByGroup', 'guides'];
 
 /**
  * Pone en `to` el diseño de `from`. Nunca toca canciones, datos del disco ni el texto del

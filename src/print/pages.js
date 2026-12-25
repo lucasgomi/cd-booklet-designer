@@ -5,7 +5,7 @@ import { renderSheet, mountSheet, whenReady, scaledState, verticalOverflow, FIT_
 import { sheetWidth, PANEL_MM } from '../shared/model.js';
 import { isMultipage, imposition, listPage, pageCount } from '../shared/pages.js';
 import { renderLabel, guideSvg, normalizeSheetConfig } from '../shared/disc-label.js';
-import { renderTray, TRAY } from '../shared/tray.js';
+import { renderTray, fitTray, TRAY } from '../shared/tray.js';
 import { tr, langReady } from '../renderer/i18n.js';
 import { X_SIZE, X_STROKE, xColor, xPlace } from '../shared/print-trial.js';
 
@@ -226,6 +226,13 @@ async function placeTray(page, x0, y0, state, assets, payload, opt) {
   const draw = () => mountSheet(holder, renderTray(scaledState(state, scale, payload.fitCols), assets));
   draw();
   await whenReady(holder);
+  if (state.layout >= 2) {
+    // Medida con las letras ya cargadas.
+    mountSheet(holder, renderTray(fitTray(state, assets, null, (el) => mountSheet(holder, el)), assets));
+    await whenReady(holder);
+    addBleed(page, holder.firstElementChild, x0, y0, TRAY.w, TRAY.h, opt.bleed);
+    return;
+  }
   // La parte de la lista es un poco más baja (118 mm): si no cabe, se reduce.
   while (state.autoFit !== false && verticalOverflow(holder) && scale > FIT_MIN_SCALE) {
     scale = Math.max(FIT_MIN_SCALE, scale - 0.02);

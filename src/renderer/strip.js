@@ -7,7 +7,7 @@ import { icon } from './icons.js';
 import { onLangChange } from './i18n.js';
 import { surfaceList, surface, setSurface } from './surfaces.js';
 import { renderSheet, scaledState, mountSheet } from '../shared/render.js';
-import { renderTray, renderSpine } from '../shared/tray.js';
+import { renderTray, renderSpine, fitTray } from '../shared/tray.js';
 import { renderLabel } from '../shared/disc-label.js';
 import { isMobile } from './workspace.js';
 
@@ -18,11 +18,11 @@ let timer = null;
 let shape = '';
 let dirty = true;
 
-function draw(s) {
+function draw(s, page) {
   const { state, assets } = store;
   const f = fit();
   if (s.kind === 'cd') return renderLabel(state, assets, { diameter: 117, hole: 15, bleed: 0 });
-  if (s.kind === 'tray') return renderTray(scaledState(state, f.scale, f.cols), assets);
+  if (s.kind === 'tray') return renderTray(fitTray(state, assets, f, (el) => mountSheet(page, el)), assets);
   if (s.kind === 'spine') return renderSpine(state);
   return renderSheet(scaledState(state, f.scale, f.cols), assets, { editor: false, spread: s.spread, face: s.face });
 }
@@ -39,7 +39,7 @@ function paintThumb(box, s) {
     : { transform: `scale(${k})`, transformOrigin: '0 0', width: 'max-content' } });
   inner.appendChild(page);
   box.replaceChildren(inner);
-  try { mountSheet(page, draw(s)); } catch (err) { console.warn(err); }
+  try { mountSheet(page, draw(s, page)); } catch (err) { console.warn(err); }
 }
 
 function paintAll() {

@@ -229,6 +229,15 @@ importantes:
   lista y no sea título tiene que medir en `em`, no en mm fijos. Los títulos largos
   los ajusta `fit-headings.js` (`data-fit="líneas:mm"`, `data-bleed` si se sale
   a propósito).
+- **Reglas de maqueta** (`state.layout`, `LAYOUT` en `model.js`): un proyecto guardado sin ese dato se
+  queda en la 1 y tiene que salir píxel a píxel como antes; los nuevos, y al cambiar de plantilla
+  (siempre con `setTemplate`), van con la 2. Con la 2, `ctx.panel` da la medida real (120 × 120 o
+  138 × 118 en la contraportada; en las plantillas, `panelOf(ctx)`: nada de 120 fijo), la letra de la
+  contraportada se mide en ella (`fitTray` de `tray.js`) y `wrapTitles` (`fit-headings.js`) pasa a dos
+  líneas los títulos que no caben.
+- **Textos legibles** (`src/shared/text-on.js`): `TEXT_ON` dice sobre qué color va cada texto cuando no
+  se deduce del nombre del control, y `settleText` lo arregla al repartir una paleta (biblioteca y
+  *Colores de la portada*). Una plantilla con bandas, escenas o texto sobre foto necesita su línea ahí.
 - **Guardar en la web**: el archivo abierto (API de archivos) va unido al id del
   proyecto (`projectHandles` en `src/web/api.js`): nunca uno global.
 - **Pantalla de inicio y versiones**: `spaces/home.js`, `library.js` e `idb.js`

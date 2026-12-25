@@ -2,10 +2,10 @@
 // lomos de 6,5 mm. La parte central es la plantilla del librito pintada a
 // ese tamaño; los lomos llevan artista y título con sus colores.
 import { applyPhotoViews } from './photo-view.js';
-import { fitHeadings, fitBoxes } from './fit-headings.js';
+import { fitHeadings, fitBoxes, wrapTitles } from './fit-headings.js';
 import { getTemplate } from './templates/index.js';
 import { currentStyle, placeholderValues } from './model.js';
-import { prepareTracks } from './render.js';
+import { prepareTracks, renderFitted, scaledState } from './render.js';
 import { h, fontStack } from './dom.js';
 import { palette } from './templates/kit.js';
 import { fillTemplate } from './text.js';
@@ -38,6 +38,16 @@ export function renderSpine(state) {
   return el;
 }
 
+/**
+ * El estado con la lista ajustada para la contraportada. `fit` es el ajuste del interior: los
+ * proyectos de antes lo usan tal cual; los de ahora se miden aquí. mount(el), como en renderFitted.
+ */
+export function fitTray(state, assets, fit, mount) {
+  if (state.layout < 2) return scaledState(state, fit.scale, fit.cols);
+  const own = renderFitted(state, assets, { editor: false, paint: renderTray }, mount);
+  return scaledState(state, own.scale, own.cols);
+}
+
 export function renderTray(state, assets, opts = {}) {
   const tpl = getTemplate(state.templateId);
   const style = currentStyle(state);
@@ -45,6 +55,8 @@ export function renderTray(state, assets, opts = {}) {
   const values = placeholderValues(state, style);
   const ctx = { state, style, assets, asset, h, tracks: prepareTracks(state, style), values, editor: !!opts.editor, afterMount: [] };
   const backW = TRAY.w - 2 * TRAY.spine;
+  // La plantilla sabe lo que mide la pieza; en los proyectos de antes, sigue creyendo que es de 120 × 120.
+  if (state.layout >= 2) ctx.panel = { w: backW, h: TRAY.h };
   const spine = (left) => {
     const el = renderSpine(state);
     Object.assign(el.style, { position: 'absolute', left: `${left}mm`, top: 0 });
@@ -62,6 +74,7 @@ export function renderTray(state, assets, opts = {}) {
     for (const x of [TRAY.spine, TRAY.w - TRAY.spine]) out.appendChild(h('div', { style: { position: 'absolute', left: `${x}mm`, top: 0, bottom: 0, borderLeft: '0.3mm dashed rgba(0,0,0,.35)' } }));
   }
   ctx.afterMount.push(() => { fitBoxes(out); if (state.autoFit !== false) fitHeadings(out); });
+  if (state.layout >= 2) ctx.afterMount.push(() => wrapTitles(out));
   out._afterMount = ctx.afterMount;
   return out;
 }

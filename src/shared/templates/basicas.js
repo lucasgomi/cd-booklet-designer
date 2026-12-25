@@ -189,7 +189,7 @@ const degradado = template({
   colors: [['bg', 'Fondo', '#F2E9FF'], ['c1', 'Mancha 1', '#FF9A8B'], ['c2', 'Mancha 2', '#8EC5FC'], ['c3', 'Mancha 3', '#E0C3FC'], ['ink', 'Texto', '#1E1B2E'], ['accent', 'Números', '#6B4FD8']],
   fonts: [['Título', 'title', 'Unbounded', 700, 18], ['Lista', 'list', 'DM Sans', 500, 6.6]],
   decorations: [{ key: 'decoCard', label: 'Tarjeta de cristal' }],
-  presets: [{ name: 'Algodón', style: {} }, { name: 'Atardecer', style: { bg: '#2B1240', c1: '#FF6A3D', c2: '#FFB23E', c3: '#C2185B', ink: '#FFF4EA', accent: '#FFD27A' } }, { name: 'Menta', style: { bg: '#E9FFF7', c1: '#7CF2C4', c2: '#7CC8F2', c3: '#F2EB7C', ink: '#0D2A24', accent: '#0E8F6E' } }],
+  presets: [{ name: 'Algodón', style: {} }, { name: 'Atardecer', style: { bg: '#2B1240', c1: '#B8401C', c2: '#9A5A0C', c3: '#A3124B', ink: '#FFF4EA', accent: '#FFD27A' } }, { name: 'Menta', style: { bg: '#E9FFF7', c1: '#7CF2C4', c2: '#7CC8F2', c3: '#F2EB7C', ink: '#0D2A24', accent: '#0E8F6E' } }],
   render({ style: s, tracks, values }) {
     const blob = (c, x, y, r) => `radial-gradient(circle at ${x}% ${y}%, ${c} 0, ${rgba(c, 0)} ${r}%)`;
     const card = s.decoCard !== false;

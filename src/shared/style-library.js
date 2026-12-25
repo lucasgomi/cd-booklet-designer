@@ -5,6 +5,7 @@
 // También da las etiquetas (claro, oscuro, vivo…) y las muestras de color
 // que usa el explorador de estilos para cualquier estilo, nuevo o de antes.
 import { styleFromRoles, roleForKey, contrastRatio, luminance, hexToRgb, rgbToHex, rgbToHsl, hslToRgb, ensureContrast } from './palette.js';
+import { settleText } from './text-on.js';
 
 // ------------------------------------------------------------- paletas
 // bg: fondo · bg2: fondo secundario · text: texto · accent/accent2: acentos · muted: datos.
@@ -320,6 +321,12 @@ export function legible(tpl, style) {
   return distinctNow >= Math.min(3, distinctBefore);
 }
 
+/** Los colores repartidos, con los textos legibles sobre lo que tienen debajo. */
+export function readable(tpl, style) {
+  const done = settleText(tpl.id, { ...tpl.defaults, ...style });
+  return Object.fromEntries(Object.entries(done).filter(([k, v]) => k in style || v !== tpl.defaults[k]));
+}
+
 // --------------------------------------------------- estilos por plantilla
 
 const PER_TEMPLATE = 5;
@@ -366,6 +373,7 @@ export function libraryPresets(tpl, fonts = new Map()) {
         if (!legible(tpl, style)) style = null;
       }
       if (!style) continue;
+      style = readable(tpl, style);
       used.add(pal.id);
       let name = pal.name;
       let pair = null;

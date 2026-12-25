@@ -1,20 +1,20 @@
 // «Verbena» — fiesta de pueblo: guirnaldas de banderines, colores de feria
 // y letra de cartel de fiestas. Portada con las guirnaldas cruzadas.
 import { h, fontStack, rgba } from '../dom.js';
-import { deco } from './common.js';
+import { deco, panelOf } from './common.js';
 import { trackColumns, text, coverTitle, coverSize, fill, layer, svgUrl, standardControls, COMMON_DEFAULTS } from './kit.js';
 
 /** Guirnalda de banderines: una curva con triángulos de colores. */
-function bunting(s, y, sag, flip = false) {
+function bunting(s, y, sag, flip = false, W = 120) {
   const colors = [s.f1, s.f2, s.f3, s.f4];
-  let body = `<path d="M0 ${y} Q60 ${y + sag} 120 ${y}" stroke="${s.ink}" stroke-width="0.4" fill="none"/>`;
+  let body = `<path d="M0 ${y} Q${W / 2} ${y + sag} ${W} ${y}" stroke="${s.ink}" stroke-width="0.4" fill="none"/>`;
   for (let i = 0; i < 12; i += 1) {
     const t = (i + 0.5) / 12;
-    const x = t * 120;
+    const x = t * W;
     const yy = (1 - t) * (1 - t) * y + 2 * (1 - t) * t * (y + sag) + t * t * y;
     body += `<polygon points="${x - 3.6},${yy} ${x + 3.6},${yy} ${x},${yy + (flip ? -8 : 8)}" fill="${colors[i % 4]}"/>`;
   }
-  return layer({ background: `${svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">${body}</svg>`)} 0 0 / 100% 100%`, pointerEvents: 'none' });
+  return layer({ background: `${svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} 120" width="${W}" height="120">${body}</svg>`)} 0 0 / 100% 100%`, pointerEvents: 'none' });
 }
 
 export default {
@@ -40,7 +40,7 @@ export default {
   render(ctx) {
     const { style: s, tracks, values } = ctx;
     return layer({ background: s.bg, overflow: 'hidden' },
-      deco(s, 'decoBunting', () => bunting(s, 1, 6)),
+      deco(s, 'decoBunting', () => bunting(s, 1, 6, false, panelOf(ctx).w)),
       h('div', { style: { position: 'absolute', inset: '13mm 7mm 6mm', display: 'flex', flexDirection: 'column' } },
         text(fill(s.titleText, values).toUpperCase(), [s.titleFont, s.titleWeight, s.titleSize], { color: s.f1, textAlign: 'center', lineHeight: 1, flex: 'none', textShadow: `0.6mm 0.6mm 0 ${s.ink}`, textWrap: 'balance' }),
         text(fill(s.artistText, values), [s.listFont, 600, s.listSize * 1.3], { color: s.ink, textAlign: 'center', margin: '0.6mm 0 2.6mm', flex: 'none' }),
