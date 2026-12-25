@@ -3,7 +3,7 @@
 Lo que cambia para quien usa Disc Studio. Escritorio y web salen siempre juntos con la misma
 versión. Los proyectos `.cdbook` de cualquier versión anterior se siguen abriendo.
 
-## Sin publicar
+## 4.0.1 (25 de diciembre de 2026)
 
 **Textos**
 - Revisión de todos los textos de la interfaz, los avisos y los manuales en castellano, inglés y
@@ -14,6 +14,8 @@ versión. Los proyectos `.cdbook` de cualquier versión anterior se siguen abrie
 - **Corregido:** el asistente de pegatinas indicaba papel A4 en las hojas de tamaño Carta.
 - **Corregido:** el aviso de impresión de la web pedía una sola cara también en los libretos que se
   imprimen a doble cara.
+- **Corregido:** con la aplicación en inglés, algunos títulos del usuario podían aparecer modificados
+  en la interfaz. Los diseños y los archivos no estaban afectados.
 - **Corregido:** algunos textos del asistente aparecían en español con la aplicación en inglés o
   valenciano.
 

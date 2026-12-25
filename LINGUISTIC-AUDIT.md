@@ -8,7 +8,7 @@ glosario están en [LANGUAGE-GUIDE.md](LANGUAGE-GUIDE.md).
 | Revisión auditada | `1684b6cd0e2795823574a767850a835c801b3254` (4.0.0 publicada) |
 | Fecha | 25 de diciembre de 2026 |
 | Versiones | Web y Windows |
-| Publicación | Ninguna: los cambios están en `main`, sin versión nueva |
+| Publicación | Versión 4.0.1 |
 
 ## Alcance
 
