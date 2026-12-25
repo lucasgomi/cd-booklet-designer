@@ -1,4 +1,5 @@
 // Herramienta «Imágenes»: portada, fondo, fotos y stickers PNG.
+import { currentStyle } from '../../shared/model.js';
 import { store, commit, addAsset } from '../store.js';
 import { h, section, propSection, row, button, toggle, numberInput, opacityInput, pickImages, imageSize, toast } from '../ui.js';
 import { newId } from '../../shared/tracklist.js';
@@ -88,10 +89,13 @@ export function renderImagesPanel(root) {
   const bg = state.images.background;
   const crop = bg ? cropper(bg) : null;
   const name = getTemplate(state.templateId).name;
+  const off = bg && !crop && currentStyle(state).useBgImage === false; // la plantilla la tiene como opción
   root.replaceChildren(coverSection());
   root.appendChild(section('Imagen de fondo',
     h('p', { class: 'help', text: crop ? 'Arrastra la foto para encuadrarla. Lo apagado queda fuera.'
-      : bg ? `«${name}» no enseña esta imagen: se verá en las plantillas con foto.` : 'La enseñan las plantillas con foto. Al subirla podrás encuadrarla.' }),
+      : off ? `«${name}» puede llevar esta foto, pero ahora la tiene apagada.`
+        : bg ? `«${name}» no enseña esta imagen: se verá en las plantillas con foto.` : 'La enseñan las plantillas con foto. Al subirla podrás encuadrarla.' }),
+    off ? h('div', { class: 'toolbar' }, button('Usar la foto en esta plantilla', () => commit((s) => { s.styles[s.templateId] = { ...currentStyle(s), useBgImage: true }; }, { rebuild: true }), { icon: 'images', class: 'primary' })) : null,
     crop,
     h('div', { class: 'image-pick' }, crop ? null : thumb(assets[bg]),
       h('div', { class: `toolbar${crop ? '' : ' col'}` },
