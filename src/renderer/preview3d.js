@@ -1,8 +1,8 @@
-// Vista previa en 3D: la caja cerrada (con su trasera y sus lomos) o abierta,
+// Vista previa en 3D: la caja (negra, o transparente con su trasera y sus lomos) cerrada o abierta,
 // el disco por las dos caras y el librito, con texturas sacadas del diseño (el mismo motor que
 // el PDF y el PNG). Three.js sólo se descarga al abrirla. Medidas en mm.
 import { store, usedAssets } from './store.js';
-import { h, button, toast } from './ui.js';
+import { h, button, select, toast } from './ui.js';
 import { icon } from './icons.js';
 import { renderSheet, mountSheet, whenReady, scaledState } from '../shared/render.js';
 import { renderTray, TRAY } from '../shared/tray.js';
@@ -196,29 +196,69 @@ function shell(w, hgt, d, x, y, z) {
   return g;
 }
 
+// Cómo es la caja de verdad. Es cosa de las cajas que tenga cada uno, no del diseño:
+// se recuerda en el equipo.
+const CASE_KEY = 'cdb-3d-case';
+const CASES = [{ value: 'black', label: 'Caja negra' }, { value: 'clear', label: 'Transparente, con trasera' }];
+/** 'black' (por fuera y por los bordes, negra), 'clear' (se ven la trasera y los lomos) o 'slim'. */
+function caseKind() {
+  if ((store.state.box || 'jewel') !== 'jewel') return 'slim';
+  try { return localStorage.getItem(CASE_KEY) === 'clear' ? 'clear' : 'black'; } catch { return 'black'; }
+}
+
+/** Sin caja (sobre o funda) sólo hay disco y librito. */
+const hasCase = () => store.state.box !== 'none';
+
+/** Plancha con las esquinas y los cantos un poco redondeados: así el canto recoge la luz. */
+function slab(w, hgt, d, mat, x, y, z, r = 1.2) {
+  const e = Math.min(0.35, hgt / 3);
+  const [a, b] = [w / 2 - e, d / 2 - e];
+  const s = new THREE.Shape();
+  s.moveTo(-a + r, -b); s.lineTo(a - r, -b); s.quadraticCurveTo(a, -b, a, -b + r); s.lineTo(a, b - r); s.quadraticCurveTo(a, b, a - r, b);
+  s.lineTo(-a + r, b); s.quadraticCurveTo(-a, b, -a, b - r); s.lineTo(-a, -b + r); s.quadraticCurveTo(-a, -b, -a + r, -b);
+  const m = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: hgt - 2 * e, bevelSize: e, bevelThickness: e, bevelSegments: 2, curveSegments: 6 }), mat);
+  m.rotation.x = -HALF;
+  m.position.set(x, y - hgt / 2 + e, z);
+  return m;
+}
+
 /**
- * Caja normal (142 × 125 × 10 mm): la trasera con sus lomos debajo, la bandeja
- * negra con el disco y la tapa con la portada, que gira por la izquierda.
+ * Caja de 142 × 125 mm: normal (10 mm de grosor) o fina (5,2 mm). El disco va en una
+ * bandeja negra y la tapa, transparente, lleva la portada; al abrirla se ve por dentro
+ * la otra cara (la lista). Con `kind: 'clear'` detrás van la trasera y sus lomos.
  */
-function jewelCase(tex, { open = 0 } = {}) {
+function jewelCase(tex, { open = 0, kind = 'black' } = {}) {
   const g = new THREE.Group();
   const OFF = 5.5; // la portada y el disco van corridos: a la izquierda está la bisagra
-  const black = new THREE.MeshStandardMaterial({ color: 0x17191c, roughness: 0.5, metalness: 0 });
-  // Fondo transparente y, dentro, la trasera; sus lomos suben por los lados.
-  g.add(shell(142, 1, 125, 0, 0.5, 0), shell(1.2, 6.5, 125, 70.4, 4.25, 0), shell(1.2, 6.5, 125, -70.4, 4.25, 0));
-  const back = print(138, 118, tex.map.tray, { down: true });
-  back.position.y = 1.15;
-  g.add(back);
-  const up = new THREE.Vector3(0, 0, -1);
-  for (const [map, side] of [[tex.map.spineA, 1], [tex.map.spineB, -1]]) {
-    const spine = print(6.5, 118, map);
-    const across = new THREE.Vector3(0, -side, 0);
-    spine.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(across, up, new THREE.Vector3(side, 0, 0)));
-    spine.position.set(side * 69.3, 4.45, 0);
-    g.add(spine);
+  const black = new THREE.MeshStandardMaterial({ color: 0x101113, roughness: 0.5, metalness: 0 });
+  const slim = kind === 'slim';
+  const top = slim ? 3.2 : 5; // por dónde abre
+  if (kind === 'clear') {
+    // Fondo transparente y, dentro, la trasera; sus lomos suben por los lados.
+    g.add(shell(142, 1, 125, 0, 0.5, 0), shell(1.2, 6.5, 125, 70.4, 4.25, 0), shell(1.2, 6.5, 125, -70.4, 4.25, 0));
+    const back = print(138, 118, tex.map.tray, { down: true });
+    back.position.y = 1.15;
+    g.add(back);
+    const up = new THREE.Vector3(0, 0, -1);
+    for (const [map, side] of [[tex.map.spineA, 1], [tex.map.spineB, -1]]) {
+      const spine = print(6.5, 118, map);
+      const across = new THREE.Vector3(0, -side, 0);
+      spine.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(across, up, new THREE.Vector3(side, 0, 0)));
+      spine.position.set(side * 69.3, 4.45, 0);
+      g.add(spine);
+    }
+  } else {
+    // Todo de plástico negro liso: por fuera no se ve nada impreso.
+    const outer = new THREE.MeshStandardMaterial({ color: 0x030304, roughness: 0.34, metalness: 0, envMapIntensity: 0.7 });
+    const wall = slim ? 4.4 : 7.6;
+    g.add(slab(142, 1.4, 125, outer, 0, 0.7, 0), slab(1.6, wall, 125, outer, 70.2, wall / 2, 0, 0.3), slab(1.6, wall, 125, outer, -70.2, wall / 2, 0, 0.3),
+      slab(139, slim ? 2.6 : 5, 1.4, outer, 0, (slim ? 2.6 : 5) / 2, 61.6, 0.3), slab(139, slim ? 2.6 : 5, 1.4, outer, 0, (slim ? 2.6 : 5) / 2, -61.6, 0.3));
   }
   // Bandeja: suelo, hueco redondo, nervios de la bisagra y botón del centro.
-  g.add(box(137.6, 1, 118, black, 0, 2, 0));
+  const tray = new THREE.Group();
+  if (slim) { tray.scale.y = 0.55; tray.position.y = 0.3; } // la fina: lo mismo, más plano
+  g.add(tray);
+  tray.add(box(137.6, 1, 118, black, 0, 2, 0));
   // El hueco es más grande que el borde de arriba y de abajo: se recorta por ahí, como en la bandeja de verdad.
   const rim = new THREE.Shape();
   rim.moveTo(-68.8, -59); rim.lineTo(OFF - 14.7, -59); rim.absarc(OFF, 0, 60.8, -HALF - 0.2437, -Math.PI * 1.5 + 0.2437, true); rim.lineTo(-68.8, 59); rim.closePath();
@@ -228,23 +268,24 @@ function jewelCase(tex, { open = 0 } = {}) {
     const m = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 3.4, bevelEnabled: false, curveSegments: 64 }), black);
     m.rotation.x = -HALF;
     m.position.y = 2.5;
-    g.add(m);
+    tray.add(m);
   }
-  for (let i = 0; i < 6; i += 1) g.add(box(0.9, 0.7, 117, black, -67 + i * 2, 6.2, 0));
+  for (let i = 0; i < 6; i += 1) tray.add(box(0.9, 0.7, 117, black, -67 + i * 2, 6.2, 0));
   const hub = new THREE.Mesh(new THREE.CylinderGeometry(7.1, 7.3, 3.6, 40), black);
   hub.position.set(OFF, 4.3, 0);
-  g.add(hub);
+  tray.add(hub);
   const disc = discMesh(tex);
-  disc.position.set(OFF, 4, 0);
+  disc.position.set(OFF, slim ? 2.4 : 4, 0);
   g.add(disc);
   // Tapa, con la portada por fuera y su dorso por dentro.
   const lid = new THREE.Group();
-  lid.position.set(-71, 5, 0);
-  lid.add(shell(142, 1, 125, 71, 5, 0), shell(142, 4, 1, 71, 2.5, 62), shell(142, 4, 1, 71, 2.5, -62));
+  const deep = slim ? 2 : 5; // fondo de la tapa
+  lid.position.set(-71, top, 0);
+  lid.add(shell(142, 1, 125, 71, deep, 0), shell(142, deep - 1, 1, 71, deep / 2, 62), shell(142, deep - 1, 1, 71, deep / 2, -62));
   const front = print(120, 120, tex.map.cover);
-  front.position.set(71 + OFF, 4.35, 0);
+  front.position.set(71 + OFF, deep - 0.65, 0);
   const inside = print(120, 120, tex.map.back, { down: true });
-  inside.position.set(71 + OFF, 3.95, 0);
+  inside.position.set(71 + OFF, deep - 1.05, 0);
   lid.add(front, inside);
   lid.rotation.z = open;
   g.add(lid);
@@ -288,6 +329,7 @@ function bookletOpen(tex) {
 // --------------------------------------------------------------- escena
 
 const VIEWS = [
+  { id: 'set', label: 'Todo' },
   { id: 'closed', label: 'Caja cerrada' },
   { id: 'open', label: 'Caja abierta' },
   { id: 'disc', label: 'Disco' },
@@ -360,6 +402,23 @@ function buildScene(canvas, tex) {
   const state = { yaw: -0.5, pitch: 0.75, dist: 420, view: 'closed', auto: !reduce, lid: null, lidTarget: 0 };
 
   const LID_OPEN = 1.95;
+  /** Caja, disco y librito juntos, como en una foto de producto. */
+  const everything = () => {
+    const g = new THREE.Group();
+    const kind = caseKind();
+    if (hasCase()) {
+      const shut = jewelCase(tex, { kind });
+      shut.rotation.x = HALF - 0.16;
+      shut.position.set(-42, 1, -34);
+      g.add(shut);
+    }
+    const disc = discMesh(tex);
+    disc.rotation.x = HALF - 0.32;
+    disc.position.set(hasCase() ? 62 : 0, -4, 12);
+    disc.rotation.z = -0.12;
+    g.add(disc);
+    return g;
+  };
   const setView = (id) => {
     const from = state.view;
     state.view = id;
@@ -369,7 +428,11 @@ function buildScene(canvas, tex) {
     let obj;
     let floor;
     let size;
-    if (id === 'disc') {
+    if (id === 'set') {
+      obj = everything();
+      Object.assign(state, { dist: 420, pitch: 0.2, yaw: 0.16 });
+      floor = -63.5; size = [300, 150];
+    } else if (id === 'disc') {
       obj = discMesh(tex);
       obj.rotation.x = HALF; // de pie: al girar se ven las dos caras
       Object.assign(state, { dist: 300, pitch: 0.16, yaw: -0.45 });
@@ -380,14 +443,14 @@ function buildScene(canvas, tex) {
       Object.assign(state, { dist: 470, pitch: 0.85, yaw: -0.35 });
       floor = -2; size = [300, 170];
     } else if (id === 'open') {
-      obj = jewelCase(tex, { open: reduce || from !== 'closed' ? LID_OPEN : 0 });
+      obj = jewelCase(tex, { kind: caseKind(), open: reduce || from !== 'closed' ? LID_OPEN : 0 });
       obj.position.set(30, -52, 0);
       state.lid = obj.userData.lid;
       state.lidTarget = LID_OPEN;
       Object.assign(state, { dist: 540, pitch: 0.62, yaw: 0.3 });
       floor = -53; size = [230, 190];
     } else {
-      obj = jewelCase(tex);
+      obj = jewelCase(tex, { kind: caseKind() });
       obj.rotation.x = HALF; // de pie: portada, lomo y trasera al girar
       obj.position.z = -5;
       Object.assign(state, { dist: 350, pitch: 0.2, yaw: -0.55 });
@@ -445,10 +508,28 @@ function buildScene(canvas, tex) {
   const ro = new ResizeObserver(resize);
   ro.observe(canvas);
   resize();
-  setView('closed');
+  setView(hasCase() ? 'closed' : 'disc');
   loop();
+  /** Imagen a buen tamaño (3000 px de ancho), con fondo o sin él. */
+  const picture = (background) => {
+    const w = 3000;
+    const hgt = Math.round(w / camera.aspect);
+    const ratio = renderer.getPixelRatio();
+    renderer.setPixelRatio(1);
+    renderer.setSize(w, hgt, false);
+    renderer.render(scene, camera);
+    const out = document.createElement('canvas');
+    out.width = w; out.height = hgt;
+    const g = out.getContext('2d');
+    if (background) { g.fillStyle = background; g.fillRect(0, 0, w, hgt); }
+    g.drawImage(canvas, 0, 0);
+    renderer.setPixelRatio(ratio);
+    resize();
+    renderer.render(scene, camera);
+    return out;
+  };
   return {
-    state, setView, renderer,
+    state, setView, renderer, picture,
     dispose() {
       cancelAnimationFrame(raf);
       ro.disconnect();
@@ -478,14 +559,26 @@ export async function open3d() {
   const autoBtn = button('Girar sola', () => { if (ctx) { ctx.state.auto = !ctx.state.auto; autoBtn.classList.toggle('on', ctx.state.auto); } }, { icon: 'rotate', class: 'small', title: 'Girar sola' });
   const snap = button('Guardar imagen', () => {
     if (!ctx) return;
-    const a = document.createElement('a');
-    a.href = ctx.renderer.domElement.toDataURL('image/png');
-    a.download = 'vista-3d.png';
-    a.click();
+    ctx.picture(ground.value).toBlob((blob) => {
+      const url = URL.createObjectURL(blob);
+      const d = store.state.disc;
+      const name = [d.artist, d.title].filter(Boolean).join(' - ').replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'Disco';
+      Object.assign(document.createElement('a'), { href: url, download: `${name} (3D).png` }).click();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }, 'image/png');
   }, { icon: 'download', class: 'small', title: 'Guardar imagen' });
+  const ground = select('', [{ value: '', label: 'Fondo transparente' }, { value: '#ffffff', label: 'Fondo blanco' }, { value: '#16171a', label: 'Fondo oscuro' }], () => {});
+  ground.setAttribute('aria-label', 'Fondo de la imagen');
+  const kindSel = select(caseKind(), CASES, (v) => {
+    try { localStorage.setItem(CASE_KEY, v); } catch { /* sin almacenamiento */ }
+    ctx?.setView(ctx.state.view);
+  });
+  kindSel.setAttribute('aria-label', 'Tipo de caja');
+  kindSel.title = 'Cómo son tus cajas';
   dlg.replaceChildren(
-    h('div', { class: 'p3d-head' }, h('b', { text: 'Vista previa en 3D' }), views, h('span', { class: 'spacer' }), autoBtn, snap, closeBtn),
+    h('div', { class: 'p3d-head' }, h('b', { text: 'Vista previa en 3D' }), views, h('span', { class: 'spacer' }), closeBtn),
     h('div', { class: 'p3d-stage' }, canvas, status),
+    h('div', { class: 'p3d-foot' }, (store.state.box || 'jewel') === 'jewel' ? kindSel : null, autoBtn, h('span', { class: 'spacer' }), ground, snap),
     h('p', { class: 'help p3d-help', text: 'Arrastra para girar · rueda o dos dedos para acercar. Es una ayuda para ver el resultado: los colores reales dependen del papel y de la impresora.' }));
   dlg.showModal();
   try {
@@ -495,8 +588,9 @@ export async function open3d() {
     ctx = buildScene(canvas, tex);
     autoBtn.classList.toggle('on', ctx.state.auto);
     status.remove();
-    for (const v of VIEWS) {
-      const b = h('button', { type: 'button', class: `seg-btn${v.id === 'closed' ? ' on' : ''}`, role: 'radio', 'aria-checked': String(v.id === 'closed'), text: v.label, 'data-view': v.id });
+    for (const v of VIEWS.filter((x) => hasCase() || !['closed', 'open'].includes(x.id))) {
+      const on = v.id === ctx.state.view;
+      const b = h('button', { type: 'button', class: `seg-btn${on ? ' on' : ''}`, role: 'radio', 'aria-checked': String(on), text: v.label, 'data-view': v.id });
       b.addEventListener('click', () => {
         ctx.setView(v.id);
         for (const x of views.children) { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on)); }
