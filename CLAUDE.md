@@ -5,7 +5,8 @@ audio). Antes se llamaba CD Booklet Designer: el repositorio, la dirección
 web, el `appId` de Electron, la extensión `.cdbook` y las claves `cdb-` de
 `localStorage` conservan el nombre antiguo a propósito (compatibilidad). El
 estado de cada parte del plan grande está en `ROADMAP.md`: actualízalo al
-terminar algo. Los manuales de usuario están en `docs/` (`manual.md`, `imprimir.md`,
+terminar algo. Lo que cambia en cada versión, en `CHANGELOG.md`. Desde la 4.0 el proyecto está
+en mantenimiento: nada de funciones nuevas grandes si no las pide quien lo usa. Los manuales de usuario están en `docs/` (`manual.md`, `imprimir.md`,
 `problemas.md`, `plantillas.md`) y el `README.md` es corto: si cambia algo que se ve,
 cámbialo ahí. Hay **dos versiones de la misma app**, y las dos son igual de
 importantes:
@@ -86,6 +87,11 @@ importantes:
   - `CDBOOK_SMOKE_LONG=45` prueba un disco largo en todas.
   - `CDBOOK_SMOKE_OUT=carpeta` cambia la salida y el perfil: sirve para lanzar
     a la vez varias tandas de `CDBOOK_SMOKE_ONLY` (entera tarda unos 20 min).
+- `npm run check:screens` (con la web compilada): 12 tamaños, 3 idiomas y 6 temas; avisa de lo
+  que se sale, se corta o es pequeño para el dedo. `--sizes`, `--langs` y `--themes` acotan.
+- Al cambiar `src/main` o las dependencias, `windows-check.yml` instala, actualiza, recorre y
+  desinstala la app en un Windows de verdad: mira que pase.
+- Prueba también Firefox y WebKit: la 4.0 encontró ahí fallos que Chromium no enseñaba.
 - Web: ejecuta `npm run build:web` y sirve `dist-web/`
   (`python3 -m http.server`). Ábrela con Playwright en escritorio y en
   móvil: sin errores de consola, que exporte el PNG y que no haya scroll

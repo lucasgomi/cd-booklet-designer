@@ -7,9 +7,19 @@ npm install        # también prepara tipografías y librerías en src/vendor
 npm start          # abre la app
 npm test           # pruebas unitarias
 npm run smoke      # prueba de la app completa: capturas, PDF y PNG en smoke-out/
+npm run check:screens   # la web en 12 tamaños, 3 idiomas y 6 temas: qué se sale o se corta
 npm run dist:win   # instalador y portable para Windows en dist/
 node scripts/make-icons.js   # regenera los iconos PNG a partir del logo SVG
 ```
+
+`npm run check:screens` necesita la web compilada (`npm run build:web`) y Playwright. Acepta
+`--sizes 390x844,1366x768 --langs es --themes graphite`. `node scripts/check-audio.mjs`
+compara las medidas de sonido con ffmpeg.
+
+En GitHub, **Comprobar en Windows** (`windows-check.yml`) compila el instalador y la
+portátil, mira lo que llevan dentro (`scripts/check-package.mjs`), actualiza encima de la
+última versión publicada, recorre la app instalada y la desinstala. También monta una imagen
+de CD con IMAPI2, sin grabadora. Salta al tocar `src/main` o las dependencias, y a mano.
 
 ## Estructura
 
