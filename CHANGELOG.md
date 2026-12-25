@@ -3,7 +3,7 @@
 Lo que cambia para quien usa Disc Studio. Escritorio y web salen siempre juntos con la misma
 versión. Los proyectos `.cdbook` de cualquier versión anterior se siguen abriendo.
 
-## 4.0.0 (sin publicar)
+## 4.0.0 (25 de diciembre de 2026)
 
 La versión en la que Disc Studio se da por terminado: a partir de aquí, arreglos y
 mantenimiento. Qué se ha comprobado y qué no, en [AUDIT-4.0.md](AUDIT-4.0.md).

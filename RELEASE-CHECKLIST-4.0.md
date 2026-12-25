@@ -33,12 +33,12 @@ Si algo falla: qué aparato, qué paso y una foto.
 
 ## Publicar (cuando se apruebe)
 
-- [ ] Aprobación expresa del autor.
+- [x] Aprobación expresa del autor.
 - [ ] Lanzar `build.yml` sobre `main` con `release: v4.0.0`. Crea la etiqueta, sube los `.exe` y
       publica la web, todo a la vez.
 - [ ] Comprobar que la web enseña 4.0.0, que los `.exe` se descargan y que una 3.3.0 instalada
       ofrece actualizarse.
-- [ ] Poner la fecha en `CHANGELOG.md` y quitar «sin publicar».
+- [x] Fecha en `CHANGELOG.md`.
 
 **Si sale mal**: las versiones anteriores siguen en GitHub y se pueden instalar encima. Lo normal
 es publicar una 4.0.1 con el arreglo, no borrar la 4.0.0.
