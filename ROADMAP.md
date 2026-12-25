@@ -194,6 +194,11 @@ Qué había antes de empezar Disc Studio:
   En «Imágenes», las fotos (fondo, portada y collages) se encuadran como en un
   editor: la foto entera, apagada donde queda fuera, para moverla y ampliarla.
   El aviso de poca resolución ya no confunde la portada con la foto de fondo.
+  15 diseños de portada, vista 3D rehecha, y buscador de plantillas y estilos por
+  color y ambiente. Revisión completa de la app: los títulos largos se ajustan
+  solos, la lista crece con pocas canciones, el selector de tipografías se usa bien
+  en el móvil y no se pisa nada en ventanas estrechas. **En Chrome y Edge, guardar un
+  proyecto nuevo ya no escribe encima del archivo del anterior.**
 - **v3.1.0**: Imprimir junta dos carátulas en un folio (portada o interior
   con la trasera) y deja elegir el reparto. Móvil: los avisos son un icono que
   abre la lista, y las plantillas van a tres columnas con una sola fila de

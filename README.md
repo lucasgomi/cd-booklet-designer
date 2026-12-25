@@ -29,7 +29,8 @@ Además de las plantillas tiene:
 - **Capas**: textos (también con los datos del disco, como `{artista}`),
   formas, imágenes y códigos QR que se mueven, giran y escalan encima del
   diseño, con imanes de alineación y un inspector con sus opciones.
-- **Vista en 3D** de la caja slim cerrada y abierta, el disco y el librito.
+- **Vista en 3D** de la caja cerrada y abierta (con su bandeja, sus lomos y la
+  tapa que se abre), el disco y el librito.
 - **Pantalla de inicio** con tus proyectos recientes, y versiones para
   volver atrás (se guardan en tu equipo).
 - **Tus tipografías**: sube un TTF, OTF, WOFF o WOFF2 y va dentro del proyecto.
@@ -164,7 +165,8 @@ Para montarla en local: `npm run build:web` y servir la carpeta `dist-web/`.
   para cada grupo (por ejemplo, el álbum de origen).
 
 **Plantillas** (*Diseñar → Plantillas*: galería con miniaturas en vivo hechas
-con tus datos, buscador, filtro por categoría, favoritas, estilos de un clic y
+con tus datos, buscador por nombre, color o ambiente —«rosa», «oscuras»,
+«neón»—, filtro por categoría, favoritas, estilos de un clic y
 botón «Sorpréndeme»; los ajustes finos están en *Propiedades*, a la derecha)
 
 **Estilos**: hay más de 800 (*Explorar estilos* o Ctrl+E). El
@@ -359,7 +361,8 @@ discos. También se pueden exportar e importar como archivo
 - En *Proyecto* se elige la portada: *Automática* (tu imagen si la subes; si
   no, la del diseño), *La que diseña la plantilla* o *Tu imagen*.
 - Las plantillas de «Carátula + lista» traen su portada diseñada a juego.
-  Las demás generan una portada tipográfica con sus colores y su letra.
+  Las demás usan uno de los **15 diseños de portada** (foto entera, etiqueta,
+  mosaico, arcos, formas…) con sus colores y su letra, y puedes elegir otro.
 
 **Trasera para caja normal**
 - Para las cajas de CD normales (no slim): la trasera de la bandeja, de
@@ -402,7 +405,9 @@ discos. También se pueden exportar e importar como archivo
 **Discos largos** (ajuste automático, en *Proyecto*)
 - Si la lista no cabe, la letra de **toda** la lista se reduce por igual
   (nunca una sola fila) hasta el tamaño más grande que quepa, con un mínimo
-  del 55 %. El tamaño que eliges es el máximo. Se puede desactivar.
+  del 55 %. Con pocas canciones hace lo contrario: la agranda (hasta el 165 %)
+  mientras quede sitio y no se corte ningún título. Las dos cosas se pueden
+  desactivar en *Propiedades → Avanzado*.
 - Las plantillas de una columna (Cabecera + lista, Ticket, Notas, Coquette,
   Índice, Playlist, Setlist, Terminal, Carta) tienen **columnas en
   «Automático»**: si con una columna la letra tuviera que bajar del 70 %,

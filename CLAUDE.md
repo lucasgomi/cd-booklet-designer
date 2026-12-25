@@ -169,7 +169,19 @@ importantes:
   el PDF lo monta a caballete con `imposition()` (`imposedPages` en
   `print.js`). El ajuste de la lista se mide siempre en su página.
 - **Vista 3D**: `src/renderer/preview3d.js` (Three.js en `src/vendor`,
-  cargado sólo al abrirla; texturas con html-to-image).
+  cargado sólo al abrirla; texturas con html-to-image en `makeTextures`).
+  `jewelCase` es la caja, `discMesh` el disco (la cara de datos lleva su propio
+  sombreador) y `leaf`/`bookletOpen`, el librito.
+- **Diseños de portada**: `templates/covers.js` (`COVER_DESIGNS`, `BY_TEMPLATE`
+  y `drawCover`). `booklet.coverDesign`: '' es el de la plantilla y `legacy`, la
+  portada de los proyectos de antes.
+- **Ajuste de textos**: `renderFitted` reduce la lista o la agranda (`autoFit`,
+  `autoGrow`; `style._baseSize` es el tamaño elegido). Lo que vaya al lado de la
+  lista y no sea título tiene que medir en `em`, no en mm fijos. Los títulos largos
+  los ajusta `fit-headings.js` (`data-fit="líneas:mm"`, `data-bleed` si se sale
+  a propósito).
+- **Guardar en la web**: el archivo abierto (API de archivos) va unido al id del
+  proyecto (`projectHandles` en `src/web/api.js`): nunca uno global.
 - **Pantalla de inicio y versiones**: `spaces/home.js`, `library.js` e `idb.js`
   (IndexedDB `cdbook`: autosave, projects, versions).
 - **Tipografías propias**: `src/shared/user-fonts.js` (`state.userFonts`,
@@ -182,7 +194,8 @@ importantes:
   la prueba `legible`. `describeStyle` da muestras y etiquetas. El
   explorador es `src/renderer/style-explorer.js` (Ctrl+E, `data-cmd="styles"`);
   las miniaturas, `src/renderer/thumbs.js` (también las usa la galería).
-  Favoritos en `localStorage` `cdb-style-favs`. Tests en
+  Favoritos en `localStorage` `cdb-style-favs`. El buscador
+  (`searchText`, `searchHit`, `colorNames`) lo comparten galería y explorador. Tests en
   `test/style-library.test.js`.
 - **Trasera de caja normal**: `src/shared/tray.js` (151 × 118 mm, lomos de
   6,5 mm). Pinta la plantilla a ese tamaño; se exporta con el modo `tray`
