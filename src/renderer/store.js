@@ -19,6 +19,7 @@ let future = [];
 let lastKey = null;
 let lastTime = 0;
 let current = JSON.stringify(store.state);
+let clean = current; // lo que hay guardado; null si hay que guardar de todas formas
 
 export function subscribe(fn) {
   listeners.add(fn);
@@ -54,7 +55,7 @@ export function commit(mutate, { key = null, rebuild = false } = {}) {
   current = next;
   lastKey = key;
   lastTime = now;
-  setDirty(true);
+  setDirty(current !== clean);
   emit({ rebuild });
 }
 
@@ -64,7 +65,7 @@ export function undo() {
   current = past.pop();
   store.state = JSON.parse(current);
   lastKey = null;
-  setDirty(true);
+  setDirty(current !== clean); // volver justo a lo guardado no deja nada pendiente
   emit({ rebuild: true });
   return true;
 }
@@ -75,7 +76,7 @@ export function redo() {
   current = future.pop();
   store.state = JSON.parse(current);
   lastKey = null;
-  setDirty(true);
+  setDirty(current !== clean);
   emit({ rebuild: true });
   return true;
 }
@@ -90,6 +91,7 @@ export function loadProject(state, assets = {}, filePath = null, projectId = nul
   future = [];
   lastKey = null;
   current = JSON.stringify(store.state);
+  clean = current;
   store.dirty = true; // fuerza la notificación
   setDirty(false);
   emit({ rebuild: true });
@@ -97,6 +99,7 @@ export function loadProject(state, assets = {}, filePath = null, projectId = nul
 
 /** Marca el proyecto con cambios sin guardar (p. ej. tras recuperar una copia automática). */
 export function markDirty() {
+  clean = null;
   setDirty(true);
 }
 
@@ -106,6 +109,7 @@ export const snapshot = () => current;
 /** `saved` es lo que se guardó: si se ha seguido editando mientras, aún quedan cambios. */
 export function markSaved(filePath, saved = current) {
   store.filePath = filePath;
+  clean = saved;
   setDirty(current !== saved);
   emit({ title: true });
 }

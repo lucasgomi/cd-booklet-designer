@@ -5,6 +5,7 @@
 // (x, y) es el centro, w y h el tamaño y rot el giro en grados.
 import { h, fontStack, rgba } from './dom.js';
 import { qrSvg } from './codes.js';
+import { tidyGroups } from './layer-ops.js';
 
 export const LAYER_TYPES = ['text', 'rect', 'ellipse', 'line', 'image', 'qr'];
 
@@ -21,7 +22,7 @@ export function layerId() {
   return `ly_${Date.now().toString(36)}${seq.toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 }
 
-const BASE = { x: 60, y: 60, w: 40, h: 20, rot: 0, opacity: 1, hidden: false, locked: false, panel: 'list', name: '',
+const BASE = { x: 60, y: 60, w: 40, h: 20, rot: 0, opacity: 1, hidden: false, locked: false, panel: 'list', name: '', group: '',
   shadow: false, shadowColor: '#000000', shadowBlur: 1, shadowX: 0.6, shadowY: 0.8, shadowOpacity: 0.45 };
 
 const DEFAULTS = {
@@ -51,11 +52,12 @@ export function normalizeLayer(l) {
   out.opacity = Math.min(1, Math.max(0, out.opacity));
   if (out.panel !== 'cover' && !/^p\d{1,2}$/.test(out.panel)) out.panel = 'list';
   if (!out.id) out.id = layerId();
+  if (typeof out.group !== 'string') out.group = '';
   return out;
 }
 
 export function normalizeLayers(list) {
-  return Array.isArray(list) ? list.map(normalizeLayer).filter(Boolean) : [];
+  return Array.isArray(list) ? tidyGroups(list.map(normalizeLayer).filter(Boolean)) : [];
 }
 
 /** Nombre visible en la lista de capas. */
@@ -65,74 +67,18 @@ export function layerLabel(l) {
   return LAYER_NAMES[l.type];
 }
 
+const FIELD = /\{([\p{L}\d_]+)\}/gu;
 /** Sustituye {artista}, {titulo}… en los textos. */
 export function fillPlaceholders(text, values = {}) {
-  return String(text ?? '').replace(/\{(\w+)\}/g, (m, k) => (k in values ? values[k] : m));
+  return String(text ?? '').replace(FIELD, (m, k) => (Object.hasOwn(values, k) ? values[k] : m));
 }
+
+/** Campos escritos entre llaves que no existen (una errata: saldrían tal cual). */
+export const unknownFields = (text, values) => [...new Set([...String(text ?? '').matchAll(FIELD)].filter(([, k]) => !Object.hasOwn(values, k)).map(([m]) => m))];
 
 /** Caja que ocupa la capa (sin girar), en mm relativos a su panel. */
 export function layerBox(l) {
   return { left: l.x - l.w / 2, top: l.y - l.h / 2, right: l.x + l.w / 2, bottom: l.y + l.h / 2, cx: l.x, cy: l.y };
-}
-
-/**
- * Imanes al mover: bordes y centros del panel, el margen de seguridad y las
- * demás capas. Devuelve la posición corregida y las guías que hay que pintar.
- */
-export function snapMove(layer, x, y, others, { panelMm = 120, safeMm = 5, threshold = 1.2, extra = null } = {}) {
-  const halfW = layer.w / 2;
-  const halfH = layer.h / 2;
-  const targetsX = [0, safeMm, panelMm / 2, panelMm - safeMm, panelMm];
-  const targetsY = [0, safeMm, panelMm / 2, panelMm - safeMm, panelMm];
-  for (const o of others) {
-    if (o.id === layer.id || o.hidden || o.panel !== layer.panel) continue;
-    const b = layerBox(o);
-    targetsX.push(b.left, b.cx, b.right);
-    targetsY.push(b.top, b.cy, b.bottom);
-  }
-  // Guías puestas por el usuario en ese panel.
-  if (extra) { targetsX.push(...extra.x); targetsY.push(...extra.y); }
-  const best = (pos, half, targets) => {
-    let found = null;
-    for (const t of targets) {
-      for (const [edge, off] of [[pos - half, -half], [pos, 0], [pos + half, half]]) {
-        const d = Math.abs(edge - t);
-        if (d <= threshold && (!found || d < found.d)) found = { d, value: t - off, guide: t };
-      }
-    }
-    return found;
-  };
-  const sx = best(x, halfW, targetsX);
-  const sy = best(y, halfH, targetsY);
-  return {
-    x: sx ? sx.value : x,
-    y: sy ? sy.value : y,
-    guides: [...(sx ? [{ axis: 'x', at: sx.guide }] : []), ...(sy ? [{ axis: 'y', at: sy.guide }] : [])],
-  };
-}
-
-/** Posición para alinear la capa con su panel. */
-export function alignLayer(l, how, panelMm = 120) {
-  const out = {};
-  if (how === 'left') out.x = l.w / 2;
-  if (how === 'center') out.x = panelMm / 2;
-  if (how === 'right') out.x = panelMm - l.w / 2;
-  if (how === 'top') out.y = l.h / 2;
-  if (how === 'middle') out.y = panelMm / 2;
-  if (how === 'bottom') out.y = panelMm - l.h / 2;
-  return out;
-}
-
-/**
- * Reparte varias capas a la misma distancia (por sus centros) en horizontal
- * ('x') o vertical ('y'). Devuelve { id: nuevaPosición }.
- */
-export function distributeLayers(layers, axis) {
-  if (layers.length < 3) return {};
-  const sorted = [...layers].sort((a, b) => a[axis] - b[axis]);
-  const first = sorted[0][axis];
-  const step = (sorted[sorted.length - 1][axis] - first) / (sorted.length - 1);
-  return Object.fromEntries(sorted.map((l, i) => [l.id, +(first + step * i).toFixed(2)]));
 }
 
 /** Sombra de la capa: en los textos sigue la letra; en lo demás, la silueta. */

@@ -196,6 +196,9 @@ Qué había antes de empezar Disc Studio:
   de hoja propios (hasta 8 pegatinas), lista de hojas empezadas, empezar de cero la
   calibración e inspector antes de imprimir (fotos, letra pequeña, contraste, textos
   junto al corte, hojas imposibles), que separa lo que impide imprimir de los avisos.
+  Editor: grupos, recuadro de selección, copiar y pegar entre páginas y proyectos, agrandar
+  y girar varias a la vez, imanes que cuentan el giro y buscan el mismo hueco, y datos
+  del disco con un botón (con aviso si hay una errata).
   Escritorio: Electron 45, ventanas aisladas, comprobación de todo lo que pide la
   interfaz y una sola ventana. Los proyectos se guardan de golpe (un corte no estropea el
   archivo), los `.cdbook` cortados se reparan, los dañados se recuperan de la copia de

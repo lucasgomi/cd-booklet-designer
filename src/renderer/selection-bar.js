@@ -21,8 +21,7 @@ function selection() {
   if (kind !== 'sheet') return null;
   const ids = getSelectedLayers();
   if (ids.length) {
-    const last = ids[ids.length - 1];
-    return { copy: () => duplicateLayers(ids), up: () => reorderLayer(last, 'up'), down: () => reorderLayer(last, 'down'), del: () => removeLayers(ids), done: () => selectLayer(null) };
+    return { copy: () => duplicateLayers(ids), up: () => reorderLayer(ids, 'up'), down: () => reorderLayer(ids, 'down'), del: () => removeLayers(ids), done: () => selectLayer(null) };
   }
   const st = getSelectedSticker();
   if (!st || !store.state.images.stickers.some((x) => x.id === st)) return null;

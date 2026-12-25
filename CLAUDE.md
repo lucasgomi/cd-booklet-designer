@@ -188,7 +188,10 @@ importantes:
   (`state.layers`; centro x, y en mm respecto a su página `panel`: `list`,
   `cover` o `pN` en el librito de varias páginas). Herramienta e inspector en
   `src/renderer/panels/layers.js`; arrastres, imanes y teclado en
-  `preview.js`. Se pintan en `renderSheet` encima de la plantilla.
+  `preview.js`. Se pintan en `renderSheet` encima de la plantilla. Las cuentas con
+  varias (grupos `l.group`, alinear por piezas, repartir huecos, imanes `snapBox`,
+  escalar y girar juntas) están en `src/shared/layer-ops.js`. En el lienzo un clic elige
+  el grupo entero y dos, una sola capa.
 - **Librito de varias páginas**: `src/shared/pages.js` (4/8/12/16 páginas,
   `booklet.pages` = 0 es la hoja de siempre). `renderSheet(…, { spread })`
   pinta cualquier pliego; la vista previa elige pliego en `#spread-nav` y

@@ -14,8 +14,9 @@ import { totalSeconds, formatTotal, CD_LIMIT_SECONDS } from '../shared/time.js';
 import { getSelectedSticker, setSelectedSticker } from './panels/images.js';
 import { button, toast } from './ui.js';
 import { getTemplate } from '../shared/templates/index.js';
-import { snapMove, PT_MM } from '../shared/layers.js';
-import { getSelectedLayer, getSelectedLayers, selectLayer, removeLayers, duplicateLayers, reorderLayer, nudgeLayers } from './panels/layers.js';
+import { PT_MM } from '../shared/layers.js';
+import { boundsOf, snapBox, transformAll, unionOf } from '../shared/layer-ops.js';
+import { getSelectedLayer, getSelectedLayers, selectLayer, selectLayers, selectAllLayers, removeLayers, duplicateLayers, reorderLayer, nudgeLayers, copyLayers, pasteLayers, groupLayers, ungroupLayers, paintedHeights } from './panels/layers.js';
 
 const PX_PER_MM = 96 / 25.4;
 
@@ -58,7 +59,7 @@ export function initPreview({ selectionChanged, editTrack }) {
   host.addEventListener('pointerdown', onPointerDown);
   host.addEventListener('dblclick', onDoubleClick);
   canvas.addEventListener('pointerdown', (e) => {
-    if (e.target === canvas || e.target === frame) { select(null); if (getSelectedLayer()) selectLayer(null); hideDecoMenu(); }
+    if (e.target === canvas || e.target === frame) { select(null); if (getSelectedLayer() && !e.shiftKey) selectLayer(null); hideDecoMenu(); startMarquee(e); }
   });
   canvas.addEventListener('wheel', (e) => {
     if (!e.ctrlKey) return;
@@ -147,8 +148,11 @@ function render() {
     else if (s.kind === 'sheet') mountSheet(host, renderSheet(scaled, assets, opts));
     else host.replaceChildren();
   }
-  // Varias capas elegidas: se marcan todas (sin tiradores).
-  if (many.length > 1) for (const id of many) host.querySelector(`[data-layer-id="${id}"]`)?.classList.add('selected', 'multi');
+  // Varias capas elegidas: se marcan todas, con una caja común para agrandarlas o girarlas.
+  if (many.length > 1) {
+    for (const id of many) host.querySelector(`[data-layer-id="${id}"]`)?.classList.add('selected', 'multi');
+    paintMultiBox(many);
+  }
   fitScale = fitted.scale;
   fitCols = fitted.cols;
   if (s.id !== lastWidth) { lastWidth = s.id; autoFit = true; }
@@ -232,13 +236,16 @@ function showDecoMenu(decoEl, e) {
 
 function onPointerDown(e) {
   hideDecoMenu();
+  if (e.target.closest('.cdb-multi')) { onMultiPointerDown(e); return; }
   const layerEl = e.target.closest('.cdb-layer');
   if (layerEl) { onLayerPointerDown(e, layerEl); return; }
   const stickerEl = e.target.closest('.cdb-sticker');
   if (stickerEl && getSelectedLayer()) selectLayer(null);
   if (!stickerEl) {
     select(null);
-    if (getSelectedLayer()) selectLayer(null);
+    const adding = e.shiftKey || e.ctrlKey || e.metaKey;
+    if (getSelectedLayer() && !adding) selectLayer(null);
+    startMarquee(e);
     const decoEl = e.target.closest('.cdb-deco');
     if (decoEl) showDecoMenu(decoEl, e);
     return;
@@ -291,105 +298,182 @@ function onPointerDown(e) {
 // ------------------------------------------------------- editor libre
 
 /** Pinta las guías de los imanes dentro del grupo de capas del panel. */
-function showGuides(panel, guides) {
+function showGuides(panel, guides, gaps = []) {
   const group = host.querySelector(`.cdb-layers[data-panel="${panel}"]`);
   if (!group) return;
-  group.querySelectorAll('.cdb-guide').forEach((g) => g.remove());
+  group.querySelectorAll('.cdb-guide, .cdb-gap').forEach((g) => g.remove());
   for (const g of guides) {
     group.appendChild(h('div', { class: `cdb-guide cdb-guide-${g.axis}`, style: g.axis === 'x' ? { left: `${g.at}mm` } : { top: `${g.at}mm` } }));
   }
+  // Mismo hueco a los dos lados.
+  for (const g of gaps) {
+    const [pos, cross, size] = g.axis === 'x' ? ['left', 'top', 'width'] : ['top', 'left', 'height'];
+    group.appendChild(h('div', { class: `cdb-gap cdb-gap-${g.axis}`, style: { [pos]: `${g.from}mm`, [cross]: `${g.at}mm`, [size]: `${g.to - g.from}mm` } }));
+  }
+}
+
+// Tras el primer redibujado el elemento cambia: se busca siempre el vivo.
+const liveLayer = (id) => host.querySelector(`[data-layer-id="${id}"]`);
+/** Lleva al elemento pintado la posición y el tamaño de la capa, sin redibujar la hoja. */
+function placeLayer(l) {
+  const el = liveLayer(l.id);
+  if (!el) return;
+  Object.assign(el.style, { left: `${l.x}mm`, top: `${l.y}mm`, width: `${l.w}mm`, transform: `translate(-50%, -50%) rotate(${l.rot || 0}deg)` });
+  if (l.type === 'text') { el.style.minHeight = `${l.h}mm`; el.style.fontSize = `${l.size * PT_MM}mm`; } else el.style.height = `${l.h}mm`;
+}
+
+/** Caja de varias capas: { panel, list, box }, o null si están en páginas distintas o no se pueden mover. */
+function multiBox(ids) {
+  const list = store.state.layers.filter((l) => ids.includes(l.id) && !l.locked);
+  if (list.length < 2 || list.some((l) => l.panel !== list[0].panel)) return null;
+  const heights = paintedHeights(ids);
+  return { panel: list[0].panel, list, box: unionOf(list.map((l) => boundsOf(l, heights[l.id]))) };
+}
+function paintMultiBox(ids) {
+  host.querySelector('.cdb-multi')?.remove();
+  const m = multiBox(ids);
+  const root = m && host.querySelector(`.cdb-layers[data-panel="${m.panel}"]`);
+  if (!root) return;
+  const { left, top, right, bottom } = m.box;
+  root.appendChild(h('div', { class: 'cdb-multi', style: { left: `${left}mm`, top: `${top}mm`, width: `${right - left}mm`, height: `${bottom - top}mm` } },
+    h('div', { class: 'cdb-handle cdb-handle-scale', 'data-handle': 'scale' }), h('div', { class: 'cdb-handle cdb-handle-rotate', 'data-handle': 'rotate' })));
+}
+
+/** Sigue el puntero hasta que se suelta. Sólo cuenta como arrastre a partir de 3 px. */
+function drag(e, onMove, onEnd) {
+  let moved = false;
+  const move = (ev) => {
+    if (ev.pointerId !== e.pointerId || pinching) return;
+    if (!moved && Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) < 3) return;
+    moved = true;
+    onMove(ev);
+  };
+  const up = (ev) => {
+    if (ev.pointerId !== e.pointerId) return;
+    for (const [n, fn] of [['pointermove', move], ['pointerup', up], ['pointercancel', up]]) window.removeEventListener(n, fn);
+    onEnd(moved, ev);
+  };
+  for (const [n, fn] of [['pointermove', move], ['pointerup', up], ['pointercancel', up]]) window.addEventListener(n, fn);
+}
+
+const angleTo = (ev, cx, cy) => (Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180) / Math.PI;
+
+/** Agrandar o girar juntas las elegidas, desde el centro de su caja. */
+function onMultiPointerDown(e) {
+  e.preventDefault();
+  const kind = e.target.dataset.handle;
+  const m = multiBox(getSelectedLayers());
+  if (!m) return;
+  const r = e.target.closest('.cdb-multi').getBoundingClientRect();
+  const [cx, cy] = [r.left + r.width / 2, r.top + r.height / 2];
+  const center = { cx: (m.box.left + m.box.right) / 2, cy: (m.box.top + m.box.bottom) / 2 };
+  const starts = m.list.map((l) => ({ ...l }));
+  const ids = m.list.map((l) => l.id);
+  const dist = Math.hypot(e.clientX - cx, e.clientY - cy) || 1;
+  const angle = angleTo(e, cx, cy);
+  drag(e, (ev) => {
+    let rot = angleTo(ev, cx, cy) - angle;
+    if (ev.shiftKey) rot = Math.round(rot / 15) * 15;
+    const next = transformAll(starts, kind === 'rotate' ? { ...center, rot } : { ...center, k: Math.max(0.05, Math.hypot(ev.clientX - cx, ev.clientY - cy) / dist) });
+    for (const n of next) { const l = store.state.layers.find((x) => x.id === n.id); if (l) { Object.assign(l, n); placeLayer(l); } }
+    if (kind === 'scale') paintMultiBox(ids);
+  }, (moved) => { if (moved) commit(() => {}, { rebuild: 'layers' }); });
+}
+
+/** Recuadro con el ratón sobre la hoja vacía: elige las capas que toca. */
+function startMarquee(e) {
+  if (e.pointerType !== 'mouse' || e.button !== 0 || !host.querySelector('.cdb-layer:not(.locked)')) return;
+  const add = e.shiftKey || e.ctrlKey || e.metaKey;
+  const box = h('div', { class: 'marquee' });
+  let rect;
+  drag(e, (ev) => {
+    if (!box.isConnected) document.body.appendChild(box);
+    getSelection()?.removeAllRanges();
+    rect = { left: Math.min(e.clientX, ev.clientX), top: Math.min(e.clientY, ev.clientY), right: Math.max(e.clientX, ev.clientX), bottom: Math.max(e.clientY, ev.clientY) };
+    Object.assign(box.style, { left: `${rect.left}px`, top: `${rect.top}px`, width: `${rect.right - rect.left}px`, height: `${rect.bottom - rect.top}px` });
+  }, (moved, ev) => {
+    box.remove();
+    if (!moved || ev.type === 'pointercancel') return;
+    const hit = [...host.querySelectorAll('.cdb-layer:not(.locked)')].filter((el) => {
+      const r = el.getBoundingClientRect();
+      return r.left < rect.right && r.right > rect.left && r.top < rect.bottom && r.bottom > rect.top;
+    });
+    if (hit.length) selectLayers(hit.map((el) => el.dataset.layerId), { add });
+  });
 }
 
 function onLayerPointerDown(e, layerEl) {
   e.preventDefault();
   if (getSelectedSticker()) select(null);
   const id = layerEl.dataset.layerId;
-  const additive = e.shiftKey || e.ctrlKey || e.metaKey;
-  if (additive) { selectLayer(id, { add: true }); return; }
-  const selected = getSelectedLayers();
-  // Pinchar una de las ya elegidas mueve todas; si no, se elige sólo ésta.
-  const group = selected.includes(id) && selected.length > 1 ? selected : [id];
-  if (!(selected.length === 1 && selected[0] === id) && group.length === 1) selectLayer(id);
-  const layers = store.state.layers;
-  const moving = group.map((x) => layers.find((l) => l.id === x)).filter((l) => l && !l.locked);
+  if (e.shiftKey || e.ctrlKey || e.metaKey) { selectLayer(id, { add: true, group: true }); return; }
+  // Pinchar una de las ya elegidas mueve todas; si no, se elige ésta (con su grupo).
+  if (!getSelectedLayers().includes(id)) selectLayer(id, { group: true });
+  const ids = getSelectedLayers();
+  const { layers } = store.state;
+  const moving = ids.map((x) => layers.find((l) => l.id === x)).filter((l) => l && !l.locked);
   const l = layers.find((x) => x.id === id);
   if (!l || l.locked) return;
   const handle = e.target.closest('.cdb-handle')?.dataset.handle || 'move';
   const rect = layerEl.getBoundingClientRect();
   const cx = rect.left + rect.width / 2;
   const cy = rect.top + rect.height / 2;
-  const start = { x: e.clientX, y: e.clientY, list: moving.map((m) => ({ m, x: m.x, y: m.y })), w: l.w, h: l.h, size: l.size, rot: l.rot || 0 };
+  const start = { list: moving.map((m) => ({ m, x: m.x, y: m.y })), w: l.w, h: l.h, size: l.size, rot: l.rot || 0 };
   const dist0 = Math.hypot(e.clientX - cx, e.clientY - cy) || 1;
-  const ang0 = Math.atan2(e.clientY - cy, e.clientX - cx);
+  const ang0 = angleTo(e, cx, cy);
   const scale = PX_PER_MM * zoom;
   const rad = ((l.rot || 0) * Math.PI) / 180;
-  let moved = false;
-  // Tras el primer redibujado el elemento cambia: se busca siempre el vivo.
-  const live = (x) => host.querySelector(`[data-layer-id="${x}"]`);
-  const place = (m) => { const el = live(m.id); if (el) { el.style.left = `${m.x}mm`; el.style.top = `${m.y}mm`; } };
+  // Los imanes miran lo que ocupa todo lo que se mueve en la página de la capa pinchada.
+  const heights = paintedHeights(layers.map((x) => x.id));
+  const boxOf = (x) => boundsOf(x, heights[x.id]);
+  const box0 = unionOf(moving.filter((m) => m.panel === l.panel).map(boxOf));
+  const others = layers.filter((x) => x.panel === l.panel && !x.hidden && !ids.includes(x.id)).map(boxOf);
 
-  const move = (ev) => {
-    if (ev.pointerId !== e.pointerId || pinching) return;
-    if (!moved && Math.hypot(ev.clientX - start.x, ev.clientY - start.y) < 3) return;
-    moved = true;
-    const dx = (ev.clientX - start.x) / scale;
-    const dy = (ev.clientY - start.y) / scale;
+  drag(e, (ev) => {
     if (handle === 'move') {
-      if (start.list.length === 1) {
-        const snap = ev.altKey || !viewOpt('use-snap')
-          ? { x: start.list[0].x + dx, y: start.list[0].y + dy, guides: [] }
-          : snapMove(l, start.list[0].x + dx, start.list[0].y + dy, layers, { threshold: 6 / scale, extra: viewOpt('show-guides') ? guidesOf(l.panel) : null });
-        l.x = +snap.x.toFixed(2);
-        l.y = +snap.y.toFixed(2);
-        place(l);
-        showGuides(l.panel, snap.guides);
-      } else {
-        for (const it of start.list) { it.m.x = +(it.x + dx).toFixed(2); it.m.y = +(it.y + dy).toFixed(2); place(it.m); }
-      }
-    } else if (handle === 'scale') {
+      let dx = (ev.clientX - e.clientX) / scale;
+      let dy = (ev.clientY - e.clientY) / scale;
+      // Con Mayús, sólo en horizontal o en vertical.
+      if (ev.shiftKey) { if (Math.abs(dx) > Math.abs(dy)) dy = 0; else dx = 0; }
+      const at = { left: box0.left + dx, right: box0.right + dx, top: box0.top + dy, bottom: box0.bottom + dy };
+      const snap = ev.altKey || !viewOpt('use-snap') ? { dx: 0, dy: 0, guides: [], gaps: [] }
+        : snapBox(at, others, { threshold: 6 / scale, extra: viewOpt('show-guides') ? guidesOf(l.panel) : null });
+      if (ev.shiftKey) { if (dy === 0) snap.dy = 0; else snap.dx = 0; }
+      for (const it of start.list) { it.m.x = +(it.x + dx + snap.dx).toFixed(2); it.m.y = +(it.y + dy + snap.dy).toFixed(2); placeLayer(it.m); }
+      if (start.list.length > 1) paintMultiBox(ids);
+      showGuides(l.panel, snap.guides, snap.gaps);
+      return;
+    }
+    if (handle === 'scale') {
       const ratio = Math.max(0.05, Math.hypot(ev.clientX - cx, ev.clientY - cy) / dist0);
       l.w = Math.max(1, +(start.w * ratio).toFixed(2));
       l.h = Math.max(0.2, +(start.h * ratio).toFixed(2));
       if (l.type === 'text') l.size = Math.max(2, +(start.size * ratio).toFixed(2));
-      const el = live(l.id);
-      if (el) {
-        el.style.width = `${l.w}mm`;
-        if (l.type === 'text') { el.style.minHeight = `${l.h}mm`; el.style.fontSize = `${l.size * PT_MM}mm`; } else el.style.height = `${l.h}mm`;
-      }
     } else if (handle === 'width' || handle === 'height') {
       // Distancia al centro medida a lo largo del eje de la capa (aunque esté girada).
       const px = ev.clientX - cx;
       const py = ev.clientY - cy;
       const along = handle === 'width' ? px * Math.cos(rad) + py * Math.sin(rad) : -px * Math.sin(rad) + py * Math.cos(rad);
-      const size = Math.max(1, +((2 * Math.abs(along)) / scale).toFixed(2));
-      const el = live(l.id);
-      if (handle === 'width') { l.w = size; if (el) el.style.width = `${l.w}mm`; } else { l.h = size; if (el) el.style.height = `${l.h}mm`; }
+      l[handle === 'width' ? 'w' : 'h'] = Math.max(1, +((2 * Math.abs(along)) / scale).toFixed(2));
     } else if (handle === 'rotate') {
-      let rot = start.rot + ((Math.atan2(ev.clientY - cy, ev.clientX - cx) - ang0) * 180) / Math.PI;
+      let rot = start.rot + angleTo(ev, cx, cy) - ang0;
       rot = ((rot + 540) % 360) - 180;
       if (ev.shiftKey || Math.abs(rot % 90) < 2 || Math.abs(rot % 90) > 88) rot = ev.shiftKey ? Math.round(rot / 15) * 15 : Math.round(rot / 90) * 90;
       l.rot = +rot.toFixed(1);
-      const el = live(l.id);
-      if (el) el.style.transform = `translate(-50%, -50%) rotate(${l.rot}deg)`;
     }
-  };
-  const up = () => {
-    window.removeEventListener('pointermove', move);
-    window.removeEventListener('pointerup', up);
-    window.removeEventListener('pointercancel', up);
+    placeLayer(l);
+  }, (moved) => {
     showGuides(l.panel, []);
     if (moved) commit(() => {}, { rebuild: 'layers' });
-  };
-  window.addEventListener('pointermove', move);
-  window.addEventListener('pointerup', up);
-  window.addEventListener('pointercancel', up);
+  });
 }
 
-/** Doble clic en un texto: se edita en el inspector. */
+/** Doble clic: en un grupo, elige sólo esa capa; si es un texto, se edita en el inspector. */
 function onDoubleClick(e) {
-  const el = e.target.closest('.cdb-layer-text');
+  const el = e.target.closest('.cdb-layer');
   if (!el) return;
   selectLayer(el.dataset.layerId);
+  if (!el.matches('.cdb-layer-text')) return;
   document.dispatchEvent(new CustomEvent('cdb-edit'));
   requestAnimationFrame(() => {
     const ta = document.querySelector('#inspector [data-layer-text], #tool-body [data-layer-text]');
@@ -399,15 +483,22 @@ function onDoubleClick(e) {
 
 function onLayerKey(e) {
   const ids = getSelectedLayers();
-  if (!ids.length) return false;
   const mod = e.ctrlKey || e.metaKey;
+  const key = e.key.toLowerCase();
+  // Pegar y elegir todo valen sin nada elegido.
+  if (mod && !e.altKey && !e.shiftKey && ((key === 'v' && pasteLayers()) || (key === 'a' && selectAllLayers()))) { e.preventDefault(); return true; }
+  if (!ids.length) return false;
   const step = e.shiftKey ? 5 : 0.5;
   const moves = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
   if (e.key === 'Delete' || e.key === 'Backspace') removeLayers(ids);
   else if (moves[e.key]) nudgeLayers(ids, ...moves[e.key]);
-  else if (mod && e.key.toLowerCase() === 'd') duplicateLayers(ids);
-  else if (mod && e.key === ']') reorderLayer(ids[ids.length - 1], e.shiftKey ? 'front' : 'up');
-  else if (mod && e.key === '[') reorderLayer(ids[ids.length - 1], e.shiftKey ? 'back' : 'down');
+  else if (mod && key === 'd') duplicateLayers(ids);
+  else if (mod && (key === 'c' || key === 'x') && String(getSelection())) return false; // copia ese texto
+  else if (mod && key === 'c') copyLayers(ids);
+  else if (mod && key === 'x') { copyLayers(ids); removeLayers(ids); }
+  else if (mod && key === 'g') { if (e.shiftKey) ungroupLayers(ids); else groupLayers(ids); }
+  else if (mod && e.key === ']') reorderLayer(ids, e.shiftKey ? 'front' : 'up');
+  else if (mod && e.key === '[') reorderLayer(ids, e.shiftKey ? 'back' : 'down');
   else if (e.key === 'Escape') selectLayer(null);
   else return false;
   e.preventDefault();

@@ -103,6 +103,7 @@ export function placeholderValues(state, style = {}) {
     titulo: d.show.title ? d.title : '',
     disco: d.show.discNumber ? d.discNumber : '',
     fecha: d.show.date ? d.date : '',
+    año: d.show.date ? /(?:19|20)\d\d/.exec(d.date || '')?.[0] || '' : '',
     pistas: String(state.tracks.length),
     total: formatTotal(total, style.totalFormat || d.totalFormat),
   };

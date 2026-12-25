@@ -16,7 +16,7 @@ import { initPreview, schedule, fit, zoomIn, zoomOut, zoomReal, toggleSafe, mark
 import { renderBurn, addBurnDrop } from './spaces/burn.js';
 import { railPlayer } from './player.js';
 import { initPrint, renderPrint, printParts, openStickerAssistant } from './spaces/print.js';
-import { getSelectedLayer, onLayerSelection, selectLayer, pruneSelection } from './panels/layers.js';
+import { getSelectedLayer, isPicking, onLayerSelection, selectLayer, pruneSelection } from './panels/layers.js';
 import { initWorkspace, setWorkspace, currentWorkspace, setTool, currentTool, togglePanel, bindMenu, isMobile, isPanelOpen, closePanel } from './workspace.js';
 import { initSelectionBar, paintSelectionBar } from './selection-bar.js';
 import { initTools, renderTool } from './tools.js';
@@ -157,6 +157,7 @@ subscribe(({ rebuild: which, title }) => {
 // Al elegir algo en el lienzo se enseñan sus propiedades (en el móvil, la
 // herramienta «Propiedades»).
 function onSelection(any) {
+  if (isPicking()) { paintSides(); return; } // eligiendo varias en la lista: no se cierra
   if (any) showProperties();
   if (any && isMobile() && currentTool() !== 'props') setTool('props', { open: false });
   paintSides();

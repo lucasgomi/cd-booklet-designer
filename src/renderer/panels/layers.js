@@ -5,7 +5,8 @@ import { h, section, row, button, toggle, select, numberInput, opacityInput, col
 import { icon } from '../icons.js';
 import { fontButton } from '../fontpicker.js';
 import { withCustomFont } from '../../shared/fonts.js';
-import { makeLayer, layerLabel as rawLabel, alignLayer, distributeLayers, fillPlaceholders, LAYER_NAMES } from '../../shared/layers.js';
+import { makeLayer, layerLabel as rawLabel, fillPlaceholders, unknownFields, LAYER_NAMES } from '../../shared/layers.js';
+import { alignUnits, moveBy, reorder, spreadUnits, tidyGroups, unionOf, unitsOf, withGroups } from '../../shared/layer-ops.js';
 import { placeholderValues, currentStyle } from '../../shared/model.js';
 import { isMultipage, pageCount, panelForPage, pageForPanel, listPage } from '../../shared/pages.js';
 import { visiblePanels, showPanel } from '../surfaces.js';
@@ -42,19 +43,47 @@ const layerLabel = (l) => (l.name ? l.name : fillPlaceholders(rawLabel(l), place
 // ------------------------------------------------------------ selección
 
 let selected = []; // ids; la última es la principal
+let picking = false; // «Elegir varias» en la lista: sin teclado no hay Mayús
 let target = 'list'; // panel donde se añaden las capas nuevas
 const listeners = new Set();
 
+export const isPicking = () => picking;
 export const getSelectedLayer = () => selected[selected.length - 1] || null;
 export const getSelectedLayers = () => [...selected];
 export function onLayerSelection(fn) { listeners.add(fn); }
 
-/** add: con Mayús/Ctrl se suma (o se quita) de la selección. */
-export function selectLayer(id, { add = false } = {}) {
-  if (!id) selected = [];
-  else if (add) selected = selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id];
-  else selected = [id];
-  for (const fn of listeners) fn();
+const tell = () => { for (const fn of listeners) fn(); };
+
+/** add: con Mayús/Ctrl se suma (o se quita) de la selección. group: con todo su grupo. */
+export function selectLayer(id, { add = false, group = false } = {}) {
+  const ids = id && group ? [...withGroups(store.state.layers, [id]).filter((x) => x !== id), id] : id ? [id] : [];
+  if (!id) { selected = []; picking = false; }
+  else if (add) selected = selected.includes(id) ? selected.filter((x) => !ids.includes(x)) : [...selected.filter((x) => !ids.includes(x)), ...ids];
+  else selected = ids;
+  tell();
+}
+
+/** Elige varias de golpe (el recuadro del ratón, Ctrl+A). */
+export function selectLayers(ids, { add = false } = {}) {
+  selected = [...new Set([...(add ? selected : []), ...withGroups(store.state.layers, ids)])];
+  tell();
+}
+/** Todas las que se ven y se pueden mover. */
+export function selectAllLayers() {
+  const seen = visiblePanels().map((p) => p.panel);
+  selectLayers(store.state.layers.filter((l) => seen.includes(l.panel) && !l.hidden && !l.locked).map((l) => l.id));
+  return selected.length > 0;
+}
+
+/** Alto pintado de cada capa, en mm: un texto ocupa más de lo que dice si tiene varias líneas. */
+export function paintedHeights(ids) {
+  const out = {};
+  for (const l of store.state.layers) {
+    if (l.type !== 'text' || !ids.includes(l.id)) continue;
+    const el = document.querySelector(`#sheet-host [data-layer-id="${l.id}"]`);
+    if (el?.offsetWidth) out[l.id] = (el.offsetHeight / el.offsetWidth) * l.w;
+  }
+  return out;
 }
 
 /** Quita de la selección las capas que ya no existen (tras deshacer, abrir…). */
@@ -65,7 +94,6 @@ export function pruneSelection() {
   return before !== selected.length;
 }
 
-const idx = (id) => store.state.layers.findIndex((l) => l.id === id);
 const layerOf = (id) => store.state.layers.find((l) => l.id === id);
 
 function setProp(id, key, value, opts = {}) {
@@ -100,34 +128,67 @@ async function addImageLayer() {
 
 export function removeLayers(ids) {
   const set = new Set(ids);
-  commit((s) => { s.layers = s.layers.filter((l) => !set.has(l.id)); }, { rebuild: 'layers' });
+  commit((s) => { s.layers = tidyGroups(s.layers.filter((l) => !set.has(l.id))); }, { rebuild: 'layers' });
   selectLayer(null);
 }
 
 export function duplicateLayers(ids) {
-  const copies = [];
-  commit((s) => {
-    for (const id of ids) {
-      const i = s.layers.findIndex((l) => l.id === id);
-      if (i < 0) continue;
-      const copy = { ...s.layers[i], id: newId('ly'), x: s.layers[i].x + 4, y: s.layers[i].y + 4, locked: false };
-      s.layers.push(copy);
-      copies.push(copy.id);
-    }
-  }, { rebuild: 'layers' });
-  selected = copies;
-  for (const fn of listeners) fn();
+  insertCopies(store.state.layers.filter((l) => ids.includes(l.id)), { shift: 4 });
 }
 
-/** dir: 'up' | 'down' (un paso) | 'front' | 'back' (del todo). */
-export function reorderLayer(id, dir) {
+/** Añade copias (con grupos propios y en el mismo orden) y las deja elegidas. */
+function insertCopies(list, { shift = 0, panel = null } = {}) {
+  const groups = new Map();
+  const copies = list.map((l) => {
+    if (l.group && !groups.has(l.group)) groups.set(l.group, newId('gr'));
+    return { ...l, id: newId('ly'), x: +(l.x + shift).toFixed(2), y: +(l.y + shift).toFixed(2), locked: false, hidden: false, group: groups.get(l.group) || '', ...(panel ? { panel } : {}) };
+  });
+  commit((s) => { s.layers = tidyGroups([...s.layers, ...copies]); }, { rebuild: 'layers' });
+  selected = copies.map((l) => l.id);
+  tell();
+}
+
+// Portapapeles propio: sirve entre páginas y entre proyectos (con sus imágenes).
+let clip = null;
+export function copyLayers(ids) {
+  const list = store.state.layers.filter((l) => ids.includes(l.id)).map((l) => ({ ...l }));
+  if (!list.length) return false;
+  clip = { list, times: 0, assets: Object.fromEntries(list.filter((l) => l.asset && store.assets[l.asset]).map((l) => [l.asset, store.assets[l.asset]])) };
+  return true;
+}
+export function pasteLayers() {
+  if (!clip || !visiblePanels().length) return false;
+  for (const [id, url] of Object.entries(clip.assets)) if (!store.assets[id]) addAsset(id, url);
+  const panel = addTarget();
+  // En la misma página, un poco corridas para que se vean; en otra, en el mismo sitio.
+  const same = clip.list.some((l) => l.panel === panel && layerOf(l.id));
+  if (same) clip.times += 1;
+  insertCopies(clip.list, { panel, shift: same ? clip.times * 4 : 0 });
+  return true;
+}
+
+const panelsOf = (ids) => [...new Set(store.state.layers.filter((l) => ids.includes(l.id)).map((l) => l.panel))];
+export const canGroup = (ids) => ids.length > 1 && panelsOf(ids).length === 1 && unitsOf(store.state.layers, ids).length > 1;
+export const isGrouped = (ids) => store.state.layers.some((l) => l.group && ids.includes(l.id));
+export function groupLayers(ids) {
+  if (!canGroup(ids)) return;
+  const group = newId('gr');
   commit((s) => {
-    const i = s.layers.findIndex((l) => l.id === id);
-    if (i < 0) return;
-    const [l] = s.layers.splice(i, 1);
-    const j = dir === 'front' ? s.layers.length : dir === 'back' ? 0 : dir === 'up' ? Math.min(s.layers.length, i + 1) : Math.max(0, i - 1);
-    s.layers.splice(j, 0, l);
+    for (const l of s.layers) if (ids.includes(l.id)) l.group = group;
+    // Juntas también en el orden, a la altura de la de delante.
+    const mine = s.layers.filter((l) => ids.includes(l.id));
+    const top = s.layers.indexOf(mine[mine.length - 1]);
+    const under = s.layers.slice(0, top).filter((l) => !ids.includes(l.id));
+    s.layers = tidyGroups([...under, ...mine, ...s.layers.slice(top + 1)]);
   }, { rebuild: 'layers' });
+}
+export function ungroupLayers(ids) {
+  commit((s) => { for (const l of s.layers) if (ids.includes(l.id)) l.group = ''; tidyGroups(s.layers); }, { rebuild: 'layers' });
+}
+
+/** dir: 'up' | 'down' (un paso) | 'front' | 'back' (del todo). Acepta una o varias. */
+export function reorderLayer(ids, dir) {
+  commit((s) => { s.layers = reorder(s.layers, [ids].flat(), dir); }, { rebuild: 'layers' });
 }
 
 export function nudgeLayers(ids, dx, dy) {
@@ -136,37 +197,22 @@ export function nudgeLayers(ids, dx, dy) {
   }, { key: `nudge.${ids.join()}`, rebuild: 'layers' });
 }
 
-function alignSelected(how) {
-  const ids = getSelectedLayers();
+/** Mueve lo elegido, página a página: `fn(piezas)` dice cuánto. Lo bloqueado no se toca. */
+function moveUnits(fn) {
+  const free = getSelectedLayers().filter((id) => !layerOf(id)?.locked);
+  const heights = paintedHeights(free);
   commit((s) => {
-    const ls = s.layers.filter((l) => ids.includes(l.id) && !l.locked);
-    if (ls.length > 1) {
-      // Varias: se alinean entre ellas (con la caja que ocupan todas juntas).
-      const minX = Math.min(...ls.map((l) => l.x - l.w / 2));
-      const maxX = Math.max(...ls.map((l) => l.x + l.w / 2));
-      const minY = Math.min(...ls.map((l) => l.y - l.h / 2));
-      const maxY = Math.max(...ls.map((l) => l.y + l.h / 2));
-      for (const l of ls) {
-        if (how === 'left') l.x = minX + l.w / 2;
-        if (how === 'center') l.x = (minX + maxX) / 2;
-        if (how === 'right') l.x = maxX - l.w / 2;
-        if (how === 'top') l.y = minY + l.h / 2;
-        if (how === 'middle') l.y = (minY + maxY) / 2;
-        if (how === 'bottom') l.y = maxY - l.h / 2;
-      }
-    } else {
-      for (const l of ls) Object.assign(l, alignLayer(l, how));
+    for (const panel of panelsOf(free)) {
+      const ids = s.layers.filter((l) => l.panel === panel && free.includes(l.id)).map((l) => l.id);
+      moveBy(s.layers, fn(unitsOf(s.layers, ids, heights)));
     }
   }, { rebuild: 'layers' });
 }
-
-function distributeSelected(axis) {
-  const ids = getSelectedLayers();
-  commit((s) => {
-    const pos = distributeLayers(s.layers.filter((l) => ids.includes(l.id) && !l.locked), axis);
-    for (const l of s.layers) if (l.id in pos) l[axis] = pos[l.id];
-  }, { rebuild: 'layers' });
-}
+/** Una pieza (o `toPage`) se alinea con la página; varias, entre ellas. */
+const alignSelected = (how, toPage = false) => moveUnits((units) => alignUnits(units, how, toPage || units.length < 2 ? PAGE : unionOf(units.map((u) => u.box))));
+const distributeSelected = (axis) => moveUnits((units) => spreadUnits(units, axis));
+const PAGE = { left: 0, top: 0, right: 120, bottom: 120 };
+let toPage = false; // varias elegidas: alinear con la página en vez de entre ellas
 
 // --------------------------------------------------------- herramientas
 
@@ -233,13 +279,13 @@ export function layerList() {
     const on = selected.includes(l.id);
     const main = h('button', { type: 'button', class: 'layer-main ghost', 'aria-pressed': String(on) },
       h('span', { class: 'layer-ico' }, icon(TYPE_ICON[l.type], { size: 18 })),
-      h('span', { class: 'layer-name' }, h('b', { text: layerLabel(l) }), h('small', { class: 'muted', text: `${LAYER_NAMES[l.type]}${booklet ? ` · ${panelShort(state, l.panel)}` : ''}` })));
+      h('span', { class: 'layer-name' }, h('b', { text: layerLabel(l) }), h('small', { class: 'muted', text: `${LAYER_NAMES[l.type]}${booklet ? ` · ${panelShort(state, l.panel)}` : ''}${l.group ? ' · en grupo' : ''}` })));
     main.addEventListener('click', (e) => {
-      const add = e.shiftKey || e.ctrlKey || e.metaKey;
+      const add = picking || e.shiftKey || e.ctrlKey || e.metaKey;
       if (!add) showPanel(l.panel);
       selectLayer(l.id, { add });
     });
-    list.appendChild(h('div', { class: `layer-row${on ? ' selected' : ''}${l.hidden ? ' is-hidden' : ''}`, role: 'listitem', 'data-id': l.id }, main,
+    list.appendChild(h('div', { class: `layer-row${on ? ' selected' : ''}${l.hidden ? ' is-hidden' : ''}${l.group ? ' in-group' : ''}`, role: 'listitem', 'data-id': l.id }, main,
       iconToggle(l.hidden ? 'eye-off' : 'eye', l.hidden ? 'Mostrar' : 'Ocultar', () => setProp(l.id, 'hidden', !l.hidden, { rebuild: 'layers' })),
       iconToggle(l.locked ? 'lock' : 'unlock', l.locked ? 'Desbloquear' : 'Bloquear (no se mueve ni se elige en el lienzo)', () => setProp(l.id, 'locked', !l.locked, { rebuild: 'layers' }), l.locked)));
   }
@@ -255,7 +301,11 @@ export function layerList() {
     });
   }
   if (!layers.length) list.appendChild(h('p', { class: 'empty', text: 'Todavía no hay capas. Añade un texto, una forma, una imagen o un QR: van encima de la plantilla.' }));
-  return list;
+  if (layers.length < 2) return list;
+  const pick = h('div', { class: 'toolbar layer-pick' },
+    button(picking ? 'Listo' : 'Elegir varias', () => { picking = !picking; tell(); }, { icon: picking ? 'check' : 'layers', class: `small${picking ? ' primary' : ''}`, 'aria-pressed': String(picking) }),
+    canGroup(selected) ? button('Agrupar', () => { groupLayers(getSelectedLayers()); picking = false; tell(); }, { class: 'small' }) : null);
+  return h('div', { class: 'layer-box' }, pick, list);
 }
 
 export function renderLayersPanel(root) {
@@ -278,6 +328,32 @@ function iconToggle(name, title, fn, active = false) {
 
 // ---------------------------------------------------------- propiedades
 
+const FIELDS = [['artista', 'Artista'], ['titulo', 'Título'], ['disco', 'Disco'], ['fecha', 'Fecha'], ['año', 'Año'], ['pistas', 'Pistas'], ['total', 'Duración']];
+
+/** El texto, con botones que meten donde está el cursor los datos del disco. */
+function textField(l, onText) {
+  const values = placeholderValues(store.state, currentStyle(store.state));
+  const note = h('p', { class: 'help warn', hidden: true });
+  const check = (text) => {
+    const bad = unknownFields(text, values);
+    note.hidden = !bad.length;
+    note.textContent = bad.length ? `${bad.join(', ')} no es un dato del disco: saldrá escrito tal cual.` : '';
+  };
+  const area = textArea(l.text, (v) => { onText(v); check(v); }, { rows: 3, 'data-layer-text': '1' });
+  check(l.text);
+  const chips = FIELDS.map(([key, name]) => {
+    const b = h('button', { type: 'button', class: 'small ghost field-chip', title: values[key] ? `Ahora: ${values[key]}` : 'Ahora está vacío' }, name);
+    b.addEventListener('click', () => {
+      area.setRangeText(`{${key}}`, area.selectionStart, area.selectionEnd, 'end');
+      area.dispatchEvent(new Event('input', { bubbles: true }));
+      area.focus();
+    });
+    return b;
+  });
+  return [row('Texto', area, { wide: true }), note,
+    h('div', { class: 'field wide' }, h('span', { class: 'field-label', text: 'Datos del disco' }), h('div', { class: 'field-chips' }, ...chips))];
+}
+
 function seg(items) {
   return h('div', { class: 'insp-tools' }, ...items.map(([ic, title, fn]) => {
     const b = h('button', { type: 'button', class: 'icon ghost', title, 'aria-label': title }, icon(ic, { size: 18 }));
@@ -299,22 +375,36 @@ export function layerInspector() {
   const ids = getSelectedLayers();
   if (!ids.length) return null;
   const alignTools = seg([
-    ['al-left', 'Alinear a la izquierda', () => alignSelected('left')],
-    ['al-center', 'Centrar en horizontal', () => alignSelected('center')],
-    ['al-right', 'Alinear a la derecha', () => alignSelected('right')],
-    ['al-top', 'Alinear arriba', () => alignSelected('top')],
-    ['al-middle', 'Centrar en vertical', () => alignSelected('middle')],
-    ['al-bottom', 'Alinear abajo', () => alignSelected('bottom')],
-  ]);
+    ['al-left', 'Alinear a la izquierda', 'left'], ['al-center', 'Centrar en horizontal', 'center'], ['al-right', 'Alinear a la derecha', 'right'],
+    ['al-top', 'Alinear arriba', 'top'], ['al-middle', 'Centrar en vertical', 'middle'], ['al-bottom', 'Alinear abajo', 'bottom'],
+  ].map(([ic, title, how]) => [ic, title, () => alignSelected(how, toPage)]));
 
   if (ids.length > 1) {
+    const all = store.state.layers.filter((l) => ids.includes(l.id));
+    const units = unitsOf(store.state.layers, ids);
+    const one = units.length === 1; // un grupo entero
+    const locked = all.every((l) => l.locked);
+    const setAll = (key, value, opts = {}) => commit((s) => { for (const l of s.layers) if (ids.includes(l.id) && key in l) l[key] = value; }, { key: `ly.${ids.join()}.${key}`, ...opts });
+    const texts = all.filter((l) => l.type === 'text');
     return h('div', { class: 'inspector-body' },
-      inspHead('layers', `${ids.length} capas elegidas`, () => selectLayer(null)),
+      inspHead('layers', one ? `Grupo de ${ids.length} capas` : `${ids.length} capas elegidas`, () => selectLayer(null)),
       propSection('Alineación', [
-        h('p', { class: 'help', text: 'Se alinean entre ellas. Con tres o más, también se pueden repartir a la misma distancia.' }),
+        one ? null : h('div', { class: 'field wide' }, toggle(toPage, (v) => { toPage = v; }, 'Alinear con la página, no entre ellas')),
         alignTools,
-        ids.length > 2 ? seg([['dist-h', 'Repartir en horizontal', () => distributeSelected('x')], ['dist-v', 'Repartir en vertical', () => distributeSelected('y')]]) : null], { icon: 'al-center', open: true }),
+        units.length > 2 ? seg([['dist-h', 'Mismo hueco en horizontal', () => distributeSelected('x')], ['dist-v', 'Mismo hueco en vertical', () => distributeSelected('y')]]) : null,
+        h('p', { class: 'help desk-only', text: 'En el lienzo, la esquina las agranda juntas y el círculo las gira. Dos clics en un grupo eligen una sola capa.' }),
+      ], { icon: 'al-center', open: true }),
+      propSection('Aspecto', [
+        texts.length ? row(texts.length === ids.length ? 'Color' : 'Color del texto', colorInput(texts[0].color, (v) => commit((s) => { for (const l of s.layers) if (l.type === 'text' && ids.includes(l.id)) l.color = v; }, { key: `ly.${ids.join()}.color` })), { wide: true }) : null,
+        row('Opacidad', opacityInput(all[0].opacity, (v) => setAll('opacity', v)), { wide: true }),
+      ], { icon: 'palette', open: true }),
+      propSection('Orden', [seg([
+        ['front', 'Traer al frente', () => reorderLayer(ids, 'front')], ['up', 'Subir un puesto', () => reorderLayer(ids, 'up')],
+        ['down', 'Bajar un puesto', () => reorderLayer(ids, 'down')], ['back', 'Enviar al fondo', () => reorderLayer(ids, 'back')]])], { icon: 'layers' }),
       h('div', { class: 'insp-actions' },
+        canGroup(ids) ? button('Agrupar', () => groupLayers(ids), { icon: 'layers', class: 'small', title: 'Agrupar (Ctrl+G)' }) : null,
+        isGrouped(ids) ? button('Desagrupar', () => ungroupLayers(ids), { icon: 'layers', class: 'small', title: 'Desagrupar (Ctrl+Mayús+G)' }) : null,
+        button(locked ? 'Desbloquear' : 'Bloquear', () => setAll('locked', !locked, { rebuild: 'layers' }), { icon: locked ? 'unlock' : 'lock', class: 'small' }),
         button('Duplicar', () => duplicateLayers(ids), { icon: 'copy', class: 'small' }),
         button('Borrar', () => removeLayers(ids), { icon: 'x', class: 'small danger' })));
   }
@@ -338,7 +428,7 @@ export function layerInspector() {
     const bold = h('button', { type: 'button', class: `icon${l.weight >= 700 ? ' on' : ''} st-b`, title: 'Negrita', 'aria-label': 'Negrita', 'aria-pressed': String(l.weight >= 700), text: 'B' });
     bold.addEventListener('click', () => setProp(id, 'weight', l.weight >= 700 ? 400 : 700, re));
     sections.push(propSection('Contenido', [
-      row('Texto', textArea(l.text, set('text'), { rows: 3, 'data-layer-text': '1' }), { wide: true, help: 'Puedes usar {artista}, {titulo}, {disco}, {fecha}, {pistas} y {total}.' }),
+      ...textField(l, set('text')),
     ], { icon: 'text', open: true }));
     sections.push(propSection('Tipografía', [
       row('Letra', fontButton(l.font, (f) => commit((s) => {
@@ -382,7 +472,7 @@ export function layerInspector() {
   }
 
   const panelSel = store.state.booklet.enabled
-    ? row('Página', select(l.panel, panelOptions(store.state), (v) => { setProp(id, 'panel', v, re); showPanel(v); selectLayer(id); }), { wide: true })
+    ? row('Página', select(l.panel, panelOptions(store.state), (v) => { commit((s) => { const x = s.layers.find((y) => y.id === id); if (x) { x.panel = v; x.group = ''; tidyGroups(s.layers); } }, re); showPanel(v); selectLayer(id); }), { wide: true })
     : null;
   const geo = [
     alignTools,
@@ -421,7 +511,7 @@ export function layerInspector() {
       ['down', 'Bajar un puesto', () => reorderLayer(id, 'down')],
       ['back', 'Enviar al fondo', () => reorderLayer(id, 'back')],
     ])),
-    h('p', { class: 'help desk-only', text: 'Teclado: flechas para mover, Supr para borrar, Ctrl+D para duplicar, Ctrl+] y Ctrl+[ para subir o bajar, Mayús+clic para elegir varias.' }),
+    h('p', { class: 'help desk-only', text: 'Teclado: flechas para mover, Supr para borrar, Ctrl+C, X y V para copiar, cortar y pegar, Ctrl+D para duplicar, Ctrl+] y Ctrl+[ para subir o bajar, Mayús+clic (o un recuadro) para elegir varias y Ctrl+G para agrupar.' }),
   ], { icon: 'sliders' }));
 
   return h('div', { class: 'inspector-body' },
