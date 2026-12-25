@@ -75,7 +75,7 @@ export async function renderHome(root) {
       const tpl = getTemplate(id);
       const b = h('button', { type: 'button', class: 'home-tpl', title: `Usar «${tpl.name}» en el proyecto abierto` },
         thumbBox(id, { ...tpl.defaults, ...(store.state.styles[id] || {}) }, observer), h('span', { text: tpl.name }));
-      b.addEventListener('click', () => { useTemplate(id); actions.go('templates'); });
+      b.addEventListener('click', () => { useTemplate(id); actions.go('design'); });
       return b;
     })));
 

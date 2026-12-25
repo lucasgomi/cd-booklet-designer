@@ -1,6 +1,7 @@
 // Componentes de formulario reutilizables para los paneles.
 import { h } from '../shared/dom.js';
 import { icon } from './icons.js';
+import { t } from './i18n.js';
 
 export { h };
 
@@ -168,11 +169,21 @@ export function imageSize(url) {
 let toastTimer = null;
 const TOAST_ICON = { ok: 'ok', warn: 'alert', bad: 'bad', info: 'info' };
 /** Aviso breve abajo a la derecha (en el móvil, encima de las pestañas). */
+const NARROW = window.matchMedia('(max-width: 820px)');
 export function toast(message, kind = 'info', ms = 3500) {
   const el = document.getElementById('toast');
   const close = h('button', { type: 'button', class: 'icon ghost toast-x', 'aria-label': 'Cerrar aviso' }, icon('x', { size: 16 }));
   close.addEventListener('click', () => { el.hidden = true; });
-  el.replaceChildren(icon(TOAST_ICON[kind] || 'info', { size: 20, cls: 'toast-ico' }), h('span', { class: 'toast-text', text: message }), close);
+  // En el móvil no hay Ctrl+Z: en su lugar, un botón.
+  const undoable = NARROW.matches && /Ctrl\+Z/.test(message);
+  let undoBtn = null;
+  if (undoable) {
+    message = message.replace(/[ .]*\(?Ctrl\+Z[^).]*\)?\.?$/, '.');
+    undoBtn = h('button', { type: 'button', class: 'small toast-undo', 'data-cmd': 'undo' }, icon('undo', { size: 16 }), h('span', { text: t('toast.undo') }));
+    undoBtn.addEventListener('click', () => { el.hidden = true; });
+    ms = Math.max(ms, 5000);
+  }
+  el.replaceChildren(icon(TOAST_ICON[kind] || 'info', { size: 20, cls: 'toast-ico' }), h('span', { class: 'toast-text', text: message }), ...(undoBtn ? [undoBtn] : []), close);
   el.className = `toast ${kind}`;
   el.style.setProperty('--toast-ms', `${ms}ms`);
   el.hidden = false;

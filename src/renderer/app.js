@@ -16,7 +16,8 @@ import { renderBurn, addBurnDrop } from './spaces/burn.js';
 import { railPlayer } from './player.js';
 import { initPrint, renderPrint, printParts, openStickerAssistant } from './spaces/print.js';
 import { getSelectedLayer, onLayerSelection, selectLayer, pruneSelection } from './panels/layers.js';
-import { initWorkspace, setWorkspace, currentWorkspace, setTool, currentTool, togglePanel, bindMenu, isMobile } from './workspace.js';
+import { initWorkspace, setWorkspace, currentWorkspace, setTool, currentTool, togglePanel, bindMenu, isMobile, isPanelOpen, closePanel } from './workspace.js';
+import { initSelectionBar, paintSelectionBar } from './selection-bar.js';
 import { initTools, renderTool } from './tools.js';
 import { renderInspector, showProperties } from './inspector.js';
 import { surface, setSurface, onSurfaceChange } from './surfaces.js';
@@ -67,7 +68,8 @@ function fitStage() {
 /** Panel de la herramienta e inspector. `except`: el que tiene el foco (no se toca mientras se escribe). */
 function paintSides({ except = null } = {}) {
   if (currentWorkspace() !== 'design') return;
-  if (!except || !$('tool-body').contains(except)) renderTool();
+  if (isPanelOpen() && (!except || !$('tool-body').contains(except))) renderTool();
+  paintSelectionBar();
   if (!except || !$('inspector').contains(except)) renderInspector();
 }
 
@@ -85,9 +87,17 @@ function paintSurface() {
 }
 onSurfaceChange(paintSurface);
 
+/** En el móvil, al abrir una lista larga se empieza por lo que ya está elegido. */
+function showChosen() {
+  const body = $('tool-body');
+  body.scrollTop = 0;
+  const card = [...body.querySelectorAll('.gallery-card.active')].find((x) => x.offsetParent);
+  if (card && card.getBoundingClientRect().bottom > body.getBoundingClientRect().bottom) card.scrollIntoView({ block: 'center' });
+}
+
 initWorkspace({
   onWorkspace: showSpace,
-  onTool: (id) => { renderTool(id); if (isMobile()) $('tool-body').scrollTop = 0; },
+  onTool: (id) => { if (!isPanelOpen()) return; renderTool(id); if (isMobile()) showChosen(); },
   onLayout: () => requestAnimationFrame(() => { fitStage(); renderInspector(); }),
 });
 
@@ -103,7 +113,7 @@ export function showTab(name) {
   const to = {
     home: ['home'], print: ['print'], burn: ['burn'],
     project: ['design', 'project'], disc: ['design', 'project'], booklet: ['design', 'project'],
-    gallery: ['design', 'templates'], design: ['design', isMobile() ? 'props' : 'templates'],
+    gallery: ['design', 'templates'], design: ['design', isMobile() ? null : 'templates'],
     label: ['design', 'text', 'cd'],
   }[name] || ['design', name];
   setWorkspace(to[0]);
@@ -151,11 +161,17 @@ onLayerSelection(() => { onSelection(!!getSelectedLayer()); schedule(); });
 onLabelSelection(({ focus }) => {
   onSelection(true);
   if (!focus) return;
+  if (isMobile()) setTool('props');
   const ta = [...document.querySelectorAll('[data-label-text]')].find((x) => x.offsetParent);
   ta?.focus();
   ta?.select();
 });
 document.addEventListener('cdb-deselect', () => { paintSides(); schedule(); });
+// Móvil: doble toque en un texto abre su hoja, y al añadir algo que se coloca
+// con el dedo la hoja se quita para verlo.
+document.addEventListener('cdb-edit', () => { if (isMobile()) setTool('props'); });
+document.addEventListener('cdb-added', () => { if (isMobile()) closePanel({ focus: false }); });
+initSelectionBar();
 
 // ---------------------------------------------------------- proyectos
 
@@ -379,8 +395,6 @@ const commands = {
   'zoom-fit': fit,
   'toggle-safe': toggleSafe,
   licenses: openAbout,
-  // Móvil: vista previa a media pantalla o casi completa.
-  'toggle-preview': () => { document.body.classList.toggle('big-preview'); setTimeout(fit, 260); },
 };
 
 window.api.onMenu((cmd) => commands[cmd]?.());

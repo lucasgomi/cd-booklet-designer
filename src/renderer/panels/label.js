@@ -12,6 +12,7 @@ import { PLACEHOLDER_HELP } from '../../shared/text.js';
 import { newId } from '../../shared/tracklist.js';
 import { fontButton } from '../fontpicker.js';
 import { sheetConfig } from '../printing.js';
+import { closePanel } from '../workspace.js';
 
 let selected = null; // id del texto seleccionado
 let guides = { x: false };   // guía de centrado visible mientras se arrastra
@@ -234,6 +235,7 @@ export function labelPresetsSection() {
         s.label = next;
         for (const t of next.texts) s.customFonts = withCustomFont(s.customFonts, t.font);
       }, { rebuild: true });
+      closePanel(); // en el móvil, a verla en grande
     });
     host.appendChild(b);
     // Miniatura: la pegatina con ese estilo y los datos de este disco.
@@ -360,6 +362,27 @@ const textFont = (T) => fontPick(T.font, (f) => setL((l, s) => {
 }, { rebuild: true }));
 
 /** Propiedades del texto elegido en la pegatina, por secciones; null si no hay. */
+const textAt = (id) => label().texts.findIndex((x) => x.id === id);
+export function duplicateText(id) {
+  const i = textAt(id);
+  if (i < 0) return;
+  setL((l) => { const copy = { ...l.texts[i], id: newLabelText().id, y: (l.texts[i].y || 0) + 8 }; l.texts.splice(i + 1, 0, copy); selected = copy.id; }, { rebuild: true });
+  onSelect({});
+}
+/** Pone un texto por delante (1) o por detrás (-1) del siguiente. */
+export function moveText(id, dir) {
+  const i = textAt(id);
+  const j = i + dir;
+  if (i < 0 || j < 0 || j >= label().texts.length) return;
+  setL((l) => { l.texts.splice(j, 0, ...l.texts.splice(i, 1)); }, { rebuild: true });
+}
+export function removeText(id) {
+  const i = textAt(id);
+  if (i < 0) return;
+  setL((l) => { l.texts.splice(i, 1); }, { rebuild: true });
+  selectText(null);
+}
+
 export function labelTextSections() {
   const L = label();
   const i = L.texts.findIndex((t) => t.id === selected);
@@ -412,10 +435,10 @@ export function labelTextSections() {
         T.glow > 0 ? row('Color del resplandor', colorInput(T.glowColor || '#FFFFFF', (v) => set({ glowColor: v })), { wide: true }) : null], { icon: 'sun' }),
     ],
     actions: h('div', { class: 'insp-actions' },
-      button('Duplicar', () => { setL((l) => { const copy = { ...T, id: newLabelText().id, y: (T.y || 0) + 8 }; l.texts.splice(i + 1, 0, copy); selected = copy.id; }, { rebuild: true }); onSelect({}); }, { icon: 'copy', class: 'small' }),
-      i > 0 ? button('Atrás', () => setL((l) => { l.texts.splice(i - 1, 0, ...l.texts.splice(i, 1)); }, { rebuild: true }), { icon: 'down', class: 'small', title: 'Dibujarlo por debajo de los demás' }) : null,
-      i < L.texts.length - 1 ? button('Delante', () => setL((l) => { l.texts.splice(i + 1, 0, ...l.texts.splice(i, 1)); }, { rebuild: true }), { icon: 'up', class: 'small' }) : null,
-      button('Borrar', () => { setL((l) => { l.texts.splice(i, 1); }, { rebuild: true }); selectText(null); }, { icon: 'x', class: 'small danger' })),
+      button('Duplicar', () => duplicateText(T.id), { icon: 'copy', class: 'small' }),
+      i > 0 ? button('Atrás', () => moveText(T.id, -1), { icon: 'down', class: 'small', title: 'Dibujarlo por debajo de los demás' }) : null,
+      i < L.texts.length - 1 ? button('Delante', () => moveText(T.id, 1), { icon: 'up', class: 'small' }) : null,
+      button('Borrar', () => removeText(T.id), { icon: 'x', class: 'small danger' })),
   };
 }
 

@@ -293,6 +293,8 @@ dialog.sticker-assistant[open] { display: grid; grid-template: auto minmax(0, 1f
   .burn-side { order: 2; flex: none; border: 0; border-top: 1px solid var(--line); }
   .burn-side-body { overflow: visible; }
   .burn-list { max-height: 56dvh; min-height: 220px; }
+  .burn-empty { padding: var(--s5) var(--s4); }
+  .burn-empty .btn-row { flex-wrap: wrap; justify-content: center; }
   .print-pct { display: none; }
   .print-paper { white-space: normal; line-height: 1.25; }
   .transport .meter { display: none; }
@@ -303,15 +305,25 @@ dialog.sticker-assistant[open] { display: grid; grid-template: auto minmax(0, 1f
   .burn-row .acc { display: none; }
   .burn-row button.n { min-height: 42px; }
   .ws-print { display: flex; flex-direction: column; overflow-y: auto; }
-  .print-side, .print-right { border: 0; min-height: auto; flex: none; }
+  /* Qué se imprime, la hoja y el botón, siempre a la vista. */
+  .print-side { border: 0; min-height: auto; flex: none; }
+  .print-side > .tool-head { display: none; }
+  .print-right { display: contents; }
+  .print-options { flex: none; background: var(--panel); }
   .print-side-body, .print-options { overflow: visible; }
-  .print-items { display: grid; grid-template-columns: 1fr 1fr; }
-  .print-item { min-height: 64px; padding: 8px 10px; gap: 10px; }
+  .print-items { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding-top: var(--s3); }
+  .print-item { flex-direction: column; justify-content: center; min-height: 72px; padding: 8px 4px; gap: 6px; text-align: center; font-size: var(--fs-sm); }
+  .print-item span { line-height: 1.2; }
+  .print-item small { display: none; }
+  .print-side-body { padding-bottom: 0; }
+  .layouts { flex-direction: row; overflow-x: auto; margin: 0 calc(var(--s4) * -1); padding: 1px var(--s4); scrollbar-width: none; }
+  .layout-btn { flex: 1 0 min(236px, 72vw); }
+  .print-extra { margin-bottom: var(--s3); }
   .print-stage { flex: none; height: 58dvh; }
   .print-bar { padding: 0 var(--s3); }
   .print-bar button span { display: none; }
   .print-bar button { min-width: 42px; min-height: 42px; }
-  .print-foot { position: sticky; bottom: 0; background: var(--panel); z-index: 5; }
+  .print-foot { margin-top: auto; position: sticky; bottom: 0; background: var(--panel); z-index: 5; }
   dialog.sticker-assistant[open] { display: flex; flex-direction: column; height: 94dvh; }
   .sticker-assistant header { padding: var(--s2) var(--s2) var(--s2) var(--s4); }
   .sa-steps { flex: none; display: flex; overflow-x: auto; overflow-y: hidden; border: 0; border-bottom: 1px solid var(--line); padding: 4px 8px; scrollbar-width: none; }
@@ -337,7 +349,7 @@ dialog.sticker-assistant[open] { display: grid; grid-template: auto minmax(0, 1f
   .home-actions { flex-direction: row; flex-wrap: wrap; }
   .home-action { flex: 1 1 40%; }
   .home-action.primary { flex-basis: 100%; }
-  .home-now-links { flex-direction: row; }
+  .home-now-links { flex-direction: row; flex-wrap: wrap; }
   .home-now-links button { flex: 1 1 auto; justify-content: center; padding: 0 8px; }
   .home-recents, .home-featured { order: 1; }
   .home-theme, .home-foot { order: 2; }
@@ -355,3 +367,4 @@ dialog.sticker-assistant[open] { display: grid; grid-template: auto minmax(0, 1f
   .wz-body { padding: var(--s4); } .wz-choices, .wz-fields { grid-template-columns: 1fr; }
   dialog.welcome[open] { display: block; } .welcome-art { display: none; }
 }
+@media (max-width: 359px) { .print-item { font-size: var(--fs-xs); } }

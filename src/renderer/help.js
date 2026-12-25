@@ -2,7 +2,7 @@
 // texto corto: qué hace, cómo se usa y con qué teclas.
 import { h, button } from './ui.js';
 import { icon } from './icons.js';
-import { currentTool, setWorkspace } from './workspace.js';
+import { currentTool, setWorkspace, isMobile } from './workspace.js';
 import { isCd } from './surfaces.js';
 import { artSlot } from './art.js';
 import { getPref, setPref } from './prefs.js';
@@ -22,13 +22,21 @@ const HELP = {
   print: ['Imprimir', ['Elige qué imprimir y míralo colocado en el papel, a escala.', 'En «Carátulas» eliges qué va junto en el mismo folio: portada e interior, o portada y trasera.', 'Pegatinas: la primera vez, la prueba de las X averigua cómo se mete la hoja, sin gastar ninguna.', 'En una hoja empezada sale impreso un código: escríbelo y la app sabrá qué pegatinas le quedan.', 'Imprime siempre al 100 % o «tamaño real».']],
   burn: ['Grabar', ['Arrastra tus canciones o carpetas. La app las reparte en CDs si no caben en uno.', 'En Windows se graba desde aquí. En la web se preparan los archivos para el programa de grabación.']],
 };
+// Lo que en el móvil se hace de otra manera.
+const TOUCH = {
+  templates: ['Toca una para verla en grande y pasa a las demás con el dedo.', 'Debajo salen sus colores y letras: pruébalos ahí mismo antes de usarla.', 'Cada plantilla recuerda sus ajustes: puedes ir y volver sin perder nada.'],
+  text: ['Añade textos sueltos. Los que llevan {artista} o {titulo} cambian solos con los datos del disco.', 'Toca un texto del lienzo y luego «Editar» para cambiarlo.'],
+  elements: ['Formas, líneas y códigos QR que van encima de la plantilla.', 'Al añadir uno queda elegido: muévelo con el dedo o toca «Editar».', 'Los adornos propios de la plantilla se quitan y se ponen aquí.'],
+  layers: ['El orden de lo que has añadido: arriba, lo que va delante.', 'El ojo esconde; el candado evita moverlo sin querer.'],
+};
 const CANVAS = [['Mover la vista', 'Espacio + arrastrar'], ['Acercar o alejar', 'Ctrl + rueda'], ['Mover lo elegido', 'Flechas (Mayús, más)'], ['Mover sin imanes', 'Alt al arrastrar'], ['Borrar', 'Supr'], ['Duplicar', 'Ctrl + D'], ['Poner una guía', 'Arrastra desde la regla']];
 
 let dlg = null;
 /** Abre la ayuda de una herramienta o espacio (sin argumento, de la herramienta abierta). */
 export function openHelp(id = null) {
   const key = id || currentTool();
-  const [title, items] = HELP[key] || HELP.templates;
+  const [title, all] = HELP[key] || HELP.templates;
+  const items = (isMobile() && TOUCH[key]) || all;
   dlg?.remove();
   const inDesign = !id;
   dlg = h('dialog', { class: 'help-dlg', 'aria-labelledby': 'help-title' },
@@ -36,6 +44,7 @@ export function openHelp(id = null) {
     h('div', { class: 'help-body' },
       h('ul', {}, ...items.map((x) => h('li', { text: x }))),
       inDesign && isCd() ? h('p', { class: 'context-note', text: 'Con el CD a la vista, estas herramientas cambian la pegatina. Los textos en curva giran al arrastrarlos alrededor del disco.' }) : null,
+      inDesign && isMobile() ? h('p', { class: 'help', text: 'En el lienzo, separa dos dedos para acercarte y arrastra para moverte.' }) : null,
       inDesign ? h('div', { class: 'desk-only' }, h('h3', { text: 'En el lienzo' }), h('dl', { class: 'help-keys' }, ...CANVAS.flatMap(([a, b]) => [h('dt', { text: a }), h('dd', { text: b })]))) : null),
     h('footer', { class: 'dialog-actions' }, button('Ver la introducción', () => { dlg.close(); openWelcome(); }), button('Cerrar', () => dlg.close(), { class: 'primary' })));
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });

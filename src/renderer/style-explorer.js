@@ -10,6 +10,10 @@ import { currentStyle, PANEL_MM } from '../shared/model.js';
 import { renderFitted, mountSheet } from '../shared/render.js';
 import { describeStyle, MOODS, HUES, PALETTES, colorNames, searchText, searchHit } from '../shared/style-library.js';
 import { thumbObserver, thumbBox, swatchStrip, stateWith } from './thumbs.js';
+import { isMobile } from './workspace.js';
+import { surface, showPanel } from './surfaces.js';
+import { openDesignViewer } from './design-viewer.js';
+import { pickFace } from './panels/gallery.js';
 
 const PX_PER_MM = 96 / 25.4;
 const FAV_KEY = 'cdb-style-favs';
@@ -107,8 +111,10 @@ function apply(it, mode = 'all') {
     for (const k of keys) if (k in it.style) next[k] = it.style[k];
   }
   commit((s) => { if (s.templateId !== tpl.id && s.booklet.coverDesign === 'legacy') s.booklet.coverDesign = ''; s.templateId = tpl.id; s.styles[tpl.id] = next; }, { rebuild: true });
+  if (isMobile()) dlg.close(); // a verlo en grande
   const what = mode === 'colors' ? 'Colores de' : mode === 'fonts' ? 'Letras de' : '';
   toast(`${what ? `${what} ` : ''}«${it.tpl.name} · ${it.preset.name}» aplicado. Ctrl+Z para deshacer.`, 'ok');
+  if (!dlg.open) { if (surface().kind === 'sheet') showPanel(pickFace() === 'cover' ? 'cover' : 'list'); return; }
   refreshActive();
   renderPreview();
 }
@@ -141,7 +147,7 @@ function sheetInto(host, state) {
 }
 
 function renderPreview() {
-  if (!ui) return;
+  if (!ui || isMobile()) return; // en el móvil, design-viewer.js
   const it = selected;
   const p = ui.preview;
   if (!it) {
@@ -183,7 +189,7 @@ function renderPreview() {
 
 function card(it) {
   const el = h('div', { class: `sx-card${isCurrent(it) ? ' active' : ''}${selected?.key === it.key ? ' sel' : ''}`, role: 'option', tabindex: -1, 'data-key': it.key, 'aria-label': `${it.preset.name}, ${it.tpl.name}` },
-    thumbBox(it.tpl.id, it.style, observer),
+    thumbBox(it.tpl.id, it.style, observer, isMobile() ? pickFace() : ''),
     h('span', { class: 'sx-label' },
       h('b', { text: it.preset.name }),
       view.scope === 'all' ? h('small', { text: it.tpl.name }) : null,
@@ -197,7 +203,7 @@ function card(it) {
   el.addEventListener('click', () => {
     select(it, { now: true });
     focusCard(el);
-    if (matchMedia('(max-width: 820px)').matches) openSheet();
+    if (isMobile()) viewLarge(it);
   });
   el.addEventListener('dblclick', () => apply(it));
   return el;
@@ -382,8 +388,20 @@ function onKey(e) {
 
 // ------------------------------------------------------------ móvil
 
-function openSheet() { dlg.classList.add('sheet-open'); }
-function closeSheet() { dlg.classList.remove('sheet-open'); }
+/** A pantalla completa, pasando de uno a otro con el dedo. */
+function viewLarge(it) {
+  openDesignViewer({
+    title: 'Estilos',
+    index: shown.indexOf(it),
+    items: shown.map((x) => ({ key: x.key, tpl: x.tpl, style: x.style, name: x.preset.name, note: [x.tpl.name, ...MOODS.filter((m) => x.tags.has(m.id)).map((m) => m.name)].join(' · '), swatches: x.swatches, fonts: x.fonts, current: isCurrent(x) })),
+    isFav: (x) => favs.has(x.key),
+    onFav: (x) => toggleFav(byKey(x.key)),
+    onUse: (x) => apply(byKey(x.key)),
+    parts: { colors: (x) => apply(byKey(x.key), 'colors'), fonts: (x) => apply(byKey(x.key), 'fonts') },
+    onLeave: (x) => { const el = ui.grid.querySelector(`.sx-card[data-key="${CSS.escape(x.key)}"]`); if (el) { select(byKey(x.key)); focusCard(el); } },
+  });
+}
+const byKey = (key) => allItems().find((x) => x.key === key);
 
 // ------------------------------------------------------------------- abrir
 
@@ -401,7 +419,7 @@ function seg(options, get, set, label) {
 
 function build() {
   dlg = h('dialog', { class: 'sx-dlg', 'aria-label': 'Explorador de estilos' });
-  dlg.addEventListener('close', () => { observer?.disconnect(); moreObs?.disconnect(); dlg.classList.remove('sheet-open'); });
+  dlg.addEventListener('close', () => { observer?.disconnect(); moreObs?.disconnect(); });
   dlg.addEventListener('keydown', onKey);
   const search = h('input', { type: 'search', class: 'sx-search', placeholder: innerWidth < 820 ? 'Buscar: «neón», «jazz»…' : 'Buscar: «neón», «oscuro», «jazz», «Bebas»…', 'aria-label': 'Buscar estilos' });
   let t = 0;
@@ -444,14 +462,12 @@ function build() {
   const coverInput = h('input', { type: 'checkbox', checked: view.cover });
   coverInput.addEventListener('change', () => { view.cover = coverInput.checked; renderPreview(); });
   const coverToggle = h('label', { class: 'check' }, coverInput, h('span', { text: 'Con la portada' }));
-  const backBtn = h('button', { type: 'button', class: 'ghost small mobile-only sx-back' }, icon('chevron', { size: 16 }), h('span', { text: 'Volver a los estilos' }));
-  backBtn.addEventListener('click', closeSheet);
   const actions = h('div', { class: 'sx-p-actions' },
     applyAll,
     h('div', { class: 'sx-p-row' }, applyColors, applyFonts, favBtn),
     h('div', { class: 'sx-p-row' }, compare, coverToggle),
     h('p', { class: 'help', text: 'Doble clic o Intro aplica · flechas para moverte · F marca favorito. Tus textos y canciones no cambian.' }));
-  const previewPane = h('section', { class: 'sx-preview', 'aria-label': 'Vista previa' }, backBtn, stage, info, actions);
+  const previewPane = h('section', { class: 'sx-preview', 'aria-label': 'Vista previa' }, stage, info, actions);
 
   dlg.append(
     h('header', { class: 'sx-head' },
@@ -471,7 +487,7 @@ export function openStyleExplorer({ scope, q } = {}) {
   if (scope) view.scope = scope;
   if (q !== undefined) { clearFilters(); view.q = q; ui.search.value = q; }
   ui.paintScope();
-  dlg.classList.remove('sheet-open', 'filters-open');
+  dlg.classList.remove('filters-open');
   dlg.showModal();
   renderFilters();
   renderGrid();

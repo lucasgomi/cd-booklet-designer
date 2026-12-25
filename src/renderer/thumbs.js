@@ -3,12 +3,16 @@
 // una caché pequeña: las usan la galería y el explorador de estilos.
 import { store } from './store.js';
 import { h } from './ui.js';
-import { renderFitted, mountSheet } from '../shared/render.js';
+import { renderFitted, renderSheet, mountSheet } from '../shared/render.js';
 import { PANEL_MM } from '../shared/model.js';
 
 const PX_PER_MM = 96 / 25.4;
 const CACHE_LIMIT = 220;
 const cache = new Map(); // clave -> nodo ya maquetado (se clona al reutilizar)
+
+function coverKey(state) {
+  return JSON.stringify([state.booklet, state.images.cover]);
+}
 
 function dataKey(state) {
   return JSON.stringify([state.disc, state.tracks, state.images.background, state.images.photos, state.images.views, state.groups, state.colorByGroup, state.customFonts, state.userFonts]);
@@ -27,11 +31,19 @@ export function stateWith(templateId, style, { booklet = false } = {}) {
   };
 }
 
+/** El mismo estado, con la portada puesta (cada plantilla enseña la suya). */
+function coverState(templateId, style) {
+  const s = stateWith(templateId, style, { booklet: true });
+  const old = s.booklet.coverDesign === 'legacy' && templateId !== store.state.templateId;
+  return { ...s, booklet: { ...s.booklet, enabled: true, coverDesign: old ? '' : s.booklet.coverDesign } };
+}
+
 /** Pinta la miniatura dentro de `box` (que ya está en el DOM y visible). */
 export function fillThumb(box) {
   const { templateId } = box.dataset;
+  const cover = box.dataset.face === 'cover';
   const style = JSON.parse(box.dataset.style);
-  const key = `${templateId}|${box.dataset.style}|${dataKey(store.state)}`;
+  const key = `${templateId}|${box.dataset.style}|${dataKey(store.state)}${cover ? `|${coverKey(store.state)}` : ''}`;
   const scale = box.clientWidth / (PANEL_MM * PX_PER_MM);
   let inner = cache.get(key);
   if (inner) {
@@ -44,7 +56,8 @@ export function fillThumb(box) {
   inner = h('div', { class: 'thumb-inner', style: { transform: `scale(${scale})` } });
   box.replaceChildren(inner);
   try {
-    renderFitted(stateWith(templateId, style), store.assets, { editor: false }, (sheet) => mountSheet(inner, sheet));
+    if (cover) mountSheet(inner, renderSheet(coverState(templateId, style), store.assets, { editor: false, face: 'cover' }));
+    else renderFitted(stateWith(templateId, style), store.assets, { editor: false }, (sheet) => mountSheet(inner, sheet));
   } catch (err) {
     box.replaceChildren(h('span', { class: 'muted', text: 'Sin vista previa' }));
     console.warn(err);
@@ -67,8 +80,9 @@ export function thumbObserver(root) {
   return obs;
 }
 
-export function thumbBox(templateId, style, observer) {
-  const box = h('div', { class: 'thumb-box', 'data-template-id': templateId, 'data-style': JSON.stringify(style) });
+/** face: 'cover' para ver la portada; sin él, el interior. */
+export function thumbBox(templateId, style, observer, face = '') {
+  const box = h('div', { class: 'thumb-box', 'data-template-id': templateId, 'data-style': JSON.stringify(style), 'data-face': face });
   observer?.observe(box);
   return box;
 }

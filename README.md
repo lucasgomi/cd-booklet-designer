@@ -172,8 +172,9 @@ botón «Sorpréndeme»; los ajustes finos están en *Propiedades*, a la derecha
 **Estilos**: hay más de 800 (*Explorar estilos* o Ctrl+E). El
 explorador los enseña en grande con tus datos: filtra por ambiente (claros,
 oscuros, vivos, pastel, neón, retro…) y por color, busca por nombre, guarda
-favoritos ★ y, al pasar el ratón (o al tocar en el móvil), ves el estilo en
-grande, con la portada si es librito, y lo puedes comparar con el que tienes.
+favoritos ★ y, al pasar el ratón, ves el estilo en grande, con la portada si
+es librito, y lo puedes comparar con el que tienes. En el móvil se ven a
+pantalla completa y pasas de uno a otro con el dedo, igual que las plantillas.
 Se aplica entero, sólo los colores o sólo las letras, y Ctrl+Z lo deshace.
 
 1. **Cabecera + lista**: cabecera con imagen de fondo, título y línea de

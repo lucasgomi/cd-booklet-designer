@@ -81,6 +81,8 @@ export function addLayer(type, props = {}) {
   const layer = makeLayer(type, { panel, x: 60 + (n % 5) * 4, y: 60 + (n % 5) * 4, ...props });
   commit((s) => { s.layers.push(layer); }, { rebuild: 'layers' });
   selectLayer(layer.id);
+  // Un texto o un QR se rellenan antes de colocarlos; lo demás se coloca ya.
+  if (!['text', 'qr'].includes(type)) document.dispatchEvent(new CustomEvent('cdb-added'));
   return layer;
 }
 

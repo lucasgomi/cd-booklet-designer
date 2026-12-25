@@ -29,6 +29,7 @@ Antes y después, y dónde ha ido cada función:
 | Cuatro espacios: Inicio, Diseñar, Imprimir y Grabar | ✅ | `workspace.js` y `spaces/`. |
 | Inicio y asistente de proyecto | ✅ | `spaces/home.js`, `wizard.js`. |
 | Editor: raíl, panel, partes del disco, reglas, guías, propiedades y barra inferior | ✅ | `tools.js`, `inspector.js`, `surfaces.js`, `strip.js`, `canvas-tools.js`. |
+| Interfaz del móvil: diseño a pantalla completa, herramientas abajo, hojas, visor de plantillas y estilos con el dedo, acciones de lo elegido y zoom con dos dedos | ✅ | `workspace.js`, `design-viewer.js`, `selection-bar.js`. Probada con Chromium emulando 390 × 664 y 320 × 568; falta en un iPhone de verdad. |
 | Espacio Imprimir con vista a escala y comprobaciones | ✅ | `spaces/print.js`; la vista y el PDF salen del mismo código (`src/print/pages.js`). |
 | Asistente de pegatinas y perfiles de impresora | ✅ | `spaces/sticker-assistant.js`: modo guiado o «ya sé lo que hago», prueba de las X (`src/shared/print-trial.js`), código de hoja (`src/shared/sheet-code.js`) y fotos con las pegatinas reales encima (`feed-photo.js`). **Falta probarlo en impresoras reales.** |
 | Espacio Grabar: reproductor, onda, medidores y registro | ✅ | `player.js`, `panels/burn.js`. |

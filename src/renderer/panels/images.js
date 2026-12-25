@@ -35,7 +35,31 @@ export async function addStickerFiles(files) {
   commit((s) => { s.images.stickers.push(...added); }, { rebuild: 'images' });
   selectedSticker = added[added.length - 1].id;
   commit(() => {}, { rebuild: 'images' });
+  document.dispatchEvent(new CustomEvent('cdb-added'));
   toast('Arrastra el sticker en la vista previa; las esquinas escalan y el círculo de arriba rota.', 'info', 5000);
+}
+
+const stickerAt = (id) => store.state.images.stickers.findIndex((x) => x.id === id);
+/** Cambia el orden de un sticker: dir 1 hacia delante, -1 hacia atrás. */
+export function moveSticker(id, dir) {
+  const i = stickerAt(id);
+  const j = i + dir;
+  if (i < 0 || j < 0 || j >= store.state.images.stickers.length) return;
+  commit((s) => { const a = s.images.stickers; [a[i], a[j]] = [a[j], a[i]]; }, { rebuild: 'images' });
+}
+export function duplicateSticker(id) {
+  const i = stickerAt(id);
+  if (i < 0) return;
+  const st = store.state.images.stickers[i];
+  const copy = { ...st, id: newId('st'), x: st.x + 5, y: st.y + 5 };
+  selectedSticker = copy.id;
+  commit((s) => { s.images.stickers.splice(i + 1, 0, copy); }, { rebuild: 'images' });
+}
+export function removeSticker(id) {
+  const i = stickerAt(id);
+  if (i < 0) return;
+  if (selectedSticker === id) selectedSticker = null;
+  commit((s) => { s.images.stickers.splice(i, 1); }, { rebuild: 'images' });
 }
 
 function stickerCard(st, i) {
@@ -44,13 +68,10 @@ function stickerCard(st, i) {
     h('div', { class: 'sticker-head' },
       thumb(store.assets[st.asset]),
       h('div', { class: 'sticker-name' }, h('b', { text: st.name || `Sticker ${i + 1}` }), h('small', { class: 'muted', text: `${st.w.toFixed(1)} mm · ${Math.round(st.rot)}°` })),
-      button('↑', () => commit((s) => { const a = s.images.stickers; if (i < a.length - 1) [a[i], a[i + 1]] = [a[i + 1], a[i]]; }, { rebuild: 'images' }), { class: 'icon', title: 'Traer adelante' }),
-      button('↓', () => commit((s) => { const a = s.images.stickers; if (i > 0) [a[i], a[i - 1]] = [a[i - 1], a[i]]; }, { rebuild: 'images' }), { class: 'icon', title: 'Enviar atrás' }),
-      button('⧉', () => {
-        const copy = { ...st, id: newId('st'), x: st.x + 5, y: st.y + 5 };
-        commit((s) => { s.images.stickers.splice(i + 1, 0, copy); }, { rebuild: 'images' });
-      }, { class: 'icon', title: 'Duplicar' }),
-      button('✕', () => commit((s) => { s.images.stickers.splice(i, 1); }, { rebuild: 'images' }), { class: 'icon danger', title: 'Quitar' })));
+      button('↑', () => moveSticker(st.id, 1), { class: 'icon', title: 'Traer adelante' }),
+      button('↓', () => moveSticker(st.id, -1), { class: 'icon', title: 'Enviar atrás' }),
+      button('⧉', () => duplicateSticker(st.id), { class: 'icon', title: 'Duplicar' }),
+      button('✕', () => removeSticker(st.id), { class: 'icon danger', title: 'Quitar' })));
   card.addEventListener('click', (e) => {
     if (e.target.closest('button, input, label')) return;
     selectedSticker = st.id;
@@ -80,7 +101,7 @@ export function stickerSections() {
         h('div', { class: 'field wide' }, toggle(st.shadow, set('shadow', { rebuild: 'images' }), 'Sombra')),
         st.shadow ? row('Desenfoque', numberInput(st.shadowBlur ?? 1.2, { min: 0, max: 6, step: 0.1, unit: 'mm' }, set('shadowBlur')), { wide: true }) : null,
         st.shadow ? row('Intensidad', opacityInput(st.shadowOpacity ?? 0.35, set('shadowOpacity')), { wide: true }) : null], { icon: 'sun', open: true, id: 'st.fx' })],
-    actions: h('div', { class: 'insp-actions' }, button('Quitar sticker', () => commit((s) => { s.images.stickers.splice(i, 1); }, { rebuild: 'images' }), { icon: 'x', class: 'small danger' })),
+    actions: h('div', { class: 'insp-actions' }, button('Quitar sticker', () => removeSticker(st.id), { icon: 'x', class: 'small danger' })),
   };
 }
 

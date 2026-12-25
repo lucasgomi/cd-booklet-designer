@@ -65,8 +65,43 @@ export function initPreview({ selectionChanged, editTrack }) {
     e.preventDefault();
     setZoom(zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1));
   }, { passive: false });
+  setupPinch();
   window.addEventListener('keydown', onKey);
   document.fonts.addEventListener('loadingdone', () => schedule());
+}
+
+/** Dos dedos: acercar o alejar sin que se mueva lo que hay debajo. */
+let pinching = false;
+function setupPinch() {
+  let from = null;
+  const span = ([a, b]) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1;
+  const middle = ([a, b]) => { const r = canvas.getBoundingClientRect(); return { x: (a.clientX + b.clientX) / 2 - r.left, y: (a.clientY + b.clientY) / 2 - r.top }; };
+  canvas.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 2) return;
+    e.preventDefault();
+    pinching = true;
+    const m = middle(e.touches);
+    // Punto de la hoja que queda entre los dedos, en proporción a su tamaño.
+    from = { d: span(e.touches), zoom, u: (m.x + canvas.scrollLeft - frame.offsetLeft) / frame.offsetWidth, v: (m.y + canvas.scrollTop - frame.offsetTop) / frame.offsetHeight };
+  }, { passive: false });
+  canvas.addEventListener('touchmove', (e) => {
+    if (!from || e.touches.length !== 2) return;
+    e.preventDefault();
+    setZoom(from.zoom * span(e.touches) / from.d);
+    const m = middle(e.touches);
+    canvas.scrollLeft = frame.offsetLeft + from.u * frame.offsetWidth - m.x;
+    canvas.scrollTop = frame.offsetTop + from.v * frame.offsetHeight - m.y;
+  }, { passive: false });
+  const end = (e) => {
+    if (e.touches.length) return;
+    pinching = false;
+    if (!from) return;
+    from = null;
+    // Más pequeño que la pantalla no sirve de nada: se ajusta.
+    if (frame.offsetWidth <= canvas.clientWidth && frame.offsetHeight <= canvas.clientHeight) fit();
+  };
+  canvas.addEventListener('touchend', end);
+  canvas.addEventListener('touchcancel', end);
 }
 
 export function toggleSafe() {
@@ -125,6 +160,7 @@ function render() {
 }
 
 function applyZoom() {
+  canvas.parentElement.classList.toggle('zoomed', !autoFit);
   const s = surface();
   const k = PX_PER_MM * zoom;
   // El lomo se dibuja tumbado, para poder leerlo.
@@ -224,6 +260,7 @@ function onPointerDown(e) {
   let moved = false;
 
   const move = (ev) => {
+    if (ev.pointerId !== e.pointerId || pinching) return;
     moved = true;
     const live = host.querySelector(`[data-sticker-id="${id}"]`);
     if (handle === 'move') {
@@ -292,6 +329,7 @@ function onLayerPointerDown(e, layerEl) {
   const place = (m) => { const el = live(m.id); if (el) { el.style.left = `${m.x}mm`; el.style.top = `${m.y}mm`; } };
 
   const move = (ev) => {
+    if (ev.pointerId !== e.pointerId || pinching) return;
     if (!moved && Math.hypot(ev.clientX - start.x, ev.clientY - start.y) < 3) return;
     moved = true;
     const dx = (ev.clientX - start.x) / scale;
@@ -352,6 +390,7 @@ function onDoubleClick(e) {
   const el = e.target.closest('.cdb-layer-text');
   if (!el) return;
   selectLayer(el.dataset.layerId);
+  document.dispatchEvent(new CustomEvent('cdb-edit'));
   requestAnimationFrame(() => {
     const ta = document.querySelector('#inspector [data-layer-text], #tool-body [data-layer-text]');
     if (ta && ta.offsetParent) { ta.focus(); ta.select(); }

@@ -105,12 +105,15 @@
     <main class="ws ws-design" id="ws-design">
       <!-- Raíl de herramientas: sale de TOOLS (workspace.js). -->
       <nav class="rail block" id="tabs" data-i18n-aria="tools.aria" aria-label="Herramientas"></nav>
+      <!-- Móvil: con algo elegido en el lienzo, sus acciones ocupan el sitio de las herramientas. -->
+      <div class="sel-bar mobile-only" id="sel-bar" role="toolbar" data-i18n-aria="sel.aria" aria-label="Acciones de lo elegido" hidden></div>
 
       <aside class="tool-panel block" id="tool-panel" aria-labelledby="tool-title">
         <header class="tool-head">
           <h2 id="tool-title"></h2>
           <div class="tool-actions" id="tool-actions"></div>
           <button type="button" class="icon ghost" id="tool-help" data-i18n-title="help.tool" data-i18n-aria="help.tool" title="Ayuda de esta herramienta" aria-label="Ayuda de esta herramienta"><i data-icon="help" data-size="18"></i></button>
+          <button type="button" class="icon mobile-only" id="tool-close" data-i18n-title="panel.close" data-i18n-aria="panel.close" title="Cerrar y volver al diseño" aria-label="Cerrar y volver al diseño"><i data-icon="x" data-size="20"></i></button>
           <button type="button" class="icon ghost desk-only" data-cmd="toggle-panel" data-i18n-title="panel.collapse" data-i18n-aria="panel.collapse" title="Plegar el panel" aria-label="Plegar el panel"><i data-icon="collapse" data-size="18"></i></button>
         </header>
         <div class="tool-body" id="tool-body"></div>
@@ -123,7 +126,8 @@
           <canvas class="ruler ruler-x desk-only" id="ruler-x" aria-hidden="true"></canvas>
           <canvas class="ruler ruler-y desk-only" id="ruler-y" aria-hidden="true"></canvas>
           <span class="ruler-corner desk-only" aria-hidden="true">mm</span>
-          <button data-cmd="toggle-preview" class="stage-fab mobile-only" id="toggle-preview" data-i18n-title="cmd.bigPreview" data-i18n-aria="cmd.bigPreview" title="Vista previa más grande" aria-label="Vista previa más grande"><i data-icon="expand"></i></button>
+          <button data-cmd="zoom-fit" class="stage-fab fit-fab mobile-only" data-i18n-title="cmd.fit.title" data-i18n-aria="cmd.fit.title" title="Ajustar a la ventana" aria-label="Ajustar a la ventana"><i data-icon="fit"></i></button>
+          <button data-cmd="view-3d" class="stage-fab mobile-only" data-i18n-title="cmd.3d.title" data-i18n-aria="cmd.3d.title" title="Caja, disco y librito en 3D" aria-label="Caja, disco y librito en 3D"><i data-icon="cube"></i></button>
           <button type="button" class="warn-fab mobile-only" id="warn-fab" hidden></button>
           <div class="canvas" id="canvas">
             <div class="sheet-frame" id="sheet-frame"><div id="sheet-host"></div><div class="sheet-grid" id="sheet-grid" hidden></div><div class="user-guides" id="user-guides"></div></div>
@@ -153,7 +157,7 @@
       </section>
 
       <!-- Inspector: lo elegido en el lienzo o, si no hay nada, la plantilla. -->
-      <div class="stage-grip mobile-only" id="stage-grip" role="separator" aria-orientation="horizontal" tabindex="0" data-i18n-aria="stage.grip" aria-label="Repartir el alto entre la vista previa y las opciones"></div>
+      <div class="stage-grip mobile-only" id="stage-grip" role="separator" aria-orientation="horizontal" tabindex="0" data-i18n-aria="stage.grip" aria-label="Alto de las opciones"></div>
       <aside class="inspector block" id="inspector" data-i18n-aria="insp.aria" aria-label="Propiedades"></aside>
     </main>
 

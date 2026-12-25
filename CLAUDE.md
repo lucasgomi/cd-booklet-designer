@@ -28,10 +28,18 @@ importantes:
      y `app.css`.
    - En el móvil la maqueta es otra:
      - Barra compacta arriba (deshacer y menú «⋯»; las acciones llevan
-       `data-cmd`).
-     - Partes del disco como fichas, lienzo, herramientas en una fila
-       deslizable y opciones debajo.
-     - Los cuatro espacios, abajo.
+       `data-cmd`) y las partes del disco como fichas.
+     - El diseño ocupa la pantalla. Abajo, la fila de herramientas (orden:
+       `mo` en `TOOLS`) y los cuatro espacios. Nada fijo entre el diseño y ellos.
+     - El panel de la herramienta sólo sale al pedirlo (`setTool`,
+       `closePanel`, `isPanelOpen` en `workspace.js`): hoja desde abajo que se
+       estira y se baja con el dedo (`.mp-open`) o, si es de elegir o de
+       rellenar (`full: true`), a pantalla completa con botón de salir (`.mp-full`).
+     - Elegir entre muchos (plantillas, estilos): a pantalla completa y, al tocar
+       uno, `design-viewer.js`, que los pasa con el dedo.
+     - Con algo elegido en el lienzo, `selection-bar.js` ocupa el sitio de las
+       herramientas. Dos dedos acercan (`setupPinch` en `preview.js`).
+     - `toast` cambia «Ctrl+Z…» por un botón «Deshacer».
    - Los elementos `.desk-only` y `.mobile-only` separan las dos maquetas.
    - Nada puede desbordar a lo ancho, los controles deben ser cómodos para
      el dedo y los arrastres usan eventos `pointer`.
