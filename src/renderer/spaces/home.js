@@ -14,6 +14,7 @@ import { useTemplate, recentTemplates } from '../panels/gallery.js';
 import { openWizard } from '../wizard.js';
 import { themePicker } from '../theme-picker.js';
 import { artSlot } from '../art.js';
+import { refreshWaves } from '../waves.js';
 
 let actions = {};
 export function initHome(a) { actions = a; }
@@ -81,6 +82,7 @@ export async function renderHome(root) {
 
   root.replaceChildren(side, h('div', { class: 'home-main' }, recovery, recents, featured));
   root.scrollTop = top;
+  refreshWaves();
   await Promise.all([drawRecents(recents), drawRecovery(recovery)]);
 }
 
@@ -128,6 +130,7 @@ async function drawRecents(host, filter = '') {
       : h('div', { class: 'home-empty' }, artSlot('empty.projects', { fallback: icon('disc', { size: 72 }) }),
         h('div', {}, h('b', { text: 'Aquí aparecerán tus discos' }), h('p', { class: 'muted', text: 'En cuanto trabajes en uno se guarda solo, con su miniatura, para seguir otro día.' }),
           button('Crear el primero', openWizard, { class: 'primary', icon: 'new' }))));
+  refreshWaves();
 }
 
 async function drawVersions(host, p) {
@@ -141,4 +144,6 @@ async function drawVersions(host, p) {
         h('small', { class: 'muted', text: v.saved ? 'Al guardar el archivo' : 'Copia automática' })),
       button('Restaurar', async () => { if ((await actions.restore(p, v)) !== false) actions.go('design'); }, { class: 'small' }))))
       : h('p', { class: 'muted', text: 'Todavía no hay versiones de este proyecto.' }));
+  refreshWaves();
+  host.firstChild.scrollIntoView({ block: 'nearest' });
 }

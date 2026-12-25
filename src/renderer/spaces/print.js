@@ -7,7 +7,6 @@ import { store, commit } from '../store.js';
 import { getPref, setPref } from '../prefs.js';
 import { artSlot, findArt } from '../art.js';
 import { pieceThumb } from '../design-pics.js';
-import { pictogram } from '../pictograms.js';
 import { hasTray } from '../surfaces.js';
 import { setWorkspace } from '../workspace.js';
 import { PAPERS, BLEEDS, printOptions, canDouble, canPair } from '../../print/pages.js';

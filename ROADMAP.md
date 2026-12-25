@@ -25,7 +25,7 @@ Antes y después, y dónde ha ido cada función:
 
 | Parte | Estado | Notas |
 |---|---|---|
-| Sistema de temas (Graphite Studio, Analog, Acid Disc, Titanium, Swiss Edition, Pearl) | ✅ | `styles/tokens.css` y `themes.css`; contraste comprobado en `test/themes.test.js`. Faltan sus texturas (THM-001 y THM-002). |
+| Sistema de temas (Graphite Studio, Analog, Acid Disc, Titanium, Swiss Edition, Pearl) | ✅ | `styles/tokens.css` y `themes.css`; contraste comprobado en `test/themes.test.js`. Todos menos Graphite llevan ondas animadas (`waves.js`). |
 | Cuatro espacios: Inicio, Diseñar, Imprimir y Grabar | ✅ | `workspace.js` y `spaces/`. |
 | Inicio y asistente de proyecto | ✅ | `spaces/home.js`, `wizard.js`. |
 | Editor: raíl, panel, partes del disco, reglas, guías, propiedades y barra inferior | ✅ | `tools.js`, `inspector.js`, `surfaces.js`, `strip.js`, `canvas-tools.js`. |
@@ -35,7 +35,7 @@ Antes y después, y dónde ha ido cada función:
 | Espacio Grabar: reproductor, onda, medidores y registro | ✅ | `player.js`, `panels/burn.js`. |
 | Bienvenida y ayuda por herramienta | ✅ | `help.js`. |
 | Marca | ✅ | Símbolo «ds», nombre, icono y favicon (BRD-001 a BRD-004). |
-| Ilustraciones, texturas y fotogramas | 🟡 | Hechas las de la bienvenida, Inicio y Grabar vacíos y las dos fotos de la impresora. **Falta**: comparar al trasluz (PRT-003), los gestos (ANI-002 a ANI-005) y las ondas de cuatro temas, encargados en `ART_REQUESTS.md`. Mientras, provisionales con su identificador. |
+| Ilustraciones, texturas y fotogramas | 🟡 | Hechas las de la bienvenida, Inicio y Grabar vacíos, las dos fotos de la impresora y las ocho de voltear la hoja y meterla en el cajón. **Falta**: comparar al trasluz (PRT-003) y los gestos de doblar el librito y montar la caja (ANI-003 y ANI-004), en `ART_REQUESTS.md`. Mientras, provisionales con su identificador. |
 | Colecciones de plantillas con arte pintado | ⬜ | Solicitud 6 de `ART_REQUESTS.md`. |
 | Sangrado (margen de corte) en librito y trasera | ✅ | 3 mm por defecto (0, 2 o 3 en *Imprimir → Papel*): `addBleed()` en `src/print/pages.js` refleja el borde del diseño. Sólo con marcas de corte. |
 | Textos de los paneles en inglés y valenciano | ⬜ | Traducido el armazón. |
@@ -187,6 +187,11 @@ Qué había antes de empezar Disc Studio:
 
 ## Registro
 
+- **Sin publicar**: cómo se mete la hoja de pegatinas se ve con fotos de unas manos,
+  paso a paso, con las pegatinas del proyecto encima. Cinco temas llevan ondas
+  animadas en Inicio (en el móvil, en la barra). Interfaz del móvil rehecha, y las
+  ilustraciones de la bienvenida y de las pantallas vacías. En el móvil, el buscador
+  de proyectos ya no tapa el título y nada se sale en pantallas de 320 px.
 - **v3.2.0**: en el iPhone y Safari, imprimir vuelve a abrir directamente el
   diálogo de la impresora, a tamaño real y sin hoja en blanco (medido con WebKitGTK;
   falta probarlo en un iPhone de verdad); el PDF, en un botón aparte. Las fotos y los

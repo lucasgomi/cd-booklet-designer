@@ -273,6 +273,11 @@
 :root[data-theme="swiss"] .ws-btn.on .ico { color: var(--ink); }
 :root[data-theme="swiss"] .tool-head h2 { font-size: 30px; }
 
+:root[data-theme="swiss"] .topbar > .waves { opacity: 1; }
+
+/* Pearl: las ondas ya son tan claras que casi no hay que rebajarlas. */
+:root[data-theme="pearl"] .topbar > .waves { opacity: .85; }
+
 /* Titanium: rótulos de aparato, en versales. */
 :root[data-theme="titanium"] .ws-btn,
 :root[data-theme="titanium"] .insp-tab,
@@ -282,4 +287,4 @@
 :root[data-theme="acid"] .tool-head h2 { font-size: 27px; }
 
 /* Analog: los bloques llevan un filo de luz arriba, como el frontal de un aparato. */
-:root[data-theme="analog"] .block { background-image: var(--art-surface); background-blend-mode: soft-light; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .055), 0 2px 6px rgba(0, 0, 0, .28); }
+:root[data-theme="analog"] .block { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .055), 0 2px 6px rgba(0, 0, 0, .28); }

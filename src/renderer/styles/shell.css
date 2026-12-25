@@ -12,9 +12,12 @@ body { padding: var(--gap); gap: var(--gap); }
 /* ------------------------------------------------------ barra superior */
 .topbar {
   flex: none; height: var(--topbar-h); display: flex; align-items: center; gap: var(--s3); padding: 0 var(--s4);
-  background: var(--art-topbar) center / cover no-repeat, var(--bg); border-bottom: 1px solid var(--line); position: relative; z-index: 20;
+  background: var(--bg); border-bottom: 1px solid var(--line); position: relative; z-index: 20;
 }
 :root[data-theme="analog"] .topbar { background-color: var(--panel); border-bottom: 0; }
+/* Ondas del tema (waves.js). En el móvil van aquí, detrás de los botones y rebajadas. */
+.waves { position: absolute; top: 0; z-index: -1; pointer-events: none; border-top-right-radius: inherit; }
+.topbar > .waves { opacity: .36; border-bottom-right-radius: inherit; }
 button.brand { gap: 10px; padding: 0 8px 0 2px; min-height: 42px; color: var(--text); }
 button.brand:hover { background: transparent; }
 .brand-mark { display: block; width: 34px; height: 34px; color: var(--ink); flex: none; }

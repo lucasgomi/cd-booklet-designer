@@ -5,7 +5,6 @@
 // Para añadir uno: su bloque :root[data-theme="…"] en themes.css y su entrada
 // en THEMES. El selector, los ajustes y la prueba de contraste salen solos.
 import { t, onLangChange } from './i18n.js';
-import { applyThemeArt } from './art.js';
 
 const KEY = 'cdb-theme';
 const media = matchMedia('(prefers-color-scheme: light)');
@@ -49,7 +48,6 @@ function apply() {
   root.dataset.theme = theme.id;
   root.dataset.scheme = theme.scheme;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme.color);
-  applyThemeArt(theme.id);
   for (const fn of listeners) fn(theme);
 }
 

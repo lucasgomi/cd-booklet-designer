@@ -30,6 +30,7 @@ import { openAbout } from './about.js';
 import { icon, hydrateIcons } from './icons.js';
 import { initTheme } from './theme.js';
 import { brandMark, brandName } from './art.js';
+import { initWaves, refreshWaves } from './waves.js';
 import { t, applyI18n, onLangChange } from './i18n.js';
 import { openSettings } from './settings.js';
 import { initStatusbar, updateStatusbar, updateSaveState } from './statusbar.js';
@@ -44,6 +45,7 @@ const openPaste = setupPasteDialog();
 
 applyPrefs();
 initTheme();
+initWaves();
 hydrateIcons();
 applyI18n();
 brandMark($('brand-mark'));
@@ -59,6 +61,7 @@ let sideTimer = null;
 function showSpace(id) {
   if (spaces[id] && (stale.has(id) || id === 'home')) { stale.delete(id); spaces[id](); }
   if (id === 'design') { paintSides(); schedule(); requestAnimationFrame(() => { fitStage(); }); }
+  if (id !== 'home') refreshWaves();
 }
 function fitStage() {
   if (surface().kind === 'cd') refreshLabelPreview(); else { fit(); redrawRulers(); }

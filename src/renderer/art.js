@@ -1,4 +1,4 @@
-// Recursos gráficos externos (ilustraciones, texturas, marca). La lista está
+// Recursos gráficos externos (ilustraciones, fotos, marca). La lista está
 // en assets/manifest.js. Un recurso que aún no ha llegado se sustituye por un
 // provisional señalado con su identificador, para que nunca pase por definitivo.
 import { h } from '../shared/dom.js';
@@ -7,13 +7,11 @@ import { frameSequence } from './motion.js';
 
 const urlOf = (file) => new URL(`./assets/${file}`, import.meta.url).href;
 
-export function findArt(use, theme = null) {
-  return RESOURCES.find((r) => r.use === use && (r.theme || null) === theme) || null;
-}
+export const findArt = (use) => RESOURCES.find((r) => r.use === use) || null;
 
 /** Dirección del recurso si ya está entregado; si no, null. */
-export function artUrl(use, theme = null) {
-  const r = findArt(use, theme);
+export function artUrl(use) {
+  const r = findArt(use);
   return r?.ready ? urlOf(r.file) : null;
 }
 
@@ -35,15 +33,6 @@ export function artSlot(use, { fallback = null, cls = '' } = {}) {
   }
   return h('figure', { class: `art art-pending ${cls}`, style: { aspectRatio: fallback ? 'auto' : `${r?.w || 4} / ${r?.h || 3}` } },
     fallback, h('figcaption', { text: `Ilustración provisional · ${r?.id || use}` }));
-}
-
-/** Texturas del tema (barra superior y superficies), si ya están entregadas. */
-export function applyThemeArt(theme) {
-  const root = document.documentElement.style;
-  for (const [use, prop] of [['theme.topbar', '--art-topbar'], ['theme.surface', '--art-surface']]) {
-    const url = artUrl(use, theme);
-    if (url) root.setProperty(prop, `url("${url}")`); else root.removeProperty(prop);
-  }
 }
 
 /** Silueta de la marca: un dibujo de un solo color que se tiñe con el del texto. */

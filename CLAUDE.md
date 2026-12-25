@@ -105,10 +105,15 @@ importantes:
 - **Arte externo**: `assets/manifest.js` + `art.js` (`artSlot(use)`). Si un
   recurso no ha llegado se ve un provisional con su identificador. Cada uno
   tiene su encargo en `ART_REQUESTS.md`: actualiza el estado al integrarlo. No
-  dibujes con código ilustraciones complejas; pídelas ahí.
-- **Movimiento** (`motion.js`): `frameSequence` (fotogramas encargados) y
-  `sheetMotion` (voltear y girar la hoja, con los datos reales). Siempre con
-  pausa, repetir y versión quieta.
+  dibujes con código ilustraciones complejas; pídelas ahí. Las ondas de los temas
+  sí son código, por decisión del usuario.
+- **Movimiento** (`motion.js`): `frameSequence` pasa los pasos de un gesto (fotos o
+  nodos, cada uno con su texto), con pausa, flechas y versión quieta.
+- **Ondas de los temas** (`waves.js`): una fórmula por tema en WebGL2 (`WAVES`), con
+  un solo lienzo que `refreshWaves()` lleva a la cabecera de Inicio o, en el móvil, a
+  la barra de arriba. Nunca detrás de un texto ni en el lienzo de diseño. Se mueven
+  sólo en Inicio y paran con un diálogo delante, fuera de la vista o con movimiento
+  reducido; sin tarjeta gráfica se quedan quietas (en las pruebas pasa siempre).
 - **Imprimir**: `src/print/pages.js` monta las páginas en mm y lo usan la vista
   previa (`print-parts.js`) y el PDF (`print.js`), así que son iguales. El
   sangrado del librito y la trasera es el propio diseño reflejado (`addBleed`).
@@ -131,7 +136,8 @@ importantes:
 - **Asistente de pegatinas** (`spaces/sticker-assistant.js`): modos guiado y libre
   (`stickerMode` en `prefs.js`). `print-trial.js` es la prueba de las X (modo
   `labels-x`), siempre en esquinas sin CDs; `sheet-code.js`, el código de la hoja;
-  `feed-photo.js` pinta las pegatinas sobre las fotos con una homografía. Las hojas
+  `feed-photo.js` pinta las pegatinas sobre las fotos (`feedPicture`, una; `feedGuide`,
+  el gesto entero) con las esquinas medidas en `src/shared/feed-scenes.js`. Las hojas
   empezadas están en `localStorage` `cdb-sheets`.
 - **Avisos** (`renderWarnings` en `preview.js`): niveles `bad`, `warn` e `info`. En
   el ordenador, lista bajo el lienzo; en el móvil, icono y diálogo (`warnings.js`).
@@ -246,9 +252,8 @@ importantes:
     de `index.html` incluye `musicbrainz.org`, `coverartarchive.org`,
     `archive.org` y `*.archive.org` (las portadas redirigen allí).
   - Sólo se conecta al pulsar «Buscar». Atribución visible en el diálogo.
-- **Pictogramas** de instrucciones: `src/renderer/pictograms.js` (personas
-  blancas con contorno negro; extremidades con trazo doble). Los usan el
-  asistente de pegatinas y el montaje, mientras no llegan las ilustraciones.
+- **Pictogramas** de instrucciones: `src/renderer/pictograms.js`. Sólo queda el de
+  comparar al trasluz, hasta que llegue su foto (PRT-003).
 - **Grabar CD** (espacio «Grabar»): `src/renderer/panels/burn.js`.
   - La lista vive sólo en memoria (son archivos del equipo, no del proyecto).
     Va en `#burn-stage`, con el reproductor encima y los datos y el registro al

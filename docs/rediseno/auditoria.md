@@ -86,7 +86,7 @@ Dos colores pedidos se han repartido de otra manera para que se lea:
 | Barra de 58–70 px con marca, espacios, proyecto y Exportar | Hecho |
 | Raíl con icono y nombre, panel, tira de partes, reglas en mm, barra inferior | Hecho |
 | Propiedades con pestaña de Capas | Hecho |
-| Acid Disc: titulares muy pesados y lima | Hecho. Falta la textura de la barra (THM-001) |
-| Analog: bloques separados y vúmetro | Hecho; el vúmetro mide el audio de verdad. Falta el grano (THM-002) |
+| Acid Disc: titulares muy pesados y lima | Hecho, con ondas animadas en vez de la textura |
+| Analog: bloques separados y vúmetro | Hecho; el vúmetro mide el audio de verdad. Ondas de los setenta en vez del grano |
 | Logotipo | Hecho |
 | Sangrado | Hecho en pegatina, librito y trasera; se elige en Imprimir → Papel |
