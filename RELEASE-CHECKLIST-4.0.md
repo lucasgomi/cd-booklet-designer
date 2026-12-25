@@ -14,9 +14,7 @@
 
 ## Sólo lo puedes hacer tú
 
-Unos 20 minutos. Con la 3.3.0 publicada **no** vale: hay que probar la versión nueva. Para
-tenerla antes de publicarla hacen falta un `.exe` de prueba (`build.yml` sin versión) y una web
-de prueba; si no, se prueba nada más publicar y lo que falle sale en una 4.0.1.
+Unos 20 minutos, con la 4.0.0 ya publicada. Lo que falle sale en una 4.0.1.
 
 1. **iPhone con papel normal.** Imprimir → Hoja de calibración. En el menú que sale, «Imprimir».
    La regla de 150 mm tiene que medir 150 mm y no puede faltar ningún borde del dibujo.
@@ -31,13 +29,15 @@ de prueba; si no, se prueba nada más publicar y lo que falle sale en una 4.0.1.
 
 Si algo falla: qué aparato, qué paso y una foto.
 
-## Publicar (cuando se apruebe)
+## Publicada el 25 de diciembre de 2026
 
 - [x] Aprobación expresa del autor.
-- [ ] Lanzar `build.yml` sobre `main` con `release: v4.0.0`. Crea la etiqueta, sube los `.exe` y
+- [x] Lanzar `build.yml` sobre `main` con `release: v4.0.0`. Crea la etiqueta, sube los `.exe` y
       publica la web, todo a la vez.
-- [ ] Comprobar que la web enseña 4.0.0, que los `.exe` se descargan y que una 3.3.0 instalada
-      ofrece actualizarse.
+- [x] La web enseña la 4.0.0 en ordenador y móvil, sin errores; los `.exe` se descargan y el
+      instalador coincide con `latest.yml`.
+- [ ] Ver en un ordenador con la 3.3.0 instalada que ofrece actualizarse.
+- [ ] Pegar las notas de abajo en la publicación de GitHub (salió con el texto automático).
 - [x] Fecha en `CHANGELOG.md`.
 
 **Si sale mal**: las versiones anteriores siguen en GitHub y se pueden instalar encima. Lo normal
