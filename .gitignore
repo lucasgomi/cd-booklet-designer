@@ -3,4 +3,5 @@ dist/
 src/vendor/
 smoke-out/
 dist-web/
+screens-out/
 .claude/worktrees/

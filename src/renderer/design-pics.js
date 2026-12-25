@@ -31,7 +31,8 @@ function onceShown(el, fn, tries = 90) {
 export function designLayer(cfg, W, place, { H = 0, over = null, ...look } = {}) {
   const inner = h('div', { class: 'design-in' }, over);
   const box = h('div', { class: 'design-over', 'aria-hidden': 'true' }, inner);
-  if (H) Object.assign(inner.style, { width: `${W}px`, height: `${H}px` });
+  // Siempre de W de ancho: si midiera lo que el hueco, al ampliarlo se saldría del diálogo.
+  Object.assign(inner.style, { width: `${W}px`, height: `${H}px` });
   const R = cfg.diameter / 2;
   const size = cfg.diameter * PX;
   const discs = [];
