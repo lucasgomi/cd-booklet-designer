@@ -2,7 +2,7 @@
 import { photoFrames } from '../shared/photo-view.js';
 import { icon } from './icons.js';
 import { store, commit } from './store.js';
-import { t, tr } from './i18n.js';
+import { t, tr, percent } from './i18n.js';
 import { renderFitted, renderSheet, scaledState, mountSheet, analyzeSheet, FIT_MIN_SCALE, h } from '../shared/render.js';
 import { isMultipage, spreads, listPage } from '../shared/pages.js';
 import { PANEL_MM, currentStyle } from '../shared/model.js';
@@ -172,7 +172,7 @@ function applyZoom() {
   host.style.transform = s.kind === 'spine' ? `translateY(${s.h * k}px) scale(${zoom}) rotate(-90deg)` : `scale(${zoom})`;
   frame.style.width = `${s.w * k}px`;
   frame.style.height = `${s.h * k}px`;
-  if (s.kind !== 'cd') zoomLabel.textContent = `${Math.round(zoom * 100)} %`;
+  if (s.kind !== 'cd') zoomLabel.textContent = percent(Math.round(zoom * 100));
   // Cuadrícula y tiradores, en milímetros reales.
   canvas.style.setProperty('--mm', `${k}px`);
   drawUserGuides();

@@ -289,6 +289,8 @@ export function tr(text) {
 }
 
 /** Para fechas y números: el idioma en el formato que entiende Intl. */
+/** «100 %» en castellano y valenciano; «100%» en inglés. */
+export const percent = (n) => `${typeof n === 'number' ? n.toLocaleString(locale(), { maximumFractionDigits: 2 }) : n}${lang === 'en' ? '' : ' '}%`;
 export const locale = () => ({ es: 'es-ES', en: 'en-GB', ca: 'ca-ES' })[lang];
 
 /** Pone los textos de los elementos con data-i18n* dentro de `root`. */

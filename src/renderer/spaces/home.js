@@ -56,7 +56,7 @@ export async function renderHome(root) {
     h('div', { class: 'home-actions' },
       action('new', 'Proyecto nuevo', 'Con un asistente', openWizard, 'primary'),
       action('open', 'Abrir…', 'Un archivo .cdbook', actions.openFile),
-      action('disc', 'Proyecto de ejemplo', 'Un disco completo para explorar la aplicación', actions.example)),
+      action('disc', 'Proyecto de ejemplo', 'Un disco completo de muestra', actions.example)),
     h('div', { class: 'home-now' },
       h('h2', { text: 'Proyecto abierto' }),
       h('p', { text: current, 'data-raw': '' }),

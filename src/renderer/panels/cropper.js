@@ -5,6 +5,7 @@
 // shared/photo-view.js.
 import { store, commit, subscribe } from '../store.js';
 import { h, button } from '../ui.js';
+import { percent } from '../i18n.js';
 import { lookButton } from '../photo-looks.js';
 import { normalizeView, placePhoto, viewAt, zoomAt, photoFrames, MAX_ZOOM } from '../../shared/photo-view.js';
 import { renderSheet, mountSheet } from '../../shared/render.js';
@@ -96,7 +97,7 @@ export function cropper(id, { slot: fixed = null, big = false } = {}) {
     css(ghost, origin[0] + p.left * k, origin[1] + p.top * k);
     css(solid, p.left * k, p.top * k);
     range.value = Math.round(view.z * 100);
-    pct.textContent = `${Math.round(view.z * 100)} %`;
+    pct.textContent = percent(Math.round(view.z * 100));
   };
   // La foto sin zoom cabe entera, para ver lo que queda fuera.
   const layout = () => {

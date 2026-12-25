@@ -1076,7 +1076,7 @@ export default {
   'Abrir…': 'Obrir…',
   'Un archivo .cdbook': 'Un fitxer .cdbook',
   'Proyecto de ejemplo': 'Projecte d’exemple',
-  'Un disco completo para explorar la aplicación': 'Un disc complet per a explorar l’aplicació',
+  'Un disco completo de muestra': 'Un disc complet de mostra',
   'Proyecto abierto': 'Projecte obert',
   'Continuar el diseño': 'Continuar el disseny',
   'Abrir siempre en Inicio': 'Obrir sempre en Inici',

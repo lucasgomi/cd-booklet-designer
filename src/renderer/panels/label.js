@@ -4,6 +4,7 @@
 import { store, commit, addAsset } from '../store.js';
 import { h, section, propSection, row, nameControls, textInput, textArea, toggle, select, colorInput, numberInput, opacityInput, button, pickImages, segButtons } from '../ui.js';
 import { icon } from '../icons.js';
+import { percent } from '../i18n.js';
 import { renderLabel, LABEL_PRESETS, applyLabelPreset, newLabelText, normalizeLabel } from '../../shared/disc-label.js';
 import { currentStyle } from '../../shared/model.js';
 import { mountSheet } from '../../shared/render.js';
@@ -59,7 +60,7 @@ export function refreshLabelPreview() {
   const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
   const avail = Math.max(120, Math.min(stage.clientWidth - padX, stage.clientHeight - padY));
   zoom = avail / (sheetConfig().diameter * PX_PER_MM);
-  $('zoom-label').textContent = `${Math.round(zoom * 100)} %`;
+  $('zoom-label').textContent = percent(Math.round(zoom * 100));
   stage.style.setProperty('--mm', `${PX_PER_MM * zoom}px`);
   host.style.zoom = String(zoom);
   mountSheet(host, renderLabel(store.state, store.assets, { diameter: sheetConfig().diameter, hole: sheetConfig().hole, bleed: 0, guides: true, editor: true }));

@@ -63,7 +63,7 @@ Se han eliminado 38 claves del armazón que ya no se usaban.
 
 | Prueba | Resultado |
 |---|---|
-| `npm test` | 208 correctas, 0 fallidas y 1 omitida (solo se ejecuta en Windows) |
+| `npm test` | 208 correctas, 0 fallidas y 1 omitida (necesita PowerShell) |
 | Textos sin traducir (`scripts/ui-texts.js`) | 0 en inglés y 0 en valenciano |
 | Recorrido de la aplicación de escritorio en Linux, con una selección de plantillas | 102 pasos, 0 fallos |
 | Firefox, 1366 × 768, tres idiomas y tres temas | 111 pantallas por idioma, sin textos cortados. Un aviso interno de `ResizeObserver`, sin efecto visible |

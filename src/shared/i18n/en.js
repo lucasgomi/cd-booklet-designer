@@ -1076,7 +1076,7 @@ export default {
   'Abrir…': 'Open…',
   'Un archivo .cdbook': 'A .cdbook file',
   'Proyecto de ejemplo': 'Example project',
-  'Un disco completo para explorar la aplicación': 'A complete disc for exploring the app',
+  'Un disco completo de muestra': 'A complete sample disc',
   'Proyecto abierto': 'Open project',
   'Continuar el diseño': 'Continue designing',
   'Abrir siempre en Inicio': 'Always open in Home',

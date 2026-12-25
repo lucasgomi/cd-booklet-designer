@@ -1,7 +1,7 @@
 // Diálogo «Ajustes»: idioma, tema, resolución de exportación, animaciones,
 // uso sin conexión y privacidad. Todo se guarda en este equipo.
 import { h } from './ui.js';
-import { t, LANGS, currentLang, setLang } from './i18n.js';
+import { t, percent, LANGS, currentLang, setLang } from './i18n.js';
 import { themePicker } from './theme-picker.js';
 import { getPref, setPref, DPI_OPTIONS } from './prefs.js';
 import { offlineStatus } from './pwa.js';
@@ -22,8 +22,8 @@ export function openSettings() {
     const lang = h('select', { 'aria-label': t('settings.language') }, ...LANGS.map((l) => h('option', { value: l.id, text: l.name, selected: l.id === currentLang() })));
     lang.addEventListener('change', async () => { await setLang(lang.value); fill(); });
     const quality = h('input', { type: 'range', min: 60, max: 100, step: 1, value: getPref('jpgQuality') });
-    const qOut = h('output', { text: `${getPref('jpgQuality')} %` });
-    quality.addEventListener('input', () => { qOut.textContent = `${quality.value} %`; setPref('jpgQuality', Number(quality.value)); });
+    const qOut = h('output', { text: percent(getPref('jpgQuality')) });
+    quality.addEventListener('input', () => { qOut.textContent = percent(quality.value); setPref('jpgQuality', Number(quality.value)); });
     const motion = h('input', { type: 'checkbox', checked: !!getPref('reduceMotion') });
     motion.addEventListener('change', () => setPref('reduceMotion', motion.checked));
     const off = offlineStatus();

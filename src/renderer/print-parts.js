@@ -1,6 +1,6 @@
 // Piezas que comparten el espacio «Imprimir» y el asistente de pegatinas:
 // páginas a escala, mapa de la hoja y comprobaciones antes de imprimir.
-import { locale, tr } from './i18n.js';
+import { percent, tr } from './i18n.js';
 import { h, toast } from './ui.js';
 import { icon } from './icons.js';
 import { buildPages, printOptions } from '../print/pages.js';
@@ -217,7 +217,7 @@ export async function checksFor(kind, pages) {
   return sortChecks(out);
 }
 
-const pct = (v) => `${v.toLocaleString(locale(), { maximumFractionDigits: 2 })} %`;
+const pct = percent;
 export const scaleText = (p) => (p.scaleX === p.scaleY ? pct(p.scaleX) : `${pct(p.scaleX)} a lo ancho y ${pct(p.scaleY)} a lo alto`);
 
 export function checkList(items) {

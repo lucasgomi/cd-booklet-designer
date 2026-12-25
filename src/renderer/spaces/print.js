@@ -1,7 +1,7 @@
 // Espacio «Imprimir»: qué se imprime (izquierda), la hoja a escala (centro) y
 // sus opciones, la impresora y las comprobaciones (derecha). Lo de las
 // pegatinas, paso a paso, está en sticker-assistant.js.
-import { locale } from '../i18n.js';
+import { locale, percent } from '../i18n.js';
 import { h, section, propSection, row, select, toggle, button, numberInput, toast, prompt } from '../ui.js';
 import { icon } from '../icons.js';
 import { store, commit } from '../store.js';
@@ -343,7 +343,7 @@ function build(root) {
     h('aside', { class: 'print-right block', id: 'tab-print' }, ui.options, ui.foot));
   ui.view = pageView(view, {
     overlay: (page) => (item === 'label' && page.dataset.label === 'Pegatinas del disco' ? sheetMap({ over: true }) : null),
-    onChange: (pct) => { ui.pct.textContent = `${pct} %`; },
+    onChange: (pct) => { ui.pct.textContent = percent(pct); },
   });
 }
 
