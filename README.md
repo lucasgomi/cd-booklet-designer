@@ -96,7 +96,9 @@ npm run build:web  # la web, en dist-web/
 npm run dist:win   # los .exe, en dist/
 ```
 
-Más en [docs/desarrollo.md](docs/desarrollo.md).
+Más en [docs/desarrollo.md](docs/desarrollo.md). Qué cambia en cada versión, en
+[CHANGELOG.md](CHANGELOG.md); qué se ha comprobado de la 4.0 y qué no, en
+[AUDIT-4.0.md](AUDIT-4.0.md).
 
 ## Licencias
 
@@ -106,8 +108,8 @@ Más en [docs/desarrollo.md](docs/desarrollo.md).
 - **Tipografías incluidas en la app** (122): licencia SIL Open Font License
   1.1, salvo 7 con Apache 2.0. Ambas permiten redistribuirlas, también
   dentro de una app, siempre que vayan acompañadas de su licencia.
-- **Bibliotecas incluidas**: JsBarcode, qrcode-generator, SortableJS y
-  html-to-image (MIT), y Electron en la app de escritorio. electron-builder
+- **Bibliotecas incluidas**: JsBarcode, qrcode-generator, SortableJS,
+  html-to-image y Three.js (MIT), y Electron en la app de escritorio. electron-builder
   añade al instalador las licencias de Electron y Chromium.
 - `npm install` (`scripts/prepare-vendor.js`) genera
   `src/vendor/THIRD-PARTY-LICENSES.txt` con el texto de todas ellas. Va
