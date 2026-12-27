@@ -3,7 +3,7 @@
 Lo que cambia para quien usa Disc Studio. Escritorio y web salen siempre juntos con la misma
 versión. Los proyectos `.cdbook` de cualquier versión anterior se siguen abriendo.
 
-## Sin publicar
+## 4.1.0 (27 de diciembre de 2026)
 
 **Plantillas** (sólo en discos nuevos o al cambiar de plantilla; los proyectos guardados se ven igual)
 - La contraportada se compone a su medida real: los dibujos llegan a los dos bordes y la letra se
