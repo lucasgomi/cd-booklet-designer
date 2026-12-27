@@ -198,6 +198,10 @@ importantes:
   con `make()`. Las escenas (carretera, luna, hongo, naíf, alambrada y
   árbol) están en `templates/transgresivo-kit.js` como SVG. La pegatina las
   reutiliza con el fondo `scene`.
+- **Destacadas y familias** (`templates/index.js`): `FEATURED` son las que enseña primero la galería
+  (las doce primeras, también Inicio y el asistente). `family` junta varias plantillas en una sola
+  tarjeta con una opción para cambiar (`familyOf`, `onePerFamily`); cada una conserva su id, así que
+  los proyectos no se tocan. No se borra ninguna plantilla.
 - **Editor libre (capas)**: modelo y dibujo en `src/shared/layers.js`
   (`state.layers`; centro x, y en mm respecto a su página `panel`: `list`,
   `cover` o `pN` en el libreto de varias páginas). Herramienta e inspector en

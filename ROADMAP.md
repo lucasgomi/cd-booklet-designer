@@ -29,7 +29,7 @@ El desarrollo principal de Disc Studio ha terminado. Los cambios previstos, sin 
 
 De la [auditoría de plantillas](TEMPLATE-ART-AUDIT.md) están corregidos la contraportada a su medida,
 los títulos cortados y los estilos ilegibles. Con 30 canciones de título muy largo, *Collage dinámico*,
-*Recortes* y *Constelación* todavía pueden salirse. El recorte del catálogo está sin decidir.
+*Recortes* y *Constelación* todavía pueden salirse. En vez de recortar el catálogo, la galería destaca treinta.
 
 Los elementos ⬜ son ideas sin compromiso. La aplicación es gratuita, local, sin publicidad,
 telemetría ni cuentas. Comprobaciones de la 4.0: [AUDIT-4.0.md](AUDIT-4.0.md). Revisión de
@@ -73,7 +73,7 @@ Qué había antes de empezar Disc Studio:
 | Electron (Windows, NSIS y portable) con actualización automática | ✅ | `src/main`, `build.yml` |
 | Versión web en GitHub Pages, carpeta por versión | ✅ | `scripts/build-web.js` |
 | Diseño para móvil | ✅ | bloque `@media (max-width: 820px)` de `app.css` |
-| 103 plantillas editables (HTML/CSS, medidas en mm) con estilos de un clic | ✅ | `src/shared/templates`. 889 estilos: los hechos a mano y los de la biblioteca (`src/shared/style-library.js`: 78 paletas con nombre y 16 parejas de letras, repartidas por plantilla con el contraste comprobado). |
+| 98 plantillas (103 diseños) editables (HTML/CSS, medidas en mm) con estilos de un clic | ✅ | `src/shared/templates`. 889 estilos: los hechos a mano y los de la biblioteca (`src/shared/style-library.js`: 78 paletas con nombre y 16 parejas de letras, repartidas por plantilla con el contraste comprobado). |
 | Galería con buscador, categorías y favoritas | ✅ | `panels/gallery.js` |
 | Explorador de estilos | ✅ | `src/renderer/style-explorer.js` (Ctrl+E): todos los estilos en grande, filtros por ambiente y color con recuento, buscador, favoritos, vista previa grande al pasar el ratón, comparar con el actual, aplicar todo / solo colores / solo letras, teclado y versión móvil. |
 | Guardar ajustes como plantilla propia (archivo) | ✅ | `panels/design.js` |
@@ -137,7 +137,7 @@ Qué había antes de empezar Disc Studio:
 | Vista previa 3D | ✅ | «Ver en 3D» (`src/renderer/preview3d.js`): caja negra con la lista por dentro, transparente con su contraportada, o fina; cerrada, abierta, disco, libreto y todo junto. Imagen de 3000 px con fondo transparente, blanco u oscuro. Three.js se carga solo al abrirla. |
 | Libretos de varias páginas con imposición | ✅ | 4, 8, 12 o 16 páginas (`src/shared/pages.js`, tests en `test/pages.test.js`): la lista en la página que se elija, páginas libres con capas y PDF ya montado a caballete para imprimir a doble cara. |
 | Formatos: jewel, slim, digipak, OBI, DVD… | 🟡 | Hay libreto slim/jewel (120 × 120) y contraportada de jewel. |
-| Plantillas nuevas | ✅ | 103 plantillas y 889 estilos. |
+| Plantillas nuevas | ✅ | 98 plantillas (103 diseños) y 889 estilos. |
 | Colecciones multidisco | ✅ | Herramienta «Proyecto»: añadir discos con el mismo diseño, pasar de uno a otro, llevar el diseño a los demás (con copia de lo anterior) y `{coleccion}`, `{disco}`, `{discos}` en los textos. Pegatinas de varios discos en una hoja. Cada disco es un proyecto (`src/shared/collection.js`, `test/collection.test.js`). |
 
 ## Fase 4: impresión

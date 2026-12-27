@@ -182,6 +182,7 @@ dialog.warn-dlg { width: min(440px, 94vw); }
 .insp-title small { color: var(--muted); font-size: var(--fs-xs); }
 .insp-ico { display: grid; place-items: center; width: 30px; height: 30px; border-radius: var(--r-sm); background: var(--tile-bg); color: var(--tile-ico); flex: none; }
 .insp-sec { border-bottom: 1px solid var(--line); }
+.insp-family { padding: var(--s3) var(--s4); }
 .insp-sec > summary { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 var(--s4); cursor: pointer; list-style: none; font-weight: 600; }
 .insp-sec > summary::-webkit-details-marker { display: none; }
 .insp-sec > summary:hover { background: color-mix(in srgb, var(--raised) 50%, transparent); }

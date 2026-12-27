@@ -31,6 +31,7 @@ function make(cfg) {
   return {
     id: cfg.id,
     category: 'Rock transgresivo',
+    family: 'escena',
     name: cfg.name,
     description: cfg.description,
     defaults: { ...LOGO, ...cfg.defaults, ...COMMON_DEFAULTS },
@@ -206,5 +207,8 @@ export const leyLatina = {
         text(fill(s.artistText, values), [s.listFont, 500, 10], { color: s.accent, fontStyle: 'italic', textAlign: 'center', marginTop: '1mm' })));
   },
 };
+
+/** En la galería son una sola plantilla con la escena a elegir; cada escena conserva su id y sus colores. */
+export const ESCENA = { id: 'escena', name: 'Escena pintada', option: 'Escena', first: 'arbol-rojo', description: 'Un paisaje pintado a toda la página, a elegir entre seis, con el logotipo a brocha.' };
 
 export default [carretera, lunaLlena, leyLatina, hongo, naifTpl, alambrada, arbolRojo];

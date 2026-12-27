@@ -8,9 +8,9 @@ import { pendingRecoveries, forget } from '../autosave.js';
 import { getPref, setPref } from '../prefs.js';
 import { t, locale, tr } from '../i18n.js';
 import { store } from '../store.js';
-import { getTemplate } from '../../shared/templates/index.js';
+import { getTemplate, FEATURED } from '../../shared/templates/index.js';
 import { thumbObserver, thumbBox } from '../thumbs.js';
-import { useTemplate, recentTemplates } from '../panels/gallery.js';
+import { useTemplate, recentTemplates, showAllTemplates } from '../panels/gallery.js';
 import { openWizard } from '../wizard.js';
 import { themePicker } from '../theme-picker.js';
 import { artSlot } from '../art.js';
@@ -19,8 +19,6 @@ import { refreshWaves } from '../waves.js';
 let actions = {};
 export function initHome(a) { actions = a; }
 export const homeActions = () => actions;
-
-const FEATURED = ['header-list', 'jazz', 'b-suiza', 'rave', 'vinyl', 'indie', 'f-sangre', 'synthwave', 'carretera', 'b-editorial', 'movida', 'x-onda'];
 
 function ago(at) {
   const s = Math.round((Date.now() - at) / 1000);
@@ -71,7 +69,7 @@ export async function renderHome(root) {
 
   const ids = [...new Set([...recentTemplates(), ...FEATURED])].filter((id) => getTemplate(id)?.id === id).slice(0, 12);
   const featured = h('section', { class: 'home-featured' },
-    h('div', { class: 'sec-head' }, h('h2', { text: recentTemplates().length ? 'Plantillas' : 'Plantillas destacadas' }), button('Ver todas', () => actions.go('templates'), { class: 'link-btn' })),
+    h('div', { class: 'sec-head' }, h('h2', { text: recentTemplates().length ? 'Plantillas' : 'Plantillas destacadas' }), button('Ver todas', () => { showAllTemplates(); actions.go('templates'); }, { class: 'link-btn' })),
     h('div', { class: 'home-tpls' }, ...ids.map((id) => {
       const tpl = getTemplate(id);
       const b = h('button', { type: 'button', class: 'home-tpl', title: `Usar «${tr(tpl.name)}» en el proyecto abierto` },

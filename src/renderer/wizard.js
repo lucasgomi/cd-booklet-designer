@@ -4,7 +4,7 @@
 import { h, button, textInput, toast } from './ui.js';
 import { icon } from './icons.js';
 import { defaultState } from '../shared/model.js';
-import { TEMPLATES, getTemplate } from '../shared/templates/index.js';
+import { FEATURED, TEMPLATE_COUNT, getTemplate } from '../shared/templates/index.js';
 import { thumbObserver, thumbBox } from './thumbs.js';
 import { homeActions } from './spaces/home.js';
 import { saveNewProject, projectName } from './library.js';
@@ -25,7 +25,6 @@ const SOURCES = [
   { id: 'mb', icon: 'search', title: 'De MusicBrainz', text: 'Un disco publicado, con duraciones y portada' },
   { id: 'audio', icon: 'folder', title: 'De archivos de audio', text: 'Con sus títulos y duraciones' },
 ];
-const PICKS = ['header-list', 'b-suiza', 'jazz', 'rave', 'indie', 'vinyl', 'synthwave', 'x-gigante', 'f-sangre', 'hiphop90', 'cassette', 'c-bento'];
 
 let dlg = null;
 
@@ -66,14 +65,14 @@ export function openWizard() {
     ['Plantilla', () => {
       const grid = h('div', { class: 'wz-tpls', role: 'radiogroup' });
       const paint = () => { for (const b of grid.children) { const on = b.dataset.id === v.template; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); } };
-      grid.append(...PICKS.map((id) => {
+      grid.append(...FEATURED.slice(0, 12).map((id) => {
         const tpl = getTemplate(id);
         const b = h('button', { type: 'button', role: 'radio', class: 'home-tpl', 'data-id': id }, thumbBox(id, tpl.defaults, observer), h('span', { text: tpl.name }));
         b.addEventListener('click', () => { v.template = id; paint(); });
         return b;
       }));
       paint();
-      return [h('h3', { text: 'Plantilla inicial' }), grid, h('p', { class: 'help', text: `Hay ${TEMPLATES.length} plantillas disponibles. Se puede cambiar en cualquier momento sin perder datos.` })];
+      return [h('h3', { text: 'Plantilla inicial' }), grid, h('p', { class: 'help', text: `Hay ${TEMPLATE_COUNT} plantillas disponibles. Se puede cambiar en cualquier momento sin perder datos.` })];
     }],
     ['Canciones', () => [h('h3', { text: 'Origen de las canciones' }), choices(SOURCES, v.source, (x) => { v.source = x; })]],
   ];

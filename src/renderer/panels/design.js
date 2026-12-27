@@ -3,7 +3,7 @@
 // «Tipografías», «Texto» y «Elementos», sólo los suyos.
 import { store, commit } from '../store.js';
 import { h, section, propSection, row, nameControls, textInput, textArea, toggle, select, colorInput, numberInput, opacityInput, button, toast } from '../ui.js';
-import { getTemplate } from '../../shared/templates/index.js';
+import { getTemplate, familyOf } from '../../shared/templates/index.js';
 import { currentStyle, setTemplate } from '../../shared/model.js';
 import { loadCustomFonts, BUNDLED_FONTS, fontWeights, withCustomFont } from '../../shared/fonts.js';
 import { fontButton } from '../fontpicker.js';
@@ -103,7 +103,9 @@ export function templateSections() {
   const tpl = getTemplate(store.state.templateId);
   const style = currentStyle(store.state);
   const decos = decorationToggles();
+  const family = familyOf(tpl);
   return [
+    family ? h('div', { class: 'insp-sec insp-family' }, row(family.option, select(tpl.id, family.members.map((m) => ({ value: m.id, label: m.name })), switchTemplate))) : null,
     ...tpl.controls.map((sec, i) => propSection(sec.section, sec.items.map((it) => control(it, style)), { icon: iconFor(sec.section), open: i === 0, id: `tpl.${sec.section}` })),
     decos.length ? propSection('Adornos', [h('p', { class: 'help', text: 'También puedes hacer clic en un adorno del lienzo para ocultarlo.' }), ...decos], { icon: 'shapes' }) : null,
     propSection('Avanzado', [autoFitToggle(), h('div', { class: 'field wide' }, button('Restablecer la plantilla', resetTemplate, { icon: 'undo' }))], { icon: 'sliders', id: 'tpl.Avanzado' }),

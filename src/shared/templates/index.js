@@ -50,7 +50,7 @@ import hiphop90Tpl from './hiphop90.js';
 import indieTpl from './indie.js';
 import boleroTpl from './bolero.js';
 import verbenaTpl from './verbena.js';
-import transgresivo from './transgresivo.js';
+import transgresivo, { ESCENA } from './transgresivo.js';
 import boarding from './boarding.js';
 import gameboy from './gameboy.js';
 import postcard from './postcard.js';
@@ -85,3 +85,26 @@ export function templateCategories() {
 export function getTemplate(id) {
   return TEMPLATES.find((t) => t.id === id) || null;
 }
+
+// Plantillas que se enseñan como una sola, con una opción para pasar de una a otra.
+const FAMILIES = { [ESCENA.id]: ESCENA };
+/** La familia de una plantilla, con sus miembros, o null si va suelta. */
+export function familyOf(tpl) {
+  const f = FAMILIES[tpl?.family];
+  return f ? { ...f, members: TEMPLATES.filter((t) => t.family === f.id) } : null;
+}
+
+/** Una por familia: la que está en uso (`current`) o, si no, la principal. */
+export function onePerFamily(list, current = '') {
+  return list.filter((t) => {
+    const f = familyOf(t);
+    return !f || t.id === (f.members.some((m) => m.id === current) ? current : f.first);
+  });
+}
+export const TEMPLATE_COUNT = onePerFamily(TEMPLATES).length;
+
+// Las que se enseñan primero, una o dos de cada tipo (notas en TEMPLATE-ART-AUDIT.md). Las
+// doce primeras salen también en Inicio y en el asistente. Las demás siguen en «Todas».
+export const FEATURED = ['header-list', 'b-suiza', 'jazz', 'g-trama', 'f-sangre', 'rock-duro', 'b-editorial', 'arbol-rojo', 'flamenco', 'brutalist', 'x-gigante', 'g-relieve',
+  'g-moare', 'g-azulejo', 'g-corrientes', 'g-vidriera', 'b-duraciones', 'b-numeros', 'book-index', 'x-salidas', 'x-anillos', 'bolero', 'f-mitad', 'c-contactos',
+  'b-archivo', 'f-duotono', 'clasica', 'trap-gotico', 'flyer-barrio', 'western'];

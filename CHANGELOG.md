@@ -3,6 +3,14 @@
 Lo que cambia para quien usa Disc Studio. Escritorio y web salen siempre juntos con la misma
 versión. Los proyectos `.cdbook` de cualquier versión anterior se siguen abriendo.
 
+## Sin publicar
+
+**Plantillas**
+- La galería se abre con treinta plantillas destacadas. Las demás siguen en «Todas» y el buscador las
+  incluye siempre. Inicio y el asistente enseñan las primeras destacadas.
+- Las seis escenas de «Rock transgresivo» son una sola plantilla, «Escena pintada», con la escena a
+  elegir. Los proyectos que las usan no cambian.
+
 ## 4.1.0 (27 de diciembre de 2026)
 
 **Plantillas** (sólo en discos nuevos o al cambiar de plantilla; los proyectos guardados se ven igual)

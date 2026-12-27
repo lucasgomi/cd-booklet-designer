@@ -3,11 +3,11 @@
 // final, los estilos de la elegida y las plantillas propias.
 import { tr } from '../i18n.js';
 import { store, commit } from '../store.js';
-import { h, section, button, toast } from '../ui.js';
+import { h, section, row, select, button, toast } from '../ui.js';
 import { icon } from '../icons.js';
 import { thumbObserver, thumbBox as rawThumbBox, swatchStrip } from '../thumbs.js';
 import { describeStyle, MOODS, colorNames, searchText, searchHit } from '../../shared/style-library.js';
-import { TEMPLATES, getTemplate, templateCategories } from '../../shared/templates/index.js';
+import { TEMPLATES, TEMPLATE_COUNT, FEATURED, getTemplate, templateCategories, familyOf, onePerFamily } from '../../shared/templates/index.js';
 import { currentStyle, setTemplate } from '../../shared/model.js';
 import { isMobile, closePanel } from '../workspace.js';
 import { surface, showPanel, onSurfaceChange } from '../surfaces.js';
@@ -56,7 +56,9 @@ function remember(id) {
 }
 export const recentTemplates = () => recent.filter((id) => TEMPLATES.some((t) => t.id === id));
 let query = '';
-let filterCat = '';
+let filterCat = 'Destacadas';
+/** Al abrir la galería desde «Ver todas». */
+export const showAllTemplates = () => { filterCat = ''; query = ''; };
 let filtersOpen = false;
 
 function card({ templateId, style, label, sub, active, onClick, title, fav = false, cat = '', words = '', swatches = null, isNew = false, side = '', named = false }) {
@@ -90,9 +92,11 @@ function lookWords(t) {
 /** Oculta las plantillas que no encajan con la búsqueda o la categoría (sin repintar). */
 function applyFilter(root) {
   const q = query.trim();
+  const featured = filterCat === 'Destacadas' && !q; // al buscar, se busca en todas
+  const cat = filterCat === 'Destacadas' && q ? '' : filterCat;
   let shown = 0;
   for (const sec of root.querySelectorAll('.gallery-cat')) {
-    const catOk = filterCat ? sec.dataset.cat === filterCat : !['Favoritas', 'Recientes'].includes(sec.dataset.cat);
+    const catOk = cat ? sec.dataset.cat === cat : !['Destacadas', 'Favoritas', 'Recientes'].includes(sec.dataset.cat);
     let any = 0;
     for (const c of sec.querySelectorAll('.gallery-card')) {
       const ok = catOk && searchHit(c.dataset.search, q);
@@ -103,6 +107,8 @@ function applyFilter(root) {
     shown += any;
   }
   root.classList.toggle('searching', q.length > 0);
+  const all = root.querySelector('.gallery-all');
+  if (all) all.hidden = !featured;
   const more = root.querySelector('.gallery-more');
   if (more) {
     more.hidden = !q.length;
@@ -132,6 +138,11 @@ function surprise() {
   applyPreset(pick[0], pick[1]);
 }
 
+/** Pasa de una plantilla a otra de su familia («Escena»). */
+export function familySelect(tpl, family) {
+  return row(family.option, select(tpl.id, family.members.map((m) => ({ value: m.id, label: m.name })), useTemplate));
+}
+
 /** Aplica una plantilla y la apunta en «Recientes». */
 export function useTemplate(id) { remember(id); switchTemplate(id); }
 
@@ -145,7 +156,8 @@ export function renderGalleryPanel(root) {
   const presets = tpl.presets?.length ? tpl.presets : [{ name: 'Por defecto', style: {} }];
   const total = TEMPLATES.reduce((n, t) => n + (t.presets?.length || 1), 0);
   const openExplorer = (scope, q) => import('../style-explorer.js').then((m) => m.openStyleExplorer({ scope, q }));
-  const cats = templateCategories();
+  const cats = templateCategories().map((c) => ({ ...c, templates: onePerFamily(c.templates, tpl.id) }));
+  const family = familyOf(tpl);
   root.replaceChildren();
 
   // Buscador y categorías.
@@ -161,7 +173,7 @@ export function renderGalleryPanel(root) {
   const favList = TEMPLATES.filter((t) => favs.has(t.id));
   const recentList = recentTemplates().map(getTemplate);
   if ((filterCat === 'Favoritas' && !favList.length) || (filterCat === 'Recientes' && !recentList.length) || (filterCat === 'Propias' && !userTemplates().length)) filterCat = '';
-  chips.append(chip('', 'Todas'), ...(favList.length ? [chip('Favoritas', 'Favoritas', 'heart')] : []), ...(recentList.length ? [chip('Recientes', 'Recientes', 'history')] : []), ...(userTemplates().length ? [chip('Propias', 'Propias', 'save')] : []), ...cats.map((c) => chip(c.name)));
+  chips.append(chip('Destacadas'), chip('', 'Todas'), ...(favList.length ? [chip('Favoritas', 'Favoritas', 'heart')] : []), ...(recentList.length ? [chip('Recientes', 'Recientes', 'history')] : []), ...(userTemplates().length ? [chip('Propias', 'Propias', 'save')] : []), ...cats.map((c) => chip(c.name)));
   paintChips();
   chips.classList.toggle('open', filtersOpen);
   const filter = h('button', { type: 'button', class: 'icon', title: 'Ver todas las categorías', 'aria-label': 'Ver todas las categorías', 'aria-expanded': String(filtersOpen) }, icon('filter', { size: 18 }));
@@ -173,7 +185,8 @@ export function renderGalleryPanel(root) {
 
   // Móvil: tocar una abre el visor, que las pasa con el dedo a pantalla completa.
   const view = (id) => {
-    const order = [...new Set([...root.querySelectorAll('.gallery-cat:not([hidden]) .gallery-card:not([hidden]) .thumb-box')].map((b) => b.dataset.templateId))].map(getTemplate);
+    // Las de una familia van seguidas: se pasa de una escena a otra con el dedo.
+    const order = [...new Set([...root.querySelectorAll('.gallery-cat:not([hidden]) .gallery-card:not([hidden]) .thumb-box')].map((b) => b.dataset.templateId))].flatMap((x) => familyOf(getTemplate(x))?.members || [getTemplate(x)]);
     openDesignViewer({
       title: 'Plantillas',
       index: order.findIndex((t) => t.id === id),
@@ -184,10 +197,11 @@ export function renderGalleryPanel(root) {
     });
   };
 
-  const tplCard = (t) => {
+  const tplCard = (t, alone = false) => {
+    const f = alone ? null : familyOf(t);
     // Cada plantilla se ve con el estilo que tenga ya en el proyecto (o el suyo por defecto).
     const st = { ...t.defaults, ...(store.state.styles[t.id] || {}) };
-    return card({ templateId: t.id, style: st, side: isMobile() ? pickFace() : '', label: t.name, active: t.id === tpl.id, onClick: () => (isMobile() ? view(t.id) : useTemplate(t.id)), title: t.description, fav: true, cat: t.category || 'Clásicas', words: lookWords(t) });
+    return card({ templateId: t.id, style: st, side: isMobile() ? pickFace() : '', label: f ? f.name : t.name, active: t.id === tpl.id, onClick: () => (isMobile() ? view(t.id) : useTemplate(t.id)), title: f ? f.description : t.description, fav: true, cat: t.category || 'Clásicas', words: (f ? f.members : [t]).map((x) => (f ? `${x.name} ${tr(x.name)} ${x.description} ${lookWords(x)}` : lookWords(x))).join(' ') });
   };
 
   // Estilos de la plantilla elegida: unos cuantos aquí (el actual el primero) y
@@ -196,6 +210,7 @@ export function renderGalleryPanel(root) {
     const on = (p) => (JSON.stringify({ ...tpl.defaults, ...p.style }) === styleJson ? 0 : 1);
     return on(a) - on(b);
   }).slice(0, 8);
+  if (family) root.appendChild(h('section', { class: 'panel-section' }, familySelect(tpl, family)));
   root.appendChild(h('section', { class: 'panel-section style-rail' },
     h('div', { class: 'sec-head' }, h('h3', { text: `Estilos de «${tr(tpl.name)}»` }),
       button(`Ver los ${presets.length}`, () => openExplorer('tpl'), { class: 'link-btn', title: 'Ver todos los estilos de esta plantilla en grande' })),
@@ -212,15 +227,18 @@ export function renderGalleryPanel(root) {
       button(`Explorar ${total} estilos`, () => openExplorer('all'), { icon: 'palette', title: 'Todos los estilos de todas las plantillas, con filtros por color y ambiente (Ctrl+E)' }),
       button('Al azar', surprise, { icon: 'shuffle', title: 'Aplicar una plantilla y un estilo al azar (Ctrl+Z para deshacer)' }))));
 
+  const featured = onePerFamily(FEATURED.map((id) => (family?.members.some((m) => m.id === id) ? tpl : getTemplate(id))), tpl.id);
   const groups = [
+    { name: 'Destacadas', templates: featured },
     ...(favList.length ? [{ name: 'Favoritas', templates: favList }] : []),
     ...(recentList.length ? [{ name: 'Recientes', templates: recentList }] : []), ...cats];
   for (const cat of groups) {
-    const sec = section(cat.name, h('div', { class: 'gallery-grid' }, ...cat.templates.map(tplCard)));
+    const sec = section(cat.name, h('div', { class: 'gallery-grid' }, ...cat.templates.map((t) => tplCard(t, ['Favoritas', 'Recientes'].includes(cat.name)))));
     sec.classList.add('gallery-cat');
     sec.dataset.cat = cat.name;
     root.appendChild(sec);
   }
+  root.appendChild(button(`Ver las ${TEMPLATE_COUNT} plantillas`, () => { filterCat = ''; paintChips(); applyFilter(root); root.scrollTop = 0; }, { icon: 'template', class: 'wide-btn gallery-all' }));
   if (userTemplates().length) root.appendChild(userTemplatesSection());
   root.appendChild(h('p', { class: 'empty gallery-empty', hidden: true, text: 'Ninguna plantilla coincide con la búsqueda.' }));
   const more = button('', () => openExplorer('all', query.trim()), { icon: 'palette', class: 'wide-btn gallery-more' });

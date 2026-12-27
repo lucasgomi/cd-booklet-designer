@@ -1,6 +1,7 @@
 # Plantillas y estilos
 
-*Diseñar → Plantillas* muestra todas las plantillas con los datos del proyecto. Se buscan por
+*Diseñar → Plantillas* muestra las plantillas con los datos del proyecto. Primero aparecen treinta
+destacadas; con *Todas* se ven las demás. Se buscan, siempre entre todas, por
 nombre, color o ambiente («rosa», «oscuras», «neón») y se pueden marcar como favoritas.
 
 **Estilos**: 889 combinaciones de colores y tipografías (*Explorar estilos…* o Ctrl+E). El
@@ -137,7 +138,8 @@ con logo escrito a brocha, carátula y contracarátula):
 53. **Alambrada**: foto sepia detrás de una alambrada y rotulación roja.
 54. **Árbol rojo**: un árbol desnudo sobre un cielo encendido.
 
-Cada una incluye 4 estilos de color.
+Las seis escenas aparecen en la galería como una sola plantilla, *Escena pintada*. La opción
+*Escena* pasa de una a otra. Cada una incluye 4 estilos de color.
 
 **Básicas** (limpias, sin imagen): Blanco, Suiza, Editorial, Ficha técnica,
 Centrada, Bloque de color, Cuaderno, Archivo, Degradado suave, Números
