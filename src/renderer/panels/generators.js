@@ -1,5 +1,6 @@
 // Gráficos generativos en el inspector. Los controles salen de `params` de cada generador,
 // así que son los mismos para un objeto suelto que para el dibujo de una plantilla.
+import { pickFiles } from '../../shared/pick-files.js';
 import { h, row, propSection, numberInput, colorInput, select, toggle, textInput, button, pickImages, toast } from '../ui.js';
 import { store, addAsset } from '../store.js';
 import { fontButton } from '../fontpicker.js';
@@ -82,8 +83,7 @@ export async function pickPhoto() {
 }
 
 export async function pickAudio() {
-  const input = h('input', { type: 'file', accept: 'audio/*,.flac,.aiff,.aif,.m4a' });
-  const file = await new Promise((done) => { input.addEventListener('change', () => done(input.files[0] || null)); input.addEventListener('cancel', () => done(null)); input.click(); });
+  const [file] = await pickFiles({ accept: 'audio/*,.flac,.aiff,.aif,.m4a' });
   if (!file) return null;
   toast(`Leyendo «${file.name}»…`, 'info', 20000);
   try {

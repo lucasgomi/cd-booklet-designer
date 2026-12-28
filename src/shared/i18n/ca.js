@@ -3466,4 +3466,5 @@ export default {
   'Roja': 'Roja',
   'Gris': 'Gris',
   'Pergamino': 'Pergamí',
+  'No se ha podido leer la imagen.': 'No s’ha pogut llegir la imatge.',
 };

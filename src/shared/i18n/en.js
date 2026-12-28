@@ -3466,4 +3466,5 @@ export default {
   'Roja': 'Red',
   'Gris': 'Grey',
   'Pergamino': 'Parchment',
+  'No se ha podido leer la imagen.': 'The image could not be read.',
 };

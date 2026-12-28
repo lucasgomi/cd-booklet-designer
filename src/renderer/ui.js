@@ -1,4 +1,5 @@
 // Componentes de formulario reutilizables para los paneles.
+import { pickFiles } from '../shared/pick-files.js';
 import { narrow as NARROW } from './narrow.js';
 import { h } from '../shared/dom.js';
 import { icon } from './icons.js';
@@ -141,21 +142,16 @@ export function button(label, onClick, attrs = {}) {
 }
 
 /** Abre el selector de archivos del sistema y devuelve data URLs. */
-export function pickImages({ multiple = false, accept = 'image/*' } = {}) {
-  return new Promise((resolve) => {
-    const input = h('input', { type: 'file', accept, multiple });
-    input.addEventListener('change', async () => {
-      const files = [...input.files];
-      const out = await Promise.all(files.map((f) => new Promise((res) => {
-        const r = new FileReader();
-        r.onload = () => res({ name: f.name, url: r.result });
-        r.onerror = () => res(null);
-        r.readAsDataURL(f);
-      })));
-      resolve(out.filter(Boolean));
-    });
-    input.click();
-  });
+export async function pickImages({ multiple = false, accept = 'image/*' } = {}) {
+  const files = await pickFiles({ accept, multiple });
+  const out = await Promise.all(files.map((f) => new Promise((res) => {
+    const r = new FileReader();
+    r.onload = () => res({ name: f.name, url: r.result });
+    r.onerror = () => res(null);
+    r.readAsDataURL(f);
+  })));
+  if (out.includes(null)) toast('No se ha podido leer la imagen.', 'bad');
+  return out.filter(Boolean);
 }
 
 export function imageSize(url) {

@@ -38,6 +38,7 @@ versión. Los proyectos `.cdbook` de cualquier versión anterior se siguen abrie
 - *Importar una forma…*: toma la silueta de un PNG con fondo transparente o de un SVG.
 - Las fotos sueltas y las de los gráficos se encuadran arrastrando, como las demás.
 - *Piezas de la plantilla*: convierte una página en textos, fotos y dibujos sueltos.
+- En Safari (iPhone, iPad y Mac), las fotos y los archivos elegidos llegan siempre. Antes podían perderse sin aviso.
 - Las capas también se pueden poner en la contraportada y en el CD.
 
 **Aspecto**

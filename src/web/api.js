@@ -1,5 +1,6 @@
 // Versión web (GitHub Pages): sustituye al puente de Electron (preload.cjs)
 // con lo que ofrece el navegador. En la app de escritorio no hace nada.
+import { pickFiles } from '../shared/pick-files.js';
 import { renderSheet, mountSheet, whenReady, scaledState } from '../shared/render.js';
 import { renderLabel, normalizeSheetConfig } from '../shared/disc-label.js';
 import { normalizeState, sheetWidth, PANEL_MM } from '../shared/model.js';
@@ -57,15 +58,7 @@ function download(blob, name) {
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
 
-function pickFile(accept) {
-  return new Promise((resolve) => {
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = accept;
-    input.addEventListener('change', () => resolve(input.files[0] || null));
-    input.click();
-  });
-}
+const pickFile = async (accept) => (await pickFiles({ accept }))[0] || null;
 
 // Sin tildes: algunos navegadores descartan el nombre si lleva caracteres no ASCII.
 const safeName = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\x20-\x7E]/g, '')

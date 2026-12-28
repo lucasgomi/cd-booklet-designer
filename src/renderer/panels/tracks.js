@@ -1,6 +1,7 @@
 // Pestaña «Canciones»: lista editable, pegar texto, importar .cue, grupos.
 import { icon } from '../icons.js';
 import { store, commit, addAsset } from '../store.js';
+import { pickFiles } from '../../shared/pick-files.js';
 import { h, section, button, toggle, colorInput, toast } from '../ui.js';
 import { parseDuration, formatDuration, totalSeconds, formatTotal, CD_LIMIT_SECONDS } from '../../shared/time.js';
 import { parsePastedText, parseCue, cueToTracks, makeTrack, titlesFromFilenames, newId, TITLE_TOOLS, tracksToText } from '../../shared/tracklist.js';
@@ -178,9 +179,7 @@ function toolsMenu() {
 }
 
 function pickAudioFiles() {
-  const input = h('input', { type: 'file', accept: 'audio/*,.wav,.mp3,.flac,.m4a,.aac,.ogg,.opus,.aiff,.aif', multiple: true });
-  input.addEventListener('change', () => importAudioFiles([...input.files]));
-  input.click();
+  pickFiles({ accept: 'audio/*,.wav,.mp3,.flac,.m4a,.aac,.ogg,.opus,.aiff,.aif', multiple: true }).then((files) => { if (files.length) importAudioFiles(files); });
 }
 
 /** Duración de un archivo de audio (en segundos) leyendo sus metadatos. */

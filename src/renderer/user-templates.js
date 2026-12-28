@@ -3,6 +3,7 @@
 // versiones anteriores se siguen leyendo de donde estaban.
 import { tr } from './i18n.js';
 import { store, commit, addAsset, savedAssets, usedAssets } from './store.js';
+import { pickFiles } from '../shared/pick-files.js';
 import { h, button, row, select, textInput, textArea, toggle, toast } from './ui.js';
 import { icon } from './icons.js';
 import { tx } from './idb.js';
@@ -124,9 +125,7 @@ export async function installPack(file) {
 }
 
 function pickPack() {
-  const input = h('input', { type: 'file', accept: '.cdtemplate,.json,application/json' });
-  input.addEventListener('change', () => { if (input.files[0]) installPack(input.files[0]); });
-  input.click();
+  pickFiles({ accept: '.cdtemplate,.json,application/json' }).then(([file]) => { if (file) installPack(file); });
 }
 
 /** Sección «Mis plantillas» de la galería. */

@@ -262,6 +262,8 @@ importantes:
 - **Textos legibles** (`src/shared/text-on.js`): `TEXT_ON` dice sobre qué color va cada texto cuando no
   se deduce del nombre del control, y `settleText` lo arregla al repartir una paleta (biblioteca y
   *Colores de la portada*). Una plantilla con bandas, escenas o texto sobre foto necesita su línea ahí.
+- **Elegir archivos**: siempre con `pickFiles` (`src/shared/pick-files.js`), nunca con un `<input>` suelto: Safari
+  lo borra mientras se elige y el archivo no llega. Chromium no lo enseña; se reproduce con WebKitGTK.
 - **Guardar en la web**: el archivo abierto (API de archivos) va unido al id del
   proyecto (`projectHandles` en `src/web/api.js`): nunca uno global.
 - **Pantalla de inicio y versiones**: `spaces/home.js`, `library.js` e `idb.js`

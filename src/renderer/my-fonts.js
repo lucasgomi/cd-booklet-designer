@@ -1,6 +1,7 @@
 // «Tus tipografías»: las que sube el usuario van dentro del proyecto y, además, se
 // recuerdan en este equipo (IndexedDB) para usarlas en otros sin volver a buscarlas.
 import { store, commit, addAsset } from './store.js';
+import { pickFiles } from '../shared/pick-files.js';
 import { h, section, button, toast } from './ui.js';
 import { tx } from './idb.js';
 import { newId } from '../shared/tracklist.js';
@@ -61,12 +62,7 @@ export async function addFontFiles(files) {
 }
 
 export async function pickFontFiles() {
-  const input = h('input', { type: 'file', accept: USER_FONT_ACCEPT, multiple: true });
-  const files = await new Promise((resolve) => {
-    input.addEventListener('change', () => resolve([...input.files]));
-    input.addEventListener('cancel', () => resolve([]));
-    input.click();
-  });
+  const files = await pickFiles({ accept: USER_FONT_ACCEPT, multiple: true });
   return files.length ? addFontFiles(files) : 0;
 }
 
