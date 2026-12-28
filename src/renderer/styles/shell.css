@@ -359,8 +359,8 @@ html:not(.web) .web-only { display: none !important; }
   body:not(.mp-open) .canvas { padding-bottom: 6px; }
   body:not(.mp-open) .label-stage { padding: 6px !important; }
 }
-@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } .toast::after { animation-duration: var(--toast-ms, 3500ms) !important; } }
-.reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; transition-duration: 0s !important; scroll-behavior: auto !important; } .toast::after { animation-duration: var(--toast-ms, 3500ms) !important; } }
+.reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { animation-duration: .01ms !important; transition-duration: 0s !important; }
 /* Contraste alto de Windows: quita los fondos, así que lo elegido se marca con el borde. */
 @media (forced-colors: active) {
   :is(.ws-btn, .rail-btn, .chip, .seg-btn, .strip-card, .print-item, .layout-btn, .gallery-card):is(.on, .active), [aria-pressed="true"], [aria-selected="true"], [aria-checked="true"] { outline: 2px solid Highlight; outline-offset: -2px; }

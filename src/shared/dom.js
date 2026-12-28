@@ -20,6 +20,19 @@ export function h(tag, attrs = {}, ...children) {
   return el;
 }
 
+/** Copia de un diseño ya pintado, con lo que lleven sus `canvas` (cloneNode los deja en blanco). `images`: como <img>, para poder escribirla como texto. */
+export function cloneDesign(el, { images = false } = {}) {
+  const copy = el.cloneNode(true);
+  const from = el.querySelectorAll('canvas');
+  copy.querySelectorAll('canvas').forEach((c, i) => {
+    if (!images) { c.getContext('2d').drawImage(from[i], 0, 0); return; }
+    const img = h('img', { src: from[i].toDataURL('image/jpeg', 0.9) });
+    img.style.cssText = c.style.cssText;
+    c.replaceWith(img);
+  });
+  return copy;
+}
+
 export function fontStack(family) {
   const generic = /mono|courier/i.test(family) ? 'monospace' : /serif|fraunces|playfair|lora|abril/i.test(family) ? 'serif' : 'sans-serif';
   return `'${family}', ${generic}`;

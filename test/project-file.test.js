@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { readProjectFile, repairJson, cleanStyle, assetIds } from '../src/shared/project-file.js';
 import { defaultState, FILE_FORMAT, FILE_VERSION } from '../src/shared/model.js';
-import { TEMPLATES } from '../src/shared/templates/index.js';
+import { ALL_TEMPLATES } from '../src/shared/templates/index.js';
 
 const PNG = 'data:image/png;base64,iVBORw0KGgo=';
 /** Proyecto con de todo un poco. */
 const exampleProject = () => {
   const s = defaultState();
   s.templateId = 'terminal';
-  s.styles = { terminal: { ...TEMPLATES.find((t) => t.id === 'terminal').defaults } };
+  s.styles = { terminal: { ...ALL_TEMPLATES.find((t) => t.id === 'terminal').defaults } };
   s.disc.artist = 'Artista «de» \\ "Ejemplo"';
   s.tracks = Array.from({ length: 24 }, (_, i) => ({ id: `t${i}`, title: `Canción {${i}} "viva"`, shortTitle: '', duration: 180 + i, group: '' }));
   s.images.cover = 'c1';
@@ -26,11 +26,11 @@ test('un proyecto normal sale igual que entró', () => {
   const again = readProjectFile(file(r.state, r.assets));
   assert.deepEqual(again.state, r.state);
   assert.deepEqual(r.state.tracks.map((t) => [t.title, t.duration]), ex.state.tracks.map((t) => [t.title, t.duration]));
-  assert.deepEqual(r.state.styles[ex.state.templateId], { ...TEMPLATES.find((t) => t.id === ex.state.templateId).defaults, ...ex.state.styles?.[ex.state.templateId] });
+  assert.deepEqual(r.state.styles[ex.state.templateId], { ...ALL_TEMPLATES.find((t) => t.id === ex.state.templateId).defaults, ...ex.state.styles?.[ex.state.templateId] });
 });
 
 test('ningún estilo de la app se pierde al limpiarlo', () => {
-  for (const tpl of TEMPLATES) {
+  for (const tpl of ALL_TEMPLATES) {
     for (const p of [{ values: tpl.defaults }, ...tpl.presets]) {
       const style = { ...tpl.defaults, ...(p.values || p.style || {}) };
       assert.deepEqual(cleanStyle(tpl.id, style), style, `${tpl.id} · ${p.name}`);
@@ -69,7 +69,7 @@ test('lo que no es un proyecto se dice claro', () => {
 });
 
 test('un proyecto manipulado no rompe la app ni mete nada raro', () => {
-  const colorKey = Object.entries(TEMPLATES.find((t) => t.id === 'terminal').defaults).find(([, v]) => /^#/.test(v))[0];
+  const colorKey = Object.entries(ALL_TEMPLATES.find((t) => t.id === 'terminal').defaults).find(([, v]) => /^#/.test(v))[0];
   const r = readProjectFile(`{"format":"cdbook","version":99,"state":{"__proto__":{"malo":1},"templateId":"no-existe","disc":"x","tracks":[null,5,{"title":{"a":1},"duration":"NaN"},{"title":"Bien","duration":"61"}],
     "images":{"stickers":"no","photos":[1,"a"],"cover":"fuera"},"layers":{"x":1},"label":[],"styles":{"terminal":{"%s":"\\"><script>x</script>"},"constructor":{}},"userFonts":[3]},
     "assets":{"fuera":"https://ejemplo.com/espia.png","html":"data:text/html,<script>","bien":"${PNG}"}}`.replace('%s', colorKey));

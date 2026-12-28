@@ -6,7 +6,7 @@
 //      (`presets` es opcional: estilos de un clic, [{ name, style }]).
 //      (mira header-list.js como ejemplo; `controls` genera solo el panel
 //      de ajustes de la interfaz).
-//   2. Impórtalo aquí y añádelo a TEMPLATES.
+//   2. Impórtalo aquí y añádelo a ALL.
 import headerList from './header-list.js';
 import ticket from './ticket.js';
 import twoColumns from './two-columns.js';
@@ -60,17 +60,51 @@ import foto from './foto.js';
 import collage from './collage.js';
 import experimentales from './experimentales.js';
 import generativas from './generativas.js';
+import rehechasTipo from './rehechas-tipo.js';
+import rehechasFoto from './rehechas-foto.js';
+import rehechasGenero from './rehechas-genero.js';
+import rehechasLista from './rehechas-lista.js';
+import { addTextOn } from '../text-on.js';
 import { addLibraryPresets } from '../style-library.js';
 import { BUNDLED_FONTS } from '../fonts.js';
 
-// `category` (opcional) agrupa las plantillas en la interfaz.
-export const TEMPLATES = [headerList, ticket, twoColumns, setlist, lineup, terminal, notes, coquette, acid, bookIndex, playlist, y2k, vinyl, cassette, polaroid,
+const REMAKES = [...rehechasTipo, ...rehechasFoto, ...rehechasGenero, ...rehechasLista];
+const ALL = [headerList, ticket, twoColumns, setlist, lineup, terminal, notes, coquette, acid, bookIndex, playlist, y2k, vinyl, cassette, polaroid,
   fanzine, brutalist, artdeco, synthwave, bauhaus, newspaper, boarding, gameboy, postcard, menu, trapGotico, flyerBarrio, radioPop, collageLs, pop3d, comic, goldRecord,
   rockDuroTpl, heavyTpl, movidaTpl, popModernoTpl, flamencoTpl, urbanoTpl, jazzTpl, raveTpl, lofiTpl, westernTpl, clasicaTpl, hiphop90Tpl, indieTpl, boleroTpl, verbenaTpl,
-  ...transgresivo, ...basicas, ...foto, ...collage, ...experimentales, ...generativas];
+  ...transgresivo, ...basicas, ...foto, ...collage, ...experimentales, ...generativas,
+  ...REMAKES];
+
+// Retiradas: ya no se ofrecen en ningún sitio (galería, estilos, asistente, al azar…), pero se
+// siguen pintando, porque un proyecto guardado con ellas tiene que abrirse igual que siempre.
+// Las que se han rehecho apuntan a la nueva; una plantilla que cambia de aspecto cambia de id.
+export const REMADE = Object.fromEntries(REMAKES.map((t) => [t.id.replace(/-2$/, ''), t.id]));
+const RETIRED = new Set([...Object.keys(REMADE),
+  'two-columns', 'lineup', 'terminal', 'notes', 'coquette', 'acid', 'playlist', 'y2k', 'cassette', 'polaroid', 'fanzine', 'synthwave', 'boarding', 'gameboy', 'postcard', 'menu',
+  'radio-pop', 'collage-ls', 'pop3d', 'comic', 'gold-record', 'heavy', 'pop-moderno', 'urbano', 'rave', 'lofi', 'indie', 'hongo', 'naif', 'alambrada',
+  'b-blanco', 'b-centrada', 'b-bloque', 'b-cuaderno', 'b-degradado', 'f-pelicula', 'f-circulo', 'f-ventana', 'f-revista', 'f-desenfoque', 'f-galeria',
+  'c-polaroids', 'c-recortes', 'c-bento', 'c-franjas', 'x-onda', 'x-barras', 'x-led', 'x-prospecto', 'x-constelacion', 'x-ecualizador', 'x-pixel', 'x-carta']);
+export const isRetired = (id) => RETIRED.has(id);
+
+// Seis grupos para la galería. Una que no salga aquí conserva su `category`.
+const CATEGORIES = {
+  'Con letra': ['b-suiza', 'x-gigante-2', 'b-numeros-2', 'brutalist-2', 'b-ficha', 'book-index'],
+  'Con foto': ['header-list-2', 'f-sangre-2', 'f-trama-2', 'f-duotono-2', 'f-mitad', 'b-editorial', 'c-contactos-2', 'c-dinamico-2'],
+  Objetos: ['ticket-2', 'vinyl-2', 'newspaper-2', 'b-archivo-2', 'setlist-2', 'x-salidas-2', 'x-metro-2', 'x-nutricion-2'],
+  'Con dibujo': ['g-trama', 'g-relieve', 'g-moare', 'g-corrientes', 'g-vidriera', 'g-azulejo', 'g-ciudad', 'g-espiro-2', 'x-anillos-2', 'x-reloj-2', 'b-duraciones'],
+  'Por género': ['jazz-2', 'bolero-2', 'clasica-2', 'rock-duro-2', 'western-2', 'flamenco-2', 'verbena-2', 'hiphop90-2', 'trap-gotico-2', 'flyer-barrio-2', 'movida-2', 'artdeco-2', 'bauhaus-2'],
+};
+for (const [name, ids] of Object.entries(CATEGORIES)) for (const id of ids) { const t = ALL.find((x) => x.id === id); if (t) t.category = name; }
+
+/** Las que se ofrecen, por grupos. */
+export const TEMPLATES = [...Object.values(CATEGORIES).flat().map((id) => ALL.find((t) => t.id === id)).filter(Boolean),
+  ...ALL.filter((t) => !RETIRED.has(t.id) && !Object.values(CATEGORIES).flat().includes(t.id))];
+/** Todas, con las retiradas: sólo para abrir y pintar proyectos. */
+export const ALL_TEMPLATES = ALL;
 
 // Estilos de la biblioteca (paletas y parejas de letras) para cada plantilla.
-addLibraryPresets(TEMPLATES, new Map(BUNDLED_FONTS.map((f) => [f.family, f])));
+for (const t of REMAKES) addTextOn(t.id, t.textOn, t.id.replace(/-2$/, ''));
+addLibraryPresets(ALL, new Map(BUNDLED_FONTS.map((f) => [f.family, f])));
 
 export function templateCategories() {
   const groups = new Map();
@@ -83,14 +117,14 @@ export function templateCategories() {
 }
 
 export function getTemplate(id) {
-  return TEMPLATES.find((t) => t.id === id) || null;
+  return ALL.find((t) => t.id === id) || null;
 }
 
 // Plantillas que se enseñan como una sola, con una opción para pasar de una a otra.
 const FAMILIES = { [ESCENA.id]: ESCENA };
 /** La familia de una plantilla, con sus miembros, o null si va suelta. */
 export function familyOf(tpl) {
-  const f = FAMILIES[tpl?.family];
+  const f = !isRetired(tpl?.id) && FAMILIES[tpl?.family];
   return f ? { ...f, members: TEMPLATES.filter((t) => t.family === f.id) } : null;
 }
 
@@ -105,6 +139,5 @@ export const TEMPLATE_COUNT = onePerFamily(TEMPLATES).length;
 
 // Las que se enseñan primero, una o dos de cada tipo (notas en TEMPLATE-ART-AUDIT.md). Las
 // doce primeras salen también en Inicio y en el asistente. Las demás siguen en «Todas».
-export const FEATURED = ['header-list', 'b-suiza', 'jazz', 'g-trama', 'f-sangre', 'rock-duro', 'b-editorial', 'arbol-rojo', 'flamenco', 'brutalist', 'x-gigante', 'g-relieve',
-  'g-moare', 'g-azulejo', 'g-corrientes', 'g-vidriera', 'b-duraciones', 'b-numeros', 'book-index', 'x-salidas', 'x-anillos', 'bolero', 'f-mitad', 'c-contactos',
-  'b-archivo', 'f-duotono', 'clasica', 'trap-gotico', 'flyer-barrio', 'western'];
+export const FEATURED = ['header-list-2', 'b-suiza', 'jazz-2', 'g-trama', 'f-sangre-2', 'rock-duro-2', 'artdeco-2', 'arbol-rojo-2', 'western-2', 'ticket-2', 'x-gigante-2', 'verbena-2',
+  'g-relieve', 'clasica-2', 'bolero-2', 'x-metro-2', 'c-contactos-2', 'x-anillos-2', 'hiphop90-2', 'bauhaus-2', 'flamenco-2', 'g-vidriera', 'brutalist-2', 'vinyl-2'];

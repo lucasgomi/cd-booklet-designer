@@ -2,6 +2,7 @@
 // de exportación (print.js → PDF) y la vista previa a escala del espacio
 // «Imprimir», así que lo que se ve es exactamente lo que se imprime.
 import { renderSheet, mountSheet, whenReady, scaledState, verticalOverflow, FIT_MIN_SCALE } from '../shared/render.js';
+import { cloneDesign } from '../shared/dom.js';
 import { sheetWidth, PANEL_MM } from '../shared/model.js';
 import { isMultipage, imposition, listPage, pageCount } from '../shared/pages.js';
 import { renderLabel, guideSvg, normalizeSheetConfig } from '../shared/disc-label.js';
@@ -129,7 +130,7 @@ function addBleed(page, piece, x0, y0, w, hgt, b) {
       const left = sx < 0 ? -b : sx > 0 ? w - o : 0;
       const top = sy < 0 ? -b : sy > 0 ? hgt - o : 0;
       box.style.cssText = `position:absolute;overflow:hidden;left:${x0 + left}mm;top:${y0 + top}mm;width:${sx ? b + o : w}mm;height:${sy ? b + o : hgt}mm`;
-      const copy = piece.cloneNode(true);
+      const copy = cloneDesign(piece);
       // Los lomos son tan estrechos que se colarían sus letras del revés: ahí, sólo el fondo.
       for (const t of copy.querySelectorAll('.cdb-spine > *')) t.remove();
       // Reflejada sobre su propio borde: el filo de la copia toca el del diseño.

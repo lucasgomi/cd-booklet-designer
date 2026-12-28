@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { extractPalette, contrastRatio, ensureContrast, harmonies, paletteRoles, styleFromRoles, roleForKey, hexToRgb } from '../src/shared/palette.js';
 import { jpegWithDpi, jpegDpi } from '../src/shared/image-dpi.js';
-import { TEMPLATES } from '../src/shared/templates/index.js';
+import { ALL_TEMPLATES } from '../src/shared/templates/index.js';
 
 test('contraste WCAG', () => {
   assert.equal(Math.round(contrastRatio('#000000', '#FFFFFF')), 21);
@@ -36,7 +36,7 @@ test('armonías y papeles', () => {
 
 test('la paleta se puede aplicar a todas las plantillas', () => {
   const roles = paletteRoles(['#101820', '#F2AA4C', '#E8E8E8']);
-  for (const t of TEMPLATES) {
+  for (const t of ALL_TEMPLATES) {
     const style = styleFromRoles(t.controls, roles);
     for (const [k, v] of Object.entries(style)) {
       assert.ok(/^#[0-9A-F]{6}$/.test(v), `${t.id}.${k}`);
@@ -60,7 +60,7 @@ test('cada texto contrasta con el fondo sobre el que va', async () => {
   assert.equal(backgroundFor('headerTitleColor', keys), 'headerColor');
   assert.equal(backgroundFor('inkColor', keys), 'bgColor');
   const roles = paletteRoles(['#F4EFE6', '#1A1A1A', '#2B6CD9']);
-  const tpl = TEMPLATES.find((t) => t.id === 'header-list');
+  const tpl = ALL_TEMPLATES.find((t) => t.id === 'header-list');
   const st = styleFromRoles(tpl.controls, roles);
   assert.ok(contrastRatio(st.headerTitleColor, st.headerColor) >= 4.5);
 });

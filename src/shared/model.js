@@ -4,11 +4,11 @@
 import { normalizeCollection } from './collection.js';
 import { normalizeViews } from './photo-view.js';
 import { normalizeLooks } from './photo-look.js';
-import { TEMPLATES, getTemplate } from './templates/index.js';
+import { ALL_TEMPLATES, FEATURED, getTemplate } from './templates/index.js';
 import { newId } from './tracklist.js';
 import { totalSeconds, formatTotal } from './time.js';
 
-import { defaultLabel, normalizeLabel } from './label-model.js';
+import { defaultLabel, normalizeLabel, autoLabelTexts } from './label-model.js';
 import { normalizeLayers } from './layers.js';
 import { isMultipage } from './pages.js';
 
@@ -31,7 +31,7 @@ export const GROUP_PALETTE = [
 export const LAYOUT = 2;
 
 export function defaultState() {
-  const tpl = TEMPLATES[0];
+  const tpl = getTemplate(FEATURED[0]);
   return {
     disc: {
       artist: '',
@@ -97,7 +97,7 @@ export function normalizeState(state) {
   s.userFonts = Array.isArray(state.userFonts) ? state.userFonts.filter((f) => f && f.family && f.asset) : [];
   s.styles = { ...(state.styles || {}) };
   if (!getTemplate(s.templateId)) s.templateId = base.templateId;
-  for (const tpl of TEMPLATES) {
+  for (const tpl of ALL_TEMPLATES) {
     if (s.styles[tpl.id]) s.styles[tpl.id] = { ...tpl.defaults, ...s.styles[tpl.id] };
   }
   if (!s.styles[s.templateId]) s.styles[s.templateId] = { ...getTemplate(s.templateId).defaults };
@@ -112,7 +112,7 @@ export function currentStyle(state) {
 
 /** Cambia de plantilla. El diseño nuevo se pinta con las reglas de ahora, aunque el proyecto sea antiguo. */
 export function setTemplate(s, id) {
-  if (s.templateId !== id) s.layout = LAYOUT;
+  if (s.templateId !== id) { s.layout = LAYOUT; autoLabelTexts(s.label); }
   if (s.booklet.coverDesign === 'legacy' && s.templateId !== id) s.booklet.coverDesign = '';
   s.templateId = id;
 }
@@ -130,6 +130,7 @@ export function placeholderValues(state, style = {}) {
     fecha: d.show.date ? d.date : '',
     año: d.show.date ? /(?:19|20)\d\d/.exec(d.date || '')?.[0] || '' : '',
     pistas: String(state.tracks.length),
+    una: state.layout >= 2 && state.tracks.length === 1, // «1 tema», no «1 temas»
     total: formatTotal(total, style.totalFormat || d.totalFormat),
   };
 }

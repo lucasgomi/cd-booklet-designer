@@ -96,7 +96,7 @@ export const lunaLlena = make({
     { name: 'Roja', style: { sky1: '#1A0505', sky2: '#6E1A1A', moon: '#FFD9B0', hills: '#2A0A0A', hills2: '#120404', panel: '#1E0808' } },
     { name: 'Verde', style: { sky1: '#04140E', sky2: '#1F5A44', hills: '#0A2419', hills2: '#04120C', panel: '#0A1F17' } },
   ],
-  paint: (s, cover) => (cover ? moonNight(s, 52, 30) : moonNight(s, 20, 13)),
+  paint: (s, cover) => (s._lowMoon ? moonNight(s, 66, 28) : cover ? moonNight(s, 52, 30) : moonNight(s, 20, 13)),
   logoAt: 'top',
 });
 
@@ -209,6 +209,6 @@ export const leyLatina = {
 };
 
 /** En la galería son una sola plantilla con la escena a elegir; cada escena conserva su id y sus colores. */
-export const ESCENA = { id: 'escena', name: 'Escena pintada', option: 'Escena', first: 'arbol-rojo', description: 'Un paisaje pintado a toda la página, a elegir entre seis, con el logotipo a brocha.' };
+export const ESCENA = { id: 'escena', name: 'Escena pintada', option: 'Escena', first: 'arbol-rojo-2', description: 'Un paisaje pintado a toda la página, a elegir entre tres, con el logotipo a brocha.' };
 
 export default [carretera, lunaLlena, leyLatina, hongo, naifTpl, alambrada, arbolRojo];

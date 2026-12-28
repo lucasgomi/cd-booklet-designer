@@ -12,7 +12,7 @@ export const abs = (style, ...kids) => h('div', { style: { position: 'absolute',
 export const svg = (body, style = {}) => abs({ inset: 0, background: `${svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">${body}</svg>`)} 0 0 / 100% 100%`, ...style });
 const n = (v) => Number(v.toFixed(2));
 /** El primer color que se lea encima de `on`. */
-const over = (on, ...colors) => colors.find((c) => contrastRatio(c, on) >= 3) || ensureContrast(colors[0], on, 4);
+export const over = (on, ...colors) => colors.find((c) => contrastRatio(c, on) >= 3) || ensureContrast(colors[0], on, 4);
 export const mix = (a, b, k) => {
   const v = (x) => [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16));
   const [p, q] = [v(a), v(b)];

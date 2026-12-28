@@ -18,6 +18,7 @@ export function fillTemplate(template, values) {
   // Separadores huérfanos al principio, al final o duplicados.
   out = out.replace(/^(\s*[·•|]\s*)+/, '').replace(/(\s*[·•|]\s*)+$/, '');
   out = out.replace(/([·•|])(\s*[·•|])+/g, '$1');
+  if (values.una) out = out.replace(/(^|[^\d.,:])1 (tema|cancion|pista)(e?s)\b/gi, '$11 $2').replace(/\b1 cancion\b/gi, (m) => m.replace(/o(?=n$)/, 'ó').replace(/O(?=N$)/, 'Ó'));
   return out.trim();
 }
 

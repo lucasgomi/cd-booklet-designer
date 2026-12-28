@@ -4,7 +4,7 @@ import { h, fontStack, rgba } from './dom.js';
 import { renderSheet, prepareTracks } from './render.js';
 import { currentStyle, placeholderValues, PANEL_MM } from './model.js';
 import { getTemplate } from './templates/index.js';
-import { drawDiscFace } from './templates/disc-faces.js';
+import { drawDiscFace, discText } from './templates/disc-faces.js';
 import { applyPhotoViews } from './photo-view.js';
 import { normalizeLabel } from './label-model.js';
 import { fillTemplate } from './text.js';
@@ -188,14 +188,13 @@ function backgroundLayer(L, state, assets, S, afterMount) {
       // (los del proyecto si se han cambiado en esa plantilla).
       const tpl = transgresivo.find((t) => t.id === L.scene) || transgresivo[0];
       if (tpl.id === 'ley-latina') { bg.style.background = (state.styles[tpl.id] || tpl.defaults).paper || tpl.defaults.paper; break; }
-      const st = { ...tpl.defaults, ...(state.styles[tpl.id] || {}) };
+      const st = { ...tpl.defaults, ...(state.styles[`${tpl.id}-2`] || state.styles[tpl.id] || {}) };
       const painted = tpl.renderCover({ style: { ...st, artistText: '', titleText: '', decoGrain: false }, values: {} });
       bg.appendChild(painted);
       break;
     }
     case 'design': {
-      const style = currentStyle(state);
-      const ctx = { state, style, assets, asset: (id) => (id && assets[id]) || null, h, tracks: prepareTracks(state, style), values: placeholderValues(state, style), editor: false, afterMount };
+      const ctx = faceContext(state, assets, afterMount);
       const face = h('div', { style: { position: 'absolute', left: 0, top: 0, width: `${PANEL_MM}mm`, height: `${PANEL_MM}mm`, transform: `scale(${S / PANEL_MM})`, transformOrigin: '0 0' } }, drawDiscFace(getTemplate(state.templateId), ctx));
       applyPhotoViews(face, state, assets, afterMount);
       bg.appendChild(face);
@@ -215,6 +214,18 @@ function backgroundLayer(L, state, assets, S, afterMount) {
   return bg;
 }
 
+const faceContext = (state, assets, afterMount = []) => {
+  const style = currentStyle(state);
+  return { state, style, assets, asset: (id) => (id && assets[id]) || null, h, tracks: prepareTracks(state, style), values: placeholderValues(state, style), editor: false, afterMount };
+};
+
+/** Color y aro de los textos que van a juego con el diseño, o null si el fondo es otro. */
+export function matchingText(state, assets) {
+  const kind = state.label?.background || 'cover';
+  if (kind !== 'design' && (kind !== 'cover' || (state.images.cover && assets[state.images.cover]))) return null;
+  return discText(getTemplate(state.templateId), faceContext(state, assets));
+}
+
 /**
  * Pinta una pegatina. Devuelve un cuadrado de (diámetro + 2·sangrado) mm
  * con el disco recortado en círculo y el agujero central.
@@ -222,6 +233,9 @@ function backgroundLayer(L, state, assets, S, afterMount) {
  */
 export function renderLabel(state, assets, { diameter = 117, hole = 41, bleed = 0, guides = false, editor = false } = {}) {
   const L = normalizeLabel(state.label);
+  const arcs = L.texts.filter((t) => t.auto && t.path !== 'free');
+  const match = arcs.length ? matchingText(state, assets) : null;
+  if (match) for (const t of arcs) if (t.auto === true) Object.assign(t, { color: match.color, outline: false });
   const style = currentStyle(state);
   const values = placeholderValues(state, style);
   const S = diameter + 2 * bleed;
@@ -239,6 +253,12 @@ export function renderLabel(state, assets, { diameter = 117, hole = 41, bleed = 
       mask: `radial-gradient(circle at center, transparent ${holeR}mm, #000 ${holeR + 0.05}mm)`,
     },
   }, backgroundLayer(L, state, assets, S, afterMount));
+
+  // Aro liso debajo de los textos en curva, si el dibujo del diseño llega al filo.
+  if (match?.band) {
+    const deep = Math.max(...arcs.map((t) => (t.offset ?? 4.5) + t.size * PT)) + 1.6;
+    disc.appendChild(h('div', { style: { position: 'absolute', inset: 0, pointerEvents: 'none', background: `radial-gradient(circle at center, transparent ${R - deep}mm, ${match.band} ${R - deep + 0.02}mm)` } }));
+  }
 
   // Marco: desde el filo (y el sangrado) hacia dentro, con la línea fina
   // entre el marco y la imagen, y aro alrededor del agujero.

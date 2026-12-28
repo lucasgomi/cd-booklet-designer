@@ -5,7 +5,7 @@ import { store, commit, addAsset } from '../store.js';
 import { h, section, propSection, row, nameControls, textInput, textArea, toggle, select, colorInput, numberInput, opacityInput, button, pickImages, segButtons } from '../ui.js';
 import { icon } from '../icons.js';
 import { percent } from '../i18n.js';
-import { renderLabel, LABEL_PRESETS, applyLabelPreset, newLabelText, normalizeLabel } from '../../shared/disc-label.js';
+import { renderLabel, matchingText, LABEL_PRESETS, applyLabelPreset, newLabelText, normalizeLabel } from '../../shared/disc-label.js';
 import { currentStyle } from '../../shared/model.js';
 import { mountSheet } from '../../shared/render.js';
 import { fontWeights, withCustomFont, isBundled, loadCustomFonts } from '../../shared/fonts.js';
@@ -391,7 +391,14 @@ export function labelTextSections() {
   if (i < 0) { selected = null; return null; }
   const T = L.texts[i];
   const arc = T.path !== 'free';
-  const set = (patch, rebuild = false) => setText(T.id, patch, { rebuild });
+  // A juego con el diseño: al tocar un color, lo que se ve pasa a ser del usuario.
+  const match = arc ? matchingText(store.state, store.assets) : null;
+  const auto = T.auto === true && match;
+  if (auto) Object.assign(T, { color: match.color, outline: false });
+  const set = (patch, rebuild = false) => {
+    const own = auto && ['color', 'outline', 'effect'].some((k) => k in patch);
+    setText(T.id, own ? { color: T.color, outline: false, auto: 'band', ...patch } : patch, { rebuild });
+  };
   const flag = (key, text, title, cls) => {
     const b = h('button', { type: 'button', class: `icon${T[key] ? ' on' : ''} ${cls}`, title, 'aria-label': title, 'aria-pressed': String(!!T[key]), text });
     b.addEventListener('click', () => set({ [key]: !T[key] }, true));
@@ -412,6 +419,7 @@ export function labelTextSections() {
         !arc ? h('div', { class: 'field half' }, h('span', { class: 'field-label', text: 'Alineación' }), segButtons(T.align || 'center', [['left', 'txt-left', 'Izquierda'], ['center', 'txt-center', 'Centro'], ['right', 'txt-right', 'Derecha']], (v) => set({ align: v }, true))) : null,
       ], { icon: 'fonts', open: true }),
       propSection('Color', [
+        match ? h('div', { class: 'field wide' }, toggle(T.auto === true, (v) => set({ auto: v ? true : 'band' }, true), 'A juego con el diseño')) : null,
         row('Texto', colorInput(T.color, (v) => set({ color: v })), { wide: true }),
         row('Opacidad', opacityInput(T.opacity ?? 1, (v) => set({ opacity: v })), { wide: true })], { icon: 'palette', open: true }),
       propSection('Espaciado', [

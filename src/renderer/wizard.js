@@ -42,7 +42,7 @@ function choices(list, value, onPick) {
 
 export function openWizard() {
   dlg?.remove();
-  const v = { kind: 'mix', format: 'jewel', discs: 1, artist: '', title: '', template: 'header-list', source: 'later' };
+  const v = { kind: 'mix', format: 'jewel', discs: 1, artist: '', title: '', template: FEATURED[0], source: 'later' };
   let step = 0;
   const observer = thumbObserver(null);
   const body = h('div', { class: 'wz-body' });

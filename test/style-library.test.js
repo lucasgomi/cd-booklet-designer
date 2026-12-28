@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TEMPLATES } from '../src/shared/templates/index.js';
+import { ALL_TEMPLATES } from '../src/shared/templates/index.js';
 import { isGround, textPairs } from '../src/shared/text-on.js';
 import { libraryPresets, describeStyle, hueFamily, legible, tonalStyle, PALETTES, colorNames, searchText, searchHit } from '../src/shared/style-library.js';
 import { contrastRatio, roleForKey, backgroundFor } from '../src/shared/palette.js';
 
-const lib = TEMPLATES.flatMap((t) => t.presets.filter((p) => p.library).map((p) => [t, p]));
+const lib = ALL_TEMPLATES.flatMap((t) => t.presets.filter((p) => p.library).map((p) => [t, p]));
 
 test('los estilos se encuentran por color, en singular, plural, masculino o femenino', () => {
   assert.ok(colorNames({ bg: '#000000', hues: new Set(['neutro', 'rojo']) }).includes('negro'));
@@ -18,7 +18,7 @@ test('los estilos se encuentran por color, en singular, plural, masculino o feme
 
 test('hay más de 400 estilos nuevos y todos los nombres son distintos dentro de cada plantilla', () => {
   assert.ok(lib.length >= 400, `sólo ${lib.length}`);
-  for (const t of TEMPLATES) {
+  for (const t of ALL_TEMPLATES) {
     const names = t.presets.map((p) => p.name);
     assert.equal(new Set(names).size, names.length, `${t.id} repite nombre`);
   }
@@ -59,7 +59,7 @@ test('los textos que van sobre bandas, escenas o fotos también se leen', () => 
 });
 
 test('son deterministas y el reparto por tonos conserva el contraste', () => {
-  const t = TEMPLATES.find((x) => x.id === 'gameboy');
+  const t = ALL_TEMPLATES.find((x) => x.id === 'gameboy');
   assert.deepEqual(libraryPresets(t).map((p) => p.name), libraryPresets(t).map((p) => p.name));
   const st = tonalStyle(t, PALETTES.find((p) => p.id === 'medianoche').roles);
   assert.ok(Object.keys(st).length >= 4);
@@ -70,7 +70,7 @@ test('etiquetas y familias de color', () => {
   assert.equal(hueFamily('#E4002B'), 'rojo');
   assert.equal(hueFamily('#2F6FD6'), 'azul');
   assert.equal(hueFamily('#8C8C8C'), 'neutro');
-  const t = TEMPLATES.find((x) => x.id === 'header-list');
+  const t = ALL_TEMPLATES.find((x) => x.id === 'header-list');
   const dark = t.presets.find((p) => p.name === 'Medianoche');
   const d = describeStyle(t, { ...t.defaults, ...dark.style }, dark);
   assert.ok(d.tags.has('oscuro'));

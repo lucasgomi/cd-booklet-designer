@@ -198,10 +198,18 @@ importantes:
   con `make()`. Las escenas (carretera, luna, hongo, naíf, alambrada y
   árbol) están en `templates/transgresivo-kit.js` como SVG. La pegatina las
   reutiliza con el fondo `scene`.
-- **Destacadas y familias** (`templates/index.js`): `FEATURED` son las que enseña primero la galería
-  (las doce primeras, también Inicio y el asistente). `family` junta varias plantillas en una sola
-  tarjeta con una opción para cambiar (`familyOf`, `onePerFamily`); cada una conserva su id, así que
-  los proyectos no se tocan. No se borra ninguna plantilla.
+- **Catálogo** (`templates/index.js`): `TEMPLATES` son las que se ofrecen y `ALL_TEMPLATES`, todas.
+  `RETIRED` son las purgadas y las antiguas de las rehechas (`REMADE`, id viejo → `<id>-2`):
+  `getTemplate` las sigue encontrando para que los proyectos guardados salgan igual. No borres ni
+  cambies una retirada. `CATEGORIES` son los seis grupos de la galería; `FEATURED`, las que se enseñan
+  primero (la primera es la de un proyecto nuevo; las doce primeras, también Inicio y el asistente).
+  `family` junta varias en una tarjeta (`familyOf`, `onePerFamily`).
+- **Rehechas** (`rehechas-tipo.js`, `-foto.js`, `-genero.js`, `-lista.js`): cada una trae sus cuatro piezas:
+  `render`, `renderCover`, `renderDisc`, `discText` (color del texto curvo y del aro) y `spine`, más sus
+  `textOn`. Una plantilla nueva se hace así. Las fotos en trama y a dos tintas se calculan en un
+  `canvas`: para copiar un diseño pintado, `cloneDesign` (`dom.js`), nunca `cloneNode`.
+- **Texto del CD a juego**: `auto` en cada texto de la pegatina (`matchingText` en `disc-label.js`). Los
+  proyectos de antes no lo llevan y se quedan igual.
 - **Editor libre (capas)**: modelo y dibujo en `src/shared/layers.js`
   (`state.layers`; centro x, y en mm respecto a su página `panel`: `list`,
   `cover` o `pN` en el libreto de varias páginas). Herramienta e inspector en

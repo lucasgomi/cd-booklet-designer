@@ -5,11 +5,20 @@ versión. Los proyectos `.cdbook` de cualquier versión anterior se siguen abrie
 
 ## Sin publicar
 
-**Plantillas**
-- La galería se abre con treinta plantillas destacadas. Las demás siguen en «Todas» y el buscador las
-  incluye siempre. Inicio y el asistente enseñan las primeras destacadas.
-- Las seis escenas de «Rock transgresivo» son una sola plantilla, «Escena pintada», con la escena a
-  elegir. Los proyectos que las usan no cambian.
+**Plantillas** (los proyectos guardados se ven igual)
+- El catálogo pasa de 98 plantillas a 48. Se han retirado 53 diseños y se han rehecho 30: portada,
+  lista, contraportada y CD forman ahora un mismo conjunto.
+- La galería se organiza en seis grupos: *Con letra*, *Con foto*, *Objetos*, *Con dibujo*, *Por género* y
+  *Rock transgresivo*. Se abre con las destacadas.
+- *Árbol rojo*, *Carretera del desierto* y *Luna llena* son una sola plantilla, *Escena pintada*, con la
+  escena a elegir.
+- Un proyecto con una plantilla retirada se sigue abriendo e imprimiendo igual. Si hay versión nueva,
+  *Plantillas* ofrece probarla.
+- El texto curvo del CD toma los colores del diseño (*CD → A juego con el diseño*).
+- Los datos usan el singular con una sola canción: «1 canción».
+
+**Corregido**
+- Con *Movimiento reducido* activado, algunos títulos salían mucho más pequeños de lo debido.
 
 ## 4.1.0 (27 de diciembre de 2026)
 

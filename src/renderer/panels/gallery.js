@@ -7,7 +7,7 @@ import { h, section, row, select, button, toast } from '../ui.js';
 import { icon } from '../icons.js';
 import { thumbObserver, thumbBox as rawThumbBox, swatchStrip } from '../thumbs.js';
 import { describeStyle, MOODS, colorNames, searchText, searchHit } from '../../shared/style-library.js';
-import { TEMPLATES, TEMPLATE_COUNT, FEATURED, getTemplate, templateCategories, familyOf, onePerFamily } from '../../shared/templates/index.js';
+import { TEMPLATES, REMADE, isRetired, TEMPLATE_COUNT, FEATURED, getTemplate, templateCategories, familyOf, onePerFamily } from '../../shared/templates/index.js';
 import { currentStyle, setTemplate } from '../../shared/model.js';
 import { isMobile, closePanel } from '../workspace.js';
 import { surface, showPanel, onSurfaceChange } from '../surfaces.js';
@@ -43,13 +43,15 @@ export function faceSwitch(onChange) {
 
 // Favoritas: se guardan en el equipo (no en el proyecto).
 const FAV_KEY = 'cdb-favs';
-const favs = new Set((() => { try { return JSON.parse(localStorage.getItem(FAV_KEY) || '[]'); } catch { return []; } })());
+// Una que se ha rehecho pasa a la nueva; una retirada deja de salir.
+const stored = (key) => { try { return [...new Set(JSON.parse(localStorage.getItem(key) || '[]').map((id) => REMADE[id] || id))]; } catch { return []; } };
+const favs = new Set(stored(FAV_KEY));
 export const isFav = (id) => favs.has(id);
 function toggleFav(id) { if (favs.has(id)) favs.delete(id); else favs.add(id); saveFavs(); }
 const saveFavs = () => { try { localStorage.setItem(FAV_KEY, JSON.stringify([...favs])); } catch { /* sin almacenamiento */ } };
 // Las últimas que se han usado, también en este equipo.
 const RECENT_KEY = 'cdb-recent-tpl';
-let recent = (() => { try { return JSON.parse(localStorage.getItem(RECENT_KEY) || '[]'); } catch { return []; } })();
+let recent = stored(RECENT_KEY);
 function remember(id) {
   recent = [id, ...recent.filter((x) => x !== id)].slice(0, 8);
   try { localStorage.setItem(RECENT_KEY, JSON.stringify(recent)); } catch { /* sin almacenamiento */ }
@@ -210,6 +212,11 @@ export function renderGalleryPanel(root) {
     const on = (p) => (JSON.stringify({ ...tpl.defaults, ...p.style }) === styleJson ? 0 : 1);
     return on(a) - on(b);
   }).slice(0, 8);
+  if (isRetired(tpl.id)) {
+    root.appendChild(h('section', { class: 'panel-section retired-note' },
+      h('p', { class: 'help', text: 'Este disco usa una plantilla que ya no está en la galería. Se queda como está.' }),
+      REMADE[tpl.id] ? button('Probar la versión nueva', () => useTemplate(REMADE[tpl.id]), { icon: 'template' }) : null));
+  }
   if (family) root.appendChild(h('section', { class: 'panel-section' }, familySelect(tpl, family)));
   root.appendChild(h('section', { class: 'panel-section style-rail' },
     h('div', { class: 'sec-head' }, h('h3', { text: `Estilos de «${tr(tpl.name)}»` }),

@@ -43,6 +43,11 @@ const TEXT_ON = {
   'x-salidas': [['ink', ['cell', 'bg'], 4.5], ['accent', ['bg'], 4.5]],
 };
 
+/** Las plantillas rehechas traen sus parejas en `textOn` o, si no, heredan las de la anterior. */
+export function addTextOn(id, pairs, from) {
+  if (pairs || TEXT_ON[from]) TEXT_ON[id] = pairs || TEXT_ON[from];
+}
+
 const mix = (a, b, k) => {
   const [x, y] = [hexToRgb(a), hexToRgb(b)];
   return rgbToHex({ r: x.r + (y.r - x.r) * k, g: x.g + (y.g - x.g) * k, b: x.b + (y.b - x.b) * k });

@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { makeTranslator } from '../src/shared/i18n/translator.js';
 import en from '../src/shared/i18n/en.js';
 import ca from '../src/shared/i18n/ca.js';
-import { missing, uiTexts } from '../scripts/ui-texts.js';
+import { missing, uiTexts, SAME } from '../scripts/ui-texts.js';
 import { DICTS } from '../src/renderer/i18n.js';
 import fs from 'node:fs';
+import { TEMPLATES } from '../src/shared/templates/index.js';
 
 const say = makeTranslator(en);
 
@@ -13,6 +14,18 @@ test('ningún texto de la interfaz se queda sin traducir', () => {
   for (const [id, dict] of [['en', en], ['ca', ca]]) {
     assert.deepEqual(missing(dict).map((x) => `${id} ${x.file}:${x.line} ${x.text}`), []);
   }
+});
+
+test('los controles de las plantillas de la galería están traducidos', () => {
+  const labels = new Set();
+  const walk = (o) => {
+    if (!o || typeof o !== 'object') return;
+    for (const [k, v] of Object.entries(o)) if ((k === 'label' || k === 'title') && typeof v === 'string') labels.add(v); else walk(v);
+  };
+  for (const t of TEMPLATES) { walk(t.controls); walk(t.decorations); labels.add(t.name); labels.add(t.category); }
+  // Los formatos de muestra («03:04») se quedan igual.
+  const text = [...labels].filter((x) => /\p{L}{3}/u.test(x) && !SAME.has(x));
+  for (const [id, dict] of [['en', en], ['ca', ca]]) assert.deepEqual(text.filter((x) => !(x in dict)), [], id);
 });
 
 test('las traducciones sólo usan huecos que existen y marcas bien cerradas', () => {

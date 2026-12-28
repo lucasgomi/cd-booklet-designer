@@ -11,7 +11,9 @@ export { h, fontStack, rgba, trackColumns, text, fill, layer, svgUrl, grain, see
  * def: { id, name, description, category,
  *   colors: [[clave, etiqueta, valor]], fonts: [[etiqueta, prefijo, familia, grosor, tamaño]],
  *   texts?: [[clave, etiqueta]], options?: [control…] (sección «Forma»), defaults?: {…},
- *   decorations?, presets?, render(ctx), renderCover?(ctx) }
+ *   decorations?, presets?, render(ctx), renderCover?(ctx),
+ *   renderDisc?(ctx) (fondo de la pegatina, 120 × 120), discText?(estilo) → { color, band? },
+ *   textOn? (parejas de texto y fondo, como en text-on.js) }
  */
 export function template(def) {
   const defaults = { ...COMMON_DEFAULTS };
@@ -33,7 +35,7 @@ export function template(def) {
     presets: def.presets || [{ name: 'Original', style: {} }, { name: 'Invertido', style: { bg: defaults.ink, ink: defaults.bg } }],
     controls,
     render: def.render,
-    ...(def.renderCover ? { renderCover: def.renderCover } : {}),
+    ...Object.fromEntries(['renderCover', 'renderDisc', 'discText', 'spine', 'textOn'].filter((k) => def[k]).map((k) => [k, def[k]])),
   };
 }
 

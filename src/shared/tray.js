@@ -22,7 +22,7 @@ function spineTextOf(state, values) {
 /** Un lomo de 6,5 × 118 mm. Se lee de arriba abajo (con la caja tumbada, del derecho). */
 export function renderSpine(state) {
   const style = currentStyle(state);
-  const { bg, ink } = palette(style);
+  const { bg, ink } = getTemplate(state.templateId).spine?.(style) || palette(style);
   const tray = state.tray || {};
   const el = h('div', {
     class: 'cdb-spine',

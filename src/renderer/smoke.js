@@ -437,11 +437,7 @@ export async function runSmoke({ commands, showTab, exportPdf, exportLabelsPdf, 
   // Plantillas nuevas: captura y PNG de cada una, con un estilo incluido.
   commit((s) => { s.booklet.enabled = false; s.images.stickers = []; s.colorByGroup = false; }, { rebuild: true });
   const only = (await window.api.smokeOnly?.()) || null;
-  const ids = ['two-columns', 'setlist', 'lineup', 'terminal', 'notes', 'coquette', 'acid', 'book-index', 'playlist', 'y2k', 'vinyl', 'cassette', 'polaroid',
-    'fanzine', 'brutalist', 'artdeco', 'synthwave', 'bauhaus', 'newspaper', 'boarding', 'gameboy', 'postcard', 'menu', 'trap-gotico', 'flyer-barrio', 'radio-pop', 'collage-ls', 'pop3d', 'comic', 'gold-record',
-    'rock-duro', 'heavy', 'movida', 'pop-moderno', 'flamenco', 'urbano', 'jazz', 'rave', 'lofi', 'western', 'clasica', 'hiphop90', 'indie', 'bolero', 'verbena',
-    'carretera', 'luna-llena', 'ley-latina', 'hongo', 'naif', 'alambrada', 'arbol-rojo',
-    ...(await import('../shared/templates/index.js')).TEMPLATES.map((t) => t.id).filter((id) => /^[bfcxg]-/.test(id))];
+  const ids = (await import('../shared/templates/index.js')).TEMPLATES.map((t) => t.id);
   for (const id of only || ids) {
     await step(`09-${id}`, () => { switchTemplate(id); showTab('design'); });
     report[`overflow-${id}`] = lastAnalysis;
@@ -462,7 +458,7 @@ export async function runSmoke({ commands, showTab, exportPdf, exportLabelsPdf, 
       await exp('png', `plantilla-${id}-estilo-${pick.name.replace(/[^a-z0-9áéíóúñ]+/gi, '-')}`);
     }
     // Librito completo: la portada que diseña la plantilla (o la genérica).
-    if (tpl.renderCover || ['header-list', 'synthwave'].includes(id)) { // eslint-disable-line
+    if (tpl.renderCover || ['header-list-2', 'jazz-2'].includes(id)) { // eslint-disable-line
       commit((s) => { s.booklet = { ...s.booklet, enabled: true, coverMode: 'design' }; }, { rebuild: true });
       await wait(400);
       await exp('png', `librito-${id}`);

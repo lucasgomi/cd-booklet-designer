@@ -4,6 +4,7 @@
 import { store } from './store.js';
 import { h } from './ui.js';
 import { renderFitted, renderSheet, mountSheet } from '../shared/render.js';
+import { cloneDesign } from '../shared/dom.js';
 import { PANEL_MM, LAYOUT } from '../shared/model.js';
 
 const PX_PER_MM = 96 / 25.4;
@@ -48,7 +49,7 @@ export function fillThumb(box) {
   const scale = box.clientWidth / (PANEL_MM * PX_PER_MM);
   let inner = cache.get(key);
   if (inner) {
-    inner = inner.cloneNode(true);
+    inner = cloneDesign(inner);
     inner.style.transform = `scale(${scale})`;
     box.replaceChildren(inner);
     box.classList.add('ready');
@@ -65,7 +66,7 @@ export function fillThumb(box) {
     return;
   }
   box.classList.add('ready');
-  cache.set(key, inner.cloneNode(true));
+  cache.set(key, cloneDesign(inner));
   if (cache.size > CACHE_LIMIT) cache.delete(cache.keys().next().value);
 }
 

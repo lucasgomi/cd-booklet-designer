@@ -32,6 +32,9 @@ export function newLabelText(over = {}) {
     effectColor: '#000000',
     effectDepth: 1.5,    // mm
     effectAngle: 45,     // grados (hacia dónde cae el relieve o la sombra)
+    // En curva y con el fondo de la plantilla: true, colores y aro del diseño; 'band', sólo el
+    // aro (el color lo ha elegido el usuario). Los proyectos de antes no lo llevan.
+    auto: false,
     ...over,
   };
 }
@@ -56,8 +59,8 @@ export function defaultLabel() {
     // entre el marco y la imagen) y aro alrededor del agujero. En mm.
     frame: { show: false, width: 5, color: '#FFFFFF', line: 0, lineColor: '#000000', inner: 0, innerColor: '#FFFFFF' },
     texts: [
-      newLabelText({ text: '{titulo}', path: 'top', size: 13 }),
-      newLabelText({ text: '{artista}', path: 'bottom', size: 13 }),
+      newLabelText({ text: '{titulo}', path: 'top', size: 13, auto: true }),
+      newLabelText({ text: '{artista}', path: 'bottom', size: 13, auto: true }),
     ],
     list: { show: false, place: 'sides', font: '', weight: 600, size: 5.5, color: '#FFFFFF', durations: false, outline: true, outlineColor: '#000000' },
   };
@@ -66,7 +69,7 @@ export function defaultLabel() {
 /** Completa lo que falte y convierte las pegatinas de la versión anterior. */
 export function normalizeLabel(l) {
   const base = defaultLabel();
-  if (!l) return base;
+  if (!l) return { ...base, texts: base.texts.map((t) => ({ ...t, auto: false })) };
   if (!l.v) {
     // v1: dos textos fijos (arriba/abajo) y la lista como «distribución».
     const common = {
@@ -90,6 +93,12 @@ export function normalizeLabel(l) {
     list: { ...base.list, ...(l.list || {}) },
     texts: (Array.isArray(l.texts) ? l.texts : base.texts).map((t) => newLabelText({ ...t, id: t.id || textId() })),
   };
+}
+
+/** Pone los textos que nadie ha retocado (blancos con borde negro) a juego con el diseño. */
+export function autoLabelTexts(l) {
+  const plain = newLabelText();
+  for (const t of l?.texts || []) if (t.path !== 'free' && ['color', 'outline', 'outlineColor', 'outlineWidth', 'glow', 'effect'].every((k) => t[k] === undefined || t[k] === plain[k])) t.auto = true;
 }
 
 /** Estilos rápidos: puntos de partida que luego se retocan. */
@@ -250,8 +259,8 @@ export const LABEL_PRESETS = [
   {
     id: 'plantilla', name: 'Estilo de la plantilla',
     make: () => ({ background: 'design', dim: 0, texts: [
-      newLabelText({ text: '{titulo}', path: 'top', size: 13 }),
-      newLabelText({ text: '{artista}', path: 'bottom', size: 12 }),
+      newLabelText({ text: '{titulo}', path: 'top', size: 13, auto: true }),
+      newLabelText({ text: '{artista}', path: 'bottom', size: 12, auto: true }),
     ] }),
   },
 ];

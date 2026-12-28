@@ -1011,9 +1011,9 @@ dialog.p3d-dlg:not([open]) { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: 0s !important; }
 }
-html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after { animation-duration: .01ms !important; transition-duration: 0s !important; }
 
 /* ── MusicBrainz: diálogo «Buscar en MusicBrainz» (musicbrainz-dialog.js) ── */
 .mb-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: var(--s2); margin-bottom: var(--s2); }

@@ -5,6 +5,7 @@
 // hoja, con la perspectiva de cada foto (shared/feed-scenes.js). Así valen para
 // cualquier formato, para el dorso y para la hoja girada.
 import { h } from '../shared/dom.js';
+import { tr } from './i18n.js';
 import { TRAYS, FLIP, LOAD, placer } from '../shared/feed-scenes.js';
 import { artUrl, artFrames } from './art.js';
 import { feedDiagram, feedSteps } from './feed-diagram.js';
@@ -50,7 +51,7 @@ export function feedPicture(cfg, p) {
   if (!url) return feedDiagram(cfg, p);
   const over = stickersOver(cfg, scene.H);
   over.show(scene, p.face === 'down');
-  return h('figure', { class: 'feed-pic feed-photo', role: 'img', 'aria-label': feedSteps(cfg, p).join(' ').replace(/\*\*/g, '') },
+  return h('figure', { class: 'feed-pic feed-photo', role: 'img', 'aria-label': feedSteps(cfg, p).map((x) => tr(x)).join(' ').replace(/\*\*/g, '') },
     h('img', { src: url, width: W, height: scene.H, alt: '', decoding: 'async' }), over);
 }
 

@@ -12,7 +12,7 @@
 - **Segunda revisión:** los desacuerdos están al final, en [Revisión del agente principal](#revisión-del-agente-principal).
 - **Propuesta:** pasar de 103 familias a 30, en tres fases, sin borrar nada de los proyectos existentes. Está en [TEMPLATE-CATALOG-PROPOSAL.md](TEMPLATE-CATALOG-PROPOSAL.md).
 
-No se ha cambiado ninguna plantilla. La impresión en papel no se ha comprobado.
+Es la foto del catálogo de la 4.0.2, antes de aplicar los cambios (están en el `CHANGELOG.md`). La impresión en papel no se ha comprobado.
 
 ## Revisión auditada
 

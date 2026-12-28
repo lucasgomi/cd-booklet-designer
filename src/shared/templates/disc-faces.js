@@ -7,7 +7,7 @@ import { rgba } from '../dom.js';
 import { contrastRatio } from '../palette.js';
 import { seeded } from './common.js';
 import { grain } from './kit.js';
-import { BY_TEMPLATE, coverData, picture, page, abs, svg, mix } from './covers.js';
+import { BY_TEMPLATE, coverData, picture, page, abs, svg, mix, over } from './covers.js';
 
 const n = (v) => Number(v.toFixed(2));
 const ring = (r, width, color) => `<circle cx="60" cy="60" r="${r}" fill="none" stroke="${color}" stroke-width="${width}"/>`;
@@ -70,16 +70,31 @@ export const DISC_FACES = {
   ficha: sello, paleta: banda, sol: arcos, formas: mosaico, barras: pistas, papel,
 };
 /** Las que dibujan su propia portada valen tal cual, menos éstas: llevan un marco cuadrado o texto fijo. */
-const OWN = { western: aros, clasica: aros, indie: redonda, 'ley-latina': papel };
+const OWN = { western: aros, clasica: aros, indie: redonda, 'ley-latina': papel, 'ley-latina-2': papel };
 const NO_TEXT = { artistText: '', titleText: '', infoText: '', footerText: '' };
 
+// Fondos con el filo liso: el texto en curva va directamente encima.
+const CLEAN = new Set([redonda, aros, sello, banda, pistas, papel]);
+/** El diseño redondo que toca, o null si la plantilla pinta el suyo. */
+function faceOf(tpl, state) {
+  const chosen = state.booklet.enabled && DISC_FACES[state.booklet.coverDesign];
+  if (chosen) return chosen;
+  if (tpl.renderDisc || (tpl.renderCover && !OWN[tpl.id])) return null;
+  return OWN[tpl.id] || DISC_FACES[BY_TEMPLATE[tpl.id]] || sello;
+}
+
+/** Color de los textos en curva para que vayan con el disco y, si el dibujo llega al filo, el aro que llevan debajo. */
+export function discText(tpl, ctx) {
+  const face = faceOf(tpl, ctx.state);
+  if (!face && tpl.discText) return tpl.discText(ctx.style);
+  const { bg, ink } = coverData(ctx);
+  return { color: over(bg, ink), band: face && CLEAN.has(face) ? null : bg };
+}
+
 export function drawDiscFace(tpl, ctx) {
-  const { booklet } = ctx.state;
-  const chosen = booklet.enabled && DISC_FACES[booklet.coverDesign];
-  if (chosen) return chosen(coverData(ctx));
-  if (tpl.renderCover && !OWN[tpl.id]) {
-    const values = Object.fromEntries(Object.keys(ctx.values).map((k) => [k, '']));
-    return tpl.renderCover({ ...ctx, style: { ...ctx.style, ...NO_TEXT }, values });
-  }
-  return (OWN[tpl.id] || DISC_FACES[BY_TEMPLATE[tpl.id]] || sello)(coverData(ctx));
+  const face = faceOf(tpl, ctx.state);
+  if (face) return face(coverData(ctx));
+  if (tpl.renderDisc) return tpl.renderDisc(ctx);
+  const values = Object.fromEntries(Object.keys(ctx.values).map((k) => [k, '']));
+  return tpl.renderCover({ ...ctx, style: { ...ctx.style, ...NO_TEXT }, values });
 }

@@ -5,6 +5,7 @@
 import { store, subscribe, snapshot } from './store.js';
 import { tx, cardOf } from './idb.js';
 import { FILE_FORMAT, FILE_VERSION } from '../shared/model.js';
+import { cloneDesign } from '../shared/dom.js';
 import { renderSheet, mountSheet } from '../shared/render.js';
 import { bakeAssets } from './photo-looks.js';
 import { fontCss } from './font-embed.js';
@@ -113,7 +114,7 @@ async function thumbnail(sheet = document.querySelector('#sheet-host .cdb-sheet'
   if (!sheet || document.hidden) return null;
   const host = document.createElement('div');
   try {
-    const clone = sheet.cloneNode(true);
+    const clone = cloneDesign(sheet, { images: true });
     clone.querySelectorAll('.cdb-safe, .cdb-fold, .cdb-handle, .cdb-guide').forEach((e) => e.remove());
     clone.style.transform = 'none';
     clone.style.margin = '0';

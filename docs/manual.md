@@ -94,8 +94,8 @@ cambiar el orden, arrastra las filas por el control `⋮⋮`.
 
 - El contenido puede ser *Automático* (tu imagen o, si no hay, el diseño), el diseño de la
   plantilla o tu imagen.
-- Las plantillas de «Carátula + lista» incluyen una portada a juego. Las demás usan uno de los
-  15 diseños de portada, con sus colores y sus tipografías.
+- Cada plantilla incluye una portada a juego. También se puede elegir uno de los 15 diseños de
+  portada, con los mismos colores y tipografías.
 
 ### Contraportada
 
