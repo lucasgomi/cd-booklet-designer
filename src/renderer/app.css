@@ -983,7 +983,9 @@ dialog.dv-dlg[open] { display: flex; flex-direction: column; }
 .dv-name small { color: var(--text-2); }
 .dv-name b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--head-weight) var(--fs-lg)/1.2 var(--font-display); }
 .dv-styles { flex: none; display: flex; gap: var(--s2); padding: var(--s3) var(--s4) 2px; overflow-x: auto; scrollbar-width: none; }
+@media (min-width: 821px) and (min-height: 501px) { .style-rail .dv-styles { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); overflow: visible; } }
 .dv-styles[hidden] { display: none; }
+@media (max-width: 1024px) { a.btn-link { display: inline-flex; align-items: center; min-height: 44px; } }
 .dv-style { flex: 0 0 76px; min-width: 0; flex-direction: column; align-items: stretch; gap: 6px; min-height: 58px; padding: 6px; background: var(--panel); border-color: var(--line); font-size: var(--fs-xs); font-weight: 500; }
 .dv-style .swatches { height: 22px; margin: 0; border-radius: var(--r-xs); }
 .dv-style > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
