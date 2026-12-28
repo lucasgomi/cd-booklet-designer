@@ -40,23 +40,31 @@ function rng(seed) {
   };
 }
 
-/** Cielo azul con nubes, 1600 × 400 px. */
-export function drawSky(w = 1600, hgt = 420) {
+/**
+ * Cielo azul con nubes. Llena una página doble (240 × 126 mm) a 300 ppp: las plantillas de foto
+ * lo ponen a toda la hoja. La franja del centro es la que enseñan las cabeceras.
+ */
+export function drawSky(w = 2880, hgt = 1512) {
   const c = document.createElement('canvas');
   c.width = w;
   c.height = hgt;
   const g = c.getContext('2d');
   const grad = g.createLinearGradient(0, 0, 0, hgt);
-  grad.addColorStop(0, '#173d86');
-  grad.addColorStop(0.55, '#2f63b3');
-  grad.addColorStop(1, '#5b8fd3');
+  grad.addColorStop(0, '#0f2d68');
+  grad.addColorStop(0.25, '#173d86');
+  grad.addColorStop(0.525, '#2f63b3');
+  grad.addColorStop(0.75, '#5b8fd3');
+  grad.addColorStop(1, '#a9c8ee');
   g.fillStyle = grad;
   g.fillRect(0, 0, w, hgt);
   const rand = rng(7);
-  const cloud = (cx, cy, size) => {
+  const k = w / 1600;
+  const top = hgt / 4;
+  const cloud = (cx, cy, r0) => {
+    const size = r0 * k;
     for (let i = 0; i < 26; i += 1) {
-      const x = cx + (rand() - 0.5) * size * 2.4;
-      const y = cy + (rand() - 0.3) * size * 0.7;
+      const x = cx * k + (rand() - 0.5) * size * 2.4;
+      const y = top + cy * k + (rand() - 0.3) * size * 0.7;
       const r = size * (0.35 + rand() * 0.5);
       const rg = g.createRadialGradient(x, y, 0, x, y, r);
       rg.addColorStop(0, 'rgba(255,255,255,0.75)');
@@ -68,10 +76,12 @@ export function drawSky(w = 1600, hgt = 420) {
       g.fill();
     }
   };
-  cloud(170, hgt * 0.95, 110);
-  cloud(820, hgt * 1.0, 70);
-  cloud(1300, hgt * 0.75, 150);
-  cloud(1500, hgt * 0.95, 120);
+  cloud(170, 399, 110);
+  cloud(820, 420, 70);
+  cloud(1300, 315, 150);
+  cloud(1500, 399, 120);
+  // Por debajo de la franja, un banco de nubes: sólo se ve a toda la hoja.
+  for (const [x, y, size] of [[60, 560, 150], [420, 590, 170], [800, 575, 150], [1130, 600, 180], [1520, 570, 170]]) cloud(x, y, size);
   return c.toDataURL('image/jpeg', 0.9);
 }
 

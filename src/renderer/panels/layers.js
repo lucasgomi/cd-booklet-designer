@@ -18,6 +18,8 @@ import { SHAPES, SHAPE_GROUPS } from '../../shared/shapes.js';
 import { usesDesign } from '../../shared/disc-label.js';
 import { errorText } from '../../shared/error-text.js';
 import { saveResource } from './library.js';
+import { cropper } from './cropper.js';
+import { canUnite, uniteLayers, photoInside, setFrame, importFrame } from '../shape-tools.js';
 
 /** Páginas donde puede ir una capa: [{ value: panel, label }]. */
 function panelOptions(state) {
@@ -349,7 +351,8 @@ export function layerList() {
   if (layers.length < 2) return list;
   const pick = h('div', { class: 'toolbar layer-pick' },
     button(picking ? 'Listo' : 'Seleccionar varias', () => { picking = !picking; tell(); }, { icon: picking ? 'check' : 'layers', class: `small${picking ? ' primary' : ''}`, 'aria-pressed': String(picking) }),
-    canGroup(selected) ? button('Agrupar', () => { groupLayers(getSelectedLayers()); picking = false; tell(); }, { class: 'small' }) : null);
+    canGroup(selected) ? button('Agrupar', () => { groupLayers(getSelectedLayers()); picking = false; tell(); }, { class: 'small' }) : null,
+    canUnite(selected) ? button('Unir formas', () => { picking = false; uniteLayers(getSelectedLayers()); }, { class: 'small', title: 'Hace una sola forma con todas' }) : null);
   return h('div', { class: 'layer-box' }, pick, list);
 }
 
@@ -415,6 +418,16 @@ export function inspHead(ic, title, onClose) {
   return h('div', { class: 'insp-head' }, h('span', { class: 'insp-ico' }, icon(ic, { size: 18 })), h('b', { text: title }), onClose ? b : null);
 }
 
+const shapeOptions = (groups) => groups.map(([g, label]) => ({ group: label, options: SHAPES.filter((x) => x.group === g).map((x) => ({ value: x.id, label: x.name })) }));
+/** De qué forma se recorta una foto o un gráfico. */
+function frameRows(l) {
+  const now = l.mask ? l.maskId : l.clip === 'circle' ? 'ellipse' : '';
+  const known = ['', 'ellipse'].includes(now) || SHAPES.some((x) => x.id === now && x.group !== 'icon');
+  const options = [...(known ? [] : [{ value: now, label: 'A medida' }]), { value: '', label: 'Rectángulo' }, { value: 'ellipse', label: 'Círculo' }, ...shapeOptions(SHAPE_GROUPS.filter(([g]) => g !== 'icon'))];
+  return [row('Forma del marco', select(now, options, (v) => { if (v !== 'custom') setFrame(l.id, v); }), { wide: true }),
+    h('div', { class: 'field wide' }, button('Importar una forma…', () => importFrame(l.id), { icon: 'plus', class: 'wide-btn', title: 'Un PNG con fondo transparente o un SVG' }))];
+}
+
 /** Propiedades de las capas elegidas, o null si no hay ninguna. */
 export function layerInspector() {
   pruneSelection();
@@ -434,6 +447,7 @@ export function layerInspector() {
     const texts = all.filter((l) => l.type === 'text');
     return h('div', { class: 'inspector-body' },
       inspHead('layers', one ? `Grupo de ${ids.length} capas` : `${ids.length} capas seleccionadas`, () => selectLayer(null)),
+      canUnite(ids) ? h('div', { class: 'insp-main' }, button('Unir formas', () => uniteLayers(ids), { icon: 'shapes', class: 'wide-btn', title: 'Hace una sola forma con todas' })) : null,
       propSection('Alineación', [
         one ? null : h('div', { class: 'field wide' }, toggle(toPage, (v) => { toPage = v; }, 'Alinear respecto a la página')),
         alignTools,
@@ -506,12 +520,12 @@ export function layerInspector() {
     }, { key: `ly.${id}.p.${key}`, ...(redraw ? re : {}) }) }));
     sections.push(propSection('Opacidad y recorte', [
       row('Opacidad', opacityInput(l.opacity, set('opacity')), { wide: true }),
-      row('Recorte', select(l.clip, [{ value: 'rect', label: 'Rectángulo' }, { value: 'circle', label: 'Círculo' }], set('clip', re)), { wide: true }),
-      l.clip === 'rect' ? slider('Esquinas', 'radius', { min: 0, max: 60, step: 0.5, unit: 'mm' }) : null,
+      ...frameRows(l),
+      l.clip === 'rect' && !l.mask ? slider('Esquinas', 'radius', { min: 0, max: 60, step: 0.5, unit: 'mm' }) : null,
     ], { icon: 'palette' }));
   } else {
     const look = [];
-    if (l.type === 'shape') look.push(row('Forma', select(l.shape, SHAPE_GROUPS.map(([g, label]) => ({ group: label, options: SHAPES.filter((x) => x.group === g).map((x) => ({ value: x.id, label: x.name })) })), set('shape', re)), { wide: true }), row('Relleno', colorOrNone(l.fill, set('fill')), { wide: true }));
+    if (l.type === 'shape') look.push(row('Forma', select(l.shape, [...(l.shape === 'custom' ? [{ value: 'custom', label: 'A medida' }] : []), ...shapeOptions(SHAPE_GROUPS)], (v) => patch({ shape: v, ...(v === 'custom' ? {} : { d: '' }) })), { wide: true }), row('Relleno', colorOrNone(l.fill, set('fill')), { wide: true }));
     if (l.type === 'rect' || l.type === 'ellipse') look.push(row('Relleno', colorOrNone(l.fill, set('fill')), { wide: true }));
     if (l.type === 'line') look.push(row('Color', colorInput(l.fill, set('fill')), { wide: true }), slider('Grosor', 'h', { min: 0.1, max: 5, step: 0.1, unit: 'mm' }));
     if (l.type === 'image') {
@@ -520,15 +534,23 @@ export function layerInspector() {
         if (!files.length) return;
         const aid = newId('img');
         addAsset(aid, files[0].url);
-        commit((s) => { const x = s.layers.find((y) => y.id === id); if (x) { x.asset = aid; x.name = x.name || files[0].name; } }, re);
-      }, { icon: 'images' }), l.asset ? lookButton(l.asset, { class: '' }) : null), row('Ajuste', select(l.fit, [{ value: 'cover', label: 'Rellenar (recorta la imagen)' }, { value: 'contain', label: 'Mostrar completa' }], set('fit')), { wide: true }));
+        commit((s) => { const x = s.layers.find((y) => y.id === id); if (x) { x.asset = aid; x.view = null; x.name = x.name || files[0].name; } }, re);
+      }, { icon: 'images' })), row('Ajuste', select(l.fit, [{ value: 'cover', label: 'Rellenar (recorta la imagen)' }, { value: 'contain', label: 'Mostrar completa' }], set('fit', re)), { wide: true }));
+      const crop = l.asset && l.fit === 'cover' ? cropper(l.asset, { layer: id }) : null;
+      if (crop || l.asset) look.push(h('div', { class: 'field wide' }, crop || lookButton(l.asset, { class: '' })));
     }
     if (l.type === 'qr') {
       look.push(row('Enlace o texto', textInput(l.content, set('content'), { placeholder: 'https://…' }), { wide: true, help: 'Comprueba el código con el móvil antes de imprimir. Por debajo de 15 mm puede no leerse.' }),
         row('Color', colorInput(l.color, set('color')), { wide: true }), row('Fondo', colorOrNone(l.bg, set('bg')), { wide: true }));
     }
     look.push(row('Opacidad', opacityInput(l.opacity, set('opacity')), { wide: true }));
+    if (['shape', 'rect', 'ellipse'].includes(l.type)) look.push(h('div', { class: 'field wide' }, button('Poner una foto dentro…', () => photoInside(id), { icon: 'images', class: 'wide-btn', title: 'Convierte la forma en el marco de una foto' })));
     sections.push(propSection(l.type === 'image' || l.type === 'qr' ? 'Contenido' : 'Color', look, { icon: TYPE_ICON[l.type], open: true }));
+  }
+
+  if (l.type === 'image') {
+    sections.push(propSection('Marco', [...frameRows(l),
+      l.asset ? h('div', { class: 'field wide' }, button('Usar la silueta de esta imagen…', () => photoInside(id), { icon: 'shapes', class: 'wide-btn', title: 'Convierte la imagen en un marco con su forma y pone dentro la foto que elijas' })) : null], { icon: 'shapes', open: true }));
   }
 
   const panelSel = panelOptions(store.state).length > 1
@@ -549,9 +571,9 @@ export function layerInspector() {
     const border = l.type === 'text'
       ? [row('Contorno', colorOrNone(l.outline, set('outline', re)), { wide: true }), l.outline ? slider('Grosor', 'outlineW', { min: 0.05, max: 2, step: 0.05, unit: 'mm' }) : null]
       : [
-        l.type !== 'image' ? row('Borde', colorOrNone(l.stroke, set('stroke', re)), { wide: true }) : null,
-        l.type !== 'image' && l.stroke ? slider('Grosor', 'strokeW', { min: 0.1, max: 5, step: 0.1, unit: 'mm' }) : null,
-        !['ellipse', 'shape'].includes(l.type) ? slider('Esquinas', 'radius', { min: 0, max: 60, step: 0.5, unit: 'mm' }) : null];
+        row('Borde', colorOrNone(l.stroke, set('stroke', re)), { wide: true }),
+        l.stroke ? slider('Grosor', 'strokeW', { min: 0.1, max: 5, step: 0.1, unit: 'mm' }) : null,
+        !['ellipse', 'shape'].includes(l.type) && !l.mask ? slider('Esquinas', 'radius', { min: 0, max: 60, step: 0.5, unit: 'mm' }) : null];
     sections.push(propSection('Bordes', border, { icon: 'square' }));
   }
   sections.push(propSection('Efectos', [

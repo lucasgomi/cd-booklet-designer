@@ -1,6 +1,6 @@
 // Formas e iconos de la biblioteca (capa `shape`): trazados en una caja de 100 × 100. Las
 // formas se estiran con la capa; los iconos guardan su proporción. Todos son propios.
-const safe = (c) => (/^(#[0-9a-f]{3,8}|rgba?\([\d., %]+\))$/i.test(c) ? c : '');
+const safe = (c) => (/^(#[0-9a-f]{3,8}|rgba?\([\d., %]+\)|currentColor)$/i.test(c) ? c : '');
 const TAU = Math.PI * 2;
 const f = (v) => +v.toFixed(2);
 const P = (pts) => `M${pts.map(([x, y]) => `${f(x)} ${f(y)}`).join('L')}Z`;
@@ -75,10 +75,10 @@ const LIST = [
 export const SHAPES = LIST.map(([id, name, group, d]) => ({ id, name, group, d }));
 export const SHAPE_GROUPS = [['shape', 'Formas'], ['line', 'Flechas y marcos'], ['icon', 'Iconos de música']];
 export const getShape = (id) => SHAPES.find((s) => s.id === id) || null;
-/** El dibujo, como SVG. Los huecos salen con la regla par-impar. */
+/** El dibujo, como SVG: de la biblioteca (`id`) o a medida ({ d }, ya limpio). Los huecos salen con la regla par-impar. */
 export function shapeSvg(id, { fill = '#000000', stroke = '', width = 0, w = 100, h = 100 } = {}) {
-  const s = getShape(id);
-  if (!s) return '';
+  const s = typeof id === 'string' ? getShape(id) : id;
+  if (!s?.d) return '';
   const [ink, edge, thick] = [safe(fill), safe(stroke), Number(width) || 0]; // vienen del proyecto: nunca tal cual
   // El contorno se dibuja en milímetros: no se deforma aunque la forma se estire.
   const line = edge && thick ? ` stroke="${edge}" stroke-width="${thick}" stroke-linejoin="round" vector-effect="non-scaling-stroke"` : '';

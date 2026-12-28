@@ -428,7 +428,8 @@ const commands = {
   'toggle-panel': () => togglePanel(),
   'clear-guides': clearGuides,
   'zoom-100': () => { if (surface().kind !== 'cd') zoomReal(); },
-  styles: () => import('./style-explorer.js').then((m) => m.openStyleExplorer()),
+  styles: () => import('./style-explorer.js').then((m) => m.openStyleExplorer({ scope: 'all' })),
+  'tpl-styles': () => import('./style-explorer.js').then((m) => m.openStyleExplorer({ scope: 'tpl' })),
   open: async () => {
     if (!confirmDiscard()) return;
     const res = await window.api.openProject();

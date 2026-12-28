@@ -230,7 +230,7 @@ export function initWorkspace(h2) {
   };
   const cmdBtn = (cmd, ic, key) => h('button', { type: 'button', class: 'rail-btn rail-foot desk-only', 'data-cmd': cmd }, icon(ic, { size: 20 }), h('span', { class: 'rail-text', 'data-i18n': key, text: t(key) }));
   // Los estilos tienen su propio explorador; en el móvil se abre desde la fila.
-  const styles = h('button', { type: 'button', class: 'rail-btn rail-styles mobile-only', 'data-cmd': 'styles' }, icon('swatches', { size: 22 }), h('span', { class: 'rail-text', 'data-i18n': 'tool.styles', text: t('tool.styles') }));
+  const styles = h('button', { type: 'button', class: 'rail-btn rail-styles mobile-only', 'data-cmd': 'tpl-styles' }, icon('swatches', { size: 22 }), h('span', { class: 'rail-text', 'data-i18n': 'tool.styles', text: t('tool.styles') }));
   styles.style.setProperty('--mo', 2);
   rail.replaceChildren(...TOOLS.map(railBtn), styles, h('div', { class: 'rail-gap desk-only' }), h('div', { class: 'rail-vu desk-only', id: 'rail-vu' }),
     cmdBtn('help', 'help', 'cmd.help'), cmdBtn('settings', 'settings', 'cmd.settings'));

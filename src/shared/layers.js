@@ -9,7 +9,8 @@ import { qrSvg } from './codes.js';
 import { tidyGroups } from './layer-ops.js';
 import { cleanAudio, cleanParams, generatorEl, getGenerator } from './generators/index.js';
 import { getShape, shapeSvg } from './shapes.js';
-
+import { normalizeView } from './photo-view.js';
+import { cleanPath, clipOf } from './trace.js';
 
 export const LAYER_NAMES = {
   text: 'Texto', rect: 'Rectángulo', ellipse: 'Círculo', line: 'Línea', image: 'Imagen', qr: 'Código QR', shape: 'Forma', gen: 'Gráfico generativo',
@@ -32,11 +33,13 @@ const DEFAULTS = {
   rect: { w: 50, h: 30, fill: '#2bb3d9', stroke: '', strokeW: 0.5, radius: 0 },
   ellipse: { w: 30, h: 30, fill: '#e2766b', stroke: '', strokeW: 0.5 },
   line: { w: 60, h: 0.6, fill: '#111111' },
-  image: { w: 40, h: 40, asset: null, fit: 'cover', radius: 0 },
+  // mask: el trazado del marco (trace.js) y maskId, de qué forma salió; view: su propio encuadre.
+  image: { w: 40, h: 40, asset: null, fit: 'cover', radius: 0, mask: '', maskId: '', view: null, stroke: '', strokeW: 0.5 },
   qr: { w: 22, h: 22, content: 'https://', color: '#000000', bg: '#ffffff', pad: 1.5 },
-  shape: { w: 30, h: 30, shape: 'star5', fill: '#e2766b', stroke: '', strokeW: 0.5 },
+  // shape: 'custom' es una forma unida o importada, con su trazado en `d`.
+  shape: { w: 30, h: 30, shape: 'star5', d: '', fill: '#e2766b', stroke: '', strokeW: 0.5 },
   // asset: la foto, si el generador la usa; audio: la señal ya medida (generators/index.js).
-  gen: { w: 60, h: 60, gen: 'moare', params: {}, asset: null, audio: null, clip: 'rect', radius: 0 },
+  gen: { w: 60, h: 60, gen: 'moare', params: {}, asset: null, audio: null, clip: 'rect', radius: 0, mask: '', maskId: '', view: null },
 };
 
 /**
@@ -68,7 +71,7 @@ export function makeLayer(type, props = {}) {
 export function normalizeLayer(l) {
   if (!l || !DEFAULTS[l.type]) return null;
   if (l.type === 'gen' && !getGenerator(l.gen)) return null;
-  if (l.type === 'shape' && !getShape(l.shape)) return null;
+  if (l.type === 'shape' && !getShape(l.shape) && !(l.shape === 'custom' && cleanPath(l.d))) return null;
   const out = { ...BASE, ...DEFAULTS[l.type], ...l };
   for (const k of ['x', 'y', 'w', 'h', 'rot', 'opacity']) {
     out[k] = Number.isFinite(Number(out[k])) ? Number(out[k]) : BASE[k] ?? DEFAULTS[l.type][k];
@@ -78,6 +81,8 @@ export function normalizeLayer(l) {
   out.opacity = Math.min(1, Math.max(0, out.opacity));
   if (!PANEL.test(out.panel)) out.panel = 'list';
   if (l.type === 'gen') { out.params = cleanParams(out.gen, out.params); out.audio = cleanAudio(out.audio); out.clip = out.clip === 'circle' ? 'circle' : 'rect'; }
+  if ('mask' in out) { out.mask = cleanPath(out.mask); out.maskId = out.mask ? String(out.maskId || 'custom').slice(0, 40) : ''; out.view = normalizeView(out.view); }
+  if (l.type === 'shape') out.d = l.shape === 'custom' ? cleanPath(l.d) : '';
   if (!out.id) out.id = layerId();
   if (typeof out.group !== 'string') out.group = '';
   return out;
@@ -92,7 +97,7 @@ export function layerLabel(l) {
   if (l.name) return l.name;
   if (l.type === 'text') return (l.text || '').split('\n')[0].slice(0, 40) || LAYER_NAMES.text;
   if (l.type === 'gen') return getGenerator(l.gen)?.name || LAYER_NAMES.gen;
-  if (l.type === 'shape') return getShape(l.shape)?.name || LAYER_NAMES.shape;
+  if (l.type === 'shape') return getShape(l.shape)?.name || 'Forma a medida';
   return LAYER_NAMES[l.type];
 }
 
@@ -159,6 +164,9 @@ export function layerGhost(l) {
   return wrap;
 }
 
+/** El recorte de una foto o de un gráfico: su marco, un círculo o las esquinas. */
+export const frameCss = (l) => (l.mask ? { clipPath: clipOf(l.mask) } : { borderRadius: l.clip === 'circle' ? '50%' : `${l.radius || 0}mm` });
+
 /** Pinta una capa. ctx: { asset(id), values, tracks, views, editor, selected } */
 export function renderLayer(l, ctx) {
   const wrap = layerFrame(l, ctx);
@@ -182,13 +190,21 @@ export function renderLayer(l, ctx) {
     wrap.style.background = l.fill || '#000';
   } else if (l.type === 'image') {
     const url = ctx.asset(l.asset);
-    wrap.style.overflow = 'hidden';
-    wrap.style.borderRadius = `${l.radius || 0}mm`;
+    const box = h('div', { style: { position: 'absolute', inset: 0, overflow: 'hidden', ...frameCss(l) } });
     if (url) {
-      wrap.appendChild(h('img', { src: url, draggable: false, style: { width: '100%', height: '100%', objectFit: l.fit || 'cover', display: 'block' } }));
+      const img = h('img', { src: url, draggable: false, style: { width: '100%', height: '100%', objectFit: l.fit || 'cover', display: 'block' } });
+      const v = l.fit === 'cover' ? normalizeView(l.view) : null;
+      if (v) { img.style.objectPosition = `${v.x}% ${v.y}%`; if (v.z > 1) { img.style.transformOrigin = `${v.x}% ${v.y}%`; img.style.transform = `scale(${v.z})`; } }
+      box.appendChild(img);
     } else if (ctx.editor) {
-      wrap.style.background = rgba('#888888', 0.25);
-      wrap.appendChild(h('span', { class: 'cdb-layer-empty', text: 'Sin imagen' }));
+      box.style.background = rgba('#888888', 0.25);
+      box.appendChild(h('span', { class: 'cdb-layer-empty', text: 'Sin imagen' }));
+    }
+    wrap.appendChild(box);
+    if (l.stroke && l.strokeW) {
+      wrap.appendChild(l.mask
+        ? h('div', { style: { position: 'absolute', inset: 0 }, innerHTML: shapeSvg({ d: l.mask }, { fill: '', stroke: rgba(l.stroke), width: l.strokeW, w: l.w, h: l.h }) })
+        : h('div', { style: { position: 'absolute', inset: 0, boxSizing: 'border-box', border: `${l.strokeW}mm solid ${l.stroke}`, borderRadius: `${l.radius || 0}mm` } }));
     }
   } else if (l.type === 'qr') {
     Object.assign(wrap.style, { background: l.bg || 'transparent', padding: `${l.pad || 0}mm` });
@@ -198,11 +214,11 @@ export function renderLayer(l, ctx) {
     wrap.style.display = 'flex';
     wrap.appendChild(svg);
   } else if (l.type === 'shape') {
-    wrap.innerHTML = shapeSvg(l.shape, { fill: l.fill ? rgba(l.fill) : '', stroke: l.stroke ? rgba(l.stroke) : '', width: l.strokeW || 0, w: l.w, h: l.h });
+    wrap.innerHTML = shapeSvg(l.shape === 'custom' ? { d: l.d } : l.shape, { fill: l.fill ? rgba(l.fill) : '', stroke: l.stroke ? rgba(l.stroke) : '', width: l.strokeW || 0, w: l.w, h: l.h });
   } else if (l.type === 'gen') {
     const url = ctx.asset(l.asset);
-    const clip = h('div', { style: { position: 'absolute', inset: 0, overflow: 'hidden', borderRadius: l.clip === 'circle' ? '50%' : `${l.radius || 0}mm` } },
-      generatorEl(l.gen, l.params, { w: l.w, h: l.h }, { tracks: ctx.tracks, photo: url ? { id: l.asset, url } : null, view: ctx.views?.[l.asset], audio: l.audio, editor: ctx.editor }));
+    const clip = h('div', { style: { position: 'absolute', inset: 0, overflow: 'hidden', ...frameCss(l) } },
+      generatorEl(l.gen, l.params, { w: l.w, h: l.h }, { tracks: ctx.tracks, photo: url ? { id: l.asset, url } : null, view: l.view || ctx.views?.[l.asset], audio: l.audio, editor: ctx.editor }));
     wrap.appendChild(clip);
   }
   applyShadow(wrap, l);

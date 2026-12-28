@@ -184,6 +184,20 @@ export async function runSmoke({ commands, showTab, exportPdf, exportLabelsPdf, 
   });
   await exp('png', 'capas');
   await exp('pdf', 'capas');
+  // Formas unidas, y esa forma como marco de una foto (en el PDF, recortada como en pantalla).
+  await step('07-marco', async () => {
+    const { uniteLayers, setFrame } = await import('./shape-tools.js');
+    const ids = [addLayer('rect', { x: 40, y: 50, w: 36, h: 36 }), addLayer('ellipse', { x: 62, y: 62, w: 34, h: 34 })].map((l) => l.id);
+    uniteLayers(ids);
+    const made = store.state.layers.at(-1);
+    if (made.shape !== 'custom' || Math.abs(made.w - 57) > 0.3 || Math.abs(made.h - 47) > 0.3) throw new Error(`la unión mide ${made.w} × ${made.h}`);
+    const photo = addLayer('image', { asset: store.state.images.background, x: 90, y: 70, w: 40, h: 40, view: { x: 100, y: 50, z: 1.5, r: 1.5 }, stroke: '#111111', strokeW: 0.6 });
+    setFrame(photo.id, 'heart');
+    await wait(300);
+    if (!document.querySelector(`#sheet-host [data-layer-id="${photo.id}"] > div`).style.clipPath) throw new Error('la foto no se recorta con el marco');
+  });
+  await exp('png', 'marco');
+  await exp('pdf', 'marco');
   // Tipografía subida por el usuario (un archivo incluido con otro nombre) y SVG.
   await step('07-fuente-propia', async () => {
     const url = await fetch(new URL('../vendor/fonts/anton-latin-400-normal.woff2', import.meta.url)).then((r) => r.blob())

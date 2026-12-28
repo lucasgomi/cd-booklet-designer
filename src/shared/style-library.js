@@ -389,12 +389,54 @@ export function libraryPresets(tpl, fonts = new Map()) {
   return out;
 }
 
+// De los que salen solos, los que se ofrecen (id de la paleta), elegidos a ojo. En las
+// que no traen ninguno (escenas, recibo, periódico…), una paleta repartida a ciegas rompe el
+// dibujo y se quedan con los suyos. Las retiradas no están en la lista y no cambian.
+const PICKED = {
+  'b-suiza': 'oceano tropical neon-rosa',
+  'x-gigante-2': 'rojo-negro cianotipo cafe',
+  'b-numeros-2': 'azul-klein matrix',
+  'brutalist-2': 'verde-acido matrix chocolate',
+  'b-ficha-2': 'azul-klein aurora',
+  'header-list-2': 'rosa-chicle',
+  'f-sangre-2': 'volcan pistacho',
+  'f-trama-2': 'bosque-noche memphis cobre',
+  'f-duotono-2': 'rojo-negro tinta-china',
+  'f-mitad-2': 'oro-negro setentas',
+  'b-editorial-2': 'noche-roja jazz',
+  'c-contactos-2': 'noche-roja jazz',
+  'ticket-2': '',
+  'vinyl-2': '',
+  'newspaper-2': '',
+  'setlist-2': '',
+  'x-salidas-2': 'amarillo-taxi',
+  'x-metro-2': 'amarillo-taxi art-deco',
+  'g-trama-2': 'neon-rosa cianotipo art-deco',
+  'g-relieve': 'lavanda volcan menta',
+  'g-moare-2': 'lavanda tropical melocoton',
+  'g-corrientes': 'salvia jazz bauhaus-claro',
+  'g-vidriera-2': 'oceano turquesa ochentas',
+  'g-azulejo': 'verano art-deco arena',
+  'g-ciudad-2': 'menta naranja-butano',
+  'b-duraciones-2': 'amarillo-taxi kraft',
+  'jazz-2': 'vino ochentas art-deco',
+  'bolero-2': '',
+  'rock-duro-2': 'desierto bosque-noche',
+  'western-2': 'oceano ochentas',
+  'bauhaus-2': 'neon-rosa melocoton',
+  'arbol-rojo-2': '',
+  'carretera-2': '',
+  'luna-llena-2': '',
+  'ley-latina-2': '',
+};
+const isPicked = (tpl, p) => !(tpl.id in PICKED) || PICKED[tpl.id].split(' ').includes(p.palette);
+
 /** Añade a cada plantilla sus estilos de la biblioteca (una vez). */
 export function addLibraryPresets(templates, fonts = new Map()) {
   let n = 0;
   for (const t of templates) {
     if (t.libraryAdded) continue;
-    const extra = libraryPresets(t, fonts);
+    const extra = libraryPresets(t, fonts).filter((p) => isPicked(t, p));
     t.presets = [...(t.presets?.length ? t.presets : [{ name: 'Por defecto', style: {} }]), ...extra];
     t.libraryAdded = true;
     n += extra.length;

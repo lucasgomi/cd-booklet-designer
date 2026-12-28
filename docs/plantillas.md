@@ -4,11 +4,12 @@
 destacadas; con *Todas* se ven las demás. Se buscan, siempre entre todas, por
 nombre, color o ambiente («rosa», «oscuras», «neón») y se pueden marcar como favoritas.
 
-**Estilos**: 314 combinaciones de colores y tipografías (*Explorar estilos…* o Ctrl+E). El
+**Estilos**: 200 combinaciones de colores y tipografías (*Explorar estilos…* o Ctrl+E). En *Todas*,
+cada plantilla aparece una vez y sus estilos se eligen en las muestras de color. El
 explorador los filtra por ambiente (claros, oscuros, vivos, pastel, neón, retro…) y por color,
 y permite buscarlos, marcarlos como favoritos y compararlos con el actual. Al situar el ratón
-sobre un estilo se amplía la vista previa. En el móvil se muestran a pantalla completa y se
-cambia de uno a otro deslizando el dedo.
+sobre una plantilla se amplía la vista previa. En el móvil se muestran a pantalla completa, con los
+estilos debajo; las flechas cambian de plantilla.
 Un estilo se puede aplicar completo, solo con sus colores o solo con sus tipografías.
 
 ## Lista

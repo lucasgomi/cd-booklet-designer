@@ -22,11 +22,21 @@ versión. Los proyectos `.cdbook` de cualquier versión anterior se siguen abrie
 
 **Visor de plantillas**
 - Al tocar una plantilla se pasa con el dedo por sus cuatro piezas, con los estilos debajo.
+- *Estilos* enseña cada plantilla una sola vez, con su estilo de base. Los demás se eligen en las muestras
+  de color.
+- Los estilos pasan de 314 a 200: se retiran los que estropeaban el diseño. Los discos que ya los usan no cambian.
+- La imagen de fondo del proyecto de ejemplo tiene resolución de imprenta: ya no sale el aviso de imagen
+  pixelada.
+- Los nombres de los estilos se traducen.
 
 **Gráficos y biblioteca**
 - *Gráfico generativo*: 28 dibujos que se ajustan desde las propiedades (tramas, semitonos, moaré, relieve,
   ciudad, duraciones, onda de un audio…). La foto original no se modifica.
 - *Biblioteca*: formas, iconos, texturas, gráficos y tus propios recursos.
+- *Unir formas*: convierte varias formas en una sola.
+- *Poner una foto dentro…*: cualquier forma sirve de marco para una foto, con el tamaño que se quiera.
+- *Importar una forma…*: toma la silueta de un PNG con fondo transparente o de un SVG.
+- Las fotos sueltas y las de los gráficos se encuadran arrastrando, como las demás.
 - *Piezas de la plantilla*: convierte una página en textos, fotos y dibujos sueltos.
 - Las capas también se pueden poner en la contraportada y en el CD.
 

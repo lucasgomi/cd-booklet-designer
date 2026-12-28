@@ -14,6 +14,7 @@ import { SHAPES, SHAPE_GROUPS, shapeSvg } from '../../shared/shapes.js';
 import { GENERATORS, GEN_GROUPS, cleanParams, generatorEl, seedFrom } from '../../shared/generators/index.js';
 import { addLayer, getSelectedLayers, insertLayers, currentPanel } from './layers.js';
 import { firstPhoto } from './generators.js';
+import { importShape } from '../shape-tools.js';
 
 const GROUPS = [...SHAPE_GROUPS, ...GEN_GROUPS, ['mine', 'Mis recursos']];
 const TABS = [['all', 'Todo'], ['shapes', 'Formas'], ['icon', 'Iconos'], ['gen', 'Gráficos'], ['texture', 'Texturas'], ['mine', 'Míos']];
@@ -102,11 +103,11 @@ function genThumb(g) {
   if (seen) seen.observe(el); else el._draw();
   return el;
 }
-const shapeThumb = (s) => { const [w, hh] = s.group === 'line' ? [40, 14] : [30, 30]; return h('span', { class: `lib-shape${s.group === 'line' ? ' long' : ''}`, innerHTML: shapeSvg(s.id, { fill: 'currentColor', w, h: hh }) }); };
+const shapeThumb = (s) => { const [w, hh] = s.group === 'line' ? [40, 14] : [30, 30]; return h('span', { class: `lib-shape${s.group === 'line' ? ' long' : ''}`, innerHTML: shapeSvg(s, { fill: 'currentColor', w, h: hh }) }); };
 
 function mineThumb(item) {
   const l = item.layers[0];
-  if (l.type === 'shape') return shapeThumb(SHAPES.find((s) => s.id === l.shape) || SHAPES[0]);
+  if (l.type === 'shape') return shapeThumb(SHAPES.find((s) => s.id === l.shape) || { d: normalizeLayers([l])[0]?.d });
   if (l.type === 'gen') { const g = GENERATORS.find((x) => x.id === l.gen); return g ? genThumb({ ...g, thumb: l.params }) : icon('sparkles', { size: 24 }); }
   if (l.type === 'image' && item.assets[l.asset]) return h('img', { src: item.assets[l.asset], alt: '', loading: 'lazy' });
   return icon({ text: 'text', qr: 'qr', rect: 'square', ellipse: 'circle', line: 'line' }[l.type] || 'layers', { size: 24 });
@@ -148,5 +149,5 @@ export function librarySection() {
   host = h('div', { class: 'lib-list' });
   paint();
   if (!mine) loadMine().then(repaint);
-  return section('Biblioteca', search, tabs, host);
+  return section('Biblioteca', search, tabs, button('Importar una forma…', importShape, { icon: 'plus', class: 'wide-btn', title: 'La silueta de un PNG con fondo transparente o de un SVG' }), host);
 }

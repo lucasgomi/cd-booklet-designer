@@ -12,9 +12,9 @@ import { pickFace, hasCover } from './panels/gallery.js';
 let dlg = null;
 
 /**
- * items: [{ tpl, style, name, note, presets?, preset?, fonts?, current }].
+ * items: [{ tpl, style, name, note, presets?, current }], una por plantilla.
  * isFav/onFav(item, estilo), onUse(item, estilo | null, pieza), onLeave(item) al volver a
- * la lista; parts: { colors, fonts }(item, estilo) para aplicar sólo una parte.
+ * la lista; parts: { colors, fonts, hasFonts }(item, estilo) para aplicar sólo una parte.
  * `estilo` es el elegido en la tira de abajo, si se ha tocado alguno.
  */
 export function openDesignViewer({ title, items, index = 0, isFav, onFav, onUse, onLeave, parts }) {
@@ -78,10 +78,10 @@ export function openDesignViewer({ title, items, index = 0, isFav, onFav, onUse,
     fav.classList.toggle('on', on);
     fav.setAttribute('aria-pressed', String(on));
     fav.setAttribute('aria-label', on ? 'Quitar de favoritos' : 'Añadir a favoritos');
-    const label = it.preset ? h('b', { text: (picked() || it.preset).name, 'data-raw': '' }) : h('b', { text: it.name });
+    const label = h('b', { text: it.name });
     name.replaceChildren(compare ? h('b', { text: 'Diseño actual' }) : label,
-      it.current && !compare && !picked() ? h('span', { class: 'sx-badge', text: 'Actual' }) : h('small', { text: compare ? '' : it.preset ? it.tpl.name : `${at + 1} de ${items.length}` }));
-    note.textContent = it.preset ? '' : it.note || '';
+      it.current && !compare && !picked() ? h('span', { class: 'sx-badge', text: 'Actual' }) : h('small', { text: compare ? '' : picked() ? picked().name : `${at + 1} de ${items.length}`, 'data-raw': picked() && !compare ? '' : null }));
+    note.textContent = it.note || '';
     note.hidden = !note.textContent;
     [...tabs.children].forEach((b, i) => { b.classList.toggle('on', i === piece); b.setAttribute('aria-pressed', String(i === piece)); });
   }
@@ -111,7 +111,7 @@ export function openDesignViewer({ title, items, index = 0, isFav, onFav, onUse,
       h('div', { class: 'dv-row' }, cmp, button(title === 'Estilos' ? 'Usar este estilo' : 'Usar esta plantilla', finish(() => onUse(it, picked(), PIECES[piece][0])), { class: 'primary dv-use' })));
     if (parts) {
       const fonts = button('Solo las tipografías', finish(() => parts.fonts(it, picked())));
-      fonts.disabled = !it.fonts && !picked();
+      fonts.disabled = !parts.hasFonts(it, picked());
       actions.prepend(h('div', { class: 'dv-row' }, button('Solo los colores', finish(() => parts.colors(it, picked()))), fonts));
     }
   }

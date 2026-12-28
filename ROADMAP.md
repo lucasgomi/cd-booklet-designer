@@ -73,9 +73,9 @@ Qué había antes de empezar Disc Studio:
 | Electron (Windows, NSIS y portable) con actualización automática | ✅ | `src/main`, `build.yml` |
 | Versión web en GitHub Pages, carpeta por versión | ✅ | `scripts/build-web.js` |
 | Diseño para móvil | ✅ | bloque `@media (max-width: 820px)` de `app.css` |
-| 35 plantillas editables (HTML/CSS, medidas en mm) con estilos de un clic | ✅ | `src/shared/templates`. 314 estilos: los hechos a mano y los de la biblioteca (`src/shared/style-library.js`: 78 paletas con nombre y 16 parejas de letras, repartidas por plantilla con el contraste comprobado). |
+| 35 plantillas editables (HTML/CSS, medidas en mm) con estilos de un clic | ✅ | `src/shared/templates`. 200 estilos: los hechos a mano y los de la biblioteca que se han elegido uno a uno (`src/shared/style-library.js`: 78 paletas con nombre y 16 parejas de letras, repartidas por plantilla con el contraste comprobado). |
 | Galería con buscador, categorías y favoritas | ✅ | `panels/gallery.js` |
-| Explorador de estilos | ✅ | `src/renderer/style-explorer.js` (Ctrl+E): todos los estilos en grande, filtros por ambiente y color con recuento, buscador, favoritos, vista previa grande al pasar el ratón, comparar con el actual, aplicar todo / solo colores / solo letras, teclado y versión móvil. |
+| Explorador de estilos | ✅ | `src/renderer/style-explorer.js` (Ctrl+E): una tarjeta por plantilla y sus estilos en las muestras de color, filtros por ambiente y color con recuento, buscador, favoritos, vista previa grande al pasar el ratón, comparar con el actual, aplicar todo / solo colores / solo letras, teclado y versión móvil. |
 | Guardar ajustes como plantilla propia (archivo) | ✅ | `panels/design.js` |
 | Libreto de 2 caras (portada + lista, 240 × 120 mm) | ✅ | `panels/booklet.js` |
 | Contraportada de caja normal con lomos (151 × 118 mm) | ✅ | `src/shared/tray.js` |
@@ -121,6 +121,7 @@ Qué había antes de empezar Disc Studio:
 | Convertir una plantilla en objetos editables | ✅ | «Piezas de la plantilla» (`src/renderer/detach.js`), página a página y con vuelta atrás. |
 | Gráficos generativos | ✅ | 28 generadores (`src/shared/generators`), como capa editable, con número de semilla. |
 | Importar fuentes TTF/OTF/WOFF/WOFF2 | ✅ | «Tus tipografías» en el selector (`src/shared/user-fonts.js`): lee el nombre, el grosor y la licencia (avisa si no deja incrustarla) y la guarda en el proyecto. |
+| Unir formas, marcos de foto a medida e importar siluetas (PNG, SVG) | ✅ | `src/shared/trace.js` (tests en `test/trace.test.js`) y `src/renderer/shape-tools.js`. |
 | Biblioteca de recursos (formas, iconos, texturas) | ✅ | `src/shared/shapes.js` y `src/renderer/panels/library.js`; los recursos propios se guardan en el equipo. |
 | Identidad visual automática: colores de la portada | ✅ | `src/shared/palette.js` (k-medias local, sin servicios externos) y sección «Colores de la portada» en *Diseño*. |
 | Paletas complementaria, análoga y monocroma | ✅ | |
@@ -138,7 +139,7 @@ Qué había antes de empezar Disc Studio:
 | Vista previa 3D | ✅ | «Ver en 3D» (`src/renderer/preview3d.js`): caja negra con la lista por dentro, transparente con su contraportada, o fina; cerrada, abierta, disco, libreto y todo junto. Imagen de 3000 px con fondo transparente, blanco u oscuro. Three.js se carga solo al abrirla. |
 | Libretos de varias páginas con imposición | ✅ | 4, 8, 12 o 16 páginas (`src/shared/pages.js`, tests en `test/pages.test.js`): la lista en la página que se elija, páginas libres con capas y PDF ya montado a caballete para imprimir a doble cara. |
 | Formatos: jewel, slim, digipak, OBI, DVD… | 🟡 | Hay libreto slim/jewel (120 × 120) y contraportada de jewel. |
-| Plantillas nuevas | ✅ | 35 plantillas y 314 estilos, tras retirar las que no daban el nivel. |
+| Plantillas nuevas | ✅ | 35 plantillas y 200 estilos, tras retirar las que no daban el nivel. |
 | Colecciones multidisco | ✅ | Herramienta «Proyecto»: añadir discos con el mismo diseño, pasar de uno a otro, llevar el diseño a los demás (con copia de lo anterior) y `{coleccion}`, `{disco}`, `{discos}` en los textos. Pegatinas de varios discos en una hoja. Cada disco es un proyecto (`src/shared/collection.js`, `test/collection.test.js`). |
 
 ## Fase 4: impresión

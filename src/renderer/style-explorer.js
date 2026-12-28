@@ -1,5 +1,6 @@
-// Explorador de estilos: todos los estilos (de la plantilla actual o de
-// todas) en grande, con filtros por ambiente y por color, buscador,
+// Explorador de estilos: los de la plantilla actual o, en «Todas», una tarjeta por
+// plantilla con su estilo de base (los demás se eligen en la tira de colores). Si hay
+// filtros o búsqueda, cada una enseña su primer estilo que encaja. Con buscador,
 // favoritos, vista previa grande al pasar el ratón (o al tocar en el móvil),
 // comparar con el actual y aplicar todo, sólo los colores o sólo las letras.
 import { narrow } from './narrow.js';
@@ -11,7 +12,7 @@ import { TEMPLATES, getTemplate } from '../shared/templates/index.js';
 import { currentStyle, setTemplate, PANEL_MM } from '../shared/model.js';
 import { renderFitted, mountSheet } from '../shared/render.js';
 import { describeStyle, MOODS, HUES, PALETTES, colorNames, searchText, searchHit } from '../shared/style-library.js';
-import { thumbObserver, thumbBox, swatchStrip, stateWith } from './thumbs.js';
+import { thumbObserver, thumbBox, swatchStrip, styleStrip, stateWith } from './thumbs.js';
 import { isMobile } from './workspace.js';
 import { surface, showPanel } from './surfaces.js';
 import { openDesignViewer } from './design-viewer.js';
@@ -68,7 +69,6 @@ const view = {
   hues: new Set(),
   onlyFavs: false,
   onlyFonts: false,
-  origin: '', // '' | 'new' | 'orig'
   size: (() => { try { return localStorage.getItem(SIZE_KEY) || 'm'; } catch { return 'm'; } })(),
   compare: 'new', // 'new' | 'cur' | 'both'
   cover: true,
@@ -84,8 +84,6 @@ function matches(it) {
   if (view.scope === 'tpl' && it.tpl.id !== store.state.templateId) return false;
   if (view.onlyFavs && !favs.has(it.key)) return false;
   if (view.onlyFonts && !it.fonts) return false;
-  if (view.origin === 'new' && !it.library) return false;
-  if (view.origin === 'orig' && it.library) return false;
   for (const m of view.moods) if (!it.tags.has(m)) return false;
   if (view.hues.size && ![...view.hues].some((x) => it.hues.has(x))) return false;
   if (view.q) {
@@ -93,6 +91,11 @@ function matches(it) {
   }
   return true;
 }
+
+const filtering = () => !!(view.q || view.moods.size || view.hues.size || view.onlyFavs || view.onlyFonts);
+/** En «Todas» sale una vez cada plantilla; en favoritos, cada estilo guardado. */
+const onePerTemplate = () => view.scope === 'all' && !view.onlyFavs;
+const firstOfEach = (list) => { const seen = new Set(); return list.filter((x) => !seen.has(x.tpl.id) && seen.add(x.tpl.id)); };
 
 function isCurrent(it) {
   return it.tpl.id === store.state.templateId && JSON.stringify(it.style) === JSON.stringify(currentStyle(store.state));
@@ -113,7 +116,7 @@ function apply(it, mode = 'all') {
     for (const k of keys) if (k in it.style) next[k] = it.style[k];
   }
   commit((s) => { setTemplate(s, tpl.id); s.styles[tpl.id] = next; }, { rebuild: true });
-  if (isMobile()) dlg.close(); // a verlo en grande
+  if (isMobile() && dlg.open) dlg.close(); // a verlo en grande
   const what = mode === 'colors' ? 'Colores:' : mode === 'fonts' ? 'Tipografías:' : '';
   toast(`${what ? `${what} ` : ''}«${tr(it.tpl.name)} · ${it.preset.name}» aplicado. Ctrl+Z para deshacer.`, 'ok');
   if (!dlg.open) { if (surface().kind === 'sheet') showPanel(pickFace() === 'cover' ? 'cover' : 'list'); return; }
@@ -124,6 +127,7 @@ function apply(it, mode = 'all') {
 // ------------------------------------------------------------ vista previa
 
 let previewTimer = 0;
+let pinned = false; // tras un clic, pasar por encima de otra tarjeta ya no cambia la elegida
 function select(it, { now = false } = {}) {
   selected = it;
   for (const c of ui.grid.querySelectorAll('.sx-card.sel')) c.classList.remove('sel');
@@ -156,6 +160,7 @@ function renderPreview() {
     p.info.replaceChildren(h('p', { class: 'muted', text: 'Coloca el puntero sobre un estilo o tócalo para ampliarlo.' }));
     p.stage.replaceChildren();
     p.actions.hidden = true;
+    p.styles.replaceChildren();
     return;
   }
   p.actions.hidden = false;
@@ -167,10 +172,11 @@ function renderPreview() {
   p.favBtn.lastChild.textContent = fav ? 'En favoritos' : 'Favorito';
   const cur = isCurrent(it);
   p.info.replaceChildren(
-    h('div', { class: 'sx-p-title' }, h('b', { text: it.preset.name, 'data-raw': '', 'data-now': tr('actual') }), cur ? h('span', { class: 'sx-badge', text: 'Actual' }) : null, it.library ? h('span', { class: 'sx-badge new', text: 'Nuevo' }) : null),
+    h('div', { class: 'sx-p-title' }, h('b', { text: it.preset.name, 'data-raw': '', 'data-now': tr('actual') }), cur ? h('span', { class: 'sx-badge', text: 'Actual' }) : null),
     h('small', { class: 'muted', text: `${it.tpl.name}${it.tpl.id !== store.state.templateId ? ' · otra plantilla' : ''}${it.fonts ? ' · cambia la tipografía' : ''}` }),
     swatchStrip(it.swatches, 'swatches big'),
     h('div', { class: 'sx-tags' }, ...MOODS.filter((m) => it.tags.has(m.id)).map((m) => h('span', { class: 'sx-tag', text: m.name }))));
+  p.styles.replaceChildren(...(it.tpl.presets.length > 1 ? [styleStrip(it.tpl, (x) => x === it.preset, (x) => { pinned = true; selected = byKey(`${it.tpl.id}::${x.name}`); renderPreview(); })] : []));
   const mine = stateWith(store.state.templateId, currentStyle(store.state), { booklet });
   const theirs = stateWith(it.tpl.id, it.style, { booklet });
   p.stage.className = `sx-p-stage mode-${view.compare}`;
@@ -193,16 +199,16 @@ function card(it) {
   const el = h('div', { class: `sx-card${isCurrent(it) ? ' active' : ''}${selected?.key === it.key ? ' sel' : ''}`, role: 'option', tabindex: -1, 'data-key': it.key, 'aria-label': `«${it.preset.name}», ${it.tpl.name}` },
     thumbBox(it.tpl.id, it.style, observer, isMobile() ? pickFace() : ''),
     h('span', { class: 'sx-label' },
-      h('b', { text: it.preset.name, 'data-raw': '' }),
-      view.scope === 'all' ? h('small', { text: it.tpl.name }) : null,
+      onePerTemplate() ? h('b', { text: it.tpl.name }) : h('b', { text: it.preset.name, 'data-raw': '' }),
+      view.scope !== 'all' ? null : view.onlyFavs ? h('small', { text: it.tpl.name }) : filtering() ? h('small', { text: it.preset.name, 'data-raw': '' }) : null,
       swatchStrip(it.swatches)));
-  if (it.library) el.appendChild(h('span', { class: 'sx-new', text: 'Nuevo' }));
   const on = favs.has(it.key);
   const star = h('button', { type: 'button', class: `fav-btn${on ? ' on' : ''}`, title: on ? 'Quitar de favoritos' : 'Añadir a favoritos', 'aria-pressed': String(on), tabindex: -1 }, icon('star', { size: 16 }));
   star.addEventListener('click', (e) => { e.stopPropagation(); toggleFav(it); });
   el.appendChild(star);
-  el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') select(it); });
+  el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !pinned) select(it); });
   el.addEventListener('click', () => {
+    pinned = true;
     select(it, { now: true });
     focusCard(el);
     if (isMobile()) viewLarge(it);
@@ -243,7 +249,9 @@ function renderGrid() {
   observer?.disconnect();
   observer = thumbObserver(ui.grid);
   moreObs?.disconnect();
+  pinned = false;
   shown = allItems().filter(matches);
+  if (onePerTemplate()) shown = firstOfEach(shown);
   // En «todas», la plantilla actual primero.
   if (view.scope === 'all') {
     const cur = store.state.templateId;
@@ -258,19 +266,20 @@ function renderGrid() {
       h('button', { type: 'button', class: 'small', text: 'Quitar los filtros', onclick: clearFilters })));
   }
   more();
-  ui.count.textContent = `${shown.length} estilo${shown.length === 1 ? '' : 's'}`;
+  const n = shown.length;
+  ui.count.textContent = onePerTemplate() ? `${n} plantilla${n === 1 ? '' : 's'}` : `${n} estilo${n === 1 ? '' : 's'}`;
   updateCounts();
   const first = ui.grid.querySelector('.sx-card');
   if (first) first.tabIndex = 0;
   ui.grid.scrollTop = 0;
 }
 
-/** Pinta las tarjetas por tandas (hay más de 800 estilos). */
+/** Pinta las tarjetas por tandas (hay muchos). */
 function more() {
   const slice = shown.slice(rendered, rendered + BATCH);
   let lastTpl = rendered ? shown[rendered - 1].tpl.id : null;
   for (const it of slice) {
-    if (view.scope === 'all' && it.tpl.id !== lastTpl) {
+    if (view.scope === 'all' && !onePerTemplate() && it.tpl.id !== lastTpl) {
       ui.grid.appendChild(h('div', { class: 'sx-group', role: 'presentation' }, h('b', { text: it.tpl.name }), h('small', { class: 'muted', text: it.tpl.category || 'Clásicas' })));
       lastTpl = it.tpl.id;
     }
@@ -291,7 +300,7 @@ function more() {
 }
 
 function clearFilters() {
-  view.q = ''; view.moods.clear(); view.hues.clear(); view.onlyFavs = false; view.onlyFonts = false; view.origin = '';
+  view.q = ''; view.moods.clear(); view.hues.clear(); view.onlyFavs = false; view.onlyFonts = false;
   ui.search.value = '';
   renderFilters();
   renderGrid();
@@ -301,9 +310,8 @@ function clearFilters() {
 
 function countFor(pred) {
   // Cuántos saldrían si se añadiera este filtro (con los demás puestos).
-  let n = 0;
-  for (const it of allItems()) if (matches(it) && pred(it)) n += 1;
-  return n;
+  const list = allItems().filter((it) => matches(it) && pred(it));
+  return (onePerTemplate() ? firstOfEach(list) : list).length;
 }
 
 function updateCounts() {
@@ -316,7 +324,7 @@ function updateCounts() {
   ui.favCount.textContent = String(allItems().filter((it) => favs.has(it.key) && (view.scope === 'all' || it.tpl.id === store.state.templateId)).length);
   const tplN = allItems().filter((it) => it.tpl.id === store.state.templateId).length;
   ui.scopeTpl.querySelector('small').textContent = tplN;
-  ui.scopeAll.querySelector('small').textContent = allItems().length;
+  ui.scopeAll.querySelector('small').textContent = TEMPLATES.length;
 }
 
 function chipBtn(label, on, fn, attrs = {}) {
@@ -338,21 +346,15 @@ function renderFilters() {
     b.addEventListener('click', () => { if (on) view.hues.delete(c.id); else view.hues.add(c.id); renderFilters(); renderGrid(); });
     return b;
   }));
-  const origin = h('div', { class: 'seg sx-origin', role: 'radiogroup', 'aria-label': 'Origen' }, ...[['', 'Todos'], ['new', 'Nuevos'], ['orig', 'La de la plantilla']].map(([v, l]) => {
-    const b = h('button', { type: 'button', class: `seg-btn${view.origin === v ? ' on' : ''}`, role: 'radio', 'aria-checked': String(view.origin === v), text: l });
-    b.addEventListener('click', () => { view.origin = v; renderFilters(); renderGrid(); });
-    return b;
-  }));
   const check = (label, key) => {
     const input = h('input', { type: 'checkbox', checked: view[key] });
     input.addEventListener('change', () => { view[key] = input.checked; renderGrid(); });
     return h('label', { class: 'check' }, input, h('span', { text: label }));
   };
-  const anyFilter = view.q || view.moods.size || view.hues.size || view.onlyFavs || view.onlyFonts || view.origin;
+  const anyFilter = view.q || view.moods.size || view.hues.size || view.onlyFavs || view.onlyFonts;
   f.replaceChildren(
     h('div', { class: 'sx-f-sec' }, h('h4', { text: 'Ambiente' }), moods),
     h('div', { class: 'sx-f-sec' }, h('h4', { text: 'Color' }), hues),
-    h('div', { class: 'sx-f-sec' }, h('h4', { text: 'Origen' }), origin),
     h('div', { class: 'sx-f-sec sx-f-checks' }, check('Solo los que cambian la tipografía', 'onlyFonts')),
     ...(anyFilter ? [h('button', { type: 'button', class: 'ghost small sx-clear', onclick: clearFilters }, icon('x', { size: 14 }), h('span', { text: 'Quitar filtros' }))] : []));
   ui.favToggle.classList.toggle('on', view.onlyFavs);
@@ -390,17 +392,31 @@ function onKey(e) {
 
 // ------------------------------------------------------------ móvil
 
-/** A pantalla completa, con sus cuatro piezas y los demás estilos de esa plantilla. */
-function viewLarge(it) {
+/**
+ * A pantalla completa: una plantilla, sus cuatro piezas y, abajo, sus estilos. Con las
+ * flechas se pasa a la plantilla siguiente, no a otro estilo de la misma.
+ */
+function viewLarge(it, list = shown) {
+  const one = firstOfEach([it, ...list]); // de la tocada, el estilo que se ha tocado
+  const items = firstOfEach(list).map((x) => one.find((y) => y.tpl === x.tpl));
   openDesignViewer({
     title: 'Estilos',
-    index: shown.indexOf(it),
-    items: shown.map((x) => ({ key: x.key, presets: x.tpl.presets, preset: x.preset, tpl: x.tpl, style: x.style, name: x.preset.name, note: [x.tpl.name, ...MOODS.filter((m) => x.tags.has(m.id)).map((m) => m.name)].join(' · '), swatches: x.swatches, fonts: x.fonts, current: isCurrent(x) })),
+    index: items.indexOf(it),
+    items: items.map((x) => {
+      const current = x.tpl.id === store.state.templateId;
+      const own = current && view.scope === 'tpl'; // el diseño abierto, con lo que se le haya cambiado
+      return { key: x.key, tpl: x.tpl, presets: x.tpl.presets, style: own ? currentStyle(store.state) : x.style, own, name: x.tpl.name, note: x.tpl.description, current };
+    }),
     isFav: (x, p) => favs.has(styleOf(x, p).key),
     onFav: (x, p) => toggleFav(styleOf(x, p)),
-    onUse: (x, p, piece) => { apply(styleOf(x, p)); showPiece(piece); },
-    parts: { colors: (x, p) => apply(styleOf(x, p), 'colors'), fonts: (x, p) => apply(styleOf(x, p), 'fonts') },
-    onLeave: (x) => { const el = ui.grid.querySelector(`.sx-card[data-key="${CSS.escape(x.key)}"]`); if (el) { select(byKey(x.key)); focusCard(el); } },
+    // El que ya está puesto y sin tocar se queda como está.
+    onUse: (x, p, piece) => { if (p || !x.own) apply(styleOf(x, p)); showPiece(piece); },
+    parts: {
+      hasFonts: (x, p) => styleOf(x, p).fonts,
+      colors: (x, p) => { if (p || !x.own) apply(styleOf(x, p), 'colors'); },
+      fonts: (x, p) => apply(styleOf(x, p), 'fonts'),
+    },
+    onLeave: (x) => { if (!dlg?.open) return; const el = [...ui.grid.querySelectorAll('.sx-card')].find((c) => byKey(c.dataset.key).tpl === x.tpl); if (el) { select(byKey(el.dataset.key)); focusCard(el); } },
   });
 }
 // El estilo que se ve en el visor: el que se tocó o el elegido en la tira.
@@ -453,6 +469,7 @@ function build() {
 
   // Panel de vista previa.
   const info = h('div', { class: 'sx-p-info' });
+  const styles = h('div', { class: 'sx-p-styles' });
   const stage = h('div', { class: 'sx-p-stage' });
   const favBtn = h('button', { type: 'button', class: 'ghost small sx-fav' }, icon('star', { size: 16 }), h('span', { text: 'Favorito' }));
   favBtn.addEventListener('click', () => selected && toggleFav(selected));
@@ -471,7 +488,7 @@ function build() {
     h('div', { class: 'sx-p-row' }, applyColors, applyFonts, favBtn),
     h('div', { class: 'sx-p-row' }, compare, coverToggle),
     h('p', { class: 'help', text: 'Doble clic o Intro para aplicar · flechas para moverse · F para marcar como favorito. Los textos y las canciones no cambian.' }));
-  const previewPane = h('section', { class: 'sx-preview', 'aria-label': 'Vista previa' }, stage, info, actions);
+  const previewPane = h('section', { class: 'sx-preview', 'aria-label': 'Vista previa' }, stage, info, styles, actions);
 
   dlg.append(
     h('header', { class: 'sx-head' },
@@ -481,14 +498,21 @@ function build() {
       favToggle, filterBtn, sizeSeg, closeBtn),
     h('div', { class: 'sx-body' }, filters, grid, previewPane));
   document.body.appendChild(dlg);
-  ui = { search, grid, filters, count, favToggle, favCount, scopeTpl, scopeAll, preview: { info, stage, actions, favBtn, applyFonts, coverToggle }, paintScope };
+  ui = { search, grid, filters, count, favToggle, favCount, scopeTpl, scopeAll, preview: { info, styles, stage, actions, favBtn, applyFonts, coverToggle }, paintScope };
 }
 
-/** Abre el explorador. scope: 'tpl' (la plantilla actual) o 'all'. */
+/** Abre el explorador. scope: 'tpl' (la plantilla actual; en el móvil, el visor) o 'all'. */
 export function openStyleExplorer({ scope, q } = {}) {
   if (!dlg) build();
   if (dlg.open) return { dlg, view };
   if (scope) view.scope = scope;
+  // En el móvil, los de la plantilla abierta se eligen en el visor, no en una cuadrícula.
+  if (isMobile() && scope === 'tpl') {
+    const all = allItems();
+    const now = all.find(isCurrent) || all.find((x) => x.tpl.id === store.state.templateId);
+    if (now) { viewLarge(now, all); return { dlg, view }; }
+  }
+  if (isMobile()) view.scope = 'all';
   if (q !== undefined) { clearFilters(); view.q = q; ui.search.value = q; }
   ui.paintScope();
   dlg.classList.remove('filters-open');

@@ -328,8 +328,9 @@ dialog.settings-dlg { width: min(560px, 94vw); max-height: 90vh; overflow: auto;
 .gallery-search-wrap { position: relative; display: block; flex: 1; }
 .gallery-search-wrap svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
 input[type=search].gallery-search { width: 100%; min-height: 42px; padding-left: 40px; border-radius: var(--r-md); font-size: 14px; }
-.gallery-chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); padding-right: 28px; }
-.gallery-chips.open { flex-wrap: wrap; mask-image: none; padding-right: 0; }
+/* Las tiras, siempre con overflow-y: hidden: si no, Safari del iPhone las corre en vertical y salen cortadas. */
+.gallery-chips { display: flex; gap: 6px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); padding-right: 28px; }
+.gallery-chips.open { flex-wrap: wrap; overflow: visible; mask-image: none; padding-right: 0; }
 .gallery-chips::-webkit-scrollbar { display: none; }
 .gallery-cat h3 { font-size: var(--fs-md); color: var(--text-2); }
 .tool-body.searching > .style-rail { display: none; }
@@ -399,6 +400,7 @@ input[type=search].gallery-search { width: 100%; min-height: 42px; padding-left:
 .crop-stage:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .crop-stage img { position: absolute; left: 0; top: 0; max-width: none; pointer-events: none; -webkit-user-drag: none; }
 .crop-ghost { opacity: .32; }
+.crop-hole { position: absolute; inset: 0; }
 .crop-frame { position: absolute; overflow: hidden; box-shadow: 0 0 0 2px #fff, 0 0 0 3px rgba(0, 0, 0, .5); pointer-events: none; }
 .crop-grid { position: absolute; inset: 0; opacity: 0; transition: opacity .15s; background: linear-gradient(90deg, transparent calc(33.33% - .5px), rgba(255, 255, 255, .6) 0 calc(33.33% + .5px), transparent 0 calc(66.66% - .5px), rgba(255, 255, 255, .6) 0 calc(66.66% + .5px), transparent 0), linear-gradient(transparent calc(33.33% - .5px), rgba(255, 255, 255, .6) 0 calc(33.33% + .5px), transparent 0 calc(66.66% - .5px), rgba(255, 255, 255, .6) 0 calc(66.66% + .5px), transparent 0); }
 .moving .crop-grid { opacity: 1; }
@@ -569,7 +571,7 @@ dialog.about h3 { font-size: var(--fs-md); color: var(--text-2); margin: var(--s
   .fp-more { display: inline-flex; flex: none; min-width: 44px; min-height: 44px; }
   .fp-tools .fp-sample { flex: 1 1 100%; }
   .fp-tools select { flex: 1; }
-  .fp-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 4px var(--s3); flex: none; }
+  .fp-chips { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; padding: 4px var(--s3); flex: none; }
   .fp-chips > * { flex: none; }
   .fp-mine { padding: var(--s2) var(--s3); order: 0; }
   .fp-note { padding: 0 var(--s3); }
@@ -900,6 +902,7 @@ input[type=search].sx-search { flex: 1; min-width: 0; border: 0; background: tra
 .sx-big-inner { position: relative; overflow: hidden; box-shadow: var(--paper-shadow); }
 .sx-big-sheet { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .sx-big figcaption { font-size: var(--fs-xs); color: var(--muted); text-align: center; }
+.sx-p-styles .dv-styles { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); padding: 2px; overflow: visible; }
 .sx-p-title { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 .sx-p-title b { font: 700 var(--fs-xl)/1.15 var(--font-display); }
 .sx-badge { padding: 2px 8px; border-radius: var(--r-pill); background: var(--ok-soft); color: var(--ok); font-size: var(--fs-xs); font-weight: 700; }
@@ -936,7 +939,7 @@ input[type=search].sx-search { flex: 1; min-width: 0; border: 0; background: tra
   .sx-chips .chip { height: 36px; min-height: 36px; }
   .sx-grid { --sx-w: 140px !important; padding: var(--s3); gap: var(--s3) var(--s2); }
   /* La vista grande es otra pantalla: design-viewer.js. */
-  .sx-preview { display: none; }
+  .sx-preview, .sx-scope { display: none; }
   .sx-card .fav-btn { opacity: .8; }
 }
 
@@ -982,7 +985,7 @@ dialog.dv-dlg[open] { display: flex; flex-direction: column; }
 .dv-name { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
 .dv-name small { color: var(--text-2); }
 .dv-name b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--head-weight) var(--fs-lg)/1.2 var(--font-display); }
-.dv-styles { flex: none; display: flex; gap: var(--s2); padding: var(--s3) var(--s4) 2px; overflow-x: auto; scrollbar-width: none; }
+.dv-styles { flex: none; display: flex; gap: var(--s2); padding: var(--s3) var(--s4) 2px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
 @media (min-width: 821px) and (min-height: 501px) { .style-rail .dv-styles { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); overflow: visible; } }
 .dv-styles[hidden] { display: none; }
 @media (max-width: 1024px) { a.btn-link { display: inline-flex; align-items: center; min-height: 44px; } }
@@ -1094,7 +1097,7 @@ dialog.look-dialog { width: min(980px, 94vw); }
   .look-body { flex: 1; min-height: 0; height: auto; display: flex; flex-direction: column; }
   .look-stage { flex: 0 0 38%; }
   .look-side { flex: 1; padding: 0; }
-  .look-presets { display: flex; overflow-x: auto; scrollbar-width: none; }
+  .look-presets { display: flex; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
   .look-preset { flex: 0 0 72px; }
   .look-row { min-height: 44px; }
 }
@@ -1124,7 +1127,7 @@ dialog.look-dialog { width: min(980px, 94vw); }
 .lib-title { margin: var(--s4) 0 var(--s2); font-size: var(--fs-sm); font-weight: 600; color: var(--text-2); }
 .lib-title:first-child { margin-top: 0; }
 .lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: var(--s2); }
-.lib-grid.small { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); }
+.lib-grid.small { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); }
 .lib-card { flex-direction: column; justify-content: flex-start; gap: 5px; min-height: 0; min-width: 0; width: 100%; padding: 6px 4px; white-space: normal; background: transparent; border-color: transparent; color: var(--text-2); font-size: var(--fs-xs); line-height: 1.2; }
 .lib-card:hover { background: var(--raised); color: var(--text); }
 .lib-thumb { display: grid; place-items: center; width: 100%; aspect-ratio: 1; overflow: hidden; border-radius: var(--r-sm); background: var(--sunken); color: var(--text); }
@@ -1132,7 +1135,8 @@ dialog.look-dialog { width: min(980px, 94vw); }
 .lib-shape { width: 52%; aspect-ratio: 1; }
 .lib-shape.long { width: 72%; aspect-ratio: 40 / 14; }
 .lib-thumb img { width: 100%; height: 100%; object-fit: cover; }
-.lib-name { max-width: 100%; overflow-wrap: anywhere; }
+.lib-name { max-width: 100%; overflow-wrap: break-word; hyphens: auto; }
+.lib-tabs + .wide-btn { margin-bottom: var(--s3); }
 .lib-mine { position: relative; min-width: 0; }
 .lib-del { position: absolute; right: 0; top: 0; background: var(--panel) !important; }
 .gen-plan { display: grid; gap: 3px; margin-bottom: var(--s2); }

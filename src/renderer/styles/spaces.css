@@ -335,7 +335,7 @@ dialog.share-dlg .pl-status { margin: var(--s3) 0 0; }
   .print-item span { line-height: 1.2; }
   .print-item small { display: none; }
   .print-side-body { padding-bottom: 0; }
-  .layouts { flex-direction: row; overflow-x: auto; margin: 0 calc(var(--s4) * -1); padding: 1px var(--s4); scrollbar-width: none; }
+  .layouts { flex-direction: row; overflow-x: auto; overflow-y: hidden; margin: 0 calc(var(--s4) * -1); padding: 1px var(--s4); scrollbar-width: none; }
   .layout-btn { flex: 1 0 min(236px, 72vw); }
   .print-extra { margin-bottom: var(--s3); }
   .print-stage { flex: none; height: 58dvh; }

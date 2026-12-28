@@ -121,6 +121,13 @@ En *Elementos* y *Capas*, para el libreto, la contraportada y el CD.
 
 - **Biblioteca**: formas, iconos, texturas y gráficos. *Guardar en la biblioteca* añade los tuyos,
   que se quedan en el equipo.
+- **Unir formas**: con varias formas seleccionadas (en *Capas → Seleccionar varias* o con Mayús), las
+  convierte en una sola.
+- **Marco de foto**: *Poner una foto dentro…* convierte cualquier forma en el marco de una foto. En una
+  imagen, *Forma del marco* lo cambia. El tamaño es libre y la foto se encuadra en las propiedades o con
+  doble clic en el lienzo.
+- **Importar una forma…**: toma la silueta de un PNG con fondo transparente o de un SVG. También sirve un
+  dibujo de un solo color sobre fondo liso.
 - **Gráfico generativo**: un dibujo que se ajusta en las propiedades. Algunos parten de una foto, otros
   de la duración de las canciones. *Dibujo* cambia la variante: el mismo número da siempre el mismo resultado.
 - *Forma de onda* y *Espectro* necesitan un archivo de audio: se analiza en el equipo y solo se guarda

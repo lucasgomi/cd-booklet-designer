@@ -3,7 +3,7 @@
 import { h, row, propSection, numberInput, colorInput, select, toggle, textInput, button, pickImages, toast } from '../ui.js';
 import { store, addAsset } from '../store.js';
 import { fontButton } from '../fontpicker.js';
-import { lookButton } from '../photo-looks.js';
+import { cropper } from './cropper.js';
 import { cleanParams, getGenerator, GENERATORS } from '../../shared/generators/index.js';
 import { TONE } from '../../shared/generators/image.js';
 import { newId } from '../../shared/tracklist.js';
@@ -102,8 +102,10 @@ export function generatorSections(l, { set, setParam }) {
   source.push(row('Tipo', select(l.gen, GENERATORS.filter((x) => x.group === g.group).map((x) => ({ value: x.id, label: x.name })), (v) => set({ gen: v, params: cleanParams(v, l.params) })), { wide: true }));
   if (g.needs === 'image') {
     const photos = projectPhotos();
-    if (photos.length) source.push(row('Foto', select(l.asset || '', [...(l.asset ? [] : [{ value: '', label: 'Ninguna' }]), ...photos], (v) => set({ asset: v || null })), { wide: true }));
-    source.push(h('div', { class: 'field wide inline' }, button(photos.length ? 'Otra foto…' : 'Elegir una foto…', async () => { const id = await pickPhoto(); if (id) set({ asset: id }); }, { icon: 'images' }), l.asset ? lookButton(l.asset, { class: '' }) : null));
+    if (photos.length) source.push(row('Foto', select(l.asset || '', [...(l.asset ? [] : [{ value: '', label: 'Ninguna' }]), ...photos], (v) => set({ asset: v || null, view: null })), { wide: true }));
+    source.push(h('div', { class: 'field wide inline' }, button(photos.length ? 'Otra foto…' : 'Elegir una foto…', async () => { const id = await pickPhoto(); if (id) set({ asset: id, view: null }); }, { icon: 'images' })));
+    const crop = l.asset ? cropper(l.asset, { layer: l.id }) : null;
+    if (crop) source.push(h('div', { class: 'field wide' }, crop));
   }
   if (g.needs === 'audio') {
     source.push(h('div', { class: 'field wide' }, button(l.audio ? 'Otro audio…' : 'Elegir un audio…', async () => { const a = await pickAudio(); if (a) set({ audio: a }); }, { icon: 'tracks' }),
@@ -112,7 +114,7 @@ export function generatorSections(l, { set, setParam }) {
   if (g.needs === 'tracks' || (g.needs === 'maybe-tracks' && l.params.from === 'tracks')) source.push(durationNote());
   const out = [propSection('Contenido', source.filter(Boolean), { icon: 'shapes', open: true, id: 'gen.source' }),
     propSection('Dibujo', generatorControls(l.gen, l.params, setParam), { icon: 'sliders', open: true, id: 'gen.params' })];
-  if (g.needs === 'image') out.push(propSection('Encuadre y tono', generatorControls(l.gen, l.params, setParam, { tone: true }), { icon: 'images', id: 'gen.tone' }));
+  if (g.needs === 'image') out.push(propSection('Tono', generatorControls(l.gen, l.params, setParam, { tone: true, skip: l.asset ? ['zoom', 'cx', 'cy'] : [] }), { icon: 'images', id: 'gen.tone' }));
   return out;
 }
 

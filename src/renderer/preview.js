@@ -1,4 +1,5 @@
 // Vista previa en vivo, zoom, edición de stickers con el ratón y avisos.
+import { openCropper } from './panels/cropper.js';
 import { photoFrames } from '../shared/photo-view.js';
 import { icon } from './icons.js';
 import { store, commit } from './store.js';
@@ -497,6 +498,8 @@ function onDoubleClick(e) {
   const el = e.target.closest('.cdb-layer');
   if (!el) return;
   selectLayer(el.dataset.layerId);
+  const l = store.state.layers.find((x) => x.id === el.dataset.layerId);
+  if (l?.asset && store.assets[l.asset] && (l.type === 'gen' || l.fit === 'cover')) { openCropper(l.asset, { layer: l.id }); return; }
   if (!el.matches('.cdb-layer-text')) return;
   document.dispatchEvent(new CustomEvent('cdb-edit'));
   requestAnimationFrame(() => {

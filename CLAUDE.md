@@ -222,6 +222,10 @@ importantes:
   dibujo en SVG o `canvas`. Son una capa más (`gen`), con semilla fija (`SEED`): el mismo número, el mismo
   dibujo. Un control que en ese caso no hace nada lleva `when`. Los de audio sólo pintan datos analizados
   de verdad (`cleanAudio`); nada se inventa. Las plantillas los usan con `generatorEl`.
+- **Formas a medida y marcos** (`src/shared/trace.js`, puro; `src/renderer/shape-tools.js`): unir, importar una
+  silueta y usar una forma de marco pasan por lo mismo: se pinta en un lienzo y se sigue el borde. Sale un
+  trazado de rectas en 100 × 100 (`shape: 'custom'` con `d`; en fotos y gráficos, `mask`), que siempre pasa
+  por `cleanPath`. El recorte es `clip-path: polygon()` (`clipOf`). `l.view` es el encuadre propio de una capa.
 - **Biblioteca** (`shapes.js`, `panels/library.js`): formas, iconos, texturas y recursos propios. Los
   colores que llegan a `innerHTML` pasan por `safe()`.
 - **Piezas de la plantilla** (`src/renderer/detach.js`): `state.detached[panel]` y capas con `tpl: true`.
@@ -273,7 +277,9 @@ importantes:
   `addLibraryPresets` en `templates/index.js`). Con control de fondo usa
   `styleFromRoles`; sin él, `tonalStyle` (mismo orden de claro a oscuro) y
   la prueba `legible`. `describeStyle` da muestras y etiquetas. El
-  explorador es `src/renderer/style-explorer.js` (Ctrl+E, `data-cmd="styles"`);
+  explorador es `src/renderer/style-explorer.js` (Ctrl+E, `data-cmd="styles"`): en «Todas», una tarjeta por
+  plantilla, nunca una por estilo; en el móvil, `tpl-styles` abre el visor. De los estilos que salen solos
+  sólo se ofrecen los de `PICKED` (`style-library.js`);
   las miniaturas, `src/renderer/thumbs.js` (también las usa la galería).
   Favoritos en `localStorage` `cdb-style-favs`. El buscador
   (`searchText`, `searchHit`, `colorNames`) lo comparten galería y explorador. Tests en

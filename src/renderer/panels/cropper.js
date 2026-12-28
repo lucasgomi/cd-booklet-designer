@@ -9,6 +9,7 @@ import { percent } from '../i18n.js';
 import { lookButton } from '../photo-looks.js';
 import { normalizeView, placePhoto, viewAt, zoomAt, photoFrames, MAX_ZOOM } from '../../shared/photo-view.js';
 import { renderSheet, mountSheet } from '../../shared/render.js';
+import { frameCss } from '../../shared/layers.js';
 
 /** El hueco de la foto en la plantilla de ahora: { w, h, radius, x, y, z } (z: null si llena sin más), o null si no sale. */
 export function photoSlot(id) {
@@ -43,6 +44,32 @@ export function photoSlot(id) {
   }
 }
 
+const MM = 96 / 25.4;
+const layerOf = (id) => store.state.layers.find((l) => l.id === id);
+/** El hueco de una capa con foto. */
+function layerSlot(id) {
+  const l = layerOf(id);
+  if (!l) return null;
+  const css = frameCss(l);
+  return { w: l.w * MM, h: l.h * MM, radius: css.borderRadius === '50%' ? '50%' : `${(l.mask ? 0 : l.radius || 0) * MM}px`, clip: css.clipPath || '' };
+}
+/** El encuadre de una capa. En un gráfico, sumado al que tuviera en sus ajustes. */
+function layerView(l, r) {
+  const base = { x: 50, y: 50, z: 1, ...normalizeView(l.view || (l.type === 'gen' ? store.state.images.views?.[l.asset] : null)), r };
+  const p = l.params;
+  if (l.type !== 'gen' || p.zoom === undefined) return base;
+  return normalizeView({ ...base, z: base.z * p.zoom, x: base.x + (p.cx - 50), y: base.y + (p.cy - 50) });
+}
+/** Guarda (o quita, con null) el encuadre de una capa. */
+function putLayerView(id, v, opts) {
+  commit((s) => {
+    const l = s.layers.find((x) => x.id === id);
+    if (!l) return;
+    l.view = v;
+    if (l.type === 'gen') l.params = { ...l.params, zoom: 1, cx: 50, cy: 50 };
+  }, opts);
+}
+
 const ratios = new Map(); // id → proporción de la foto
 async function photoRatio(id) {
   if (!ratios.has(id)) {
@@ -73,19 +100,22 @@ subscribe(() => {
 
 /**
  * Editor del encuadre de la foto `id`. `slot`: hueco fijo (la portada) o nada
- * para buscarlo en la plantilla. Con `big`, versión del diálogo. Devuelve null
+ * para buscarlo en la plantilla. Con `layer`, el de esa capa, que lleva su propio
+ * encuadre. Con `big`, versión del diálogo. Devuelve null
  * si la plantilla no enseña esa foto.
  */
-export function cropper(id, { slot: fixed = null, big = false } = {}) {
-  let slot = fixed || photoSlot(id);
-  if (!slot) return null;
+export function cropper(id, { slot: fixed = null, layer = null, big = false } = {}) {
+  const findSlot = () => fixed || (layer ? layerSlot(layer) : photoSlot(id));
+  let slot = findSlot();
   const url = store.assets[id];
+  if (!slot || !url) return null;
   let view = null;
   let k = 1; // puntos de pantalla por punto del hueco
   let origin = [0, 0];
   const ghost = h('img', { class: 'crop-ghost', src: url, alt: '', draggable: false });
   const solid = h('img', { src: url, alt: '', draggable: false });
-  const frame = h('div', { class: 'crop-frame' }, solid, h('i', { class: 'crop-grid' }));
+  const hole = h('div', { class: 'crop-hole' }, solid);
+  const frame = h('div', { class: 'crop-frame' }, hole, h('i', { class: 'crop-grid' }));
   const stage = h('div', { class: 'crop-stage', tabindex: 0, role: 'group', 'aria-label': 'Encuadre de la foto. Usa las flechas para moverla y las teclas más y menos para el zoom.' }, ghost, frame);
   const range = h('input', { type: 'range', min: 100, max: MAX_ZOOM * 100, step: 1, 'aria-label': 'Zoom de la foto' });
   const pct = h('output', { class: 'crop-pct' });
@@ -110,6 +140,7 @@ export function cropper(id, { slot: fixed = null, big = false } = {}) {
     const hh = slot.h * k;
     origin = [(W - w) / 2, (H - hh) / 2];
     frame.style.cssText = `left:${origin[0]}px;top:${origin[1]}px;width:${w}px;height:${hh}px;border-radius:${slot.radius?.endsWith('%') ? slot.radius : `${parseFloat(slot.radius || 0) * k}px`}`;
+    hole.style.clipPath = slot.clip || '';
     paint();
   };
 
@@ -119,7 +150,8 @@ export function cropper(id, { slot: fixed = null, big = false } = {}) {
     waiting = 0;
     const round = (v) => Math.round(v * 1000) / 1000;
     const v = { x: round(view.x), y: round(view.y), z: round(view.z), r: round(view.r) };
-    commit((s) => { s.images.views = { ...s.images.views, [id]: v }; }, { key: `view.${id}` });
+    if (layer) putLayerView(layer, v, { key: `view.${layer}` });
+    else commit((s) => { s.images.views = { ...s.images.views, [id]: v }; }, { key: `view.${id}` });
   };
   const set = (v) => { view = v; paint(); if (!waiting) waiting = requestAnimationFrame(save); };
   const zoom = (z, x, y) => set(zoomAt(view, slot.w, slot.h, z, x, y));
@@ -161,21 +193,21 @@ export function cropper(id, { slot: fixed = null, big = false } = {}) {
   });
   range.addEventListener('input', () => { if (view) zoom(range.value / 100); });
 
-  const load = async () => { view = currentView(id, slot, await photoRatio(id)); layout(); };
+  const load = async () => { const r = await photoRatio(id); if (layer && !layerOf(layer)) return; view = layer ? layerView(layerOf(layer), r) : currentView(id, slot, r); layout(); };
   const refresh = () => {
     if (fingers.size || waiting) return;
-    const next = fixed || photoSlot(id);
+    const next = findSlot();
     if (!next) return;
     slot = next;
     load();
   };
-  const reset = () => { commit((s) => { const { [id]: _, ...rest } = s.images.views || {}; s.images.views = rest; }); refresh(); };
+  const reset = () => { if (layer) putLayerView(layer, null); else commit((s) => { const { [id]: _, ...rest } = s.images.views || {}; s.images.views = rest; }); refresh(); };
   const el = h('div', { class: `crop${big ? ' big' : ''}` }, stage,
     h('div', { class: 'crop-bar' },
       button('Alejar', () => view && zoom(view.z / 1.15), { class: 'icon ghost icon-only', icon: 'minus', title: 'Alejar' }), range,
       button('Acercar', () => view && zoom(view.z * 1.15), { class: 'icon ghost icon-only', icon: 'plus', title: 'Acercar' }), pct),
     h('div', { class: 'toolbar crop-actions' },
-      big ? null : button('Ampliar', () => openCropper(id, { slot: fixed }), { icon: 'expand', class: 'small' }),
+      big ? null : button('Ampliar', () => openCropper(id, { slot: fixed, layer }), { icon: 'expand', class: 'small' }),
       big ? null : lookButton(id),
       button('Restablecer', reset, { icon: 'rotate', class: 'small ghost' })));
   new ResizeObserver(layout).observe(stage);
