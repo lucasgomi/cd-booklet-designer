@@ -80,8 +80,10 @@ export function renderSheet(state, assets, opts = {}) {
     afterMount: [], // ajustes que necesitan medir el DOM ya montado
   };
   const panelBox = (x) => ({ position: 'absolute', left: `${x}mm`, top: 0, width: `${PANEL_MM}mm`, height: `${PANEL_MM}mm`, overflow: 'hidden' });
+  // Convertida en piezas: sólo el fondo; lo demás son capas.
+  const plain = (panel) => (state.detached?.[panel] ? { background: state.detached[panel].bg } : null);
   if (listX !== null) {
-    sheet.appendChild(h('div', { class: 'cdb-panel cdb-panel-list', style: panelBox(listX) }, tpl.render(ctx)));
+    sheet.appendChild(h('div', { class: 'cdb-panel cdb-panel-list', style: { ...panelBox(listX), ...plain('list') } }, state.detached?.list ? null : tpl.render(ctx)));
   }
 
   if (coverX !== null) {
@@ -94,7 +96,8 @@ export function renderSheet(state, assets, opts = {}) {
       class: 'cdb-panel cdb-panel-cover',
       style: { ...panelBox(coverX), background: useImage && coverUrl ? '#000' : (opts.editor ? '#e9e6df' : '#fff') },
     });
-    if (useImage && coverUrl) {
+    if (state.detached?.cover) Object.assign(cover.style, plain('cover'));
+    else if (useImage && coverUrl) {
       cover.appendChild(h('img', { src: coverUrl, style: { width: '100%', height: '100%', objectFit: 'cover', display: 'block' } }));
     } else if (useImage) {
       if (opts.editor) cover.appendChild(h('div', { class: 'cdb-cover-placeholder', text: 'Portada 120 × 120 mm — súbela en «Imágenes»' }));

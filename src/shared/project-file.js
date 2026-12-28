@@ -54,7 +54,7 @@ export function cleanStyle(templateId, style) {
 /** Deja cada parte con la forma que espera la app. */
 function cleanState(raw) {
   const s = { ...raw };
-  for (const k of ['disc', 'images', 'booklet', 'tray', 'label', 'groups', 'styles', 'guides']) if (!isObject(s[k])) delete s[k];
+  for (const k of ['disc', 'images', 'booklet', 'tray', 'label', 'groups', 'styles', 'guides', 'detached']) if (!isObject(s[k])) delete s[k];
   if (s.disc) {
     s.disc = { ...s.disc };
     for (const k of ['artist', 'title', 'discNumber', 'date']) if (s.disc[k] !== undefined) s.disc[k] = String(s.disc[k] ?? '').slice(0, MAX_TEXT);

@@ -65,8 +65,8 @@ export function renderTray(state, assets, opts = {}) {
   };
   const back = h('div', {
     class: 'cdb-panel cdb-panel-list',
-    style: { position: 'absolute', left: `${TRAY.spine}mm`, top: 0, width: `${backW}mm`, height: `${TRAY.h}mm`, overflow: 'hidden' },
-  }, tpl.render(ctx));
+    style: { position: 'absolute', left: `${TRAY.spine}mm`, top: 0, width: `${backW}mm`, height: `${TRAY.h}mm`, overflow: 'hidden', background: state.detached?.tray?.bg || null },
+  }, state.detached?.tray ? null : tpl.render(ctx));
   applyPhotoViews(back, state, assets, ctx.afterMount);
   const out = h('div', { class: 'cdb-tray', style: { position: 'relative', width: `${TRAY.w}mm`, height: `${TRAY.h}mm`, overflow: 'hidden', background: '#fff' } },
     spine(0), back, spine(TRAY.w - TRAY.spine));

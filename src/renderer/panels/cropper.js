@@ -18,7 +18,7 @@ export function photoSlot(id) {
   const host = h('div', { style: { position: 'fixed', left: '-30000px', top: 0 }, 'aria-hidden': 'true' });
   document.body.appendChild(host);
   try {
-    const plain = { ...state, layers: [], images: { ...state.images, stickers: [], views: {} } };
+    const plain = { ...state, layers: [], detached: {}, images: { ...state.images, stickers: [], views: {} } };
     // Primero la hoja de la lista; si ahí no está, la portada.
     const tries = [[{ ...plain, booklet: { ...state.booklet, enabled: false, pages: 0 } }, {}]];
     if (state.booklet.enabled) tries.push([{ ...plain, booklet: { ...state.booklet, pages: 0 } }, { face: 'cover' }]);

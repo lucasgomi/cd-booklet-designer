@@ -9,7 +9,7 @@ import { newId } from './tracklist.js';
 import { totalSeconds, formatTotal } from './time.js';
 
 import { defaultLabel, normalizeLabel, autoLabelTexts } from './label-model.js';
-import { normalizeLayers } from './layers.js';
+import { normalizeDetached, normalizeLayers } from './layers.js';
 import { isMultipage } from './pages.js';
 
 export { defaultLabel, normalizeLabel };
@@ -68,6 +68,7 @@ export function defaultState() {
     // Guías del editor por cara (mm): { cover: { x: [..], y: [..] } }. No se imprimen.
     guides: {},
     label: defaultLabel(),    // pegatina del disco
+    detached: {},             // páginas de la plantilla convertidas en piezas sueltas (layers.js)
     layers: [],               // editor libre: textos, formas, imágenes y QR (layers.js)
     autoFit: true,          // reducir la letra de la lista si no cabe
     autoGrow: true,         // agrandarla si hay pocas canciones
@@ -94,6 +95,7 @@ export function normalizeState(state) {
   s.guides = state.guides && typeof state.guides === 'object' ? state.guides : {};
   s.label = normalizeLabel(state.label);
   s.layers = normalizeLayers(state.layers);
+  s.detached = normalizeDetached(state.detached);
   s.userFonts = Array.isArray(state.userFonts) ? state.userFonts.filter((f) => f && f.family && f.asset) : [];
   s.styles = { ...(state.styles || {}) };
   if (!getTemplate(s.templateId)) s.templateId = base.templateId;
@@ -113,6 +115,8 @@ export function currentStyle(state) {
 /** Cambia de plantilla. El diseño nuevo se pinta con las reglas de ahora, aunque el proyecto sea antiguo. */
 export function setTemplate(s, id) {
   if (s.templateId !== id) { s.layout = LAYOUT; autoLabelTexts(s.label); }
+  // Otra plantilla: fuera las piezas de la anterior. Lo que se haya añadido se queda.
+  if (s.templateId !== id && Object.keys(s.detached || {}).length) { s.layers = s.layers.filter((l) => !l.tpl); s.detached = {}; }
   if (s.booklet.coverDesign === 'legacy' && s.templateId !== id) s.booklet.coverDesign = '';
   s.templateId = id;
 }

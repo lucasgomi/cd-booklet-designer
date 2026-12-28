@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { makeLayer, normalizeLayers, fillPlaceholders, unknownFields } from '../src/shared/layers.js';
+import { readProjectFile } from '../src/shared/project-file.js';
+import { makeLayer, normalizeLayers, fillPlaceholders, layerValues, unknownFields } from '../src/shared/layers.js';
 import { alignUnits, boundsOf, moveBy, reorder, snapBox, spreadUnits, transformAll, unitsOf, withGroups } from '../src/shared/layer-ops.js';
-import { normalizeState, placeholderValues, defaultState } from '../src/shared/model.js';
+import { normalizeState, placeholderValues, defaultState, setTemplate } from '../src/shared/model.js';
 
 test('las capas nuevas y las guardadas se completan', () => {
   const t = makeLayer('text', { text: 'Hola' });
@@ -103,4 +104,18 @@ test('datos del disco: el año sale de la fecha y las erratas se avisan', () => 
   const v = placeholderValues(s);
   assert.equal(fillPlaceholders('({año})', v), '(1998)');
   assert.deepEqual(unknownFields('{artista} {titlo} {constructor}', v), ['{titlo}', '{constructor}']);
+});
+
+test('una página en piezas: los datos siguen unidos, se guarda y se va al cambiar de plantilla', () => {
+  assert.equal(fillPlaceholders('{cancion1} · {cancion9}', layerValues({}, [{ number: 1, title: 'Amanecer', duration: '3:02' }])), 'Amanecer · ');
+  const s = defaultState();
+  s.layers = [makeLayer('text', { panel: 'list', tpl: true, text: '{cancion1}' }), makeLayer('rect', { panel: 'list' })];
+  s.detached = { list: { bg: '#fff0e0', tracks: 3 }, otra: { bg: 'red' }, cd: { bg: 'url(x)' } };
+  const back = readProjectFile(JSON.stringify({ format: 'cdbook', version: 1, state: s, assets: {} }));
+  assert.equal(back.ok, true, back.reason);
+  assert.deepEqual(back.state.detached, { list: { bg: '#fff0e0', tracks: 3 }, cd: { bg: '#ffffff', tracks: 0 } });
+  assert.equal(back.state.layers[0].tpl, true);
+  setTemplate(back.state, 'b-suiza');
+  assert.deepEqual(back.state.detached, {});
+  assert.deepEqual(back.state.layers.map((l) => l.type), ['rect']);
 });

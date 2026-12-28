@@ -195,6 +195,7 @@ function backgroundLayer(L, state, assets, S, afterMount) {
       break;
     }
     case 'design': {
+      if (state.detached?.cd) { bg.style.background = state.detached.cd.bg; break; }
       const ctx = faceContext(state, assets, afterMount);
       const face = h('div', { style: { position: 'absolute', left: 0, top: 0, width: `${PANEL_MM}mm`, height: `${PANEL_MM}mm`, transform: `scale(${S / PANEL_MM})`, transformOrigin: '0 0' } }, drawDiscFace(getTemplate(state.templateId), ctx));
       applyPhotoViews(face, state, assets, afterMount);
@@ -220,10 +221,24 @@ const faceContext = (state, assets, afterMount = []) => {
   return { state, style, assets, asset: (id) => (id && assets[id]) || null, h, tracks: prepareTracks(state, style), values: placeholderValues(state, style), editor: false, afterMount };
 };
 
+/** El fondo del CD que pinta la plantilla, en 120 × 120 mm (para convertirlo en piezas). */
+export function drawDesignFace(state, assets) {
+  const afterMount = [];
+  const el = h('div', { style: { position: 'relative', width: `${PANEL_MM}mm`, height: `${PANEL_MM}mm`, overflow: 'hidden' } }, drawDiscFace(getTemplate(state.templateId), faceContext(state, assets, afterMount)));
+  applyPhotoViews(el, state, assets, afterMount);
+  el._afterMount = afterMount;
+  return el;
+}
+
+/** ¿El fondo del CD es el de la plantilla? */
+export function usesDesign(state, assets) {
+  const kind = state.label?.background || 'cover';
+  return kind === 'design' || (kind === 'cover' && !(state.images.cover && assets[state.images.cover]));
+}
+
 /** Color y aro de los textos que van a juego con el diseño, o null si el fondo es otro. */
 export function matchingText(state, assets) {
-  const kind = state.label?.background || 'cover';
-  if (kind !== 'design' && (kind !== 'cover' || (state.images.cover && assets[state.images.cover]))) return null;
+  if (!usesDesign(state, assets)) return null;
   return discText(getTemplate(state.templateId), faceContext(state, assets));
 }
 
@@ -265,10 +280,12 @@ export function renderLabel(state, assets, { diameter = 117, hole = 41, bleed = 
   }, backgroundLayer(L, state, assets, S, afterMount));
 
   // Aro liso debajo de los textos en curva, si el dibujo del diseño llega al filo.
-  if (match?.band) {
-    const deep = Math.max(...arcs.map((t) => (t.offset ?? 4.5) + t.size * PT)) + 1.6;
+  const drawBand = () => {
+    if (!match?.band) return;
+    const deep = Math.max(...arcs.map((x) => (x.offset ?? 4.5) + x.size * PT)) + 1.6;
     disc.appendChild(h('div', { style: { position: 'absolute', inset: 0, pointerEvents: 'none', background: `radial-gradient(circle at center, transparent ${R - deep}mm, ${match.band} ${R - deep + 0.02}mm)` } }));
-  }
+  };
+  if (!state.detached?.cd) drawBand();
 
   // Marco: desde el filo (y el sangrado) hacia dentro, con la línea fina
   // entre el marco y la imagen, y aro alrededor del agujero.
@@ -310,12 +327,19 @@ export function renderLabel(state, assets, { diameter = 117, hole = 41, bleed = 
   }
 
   // Capas del editor libre: encima del fondo y debajo de los textos de la pegatina.
-  if (state.layers?.some((l) => l.panel === 'cd')) {
+  const paintLayers = (list) => {
+    if (!list?.some((l) => l.panel === 'cd')) return;
     const tracks = prepareTracks(state, style);
-    const group = renderLayerGroup(state.layers, 'cd', { editor, selected: selectedLayer, asset: (id) => (id && assets[id]) || null, values: layerValues(values, tracks), tracks, views: state.images.views });
+    const group = renderLayerGroup(list, 'cd', { editor, selected: selectedLayer, asset: (id) => (id && assets[id]) || null, values: layerValues(values, tracks), tracks, views: state.images.views });
     Object.assign(group.style, { left: `${bleed}mm`, top: `${bleed}mm`, transform: `scale(${diameter / PANEL_MM})`, transformOrigin: '0 0' });
     disc.appendChild(group);
-  }
+  };
+  if (state.detached?.cd) {
+    // En piezas, el dibujo son capas: el aro va encima de ellas y debajo de lo añadido.
+    paintLayers(state.layers.filter((l) => l.tpl));
+    drawBand();
+    paintLayers(state.layers.filter((l) => !l.tpl));
+  } else paintLayers(state.layers);
 
   // Textos en curva (SVG) y textos libres (HTML).
   const svg = svgEl('svg', { viewBox: `0 0 ${S} ${S}` });

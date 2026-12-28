@@ -2,7 +2,7 @@
 // «Elementos» y «Texto») y propiedades de la capa elegida (inspector.js).
 import { store, commit, addAsset, originalAsset } from '../store.js';
 import { lookButton } from '../photo-looks.js';
-import { h, section, row, button, toggle, select, numberInput, opacityInput, colorInput, textArea, textInput, pickImages, imageSize, propSection, segButtons } from '../ui.js';
+import { h, section, row, button, toggle, select, numberInput, opacityInput, colorInput, textArea, textInput, pickImages, imageSize, propSection, segButtons, toast } from '../ui.js';
 import { icon } from '../icons.js';
 import { fontButton } from '../fontpicker.js';
 import { withCustomFont } from '../../shared/fonts.js';
@@ -15,6 +15,8 @@ import { newId } from '../../shared/tracklist.js';
 import { tr } from '../i18n.js';
 import { colorOrNone, generatorSections } from './generators.js';
 import { SHAPES, SHAPE_GROUPS } from '../../shared/shapes.js';
+import { usesDesign } from '../../shared/disc-label.js';
+import { errorText } from '../../shared/error-text.js';
 import { saveResource } from './library.js';
 
 /** Páginas donde puede ir una capa: [{ value: panel, label }]. */
@@ -257,6 +259,35 @@ function whereRow() {
   return row('Añadir en', select(addTarget(), panelOptions(state).filter((o) => seen.includes(o.value)), (v) => { target = v; }));
 }
 
+const PAGE_NAME = { list: 'la lista', cover: 'la portada', tray: 'la contraportada', cd: 'el CD' };
+/** Pasar la página que se ve a piezas sueltas, o volver a la plantilla. */
+export function piecesSection() {
+  const { state } = store;
+  const seen = visiblePanels().map((p) => p.panel).filter((p) => PAGE_NAME[p]);
+  // Una foto puesta como portada o como fondo del CD no es de la plantilla.
+  const photo = (p) => (p === 'cover' && state.images.cover && state.booklet.coverMode !== 'design') || (p === 'cd' && !usesDesign(state, store.assets));
+  const list = seen.filter((p) => state.detached?.[p] || !photo(p));
+  if (!list.length) return null;
+  const out = list.map((p) => {
+    const on = state.detached?.[p];
+    if (!on) {
+      return button(`Convertir ${PAGE_NAME[p]} en piezas`, async (e) => {
+        const b = e.currentTarget;
+        b.disabled = true;
+        try {
+          const n = await (await import('../detach.js')).detachPanel(p);
+          toast(`${n} piezas. Ctrl+Z para deshacer.`, 'ok');
+        } catch (err) { b.disabled = false; toast(errorText(err), 'error'); }
+      }, { icon: 'shapes', class: 'wide-btn', 'data-detach': p });
+    }
+    return h('div', { class: 'pieces-on' },
+      row(`Fondo de ${PAGE_NAME[p]}`, colorInput(on.bg, async (v) => (await import('../detach.js')).setDetachedBg(p, v))),
+      p === 'list' || p === 'tray' ? on.tracks !== state.tracks.length ? h('p', { class: 'help warn', text: 'Ha cambiado el número de canciones. En una página en piezas las nuevas no se añaden solas: vuelve a la plantilla y conviértela otra vez.' }) : null : null,
+      button('Volver a la plantilla', async () => { (await import('../detach.js')).attachPanel(p); toast('Se han quitado las piezas de la plantilla. Ctrl+Z para deshacer.', 'ok'); }, { icon: 'undo', class: 'wide-btn', 'data-attach': p }));
+  });
+  return section('Piezas de la plantilla', h('p', { class: 'help', text: 'Separa el diseño en textos, fotos y formas que puedes mover, cambiar o borrar. Los datos del disco siguen unidos a su texto. Los dibujos a toda página nacen bloqueados: se desbloquean en «Capas».' }), ...out);
+}
+
 /** Lo básico (herramienta «Elementos»); lo demás, en la biblioteca (library-panel.js). */
 export function elementsSection() {
   return section('Básicos',
@@ -331,7 +362,8 @@ export function renderLayersPanel(root) {
       return b;
     })),
     section(`Capas${n ? ` · ${n}` : ''}`, layerList(),
-      n ? h('p', { class: 'help', text: 'La primera capa de la lista queda delante: arrastra para cambiar el orden. Mantén Mayús o Ctrl para seleccionar varias.' }) : null));
+      n ? h('p', { class: 'help', text: 'La primera capa de la lista queda delante: arrastra para cambiar el orden. Mantén Mayús o Ctrl para seleccionar varias.' }) : null),
+    piecesSection() || '');
 }
 
 function iconToggle(name, title, fn, active = false) {

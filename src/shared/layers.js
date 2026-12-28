@@ -24,7 +24,7 @@ export function layerId() {
   return `ly_${Date.now().toString(36)}${seq.toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 }
 
-const BASE = { x: 60, y: 60, w: 40, h: 20, rot: 0, opacity: 1, hidden: false, locked: false, panel: 'list', name: '', group: '',
+const BASE = { x: 60, y: 60, w: 40, h: 20, rot: 0, opacity: 1, hidden: false, locked: false, panel: 'list', name: '', group: '', tpl: false,
   shadow: false, shadowColor: '#000000', shadowBlur: 1, shadowX: 0.6, shadowY: 0.8, shadowOpacity: 0.45 };
 
 const DEFAULTS = {
@@ -38,6 +38,19 @@ const DEFAULTS = {
   // asset: la foto, si el generador la usa; audio: la señal ya medida (generators/index.js).
   gen: { w: 60, h: 60, gen: 'moare', params: {}, asset: null, audio: null, clip: 'rect', radius: 0 },
 };
+
+/**
+ * Páginas convertidas en piezas (`state.detached`): { panel: { bg, tracks } }. Ahí la plantilla
+ * no pinta nada, sólo el fondo; `tracks` es cuántas canciones había, para avisar si cambian.
+ */
+export function normalizeDetached(d) {
+  const out = {};
+  for (const panel of ['list', 'cover', 'tray', 'cd']) {
+    const v = d?.[panel];
+    if (v && typeof v === 'object') out[panel] = { bg: /^#[0-9a-f]{3,8}$/i.test(v.bg) ? v.bg : '#ffffff', tracks: Number(v.tracks) || 0 };
+  }
+  return out;
+}
 
 /** Medida de cada panel en mm. */
 export const panelSize = (panel) => (panel === 'tray' ? { w: 138, h: 118 } : { w: 120, h: 120 });
@@ -83,10 +96,11 @@ export function layerLabel(l) {
   return LAYER_NAMES[l.type];
 }
 
+const SONG = /^(cancion|duracion)\d+$/; // la de una canción que ya no está sale vacía
 const FIELD = /\{([\p{L}\d_]+)\}/gu;
 /** Sustituye {artista}, {titulo}… en los textos. */
 export function fillPlaceholders(text, values = {}) {
-  return String(text ?? '').replace(FIELD, (m, k) => (Object.hasOwn(values, k) ? values[k] : m));
+  return String(text ?? '').replace(FIELD, (m, k) => (Object.hasOwn(values, k) ? values[k] : SONG.test(k) ? '' : m));
 }
 
 /** Los campos de una capa: los del disco y los de cada canción ({cancion1}, {duracion1}). */
@@ -97,7 +111,7 @@ export function layerValues(values, tracks = []) {
 }
 
 /** Campos escritos entre llaves que no existen (una errata: saldrían tal cual). */
-export const unknownFields = (text, values) => [...new Set([...String(text ?? '').matchAll(FIELD)].filter(([, k]) => !Object.hasOwn(values, k)).map(([m]) => m))];
+export const unknownFields = (text, values) => [...new Set([...String(text ?? '').matchAll(FIELD)].filter(([, k]) => !Object.hasOwn(values, k) && !SONG.test(k)).map(([m]) => m))];
 
 /** Caja que ocupa la capa (sin girar), en mm relativos a su panel. */
 export function layerBox(l) {

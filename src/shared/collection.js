@@ -49,6 +49,7 @@ export function shareDesign(from, to, { photos = true, layers = true } = {}) {
   else s.label.image = to.label?.image ?? null;
   if (layers) {
     s.layers = copy(from.layers);
+    s.detached = copy(from.detached || {});
     for (const l of s.layers) if (from.images.looks?.[l.asset]) s.images.looks = { ...s.images.looks, [l.asset]: copy(from.images.looks[l.asset]) };
   }
   s.disc = { ...s.disc, show: copy(from.disc.show), totalFormat: from.disc.totalFormat };

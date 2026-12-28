@@ -33,6 +33,7 @@ export function stateWith(templateId, style, { booklet = false } = {}) {
     booklet: booklet ? { ...s.booklet, pages: 0 } : { ...s.booklet, enabled: false, pages: 0 },
     images: { ...s.images, stickers: [] },
     layers: [],
+    detached: {},
   };
 }
 
