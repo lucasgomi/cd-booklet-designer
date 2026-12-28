@@ -1,8 +1,8 @@
 // Plantillas rehechas (foto y collage): sustituyen a la del mismo id sin «-2», que queda retirada.
 // Cada una trae las cuatro piezas (lista, portada y disco; el lomo sale de sus colores).
-import { template, h, fill, layer, column, list, deco, photoBox, panelOf, rgba, seeded } from './factory.js';
+import { template, h, fill, layer, column, list, deco, photoBox, panelOf, seeded } from './factory.js';
 import { coverTitle, svgUrl } from './kit.js';
-import { fitTitle, fitList, rowSizing, splitColumns, listColumns } from './common.js';
+import { fitTitle, fitList, rowSizing, splitColumns } from './common.js';
 import { abs, svg, page, mix } from './covers.js';
 import { fontStack } from '../dom.js';
 import { contrastRatio, ensureContrast, luminance } from '../palette.js';
@@ -201,66 +201,6 @@ const polar = (r, deg, cx = 60, cy = 60) => [n(cx + r * Math.sin((deg * Math.PI)
 const lamina = (w, alto, body, style = {}) => abs({
   left: 0, top: 0, width: `${n(w)}mm`, height: `${n(alto)}mm`,
   background: `${svgUrl(`<svg xmlns="${NS}" viewBox="0 0 ${n(w)} ${n(alto)}">${body}</svg>`)} 0 0 / 100% 100%`, ...style,
-});
-
-// ------------------------------------------------------------ Foto a sangre
-const sangre = template({
-  id: 'f-sangre-2', category: 'Con foto', name: 'Foto a sangre',
-  description: 'La foto llena la portada y el disco; en la lista, foto y canciones van cada una en su sitio.',
-  colors: [['bg', 'Fondo', '#15120F'], ['ink', 'Texto', '#F7F2E8'], ['accent', 'Color', '#F2B632']],
-  fonts: [['Título', 'title', 'League Gothic', 400, 40], ['Lista', 'list', 'DM Sans', 700, 8]],
-  options: [{ key: 'photoW', label: 'Ancho de la foto en la lista', type: 'number', min: 20, max: 60, step: 1, unit: 'mm' }, { key: 'shade', label: 'Oscurecer bajo el título', type: 'opacity' }],
-  defaults: { photoW: 40, shade: 0.75 },
-  textOn: [['ink', ['bg'], 4.5], ['accent', ['bg'], 3]],
-  presets: [
-    { name: 'Original', style: {} },
-    { name: 'Hueso y rojo', style: { bg: '#F4EFE6', ink: '#1A1613', accent: '#D8412B' } },
-    { name: 'Pino', style: { bg: '#12302B', ink: '#F3EBD9', accent: '#EE8A5B' } },
-    { name: 'Tinta y cielo', style: { bg: '#10203A', ink: '#F5F3EC', accent: '#8EC6E6' } },
-  ],
-  render(ctx) {
-    const { style: s, tracks, values } = ctx;
-    const { w, h: alto } = panelOf(ctx);
-    const [foto] = fotos(ctx);
-    const largo = tracks.length > LISTA_LARGA;
-    const ancho = Math.min(largo ? 22 : s.photoW, w - 70) + (w > 130 && !largo ? 8 : 0);
-    const w0 = w - ancho - 15;
-    const num = lee(s.bg, s.accent, s.ink);
-    return layer({ background: s.bg, overflow: 'hidden' },
-      foto ? photoBox(foto.url, { style: { position: 'absolute', right: 0, top: 0, bottom: 0, width: `${ancho}mm` } })
-        : lamina(ancho, alto, `<rect width="${ancho}" height="${alto}" fill="${s.accent}"/>${largo ? '' : `<circle cx="${ancho}" cy="${alto / 2}" r="${ancho * 0.8}" fill="${s.bg}"/><circle cx="${ancho}" cy="${alto / 2}" r="${ancho * 0.5}" fill="${s.accent}"/>`}`, { left: 'auto', right: 0 }),
-      column({ left: '8mm', top: '7.5mm', bottom: '7mm', width: `${w0}mm` },
-        titular(fill(s.titleText, values).toUpperCase(), [s.titleFont, s.titleWeight], { w: w0, h: largo ? 11 : 22 + 34 * aire(tracks), lines: largo ? 2 : 3, em: 0.37, lh: 0.92, max: s.titleSize * (1 + 3 * aire(tracks)) }, { color: s.ink }),
-        linea(fill(s.artistText, values), [s.listFont, 700, 8], { color: num, marginTop: '1.4mm' }),
-        hueco(largo ? 2.5 : 4),
-        list(s, tracks, { numberColor: num, gap: '3mm' }),
-        linea(fill(s.infoText, values), [s.listFont, 400, 6], { color: s.ink, marginTop: '2mm' })));
-  },
-  renderCover(ctx) {
-    const { style: s, values } = ctx;
-    const [foto] = fotos(ctx);
-    const title = fill(s.titleText, values).toUpperCase();
-    const artist = fill(s.artistText, values);
-    if (!foto) {
-      const on = lee(s.accent, s.bg, s.ink);
-      return page(s.accent, column({ inset: '7mm 7mm 6mm', justifyContent: 'space-between' },
-        linea(artist, [s.listFont, 700, 11], { color: on }) || h('div'),
-        titular(title, [s.titleFont, s.titleWeight], { w: 106, h: 94, lines: 4, em: 0.37, lh: 0.86, max: 260 }, { color: on })));
-    }
-    return page('#111111',
-      photoBox(foto.url, { style: { position: 'absolute', inset: 0 } }),
-      abs({ inset: 0, background: `linear-gradient(transparent 38%, ${rgba('#000000', s.shade)} 82%)` }),
-      column({ inset: '7mm 7mm 6mm', justifyContent: 'flex-end' },
-        titular(title, [s.titleFont, s.titleWeight], { w: 106, h: 48, lines: 3, em: 0.37, lh: 0.86, max: 190 }, { color: '#FFFFFF' }),
-        linea(artist, [s.listFont, 700, 11], { color: '#FFFFFF', marginTop: '1.5mm' })));
-  },
-  renderDisc(ctx) {
-    const { style: s } = ctx;
-    const [foto] = fotos(ctx);
-    if (!foto) return page(s.accent, svg(circulo(47, `fill="${s.bg}"`) + circulo(31, `fill="${s.accent}"`)));
-    return page('#111111', photoBox(foto.url, { style: { position: 'absolute', inset: 0 } }));
-  },
-  discText: (s) => ({ color: lee(s.bg, s.ink), band: s.bg }),
 });
 
 // ------------------------------------------------------------ Trama de puntos
@@ -495,96 +435,6 @@ const contactos = template({
   discText: (s) => ({ color: s.ink }),
 });
 
-// ------------------------------------------------------------ Vinilo
-/** El color del vinilo; si es el de la funda no se vería, así que va casi negro. */
-const plastico = (s) => (contrastRatio(s.vinyl, s.accent) < 1.25 ? mix(s.vinyl, '#000000', 0.88) : s.vinyl);
-/** Un vinilo visto de frente: surcos finos, una separación por canción y la galleta. `R`: radio de los surcos. */
-function vinilo(s, tracks, { cx = 60, cy = 60, R = 57, filo = R, galleta }) {
-  const pasta = plastico(s);
-  const hacia = luminance(pasta) > 0.35 ? '#000000' : '#FFFFFF';
-  const [fuera, dentro] = [R * 0.835, galleta + 3];
-  // Las canciones de una cara, siete como mucho: con más no quedarían surcos.
-  const secs = (tracks.length ? tracks : Array.from({ length: 10 }, () => ({}))).slice(0, Math.min(7, Math.ceil(tracks.length / 2) || 5)).map((t) => Math.max(60, t.seconds || 180));
-  const total = secs.reduce((a, b) => a + b, 0);
-  let at = 0;
-  const pausas = secs.slice(0, -1).map((x) => { at += x; return fuera - ((fuera - dentro) * at) / total; });
-  const paso = R * 0.0125;
-  const c = (r, color, w) => `<circle cx="${cx}" cy="${cy}" r="${n(r)}" fill="none" stroke="${color}" stroke-width="${w}"/>`;
-  const surcos = (color, w) => {
-    let out = '';
-    for (let r = fuera; r > dentro; r -= paso) if (!pausas.some((q) => Math.abs(q - r) < paso * 0.75)) out += c(r, color, w);
-    return out;
-  };
-  // El brillo: los mismos surcos, más claros, en dos cuñas enfrentadas.
-  const cuna = (a, b) => `M${cx} ${cy}L${polar(R * 1.2, a, cx, cy).join(' ')}L${polar(R * 1.2, b, cx, cy).join(' ')}Z`;
-  return `<defs><clipPath id="brillo"><path d="${cuna(28, 58)}${cuna(208, 238)}"/></clipPath></defs>
-    <circle cx="${cx}" cy="${cy}" r="${filo}" fill="${pasta}"/>${surcos(mix(pasta, hacia, 0.2), 0.28)}<g clip-path="url(#brillo)">${surcos(mix(pasta, hacia, 0.42), 0.38)}</g>
-    <circle cx="${cx}" cy="${cy}" r="${galleta}" fill="${s.second}"/>${c(galleta * 0.9, s.accent, n(galleta * 0.055))}${c(galleta * 0.79, s.accent, n(galleta * 0.055))}`;
-}
-const vinyl = template({
-  id: 'vinyl-2', category: 'Objetos', name: 'Vinilo',
-  description: 'La funda con el vinilo asomando; el disco es el propio vinilo, con sus surcos y su galleta.',
-  colors: [['bg', 'Fondo de la lista', '#F1E7D6'], ['ink', 'Texto', '#2A1F18'], ['accent', 'Funda', '#C5401F'], ['second', 'Galleta', '#F0A83C'], ['vinyl', 'Vinilo', '#171514']],
-  fonts: [['Título', 'title', 'Fraunces', 900, 24], ['Lista', 'list', 'DM Sans', 700, 8]],
-  texts: [['titleText', 'Título'], ['artistText', 'Artista'], ['infoText', 'Datos (pie)'], ['sideA', 'Primera cara'], ['sideB', 'Segunda cara']],
-  defaults: { sideA: 'Cara A', sideB: 'Cara B' },
-  decorations: [{ key: 'decoDisc', label: 'Vinilo asomando' }],
-  textOn: [['ink', ['bg'], 4.5], ['accent', ['bg'], 3]],
-  presets: [
-    { name: 'Original', style: {} },
-    { name: 'Azul noche', style: { bg: '#E8ECEC', ink: '#14233A', accent: '#1D4E89', second: '#E9C46A', vinyl: '#121416' } },
-    { name: 'Vinilo rosa', style: { bg: '#FFF3EE', ink: '#4A1B2C', accent: '#F4B8B4', second: '#FFF3EE', vinyl: '#E2557F' } },
-    { name: 'Botella', style: { bg: '#EFEBDC', ink: '#1C2B22', accent: '#1F4D3A', second: '#E6DDBF', vinyl: '#14100E' } },
-  ],
-  render(ctx) {
-    const { style: s, tracks, values } = ctx;
-    const { w, h: alto } = panelOf(ctx);
-    const largo = tracks.length > LISTA_LARGA;
-    const asoma = s.decoDisc === false ? 0 : largo ? 9 : w > 130 ? 24 : 17;
-    const cols = listColumns(s);
-    const num = lee(s.bg, s.accent, s.ink);
-    const w0 = w - asoma - 14;
-    const caras = tracks.length >= 6 && (s.sideA || s.sideB);
-    const row = { fontFamily: fontStack(s.listFont), fontWeight: s.listWeight, fontSize: `${s.listSize}pt`, color: s.ink, fontVariantNumeric: 'tabular-nums' };
-    const fila = (t) => h('div', { style: { ...row, ...rowSizing(s, { minFactor: 1.1, maxFactor: 2.5 }), display: 'flex', alignItems: 'center', gap: '1.4mm' } },
-      h('span', { text: String(t.number).padStart(2, '0'), style: { flex: 'none', color: t.numberColor || num } }), fitTitle(t), h('span', { text: t.duration, style: { flex: 'none' } }));
-    const cara = (value, first) => (value ? h('div', { text: fill(value, values), style: {
-      flex: 'none', fontFamily: fontStack(s.titleFont), fontWeight: s.titleWeight, fontSize: `${n(Math.min(10.5, s.listSize * 1.2))}pt`, lineHeight: 1.25, color: num,
-      borderBottom: `0.4mm solid ${s.ink}`, marginTop: first ? 0 : '1.8mm', marginBottom: '0.5mm', paddingBottom: '0.4mm',
-    } }) : null);
-    const half = Math.ceil(tracks.length / 2);
-    const [A, B] = [[cara(s.sideA, true), ...tracks.slice(0, half).map(fila)], [cara(s.sideB, cols === 2), ...tracks.slice(half).map(fila)]].map((x) => x.filter(Boolean));
-    const listas = !caras ? splitColumns(tracks, cols).map((p) => fitList(p.map(fila))) : cols === 2 ? [fitList(A), fitList(B)] : [fitList([...A, ...B])];
-    return layer({ background: s.bg, overflow: 'hidden' },
-      asoma ? deco(s, 'decoDisc', () => abs({ right: 0, top: 0, bottom: 0, width: `${asoma}mm`, background: s.accent, overflow: 'hidden' },
-        lamina(120, alto, vinilo(s, tracks, { cy: alto / 2, galleta: 20 }), { left: `${n(asoma - 119)}mm` }))) : null,
-      column({ left: '8mm', width: `${w0}mm`, top: '7mm', bottom: '6mm' },
-        titular(fill(s.titleText, values), [s.titleFont, s.titleWeight], { w: w0, h: largo ? 9 : 15 + 36 * aire(tracks), lines: largo ? 2 : 3, em: 0.52, lh: 1, max: s.titleSize * (1 + 3 * aire(tracks)) }, { color: s.ink, letterSpacing: '-0.01em' }),
-        linea(fill(s.artistText, values), [s.listFont, 700, 8.5], { color: s.ink, marginTop: '1mm' }),
-        hueco(2.5),
-        h('div', { style: { flex: '1 1 auto', minHeight: 0, display: 'flex', gap: '4mm' } }, ...listas),
-        linea(fill(s.infoText, values), [s.listFont, 700, 6], { color: s.ink, marginTop: '1.5mm' })));
-  },
-  renderCover(ctx) {
-    const { style: s, values, tracks = [] } = ctx;
-    const [foto] = fotos(ctx);
-    const ancho = s.decoDisc === false ? 120 : 101;
-    const on = lee(s.accent, s.bg, s.ink);
-    // Sin foto, la funda lleva los surcos en franjas anchas.
-    const franjas = [[76, s.second], [61, s.accent], [46, s.bg], [31, s.accent], [16, s.second]].map(([r, c]) => `<circle cx="${ancho}" cy="82" r="${r}" fill="${c}"/>`).join('');
-    return page(s.bg,
-      deco(s, 'decoDisc', () => svg(vinilo(s, tracks, { galleta: 20 }))),
-      abs({ left: 0, top: 0, bottom: 0, width: `${ancho}mm`, background: s.accent },
-        foto ? photoBox(foto.url, { style: { position: 'absolute', left: 0, right: 0, top: 0, height: '82mm' } }) : lamina(ancho, 82, franjas),
-        column({ left: '7mm', right: '5mm', top: '85mm', bottom: '6mm', justifyContent: 'space-between' },
-          titular(fill(s.titleText, values), [s.titleFont, s.titleWeight], { w: ancho - 12, h: 21, lines: 3, em: 0.52, lh: 0.98, max: 56 }, { color: on, letterSpacing: '-0.01em' }) || h('div'),
-          linea(fill(s.artistText, values), [s.listFont, 700, 9], { color: on }, 1))));
-  },
-  renderDisc: ({ style: s, tracks = [] }) => page(plastico(s), svg(vinilo(s, tracks, { R: 59, filo: 86, galleta: 27 }))),
-  discText: (s) => ({ color: lee(plastico(s), s.second, s.bg, '#FFFFFF') }),
-  spine: (s) => ({ bg: s.accent, ink: lee(s.accent, s.bg, s.ink) }),
-});
-
 // ------------------------------------------------------------ Periódico
 const filete = (s, w, style = {}) => h('div', { style: { height: `${w}mm`, background: s.ink, flex: 'none', ...style } });
 /** Cabecera, filetes y línea de datos. */
@@ -682,4 +532,4 @@ const newspaper = template({
   discText: (s) => ({ color: s.ink }),
 });
 
-export default [sangre, trama, duo, contactos, vinyl, newspaper];
+export default [trama, duo, contactos, newspaper];

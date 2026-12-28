@@ -62,7 +62,6 @@ import experimentales from './experimentales.js';
 import generativas from './generativas.js';
 import rehechasTipo from './rehechas-tipo.js';
 import rehechasFoto from './rehechas-foto.js';
-import rehechasGenero from './rehechas-genero.js';
 import rehechasLista from './rehechas-lista.js';
 import revisionObjetos from './revision-objetos.js';
 import revisionFoto from './revision-foto.js';
@@ -71,8 +70,8 @@ import { addTextOn } from '../text-on.js';
 import { addLibraryPresets } from '../style-library.js';
 import { BUNDLED_FONTS } from '../fonts.js';
 
-// Si una sale dos veces, vale la última.
-const REMAKES = [...new Map([...rehechasTipo, ...rehechasFoto, ...rehechasGenero, ...rehechasLista, ...revisionObjetos, ...revisionFoto, ...revisionDibujo].map((t) => [t.id, t])).values()];
+// Si una sale dos veces, vale la última (la de «revision»).
+const REMAKES = [...new Map([...rehechasTipo, ...rehechasFoto, ...rehechasLista, ...revisionObjetos, ...revisionFoto, ...revisionDibujo].map((t) => [t.id, t])).values()];
 const ALL = [headerList, ticket, twoColumns, setlist, lineup, terminal, notes, coquette, acid, bookIndex, playlist, y2k, vinyl, cassette, polaroid,
   fanzine, brutalist, artdeco, synthwave, bauhaus, newspaper, boarding, gameboy, postcard, menu, trapGotico, flyerBarrio, radioPop, collageLs, pop3d, comic, goldRecord,
   rockDuroTpl, heavyTpl, movidaTpl, popModernoTpl, flamencoTpl, urbanoTpl, jazzTpl, raveTpl, lofiTpl, westernTpl, clasicaTpl, hiphop90Tpl, indieTpl, boleroTpl, verbenaTpl,
@@ -89,7 +88,7 @@ const RETIRED = new Set([...Object.keys(REMADE),
   'radio-pop', 'collage-ls', 'pop3d', 'comic', 'gold-record', 'heavy', 'pop-moderno', 'urbano', 'rave', 'lofi', 'indie', 'hongo', 'naif', 'alambrada',
   'b-blanco', 'b-centrada', 'b-bloque', 'b-cuaderno', 'b-degradado', 'f-pelicula', 'f-circulo', 'f-ventana', 'f-revista', 'f-desenfoque', 'f-galeria',
   'c-polaroids', 'c-recortes', 'c-bento', 'c-franjas', 'x-onda', 'x-barras', 'x-led', 'x-prospecto', 'x-constelacion', 'x-ecualizador', 'x-pixel', 'x-carta',
-  'x-anillos-2', 'book-index', 'c-dinamico', 'b-archivo', 'x-nutricion', 'g-espiro', 'x-reloj', 'clasica', 'flamenco', 'verbena', 'hiphop90', 'trap-gotico', 'flyer-barrio', 'movida', 'artdeco']);
+  'book-index', 'c-dinamico', 'b-archivo', 'x-nutricion', 'g-espiro', 'x-reloj', 'clasica', 'flamenco', 'verbena', 'hiphop90', 'trap-gotico', 'flyer-barrio', 'movida', 'artdeco']);
 /** Trece rehechas que se retiraron antes de publicarse: un proyecto que las lleve se abre con la de siempre. */
 export const DROPPED = Object.fromEntries(['c-dinamico', 'b-archivo', 'x-nutricion', 'g-espiro', 'x-reloj', 'clasica', 'flamenco', 'verbena', 'hiphop90', 'trap-gotico', 'flyer-barrio', 'movida', 'artdeco'].map((id) => [`${id}-2`, id]));
 export const isRetired = (id) => RETIRED.has(id) || !!DROPPED[id];

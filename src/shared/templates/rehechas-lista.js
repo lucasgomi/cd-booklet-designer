@@ -1,6 +1,5 @@
 // Las que estaban bien salvo por la lista: en dos columnas dejaban media hoja vacía con un
 // disco normal. Aquí va en una, más grande, y pasa a dos cuando hay muchas canciones.
-import rockDuro from './rock-duro.js';
 import { over } from './covers.js';
 import transgresivo from './transgresivo.js';
 
@@ -20,4 +19,4 @@ const oneColumn = (tpl) => ({
 
 const scenes = ['arbol-rojo', 'carretera', 'luna-llena', 'ley-latina'].map((id) => transgresivo.find((t) => t.id === id));
 
-export default [rockDuro, ...scenes].map(oneColumn);
+export default scenes.map(oneColumn);
