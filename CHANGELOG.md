@@ -6,8 +6,11 @@ versión. Los proyectos `.cdbook` de cualquier versión anterior se siguen abrie
 ## Sin publicar
 
 **Plantillas** (los proyectos guardados se ven igual)
-- El catálogo pasa de 98 plantillas a 48. Se han retirado 53 diseños y se han rehecho 30: portada,
-  lista, contraportada y CD forman ahora un mismo conjunto.
+- El catálogo pasa de 98 plantillas a 35, revisadas una a una. Veintidós están rehechas desde cero:
+  portada, lista, contraportada y CD son de la misma familia, pero cada pieza tiene su composición.
+- Las fotos entran en la contraportada y en el CD, y los datos salen de la lista real.
+- *Recibo de compra* lleva un código de barras de verdad (Code 128 o EAN-13).
+- *Duraciones* reúne las antiguas *Duraciones* y *Anillos por duración*.
 - La galería se organiza en seis grupos: *Con letra*, *Con foto*, *Objetos*, *Con dibujo*, *Por género* y
   *Rock transgresivo*. Se abre con las destacadas.
 - *Árbol rojo*, *Carretera del desierto* y *Luna llena* son una sola plantilla, *Escena pintada*, con la
@@ -17,7 +20,26 @@ versión. Los proyectos `.cdbook` de cualquier versión anterior se siguen abrie
 - El texto curvo del CD toma los colores del diseño (*CD → A juego con el diseño*).
 - Los datos usan el singular con una sola canción: «1 canción».
 
+**Visor de plantillas**
+- Al tocar una plantilla se pasa con el dedo por sus cuatro piezas, con los estilos debajo.
+
+**Gráficos y biblioteca**
+- *Gráfico generativo*: 28 dibujos que se ajustan desde las propiedades (tramas, semitonos, moaré, relieve,
+  ciudad, duraciones, onda de un audio…). La foto original no se modifica.
+- *Biblioteca*: formas, iconos, texturas, gráficos y tus propios recursos.
+- *Piezas de la plantilla*: convierte una página en textos, fotos y dibujos sueltos.
+- Las capas también se pueden poner en la contraportada y en el CD.
+
+**Aspecto**
+- Las ondas de los temas acompañan en todos los espacios, no solo en *Inicio*.
+- El icono de la aplicación toma los colores del tema.
+- *Imprimir* enseña con fotos cómo doblar el libreto y montar la caja.
+
+**Versiones de prueba**
+- En *Ajustes* se pueden recibir versiones de prueba (Windows) o abrir la web de pruebas.
+
 **Corregido**
+- El color de una forma guardada en un proyecto se comprueba antes de dibujarla.
 - Con *Movimiento reducido* activado, algunos títulos salían mucho más pequeños de lo debido.
 
 ## 4.1.0 (27 de diciembre de 2026)

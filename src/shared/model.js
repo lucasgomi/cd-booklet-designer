@@ -135,7 +135,8 @@ export function placeholderValues(state, style = {}) {
     año: d.show.date ? /(?:19|20)\d\d/.exec(d.date || '')?.[0] || '' : '',
     pistas: String(state.tracks.length),
     una: state.layout >= 2 && state.tracks.length === 1, // «1 tema», no «1 temas»
-    total: formatTotal(total, style.totalFormat || d.totalFormat),
+    // Sin duraciones no se imprime «0 min». Las plantillas publicadas antes siguen igual.
+    total: total || !state.templateId?.endsWith('-2') ? formatTotal(total, style.totalFormat || d.totalFormat) : '',
   };
 }
 

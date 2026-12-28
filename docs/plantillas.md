@@ -4,7 +4,7 @@
 destacadas; con *Todas* se ven las demás. Se buscan, siempre entre todas, por
 nombre, color o ambiente («rosa», «oscuras», «neón») y se pueden marcar como favoritas.
 
-**Estilos**: 445 combinaciones de colores y tipografías (*Explorar estilos…* o Ctrl+E). El
+**Estilos**: 314 combinaciones de colores y tipografías (*Explorar estilos…* o Ctrl+E). El
 explorador los filtra por ambiente (claros, oscuros, vivos, pastel, neón, retro…) y por color,
 y permite buscarlos, marcarlos como favoritos y compararlos con el actual. Al situar el ratón
 sobre un estilo se amplía la vista previa. En el móvil se muestran a pantalla completa y se
@@ -19,57 +19,42 @@ Cada plantilla diseña la portada, la lista, la contraportada y el CD.
 - **Suiza**: rejilla estricta, cifra enorme con las pistas y filete rojo.
 - **Tipo gigante**: letras del título tan grandes que la hoja las corta; la lista, en su sitio.
 - **Números grandes**: la numeración manda: un número enorme en portada y uno grande por canción.
-- **Brutalista**: rejilla negra gruesa y el título a todo lo que da la casilla.
-- **Ficha técnica**: tabla de datos con bordes finos y letra monoespaciada.
-- **Índice**: como el índice de una novela: capítulos, puntos y páginas.
+- **Brutalista**: una palabra del título estirada como una viga de hormigón y todo lo demás, pequeño y a un lado.
+- **Ficha técnica**: el plano del disco: cada canción, dibujada en el sitio que ocupa en el CD, con sus cotas y su tabla.
 
 **Con foto**
-- **Cabecera con lista**: foto y bloque de color arriba, título grande y la lista limpia debajo.
-- **Foto a sangre**: la foto llena la portada y el disco; en la lista, foto y canciones van cada una en su sitio.
+- **Cabecera con lista**: la foto llega hasta los bordes y el título entra en ella; debajo, la lista limpia.
+- **Foto a sangre**: la foto llena la portada y el disco. El título busca la zona donde mejor se lee.
 - **Foto en trama**: la foto en puntos de imprenta, con un bloque de color impreso debajo.
 - **Duotono**: la foto impresa a dos tintas, como un cartel de serigrafía.
-- **Media foto**: foto en un lado y lista en el otro, con posición y ancho ajustables.
-- **Editorial**: estilo de revista: serif enorme en cursiva y números romanos.
+- **Media foto**: foto en un lado y texto en el otro, con posición y ancho ajustables.
+- **Editorial**: un catálogo de exposición: la foto como lámina, un título en serif y los datos en los márgenes.
 - **Hoja de contactos**: tiras de negativos con el fotograma elegido marcado a lápiz graso.
-- **Collage dinámico**: fotos y papeles de color cortados en diagonal, con la lista en limpio.
 
 **Objetos**
-- **Recibo de compra**: el disco como un recibo largo: título, canciones, total y código de barras.
-- **Vinilo**: la funda con el vinilo asomando; el disco es el propio vinilo, con sus surcos y su galleta.
+- **Recibo de compra**: el disco como un recibo largo: título, canciones, total y un código de barras que se puede leer.
+- **Vinilo**: un LP completo: la portada con su foto, la funda interior con el agujero, el dorso con las dos caras y un CD que parece un vinilo.
 - **Periódico**: la primera plana de un diario: el título es el titular y las canciones, las columnas.
-- **Archivo**: un expediente de cartón con su pestaña, la ficha a máquina y el sello.
-- **Setlist**: la hoja del repertorio, escrita a rotulador y pegada a la tarima con cinta americana.
-- **Panel de salidas**: un panel de lamas de aeropuerto: cada canción sale a su hora.
+- **Setlist**: la hoja del repertorio escrita a rotulador, con sus anotaciones, pegada al escenario con cinta.
+- **Panel de salidas**: un panel de lamas de estación: cada canción, con el minuto del disco en el que sale.
 - **Línea de metro**: el disco es una línea de metro: cada canción, una estación.
-- **Información nutricional**: la etiqueta de un alimento: cada canción con su tanto por ciento del disco.
 
 **Con dibujo**
-- **Trama de puntos**: una esfera hecha con puntos de imprenta y ondas a su alrededor.
+- **Trama de puntos**: la foto se deshace en puntos que crecen hasta juntarse en una mancha de tinta, donde va el título.
 - **Curvas de nivel**: el mapa de un relieve imaginario, distinto para cada título.
-- **Moaré**: dos juegos de círculos que al cruzarse dibujan un tercero.
+- **Moaré**: dos tramas de líneas que se cruzan; donde se pisan aparece una tercera que no está dibujada.
 - **Corrientes**: cientos de trazos que siguen la misma corriente.
-- **Vidriera**: cristales de colores unidos con plomo.
+- **Vidriera**: ventanal en la portada, arco en el interior, medio rosetón en la contraportada y rosetón en el CD.
 - **Azulejo**: baldosas de dos colores que se encadenan en una cenefa.
-- **Ciudad isométrica**: un edificio por canción, de altura proporcional a su duración.
-- **Espirógrafo**: un dibujo de ruedas dentadas a tres bolígrafos, distinto para cada título.
-- **Anillos por duración**: un anillo por canción: cuanto más dura, más vuelta da.
-- **Reloj**: el disco entero en una esfera: cada canción ocupa el tiempo que dura.
-- **Duraciones**: una barra representa el disco completo: cada tramo equivale a la duración de una canción.
+- **Ciudad isométrica**: una ciudad en perspectiva con el título en el mismo plano que las fachadas.
+- **Duraciones**: lo que dura cada canción es el dibujo del disco. Se actualiza solo al cambiar la lista.
 
 **Por género**
-- **Jazz**: barras sincopadas y un círculo que les cambia el color, con letra condensada enorme.
-- **Bolero**: luna llena sobre el mar, con rayos y reflejo, como un cartel de los años cuarenta.
-- **Clásica**: pentagramas que ondulan sobre un color pleno y una cartela con autor y obra.
-- **Rock duro**: negro sucio, letras de estarcido, cinta roja y rayones.
-- **Western**: cartel de tipos de madera: cada renglón llena el ancho con un cuerpo distinto, entre filetes.
-- **Flamenco**: lunares, rojo y negro, letra de cartel antiguo y rúbrica caligráfica.
-- **Verbena**: noche de fiesta: farolillos, banderines y bombillas colgados sobre un título gordo.
-- **Hip hop de los 90**: letra gorda con canto macizo sobre una franja torcida y cenefas de retales geométricos.
-- **Trap gótico**: letra gótica a toda la portada dentro de un marco de alambre de espino.
-- **Flyer de barrio**: un cartel fotocopiado y pegado con cinta en una pared llena de restos de otros carteles.
-- **Movida 80**: pop español de los 80: formas tipo Memphis y colores pastel.
-- **Art déco**: un gran abanico de pétalos dorados sobre una cartela escalonada, como un cine de los años veinte.
-- **Bauhaus**: círculo, cuadrado y triángulo en colores primarios sobre una misma retícula en todas las piezas.
+- **Jazz**: una foto a una tinta partida en franjas sincopadas, con mucho blanco y letra gruesa.
+- **Bolero**: foto en semitonos a dos tintas bajo una plancha curva, con el título en rotulación de pincel.
+- **Rock duro**: el nombre a toda página, en letra de cartel gastada y partida por un tajo.
+- **Western**: cartel de imprenta de tipos de madera, con la foto como un grabado entre renglones.
+- **Bauhaus**: un círculo partido en dos que se desliza por un eje: media foto, medio color y mucho aire.
 
 **Rock transgresivo**
 - **Árbol rojo**: un árbol desnudo de ramas abiertas sobre un cielo encendido.
@@ -80,8 +65,23 @@ Cada plantilla diseña la portada, la lista, la contraportada y el CD.
 *Árbol rojo*, *Carretera del desierto* y *Luna llena* aparecen en la galería como una sola plantilla,
 *Escena pintada*. La opción *Escena* pasa de una a otra.
 
-Las de foto usan la imagen de fondo y las de collage, las *Fotos para collages* de *Imágenes*. Sin
-fotos se ven con un dibujo de color.
+Las de foto usan la imagen de fondo; *Hoja de contactos*, *Editorial* y *Vinilo* admiten además las
+*Fotos para collages* de *Imágenes*. Sin fotos se ven con un dibujo de color.
+
+Al tocar una plantilla se abre el visor: deslizando se pasa por la portada, la lista, la
+contraportada y el CD, con los estilos debajo.
+
+- **Recibo de compra**: el código de barras es de verdad. En las propiedades se elige *Code 128* (cualquier
+  texto) o *EAN-13* (12 o 13 cifras), o uno decorativo. Imprímelo a tamaño real y prueba a leerlo antes
+  de usarlo en serio.
+- **Setlist**: admite sala y fecha, notas por canción, y canciones tachadas o rodeadas.
+- **Duraciones**, **Ficha técnica** y **Vinilo** se dibujan con la duración de cada canción: si cambia la
+  lista, cambia el dibujo.
+
+## Piezas sueltas
+
+*Capas → Piezas de la plantilla* convierte una página en textos, fotos y dibujos independientes, que se
+mueven y se editan uno a uno. *Volver a la plantilla* lo deshace. Las demás páginas no cambian.
 
 ## Plantillas retiradas
 

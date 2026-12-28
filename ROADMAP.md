@@ -27,8 +27,8 @@ El desarrollo principal de Disc Studio ha terminado. Los cambios previstos, sin 
 - rendimiento, si las mediciones lo justifican;
 - documentación.
 
-La [auditoría de plantillas](TEMPLATE-ART-AUDIT.md) está aplicada: 53 retiradas, 30 rehechas, 7 con la
-lista en una columna y 13 sin cambios. Las retiradas siguen en el código para que los proyectos
+La [auditoría de plantillas](TEMPLATE-ART-AUDIT.md) y la revisión definitiva posterior están aplicadas:
+quedan 35 plantillas, 22 rehechas y 13 conservadas. Las retiradas siguen en el código para que los proyectos
 guardados se vean igual. Con 30 canciones de título muy largo, algunos títulos todavía terminan en «…».
 
 Los elementos ⬜ son ideas sin compromiso. La aplicación es gratuita, local, sin publicidad,
@@ -73,7 +73,7 @@ Qué había antes de empezar Disc Studio:
 | Electron (Windows, NSIS y portable) con actualización automática | ✅ | `src/main`, `build.yml` |
 | Versión web en GitHub Pages, carpeta por versión | ✅ | `scripts/build-web.js` |
 | Diseño para móvil | ✅ | bloque `@media (max-width: 820px)` de `app.css` |
-| 48 plantillas (50 diseños) editables (HTML/CSS, medidas en mm) con estilos de un clic | ✅ | `src/shared/templates`. 445 estilos: los hechos a mano y los de la biblioteca (`src/shared/style-library.js`: 78 paletas con nombre y 16 parejas de letras, repartidas por plantilla con el contraste comprobado). |
+| 35 plantillas editables (HTML/CSS, medidas en mm) con estilos de un clic | ✅ | `src/shared/templates`. 314 estilos: los hechos a mano y los de la biblioteca (`src/shared/style-library.js`: 78 paletas con nombre y 16 parejas de letras, repartidas por plantilla con el contraste comprobado). |
 | Galería con buscador, categorías y favoritas | ✅ | `panels/gallery.js` |
 | Explorador de estilos | ✅ | `src/renderer/style-explorer.js` (Ctrl+E): todos los estilos en grande, filtros por ambiente y color con recuento, buscador, favoritos, vista previa grande al pasar el ratón, comparar con el actual, aplicar todo / solo colores / solo letras, teclado y versión móvil. |
 | Guardar ajustes como plantilla propia (archivo) | ✅ | `panels/design.js` |
@@ -118,9 +118,10 @@ Qué había antes de empezar Disc Studio:
 | Editor libre con capas (texto, formas, imágenes, QR…) | ✅ | `src/shared/layers.js` (modelo y dibujo, tests en `test/layers.test.js`) y `panels/layers.js`: texto con campos (`{artista}`…), rectángulo, círculo, línea, imagen y QR; mover, escalar, cambiar ancho y alto y girar con ratón o dedo; ocultar, bloquear, duplicar, ordenar y atajos de teclado. Van en cualquier página del libreto y salen en PDF, PNG y SVG. |
 | Inspector contextual | ✅ | El de la capa elegida (o de varias). |
 | Alineación, distribución, guías magnéticas | ✅ | Imanes con el centro, los bordes, el margen de seguridad y las demás capas (Alt los quita); giro a 90° (Mayús, 15°). |
-| Convertir una plantilla en objetos editables | ⬜ | Las plantillas son HTML generado; habría que exponer sus bloques como capas. |
+| Convertir una plantilla en objetos editables | ✅ | «Piezas de la plantilla» (`src/renderer/detach.js`), página a página y con vuelta atrás. |
+| Gráficos generativos | ✅ | 28 generadores (`src/shared/generators`), como capa editable, con número de semilla. |
 | Importar fuentes TTF/OTF/WOFF/WOFF2 | ✅ | «Tus tipografías» en el selector (`src/shared/user-fonts.js`): lee el nombre, el grosor y la licencia (avisa si no deja incrustarla) y la guarda en el proyecto. |
-| Biblioteca de recursos (formas, iconos, texturas) | ⬜ | |
+| Biblioteca de recursos (formas, iconos, texturas) | ✅ | `src/shared/shapes.js` y `src/renderer/panels/library.js`; los recursos propios se guardan en el equipo. |
 | Identidad visual automática: colores de la portada | ✅ | `src/shared/palette.js` (k-medias local, sin servicios externos) y sección «Colores de la portada» en *Diseño*. |
 | Paletas complementaria, análoga y monocroma | ✅ | |
 | Detección de contraste insuficiente (WCAG) | ✅ | |
@@ -137,7 +138,7 @@ Qué había antes de empezar Disc Studio:
 | Vista previa 3D | ✅ | «Ver en 3D» (`src/renderer/preview3d.js`): caja negra con la lista por dentro, transparente con su contraportada, o fina; cerrada, abierta, disco, libreto y todo junto. Imagen de 3000 px con fondo transparente, blanco u oscuro. Three.js se carga solo al abrirla. |
 | Libretos de varias páginas con imposición | ✅ | 4, 8, 12 o 16 páginas (`src/shared/pages.js`, tests en `test/pages.test.js`): la lista en la página que se elija, páginas libres con capas y PDF ya montado a caballete para imprimir a doble cara. |
 | Formatos: jewel, slim, digipak, OBI, DVD… | 🟡 | Hay libreto slim/jewel (120 × 120) y contraportada de jewel. |
-| Plantillas nuevas | ✅ | 48 plantillas (50 diseños) y 445 estilos, tras retirar las que no daban el nivel. |
+| Plantillas nuevas | ✅ | 35 plantillas y 314 estilos, tras retirar las que no daban el nivel. |
 | Colecciones multidisco | ✅ | Herramienta «Proyecto»: añadir discos con el mismo diseño, pasar de uno a otro, llevar el diseño a los demás (con copia de lo anterior) y `{coleccion}`, `{disco}`, `{discos}` en los textos. Pegatinas de varios discos en una hoja. Cada disco es un proyecto (`src/shared/collection.js`, `test/collection.test.js`). |
 
 ## Fase 4: impresión
@@ -173,7 +174,7 @@ Qué había antes de empezar Disc Studio:
 |---|---|---|
 | PWA (manifest, instalación) | ✅ | `manifest.webmanifest` generado por `build-web.js`. |
 | Funcionamiento sin conexión (Service Worker) | ✅ | `sw.js`: guarda la aplicación de la versión actual al instalarse; las tipografías se guardan al usarse. Las listas de música y las fuentes del catálogo en línea necesitan conexión. |
-| Canal de pruebas (beta) | ⬜ | Para probar los cambios antes de que lleguen a `main` y a la web de todos. Aplazado a petición del autor. |
+| Canal de pruebas (beta) | 🟡 | `beta.yml` y la opción de *Ajustes*. Hecho, pero todavía no se ha publicado ninguna versión de prueba. |
 | Escritorio en Linux y macOS | ⬜ | Electron ya lo permite; falta configurarlo en `build.yml` y probarlo. |
 | Grabación nativa en escritorio | 🟡 | App de Windows, con IMAPI2 (`src/main/burn.js`, `burn/imapi-burn.ps1`, `burn-dialog.js`): Disc-At-Once sin pausas o Track-At-Once, y verificación del índice. El montaje de la imagen se prueba en Windows sin grabadora (`windows-check.yml`) y el diálogo, con una simulada; **falta probarlo con una grabadora real**. Pendiente: borrar CD-RW; Linux/macOS. |
 | Grabación en la web | 🚫 | El navegador no tiene acceso a la grabadora: la web guarda los WAV y la lista (carpeta o ZIP). |

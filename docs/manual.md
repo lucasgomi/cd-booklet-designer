@@ -115,6 +115,19 @@ cambiar el orden, arrastra las filas por el control `⋮⋮`.
   tamaño y el control circular para girarlos (con Mayús, cada 15°). Admiten sombra, opacidad y
   volteo.
 
+### Biblioteca, gráficos y capas
+
+En *Elementos* y *Capas*, para el libreto, la contraportada y el CD.
+
+- **Biblioteca**: formas, iconos, texturas y gráficos. *Guardar en la biblioteca* añade los tuyos,
+  que se quedan en el equipo.
+- **Gráfico generativo**: un dibujo que se ajusta en las propiedades. Algunos parten de una foto, otros
+  de la duración de las canciones. *Dibujo* cambia la variante: el mismo número da siempre el mismo resultado.
+- *Forma de onda* y *Espectro* necesitan un archivo de audio: se analiza en el equipo y solo se guarda
+  el dibujo.
+- **Piezas de la plantilla**: convierte la página en textos, fotos y dibujos sueltos. *Volver a la
+  plantilla* recupera el original.
+
 ### Colores de la portada
 
 En *Colores*.

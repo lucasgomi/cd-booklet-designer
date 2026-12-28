@@ -123,9 +123,9 @@ importantes:
 - **Movimiento** (`motion.js`): `frameSequence` pasa los pasos de un gesto (fotos o
   nodos, cada uno con su texto), con pausa, flechas y versión quieta.
 - **Ondas de los temas** (`waves.js`): una fórmula por tema en WebGL2 (`WAVES`), con
-  un solo lienzo que `refreshWaves()` lleva a la cabecera de Inicio o, en el móvil, a
-  la barra de arriba. Nunca detrás de un texto ni en el lienzo de diseño. Se mueven
-  sólo en Inicio y paran con un diálogo delante, fuera de la vista o con movimiento
+  un solo lienzo que `refreshWaves()` lleva a la cabecera de Inicio o, en los demás espacios
+  y en el móvil, a la barra de arriba. Nunca detrás de un texto ni en el lienzo de diseño. Se
+  mueven en toda la app y paran con un diálogo delante, fuera de la vista o con movimiento
   reducido; sin tarjeta gráfica se quedan quietas (en las pruebas pasa siempre).
 - **Imprimir**: `src/print/pages.js` monta las páginas en mm y lo usan la vista
   previa (`print-parts.js`) y el PDF (`print.js`), así que son iguales. El
@@ -204,8 +204,8 @@ importantes:
   cambies una retirada. `CATEGORIES` son los seis grupos de la galería; `FEATURED`, las que se enseñan
   primero (la primera es la de un proyecto nuevo; las doce primeras, también Inicio y el asistente).
   `family` junta varias en una tarjeta (`familyOf`, `onePerFamily`).
-- **Rehechas** (`rehechas-tipo.js`, `-foto.js`, `-genero.js`, `-lista.js`): cada una trae sus cuatro piezas:
-  `render`, `renderCover`, `renderDisc`, `discText` (color del texto curvo y del aro) y `spine`, más sus
+- **Rehechas** (`revision-foto.js`, `-dibujo.js`, `-objetos.js`, `rehechas-tipo.js`, `-foto.js`, `-lista.js`): cada una trae sus cuatro piezas:
+  `render`, `renderCover`, `renderDisc`, `discText` (color del texto curvo y del aro) y `spine` (con `font` si quiere otra letra), más sus
   `textOn`. Una plantilla nueva se hace así. Las fotos en trama y a dos tintas se calculan en un
   `canvas`: para copiar un diseño pintado, `cloneDesign` (`dom.js`), nunca `cloneNode`.
 - **Texto del CD a juego**: `auto` en cada texto de la pegatina (`matchingText` en `disc-label.js`). Los
@@ -218,6 +218,14 @@ importantes:
   varias (grupos `l.group`, alinear por piezas, repartir huecos, imanes `snapBox`,
   escalar y girar juntas) están en `src/shared/layer-ops.js`. En el lienzo un clic elige
   el grupo entero y dos, una sola capa.
+- **Gráficos generativos** (`src/shared/generators/`): `GENERATORS` por grupos, cada uno con `params` y su
+  dibujo en SVG o `canvas`. Son una capa más (`gen`), con semilla fija (`SEED`): el mismo número, el mismo
+  dibujo. Un control que en ese caso no hace nada lleva `when`. Los de audio sólo pintan datos analizados
+  de verdad (`cleanAudio`); nada se inventa. Las plantillas los usan con `generatorEl`.
+- **Biblioteca** (`shapes.js`, `panels/library.js`): formas, iconos, texturas y recursos propios. Los
+  colores que llegan a `innerHTML` pasan por `safe()`.
+- **Piezas de la plantilla** (`src/renderer/detach.js`): `state.detached[panel]` y capas con `tpl: true`.
+  Las capas valen también para `tray` y `cd`.
 - **Libreto de varias páginas**: `src/shared/pages.js` (4/8/12/16 páginas,
   `booklet.pages` = 0 es la hoja de siempre). `renderSheet(…, { spread })`
   pinta cualquier pliego; la vista previa elige pliego en `#spread-nav` y
@@ -362,6 +370,9 @@ importantes:
 - **Ajustes y preferencias**: `settings.js` (diálogo) y `prefs.js`
   (`localStorage` `cdb-prefs`: `dpi`, `jpgQuality`, `reduceMotion`). Idioma en
   `cdb-lang`.
+- **Icono según el tema** (`theme-icons.js`): cambian el favicon y el de la ventana; el del acceso directo
+  y el `.exe`, no.
+- **Canal de pruebas**: `beta.yml` publica `vX.Y.Z-beta.N` en `/beta/` y como *prerelease*. Nunca sin permiso.
 - **Barra de estado** (`statusbar.js`): escucha los eventos `cdb-zoom` y
   `cdb-warnings` que lanza `preview.js`.
 - **Colores de la portada**: `src/shared/palette.js` (k-medias, armonías,

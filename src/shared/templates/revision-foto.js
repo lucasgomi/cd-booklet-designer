@@ -105,7 +105,7 @@ const heads = ({ style: s, values }) => {
   const [title, artist, info] = [s.titleText, s.artistText, s.infoText].map((x) => fill(x, values));
   return title ? { title, artist, info } : { title: artist, artist: '', info };
 };
-const INFO = '{pistas} canciones · {total}[ · {fecha}]';
+const INFO = '{pistas} canciones[ · {total}][ · {fecha}]';
 
 // ------------------------------------------------------------------ fotos
 

@@ -72,6 +72,8 @@ import { BUNDLED_FONTS } from '../fonts.js';
 
 // Si una sale dos veces, vale la última (la de «revision»).
 const REMAKES = [...new Map([...rehechasTipo, ...rehechasFoto, ...rehechasLista, ...revisionObjetos, ...revisionFoto, ...revisionDibujo].map((t) => [t.id, t])).values()];
+// Sin duraciones no hay total: el separador se va con él.
+for (const t of REMAKES) if (t.defaults.infoText) t.defaults = { ...t.defaults, infoText: t.defaults.infoText.replace(/([^[]) · \{total\}/, '$1[ · {total}]') };
 const ALL = [headerList, ticket, twoColumns, setlist, lineup, terminal, notes, coquette, acid, bookIndex, playlist, y2k, vinyl, cassette, polaroid,
   fanzine, brutalist, artdeco, synthwave, bauhaus, newspaper, boarding, gameboy, postcard, menu, trapGotico, flyerBarrio, radioPop, collageLs, pop3d, comic, goldRecord,
   rockDuroTpl, heavyTpl, movidaTpl, popModernoTpl, flamencoTpl, urbanoTpl, jazzTpl, raveTpl, lofiTpl, westernTpl, clasicaTpl, hiphop90Tpl, indieTpl, boleroTpl, verbenaTpl,

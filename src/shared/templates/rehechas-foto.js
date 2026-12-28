@@ -455,7 +455,7 @@ const newspaper = template({
   fonts: [['Titular', 'title', 'Playfair Display', 900, 30], ['Columnas', 'list', 'Lora', 600, 8.4]],
   texts: [['mastheadText', 'Nombre del periódico'], ['titleText', 'Titular'], ['infoText', 'Línea de datos'], ['indexText', 'Rótulo de las canciones (portada)']],
   options: [{ key: 'dotSize', label: 'Tamaño de la trama', type: 'number', min: 0.7, max: 2.5, step: 0.1, unit: 'mm' }],
-  defaults: { mastheadText: '{artista}', infoText: '[{fecha} · ]{pistas} canciones · {total}', indexText: 'Canciones', dotSize: 0.9 },
+  defaults: { mastheadText: '{artista}', infoText: '[{fecha} · ]{pistas} canciones[ · {total}]', indexText: 'Canciones', dotSize: 0.9 },
   textOn: [['ink', ['bg'], 4.5], ['accent', ['bg'], 4.5]],
   presets: [
     { name: 'Original', style: {} },

@@ -21,7 +21,7 @@ function art(w, hgt, body, style = {}) {
   return el;
 }
 
-const INFO = '{pistas} canciones · {total}[ · {fecha}]';
+const INFO = '{pistas} canciones[ · {total}][ · {fecha}]';
 /** Título que baja de letra hasta caber: `size` en pt, `height` en mm. */
 const title = (ctx, size, lines, height, style = {}) => {
   const { style: s, values } = ctx;

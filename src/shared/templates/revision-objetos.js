@@ -149,7 +149,7 @@ function pic(ctx, which = 'bg') {
 const PHOTOS = [{ value: 'bg', label: 'La foto de fondo' }, ...[1, 2, 3, 4].map((n) => ({ value: String(n), label: `Foto ${n} de la lista de fotos` })), { value: 'none', label: 'Sin foto' }];
 const photoControl = (key, label) => ({ key, label, type: 'select', options: PHOTOS });
 
-const INFO = '{pistas} canciones · {total}[ · {fecha}]';
+const INFO = '{pistas} canciones[ · {total}][ · {fecha}]';
 
 // ------------------------------------------------------- Cabecera con lista
 
@@ -466,7 +466,7 @@ const ficha = template({
   texts: [['titleText', 'Título'], ['artistText', 'Artista'], ['infoText', 'Datos'], ['titleLabel', 'Rótulo del título'], ['artistLabel', 'Rótulo del artista'], ['infoLabel', 'Rótulo de los datos'], ['dateLabel', 'Rótulo de la fecha'], ['numberLabel', 'Columna del número'], ['songLabel', 'Columna de la canción'], ['startLabel', 'Columna del inicio'], ['radiusLabel', 'Columna del radio'], ['timeLabel', 'Columna de la duración'], ['refText', 'Referencia'], ['refLabel', 'Rótulo de la referencia']],
   options: [{ key: 'showStart', label: 'Columna con el minuto de inicio', type: 'toggle' }, { key: 'showRadius', label: 'Columna con el radio en el disco', type: 'toggle' }],
   defaults: {
-    infoText: '{pistas} canciones · {total}', titleLabel: 'Título', artistLabel: 'Artista', infoLabel: 'Contenido', dateLabel: 'Fecha', refText: '{disco}', refLabel: 'Ref.',
+    infoText: '{pistas} canciones[ · {total}]', titleLabel: 'Título', artistLabel: 'Artista', infoLabel: 'Contenido', dateLabel: 'Fecha', refText: '{disco}', refLabel: 'Ref.',
     numberLabel: 'N.º', songLabel: 'Canción', startLabel: 'Inicio', radiusLabel: 'R (mm)', timeLabel: 'Dur.', showStart: true, showRadius: true,
   },
   textOn: [['ink', ['bg'], 4.5], ['accent', ['bg'], 4.5]],
@@ -485,7 +485,8 @@ const ficha = template({
     const cols = colsFor(s, n);
     const tray = isTray(ctx);
     const wide = cols === 1;
-    const [start, rad] = [s.showStart && wide, s.showRadius && wide];
+    const known = tracks.every((t) => t.seconds); // sin todas las duraciones no hay inicio ni radio que dar
+    const [start, rad] = [s.showStart && wide && known, s.showRadius && wide && known];
     const list = layout(tracks);
     const X = 7;
     const cell = (value, width, style = {}) => num(value, { width: `${width}em`, textAlign: 'right', ...style });
@@ -809,7 +810,7 @@ const recibo = template({
     { key: 'codeHeight', label: 'Altura del código', type: 'number', min: 6, max: 24, step: 0.5, unit: 'mm' },
     { key: 'codeLabel', label: 'Contenido escrito debajo del código', type: 'toggle', when: isScan },
   ],
-  defaults: { infoText: '{fecha}[ · Nº {disco}]', countText: 'Canciones', totalText: 'Total', thanksText: '', codeMode: 'scan', codeFormat: 'code128', codeText: '{pistas} - {total}', codeModule: 0.5, codeHeight: 13, codeLabel: true },
+  defaults: { infoText: '{fecha}[ · Nº {disco}]', countText: 'Canciones', totalText: 'Total', thanksText: '', codeMode: 'scan', codeFormat: 'code128', codeText: '{pistas}[ - {total}]', codeModule: 0.5, codeHeight: 13, codeLabel: true },
   decorations: [{ key: 'decoCode', label: 'Código de barras' }],
   textOn: [['ink', ['paper'], 4.5]],
   spine: (s) => ({ bg: s.back, ink: reads(s.back, 4.5, s.paper, s.ink) }),
@@ -961,7 +962,7 @@ const vinyl = template({
     if (isTray(ctx)) {
       // El dorso: cabecera de lado a lado, las caras en columnas y la foto pequeña con las notas.
       const url = pic(ctx, s.backPhoto);
-      const pw = bySongs(tracks, 66, 40, 34, 0);
+      const pw = two && n < 3 ? 40 : bySongs(tracks, 66, 40, 34, 0);
       const top = bySongs(tracks, 40, 34, 27, 24);
       const corner = v('cornerText');
       return layer({ background: s.bg },
@@ -971,7 +972,7 @@ const vinyl = template({
         box({ left: '7mm', right: '7mm', top: mm(top), height: '0.8mm', background: s.ink }),
         pw && url ? photo(url, { left: '7mm', top: mm(top + 5), width: mm(pw - 5), height: mm(pw - 5) }) : pw ? later(ctx, pw - 5, pw - 5, (a) => record(s, tracks, { cx: a / 2, cy: a / 2, R: a / 2, label: a * 0.18 }) + circle(a / 2, a / 2, a * 0.02, s.bg), { left: '7mm', top: mm(top + 5) }) : null,
         pw ? set(ctx, v('notesText'), [s.listFont, 500], s.ink, { left: '7mm', top: mm(top + pw + 3) }, { w: pw - 5, h: H - top - pw - 16, max: 6.5 * PT, lines: 14, lh: 1.3 }) : null,
-        column({ left: mm(7 + pw), right: '7mm', top: mm(top + 4), bottom: '12mm' }, rows(s, tracks, cells, { parts: cols, up: big, max: bySongs(tracks, 3, 2.8, 3.1, 2.4), min: 1.25, gap: '5mm', head: side })),
+        column({ left: mm(7 + pw), right: '7mm', top: mm(top + 4), bottom: '12mm' }, rows(s, tracks, cells, { parts: cols, up: two && n < 3 ? 1.35 : big, max: bySongs(tracks, 3, 2.8, 3.1, 2.4), min: 1.25, gap: '5mm', head: side })),
         set(ctx, v('infoText'), bold, s.ink, { left: '7mm', bottom: '5.5mm' }, { w: 124, h: 3, max: 6.5 * PT, lines: 1 }));
     }
     // La funda interior: el agujero deja ver la galleta, que hace de título. La lista, debajo.
@@ -1115,7 +1116,7 @@ const setlist = template({
     { key: 'rounds', label: 'Canciones rodeadas', type: 'text', help: 'Números separados por comas. Escribe un 0 para no rodear ninguna; vacío, se rodea la más larga.' },
     { key: 'sheetNote', label: 'Nota al margen (portada)', type: 'text' },
   ],
-  defaults: { infoText: '{pistas} canciones · {total}', gigText: '', venueText: '', dateText: '{fecha}', songNotes: '', strikes: '', rounds: '', sheetNote: '' },
+  defaults: { infoText: '{pistas} canciones[ · {total}]', gigText: '', venueText: '', dateText: '{fecha}', songNotes: '', strikes: '', rounds: '', sheetNote: '' },
   decorations: [{ key: 'decoRules', label: 'Renglones y margen' }, { key: 'decoTape', label: 'Cinta americana' }, { key: 'decoMarks', label: 'Subrayados y marcas' }, { key: 'decoStage', label: 'Tablas del escenario' }],
   textOn: [['ink', ['paper'], 4.5], ['accent', ['paper'], 4]],
   spine: (s) => ({ bg: s.bg, ink: s.paper }),
@@ -1289,7 +1290,9 @@ const salidas = template({
     const tray = isTray(ctx);
     const start = layout(tracks).map((x) => x.from);
     const [hh, mi] = (v('startText').match(/(\d{1,2}):(\d{2})/) || [0, 21, 0]).slice(1).map(Number);
-    const first = (t) => (s.clock === 'track' ? pad(t.number) : s.clock === 'hour' ? `${pad(Math.floor(hh + (mi * 60 + start[t.index]) / 3600) % 24)}:${pad(Math.floor(mi + start[t.index] / 60) % 60)}` : cols === 2 ? String(Math.floor(start[t.index] / 60)) : clockOf(start[t.index]));
+    // Si falta alguna duración no se sabe cuándo empieza cada canción: se pone su número.
+    const clock = tracks.every((t) => t.seconds) ? s.clock : 'track';
+    const first = (t) => (clock === 'track' ? pad(t.number) : clock === 'hour' ? `${pad(Math.floor(hh + (mi * 60 + start[t.index]) / 3600) % 24)}:${pad(Math.floor(mi + start[t.index] / 60) % 60)}` : cols === 2 ? String(Math.floor(start[t.index] / 60)) : clockOf(start[t.index]));
     const extra = String(s.extraList || '').split('\n').map((x) => [...upper(x.trim())].slice(0, 6).join(''));
     const ew = Math.max(0, ...extra.map((x) => [...x].length), extra.some(Boolean) ? Math.min(6, [...v('extraText')].length) : 0);
     const [fw, dw] = [Math.max(2, ...tracks.map((t) => first(t).length)), Math.max(4, ...tracks.map((t) => String(t.duration).length))];
@@ -1313,7 +1316,7 @@ const salidas = template({
     };
     const blank = s.decoBlank === false ? 0 : Math.max(0, bySongs(tracks, 6, 8, 0, 0) - n);
     const lines = tracks.concat(Array.from({ length: blank }, () => null));
-    const heads = [v('timeText'), v('songText'), v('longText'), v('extraText')];
+    const heads = [clock !== 'disc' && s.timeText === 'Min.' ? (clock === 'hour' ? 'Hora' : 'N.º') : v('timeText'), v('songText'), v('longText'), v('extraText')];
     const gap = `${EM * 0.7}em`;
     const headFont = { fontFamily: fontStack(s.titleFont), fontWeight: s.titleWeight, fontSize: `${f(s.listSize * 1.1 * bySongs(tracks, 1.5, 1.2, 1, 1))}pt`, color: s.accent, overflow: 'hidden', whiteSpace: 'pre', lineHeight: 1.2 };
     const k = 1 / 1.1;
@@ -1400,7 +1403,8 @@ const salidas = template({
         const font = [s.titleFont, s.titleWeight];
         const [cw, ch] = [8.6, 14];
         const count = [...pad(tracks.length)];
-        const total = [...String(Math.round(tracks.reduce((x, t) => x + (t.seconds || 0), 0) / 60)).padStart(2)];
+        const mins = Math.round(tracks.reduce((x, t) => x + (t.seconds || 0), 0) / 60);
+        const total = mins ? [...String(mins).padStart(2)] : [' ', ' ']; // sin duraciones, casillas vacías
         count.forEach((c, i) => { body += flap(s, 38 - (count.length - i) * cw, 53, cw, ch, c, s.accent); });
         total.forEach((c, i) => { body += flap(s, 82 + (i * Math.min(cw, 22 / total.length)), 53, Math.min(cw, 22 / total.length), ch, c, s.accent); });
         const unit = tracks.length === 1 ? s.unitOne : s.unitMany;

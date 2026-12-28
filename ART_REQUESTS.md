@@ -19,8 +19,8 @@ Validado · Requiere correcciones.
 | --- | --- | --- | --- | --- |
 | 1. Marca | BRD-001 a BRD-004 | Alta | — | Integrado |
 | 2. Texturas de los temas | THM-001, THM-002 | — | — | Descartada |
-| 3. Láminas de impresión | PRT-001 a PRT-003 | Alta | — | PRT-001 y PRT-002, integrado; PRT-003, pendiente |
-| 4. Gestos por fotogramas | ANI-003 y ANI-004 | Media | Solicitud 3 (mismo estilo) | Pendiente de solicitar |
+| 3. Láminas de impresión | PRT-001 a PRT-003 | Alta | — | Integrado |
+| 4. Gestos por fotogramas | ANI-003 y ANI-004 | Media | Solicitud 3 (mismo estilo) | Integrado |
 | 5. Bienvenida y pantallas vacías | ONB-001, EMP-001, EMP-002 | Media | Solicitud 1 (símbolo) | Integrado |
 | 6. Fondos para plantillas nuevas | TPL-001 a TPL-006 | Baja | — | Pendiente de solicitar |
 | 7. Voltear la hoja y meterla en el cajón | ANI-002 y ANI-005 | Alta | Solicitud 3 (misma impresora) | Integrado |
@@ -41,11 +41,11 @@ Validado · Requiere correcciones.
 | THM-006 | `themes/pearl-waves.webp` | — | Retirado, igual |
 | PRT-001 | `printing/rear-feed.webp` | Asistente de pegatinas: bandeja, prueba de las X y cómo meter la hoja | Integrado |
 | PRT-002 | `printing/front-cassette.webp` | Los mismos sitios, con el cajón de delante | Integrado |
-| PRT-003 | `printing/against-light.webp` | Asistente de pegatinas, ajuste fino | Pendiente de solicitar |
+| PRT-003 | `printing/against-light.webp` | Asistente de pegatinas, ajuste fino | Integrado |
 | ANI-001 | `mark-sheet-{n}.webp` | — | Descartado: ya no se marca nada a lápiz |
 | ANI-002 | `animations/load-cassette-1.webp` … `-4` (`load-cassette-{n}.webp`) | Asistente de pegatinas: cómo se mete la hoja y la prueba de las X | Integrado |
-| ANI-003 | `animations/fold-booklet-1.webp` … `-5` (`fold-booklet-{n}.webp`) | Imprimir, montaje del librito | Pendiente de solicitar |
-| ANI-004 | `animations/case-assembly-1.webp` … `-5` (`case-assembly-{n}.webp`) | Imprimir, montaje en la caja | Pendiente de solicitar |
+| ANI-003 | `animations/fold-booklet-1.webp` … `-5` (`fold-booklet-{n}.webp`) | Imprimir, montaje del librito | Integrado |
+| ANI-004 | `animations/case-assembly-1.webp` … `-5` (`case-assembly-{n}.webp`) | Imprimir, montaje en la caja | Integrado |
 | ANI-005 | `animations/flip-sheet-1.webp` … `-4` (`flip-sheet-{n}.webp`) | Los mismos sitios | Integrado |
 | ONB-001 | `onboarding/welcome.webp` | Bienvenida | Integrado |
 | EMP-001 | `illustrations/empty-projects.webp` | Inicio, sin proyectos | Integrado |
@@ -54,9 +54,8 @@ Validado · Requiere correcciones.
 
 ### Notas de lo recibido
 
-- **PRT-001 y PRT-002** llegaron en estilo fotográfico, no en ilustración. Lo
-  que falta de las solicitudes 3 y 4 (PRT-003, ANI-003 y ANI-004) tiene que ir
-  igual: la misma mesa y la misma luz.
+- **PRT-001 y PRT-002** llegaron en estilo fotográfico, no en ilustración, y PRT-003,
+  ANI-003 y ANI-004 se hicieron igual: la misma mesa y la misma luz.
 - A las fotos se les ha quitado el logotipo del fabricante (retoque o recorte) y
   las pegatinas dibujadas. La hoja va en blanco y la app pinta encima las
   pegatinas reales con la perspectiva de la foto (`src/renderer/feed-photo.js`):

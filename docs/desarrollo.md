@@ -68,6 +68,13 @@ controles, las columnas automáticas y dos estilos. Trae también
 `photoBox()`, `bgPhoto()` y `photoList()` para las fotos. Mira
 `basicas.js`, `foto.js`, `collage.js`, `experimentales.js` y `generativas.js`.
 
+## Publicar una versión de prueba
+
+**Actions → Versión de prueba → Run workflow**, con un número como `v4.2.0-beta.1`. La web se publica en
+`/beta/` sin tocar la normal, y en Windows sale como *prerelease*, que solo reciben quienes activan las
+versiones de prueba en *Ajustes*. Si una versión de prueba cambia la base de datos local, al volver a la
+estable puede que esta no se abra: exporta antes los proyectos.
+
 ## Publicar una versión
 
 Para que funcione, el repositorio tiene que ser **público**: la aplicación lee las

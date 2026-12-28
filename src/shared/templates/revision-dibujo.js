@@ -11,7 +11,7 @@ import { ensureContrast, luminance } from '../palette.js';
 
 const f = (v) => Number(v.toFixed(2));
 const mm = (v) => `${f(v)}mm`;
-const INFO = '{pistas} canciones · {total}[ · {fecha}]';
+const INFO = '{pistas} canciones[ · {total}][ · {fecha}]';
 const box = (style, ...kids) => h('div', { style: { position: 'absolute', ...style } }, ...kids);
 /** Caja de texto en mm: [x, y, ancho, alto]. */
 const zone = ([x, y, w, hh], style, ...kids) => column({ left: mm(x), top: mm(y), width: mm(w), height: mm(hh), ...style }, ...kids);
