@@ -5,7 +5,7 @@ import { tr } from '../i18n.js';
 import { store, commit } from '../store.js';
 import { h, section, row, select, button, toast } from '../ui.js';
 import { icon } from '../icons.js';
-import { thumbObserver, thumbBox as rawThumbBox, swatchStrip } from '../thumbs.js';
+import { thumbObserver, thumbBox as rawThumbBox, swatchStrip, styleStrip } from '../thumbs.js';
 import { describeStyle, MOODS, colorNames, searchText, searchHit } from '../../shared/style-library.js';
 import { TEMPLATES, REMADE, isRetired, TEMPLATE_COUNT, FEATURED, getTemplate, templateCategories, familyOf, onePerFamily } from '../../shared/templates/index.js';
 import { currentStyle, setTemplate } from '../../shared/model.js';
@@ -23,8 +23,10 @@ const thumbBox = (templateId, style, face) => rawThumbBox(templateId, style, obs
 let face = null;
 onSurfaceChange(() => { face = null; });
 const seesCover = () => { const s = surface(); return s.face === 'cover' || !!s.spread?.includes(1); };
-const hasCover = () => store.state.booklet.enabled || !!store.state.booklet.pages;
+export const hasCover = () => store.state.booklet.enabled || !!store.state.booklet.pages;
 export const pickFace = () => (hasCover() ? face ?? (seesCover() ? 'cover' : '') : '');
+/** Al lienzo, por la pieza que se estaba mirando en el visor. */
+export const showPiece = (piece) => showPanel(piece === 'cover' && !hasCover() ? 'list' : { '': 'list', disc: 'cd' }[piece] ?? piece);
 /** Tras elegir, se vuelve al lienzo por la cara que se estaba mirando. */
 function showPicked() {
   closePanel();
@@ -155,7 +157,7 @@ export function renderGalleryPanel(root) {
   const tpl = getTemplate(store.state.templateId);
   const style = currentStyle(store.state);
   const styleJson = JSON.stringify(style);
-  const presets = tpl.presets?.length ? tpl.presets : [{ name: 'Por defecto', style: {} }];
+  const presets = tpl.presets || [];
   const total = TEMPLATES.reduce((n, t) => n + (t.presets?.length || 1), 0);
   const openExplorer = (scope, q) => import('../style-explorer.js').then((m) => m.openStyleExplorer({ scope, q }));
   const cats = templateCategories().map((c) => ({ ...c, templates: onePerFamily(c.templates, tpl.id) }));
@@ -185,7 +187,7 @@ export function renderGalleryPanel(root) {
       isMobile() ? button('', () => { surprise(); showPicked(); }, { icon: 'shuffle', class: 'icon', title: 'Aplicar una plantilla y un estilo al azar', 'aria-label': 'Al azar' }) : null), chips,
     isMobile() ? faceSwitch(() => { const top = root.scrollTop; renderGalleryPanel(root); root.scrollTop = top; }) : null));
 
-  // Móvil: tocar una abre el visor, que las pasa con el dedo a pantalla completa.
+  // Móvil: tocar una abre el visor, con sus cuatro piezas y sus estilos.
   const view = (id) => {
     // Las de una familia van seguidas: se pasa de una escena a otra con el dedo.
     const order = [...new Set([...root.querySelectorAll('.gallery-cat:not([hidden]) .gallery-card:not([hidden]) .thumb-box')].map((b) => b.dataset.templateId))].flatMap((x) => familyOf(getTemplate(x))?.members || [getTemplate(x)]);
@@ -195,7 +197,7 @@ export function renderGalleryPanel(root) {
       items: order.map((t) => ({ tpl: t, style: { ...t.defaults, ...(store.state.styles[t.id] || {}) }, name: t.name, note: t.description, presets: t.presets, current: t.id === tpl.id })),
       isFav: (it) => isFav(it.tpl.id),
       onFav: (it) => { toggleFav(it.tpl.id); renderGalleryPanel(root); },
-      onUse: (it, preset) => { if (preset) applyPreset(it.tpl, preset); else { useTemplate(it.tpl.id); toast(`Plantilla «${it.name}» aplicada. Ctrl+Z para deshacer.`, 'ok'); } showPicked(); },
+      onUse: (it, preset, piece) => { if (preset) applyPreset(it.tpl, preset); else { useTemplate(it.tpl.id); toast(`Plantilla «${it.name}» aplicada. Ctrl+Z para deshacer.`, 'ok'); } closePanel(); showPiece(piece); },
     });
   };
 
@@ -206,12 +208,6 @@ export function renderGalleryPanel(root) {
     return card({ templateId: t.id, style: st, side: isMobile() ? pickFace() : '', label: f ? f.name : t.name, active: t.id === tpl.id, onClick: () => (isMobile() ? view(t.id) : useTemplate(t.id)), title: f ? f.description : t.description, fav: true, cat: t.category || 'Clásicas', words: (f ? f.members : [t]).map((x) => (f ? `${x.name} ${tr(x.name)} ${x.description} ${lookWords(x)}` : lookWords(x))).join(' ') });
   };
 
-  // Estilos de la plantilla elegida: unos cuantos aquí (el actual el primero) y
-  // el resto en el explorador, que los enseña en grande con filtros.
-  const ordered = [...presets].sort((a, b) => {
-    const on = (p) => (JSON.stringify({ ...tpl.defaults, ...p.style }) === styleJson ? 0 : 1);
-    return on(a) - on(b);
-  }).slice(0, 8);
   if (isRetired(tpl.id)) {
     root.appendChild(h('section', { class: 'panel-section retired-note' },
       h('p', { class: 'help', text: 'Este disco usa una plantilla que ya no está en la galería. Se queda como está.' }),
@@ -221,15 +217,7 @@ export function renderGalleryPanel(root) {
   root.appendChild(h('section', { class: 'panel-section style-rail' },
     h('div', { class: 'sec-head' }, h('h3', { text: `Estilos de «${tr(tpl.name)}»` }),
       button(`Ver los ${presets.length}`, () => openExplorer('tpl'), { class: 'link-btn', title: 'Ver todos los estilos de esta plantilla en grande' })),
-    h('div', { class: 'style-row' }, ...ordered.map((p) => {
-      const st = { ...tpl.defaults, ...p.style };
-      return card({
-        named: true,
-        templateId: tpl.id, style: st, label: p.name, active: JSON.stringify(st) === styleJson,
-        swatches: describeStyle(tpl, st, p).swatches,
-        onClick: () => applyPreset(tpl, p), title: `Aplicar «${p.name}»: cambia los colores y las tipografías, no los datos`,
-      });
-    })),
+    styleStrip(tpl, (p) => JSON.stringify({ ...tpl.defaults, ...p.style }) === styleJson, (p) => applyPreset(tpl, p)),
     h('div', { class: 'toolbar' },
       button(`Explorar ${total} estilos`, () => openExplorer('all'), { icon: 'palette', title: 'Todos los estilos de todas las plantillas, con filtros por color y ambiente (Ctrl+E)' }),
       button('Al azar', surprise, { icon: 'shuffle', title: 'Aplicar una plantilla y un estilo al azar (Ctrl+Z para deshacer)' }))));

@@ -15,7 +15,7 @@ import { thumbObserver, thumbBox, swatchStrip, stateWith } from './thumbs.js';
 import { isMobile } from './workspace.js';
 import { surface, showPanel } from './surfaces.js';
 import { openDesignViewer } from './design-viewer.js';
-import { pickFace } from './panels/gallery.js';
+import { pickFace, showPiece } from './panels/gallery.js';
 
 const PX_PER_MM = 96 / 25.4;
 const FAV_KEY = 'cdb-style-favs';
@@ -390,19 +390,21 @@ function onKey(e) {
 
 // ------------------------------------------------------------ móvil
 
-/** A pantalla completa, pasando de uno a otro con el dedo. */
+/** A pantalla completa, con sus cuatro piezas y los demás estilos de esa plantilla. */
 function viewLarge(it) {
   openDesignViewer({
     title: 'Estilos',
     index: shown.indexOf(it),
-    items: shown.map((x) => ({ key: x.key, tpl: x.tpl, style: x.style, name: x.preset.name, note: [x.tpl.name, ...MOODS.filter((m) => x.tags.has(m.id)).map((m) => m.name)].join(' · '), swatches: x.swatches, fonts: x.fonts, current: isCurrent(x) })),
-    isFav: (x) => favs.has(x.key),
-    onFav: (x) => toggleFav(byKey(x.key)),
-    onUse: (x) => apply(byKey(x.key)),
-    parts: { colors: (x) => apply(byKey(x.key), 'colors'), fonts: (x) => apply(byKey(x.key), 'fonts') },
+    items: shown.map((x) => ({ key: x.key, presets: x.tpl.presets, preset: x.preset, tpl: x.tpl, style: x.style, name: x.preset.name, note: [x.tpl.name, ...MOODS.filter((m) => x.tags.has(m.id)).map((m) => m.name)].join(' · '), swatches: x.swatches, fonts: x.fonts, current: isCurrent(x) })),
+    isFav: (x, p) => favs.has(styleOf(x, p).key),
+    onFav: (x, p) => toggleFav(styleOf(x, p)),
+    onUse: (x, p, piece) => { apply(styleOf(x, p)); showPiece(piece); },
+    parts: { colors: (x, p) => apply(styleOf(x, p), 'colors'), fonts: (x, p) => apply(styleOf(x, p), 'fonts') },
     onLeave: (x) => { const el = ui.grid.querySelector(`.sx-card[data-key="${CSS.escape(x.key)}"]`); if (el) { select(byKey(x.key)); focusCard(el); } },
   });
 }
+// El estilo que se ve en el visor: el que se tocó o el elegido en la tira.
+const styleOf = (x, p) => byKey(p ? `${x.tpl.id}::${p.name}` : x.key);
 const byKey = (key) => allItems().find((x) => x.key === key);
 
 // ------------------------------------------------------------------- abrir
