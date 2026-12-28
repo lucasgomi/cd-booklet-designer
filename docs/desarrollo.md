@@ -7,7 +7,7 @@ npm install        # también prepara tipografías y librerías en src/vendor
 npm start          # abre la aplicación
 npm test           # pruebas unitarias
 npm run smoke      # prueba de la aplicación completa: capturas, PDF y PNG en smoke-out/
-npm run check:screens   # la web en 12 tamaños, 3 idiomas y 6 temas: qué se sale o se corta
+npm run check:screens   # la web en 12 tamaños, 3 idiomas y 9 temas: qué se sale o se corta
 npm run dist:win   # instalador y portable para Windows en dist/
 node scripts/make-icons.js   # regenera los iconos PNG a partir del logo SVG
 ```

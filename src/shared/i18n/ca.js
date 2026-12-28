@@ -3563,4 +3563,13 @@ export default {
   'Escribe aquí tu frase ·': 'Escriu ací la teua frase ·',
   'Letra más pequeña': 'Lletra més menuda',
   'Con 0 %, las zonas vacías quedan sin letras.': 'Amb 0 %, les zones buides queden sense lletres.',
+  'Olas de letras': 'Ones de lletres',
+  'Un mar visto desde arriba, escrito con letras, que llega a la orilla.': 'Un mar vist des de dalt, escrit amb lletres, que arriba a la vora.',
+  'Orilla': 'Vora de la mar',
+  'Distancia entre olas': 'Distància entre ones',
+  'Curvatura': 'Curvatura',
+  'Espuma': 'Escuma',
+  'Agua': 'Aigua',
+  'Olas': 'Ones',
+  'Cantidad de espuma': 'Quantitat d’escuma',
 };

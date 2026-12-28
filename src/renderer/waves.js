@@ -18,6 +18,14 @@ uniform float dpr, t, unit;  // píxeles por punto, segundos y puntos por unidad
 uniform vec2 fade;  // dónde nacen (a la izquierda) y desde qué altura se apagan
 out vec4 color;
 #define PX (1. / (unit * dpr))  // un píxel, en unidades del dibujo
+uniform highp sampler2D glyphs;  // letras, de menos a más tinta (sólo los temas de LETTERS)
+uniform ivec3 cell;  // ancho y alto de cada una, en píxeles, y cuántas hay
+vec2 spot(vec2 q) { return (floor(q * unit * dpr / vec2(cell.xy)) + .5) * vec2(cell.xy) / (unit * dpr); }  // centro de la celda de q
+float letter(vec2 q, float ink) {  // ink: de 0 (nada) a 1; devuelve lo pintado en q
+  ivec2 p = ivec2(q * unit * dpr);
+  return texelFetch(glyphs, ivec2(int(clamp(ink, 0., .999) * float(cell.z)) * cell.x + p.x % cell.x, p.y % cell.y), 0).r;
+}
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float edge(float d) { return clamp(.5 - d, 0., 1.); }  // d: píxeles hasta el borde, negativo dentro
 `;
 const MAIN = `
@@ -87,7 +95,74 @@ vec4 paint(vec2 q, float x, float y) {
   vec3 col = mix(vec3(.902, .231, .196), vec3(.133), in_bar);
   return vec4(col, max(in_bar, in_dot));
 }`,
+  // Tide: el mar visto desde arriba, escrito con letras. Las olas llegan a la orilla, dejan
+  // espuma y se retiran por la arena.
+  tide: `
+vec4 paint(vec2 q, float x, float y) {
+  vec2 c = spot(q), id = floor(c * 97.);
+  float w = size.x / unit;
+  float surge = sin(t * .5) + .35 * sin(t * .83 + 1.);
+  float shore = min(w * .3, 1.5) + .17 * surge + .15 * sin(c.y * 2.1 + t * .16) + .06 * sin(c.y * 5.3 - t * .31);
+  float d = c.x - shore;  // positivo, agua
+  float bend = .8 * sin(c.y * 1.5 + d * .7 - t * .13) + .35 * sin(c.y * 3.7 - d * 1.3 + t * .21);
+  float ph = d * 6.6 / (1. + .1 * max(d, 0.)) + t * .95 + bend;
+  float crest = pow(.5 + .5 * sin(ph), 6.);
+  float chop = .5 + .5 * sin(c.y * 11. + ph * 1.7 + 2. * sin(c.x * 4. - t * .4));
+  float n = hash(id + floor(t * 2.5));
+  float sea = .16 + .2 * chop + .62 * crest * (.55 + .45 * chop);
+  float foam = exp(-abs(d) * 9.) * (.75 + .5 * n);
+  float sand = .13 * step(.72, hash(id)) + exp(d * 4.) * .3 * step(.45, n);  // granos, y lo que moja la ola al irse
+  float v = d > 0. ? max(sea, foam) : max(sand, foam);
+  vec3 col = d > 0. ? mix(mix(vec3(.10, .36, .55), vec3(.24, .78, .80), smoothstep(.15, .55, sea)), vec3(.94, 1., .99), smoothstep(.55, .9, max(sea, foam)))
+    : mix(vec3(.94, .79, .54), vec3(.94, 1., .99), smoothstep(.2, .6, foam));
+  return vec4(col, letter(q, v) * smoothstep(0., .25, x) * smoothstep(0., .5, y));
+}`,
+  // Phosphor: ceros, unos y signos que se encienden al pasar una onda por la pantalla.
+  phosphor: `
+vec4 paint(vec2 q, float x, float y) {
+  vec2 c = spot(q), id = floor(c * 97.);
+  float h = min(size.y, 144.) / unit;
+  float mid = h * .5 + h * .3 * sin(c.x * 1.5 - t * .55) * sin(c.x * .37 + t * .17) + h * .09 * sin(c.x * 5.1 + t * .9);
+  float d = abs(c.y - mid) / h;
+  float tail = exp(-d * 7.);  // la estela del haz
+  float n = hash(id + floor(t * 3. + hash(id) * 9.));
+  float v = tail * (.65 + .5 * n) + .1 * step(.9, n);
+  vec3 col = mix(vec3(.09, .42, .21), mix(vec3(.30, 1., .53), vec3(.9, 1., .93), smoothstep(.75, 1., tail)), smoothstep(.1, .6, v));
+  float scan = mix(1., .72, step(.5, fract(q.y * unit / 3.)));
+  return vec4(col, letter(q, v) * scan * x * smoothstep(0., .4, y));
+}`,
+  // Riso: dos tintas en puntos, cada una con su trama y su ola; donde se pisan, oscurecen.
+  riso: `
+float screen(vec2 q, float a, float v) {
+  mat2 m = mat2(cos(a), -sin(a), sin(a), cos(a));
+  vec2 g = m * q / .085;
+  return edge((length(fract(g) - .5) - v * .74) * .085 / PX) * step(.06, v);
+}
+vec4 paint(vec2 q, float x, float y) {
+  float a = q.y - .55 - .24 * sin(q.x * 1.25 - t * .3) - .1 * sin(q.x * 2.7 + t * .22);
+  float b = q.y - .8 - .26 * sin(q.x * .95 + t * .24 + 2.) - .08 * sin(q.x * 3.1 - t * .27);
+  float blue = screen(q, .26, x * y * smoothstep(.62, 0., abs(a)));
+  float coral = screen(q, 1.31, x * y * smoothstep(.55, 0., abs(b)));
+  vec3 col = mix(vec3(1.), vec3(.17, .25, .75), blue) * mix(vec3(1.), vec3(.95, .36, .27), coral);
+  return vec4(col, max(blue, coral));
+}`,
 };
+
+/** Temas escritos con letras: de menos a más tinta, y tamaño de cada una en puntos. */
+const LETTERS = { tide: [' .:-~=+*%#@', 7, 12], phosphor: [' .:;!10?$#', 8, 13] };
+/** Las letras en una tira, al tamaño justo de la pantalla: se copian punto por punto y salen nítidas. */
+function letterStrip([chars, w, hh], dpr) {
+  const [cw, ch] = [Math.round(w * dpr), Math.round(hh * dpr)];
+  const c = h('canvas', { width: cw * chars.length, height: ch });
+  const g = c.getContext('2d');
+  g.fillRect(0, 0, c.width, ch);
+  g.fillStyle = '#fff';
+  g.font = `${Math.round(hh * 0.98 * dpr)}px "JetBrains Mono", monospace`;
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  [...chars].forEach((x, i) => g.fillText(x, (i + 0.5) * cw, ch * 0.54));
+  return { image: c, cell: [cw, ch, chars.length] };
+}
 
 /** Prepara el dibujo de un tema en un contexto; devuelve la función que lo pinta. */
 export function waveProgram(gl, theme) {
@@ -102,12 +177,23 @@ export function waveProgram(gl, theme) {
   gl.attachShader(pr, make(gl.FRAGMENT_SHADER, HEAD + WAVES[theme] + MAIN));
   gl.linkProgram(pr);
   if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(`Ondas «${theme}»: ${gl.getAttachedShaders(pr).map((s) => gl.getShaderInfoLog(s)).join(' ')}`);
-  const at = Object.fromEntries(['size', 'dpr', 't', 'unit', 'fade'].map((n) => [n, gl.getUniformLocation(pr, n)]));
+  const at = Object.fromEntries(['size', 'dpr', 't', 'unit', 'fade', 'cell'].map((n) => [n, gl.getUniformLocation(pr, n)]));
+  let [strip, at_dpr, cell] = [null, 0, null];
   return ({ w, h, dpr, t, unit, fade }) => {
+    if (LETTERS[theme] && at_dpr !== dpr) {
+      const made = letterStrip(LETTERS[theme], dpr);
+      strip ||= gl.createTexture();
+      [at_dpr, cell] = [dpr, made.cell];
+      gl.bindTexture(gl.TEXTURE_2D, strip);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, made.image);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    }
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.useProgram(pr);
+    if (strip) { gl.bindTexture(gl.TEXTURE_2D, strip); gl.uniform3i(at.cell, ...cell); }
     gl.uniform2f(at.size, w, h);
     gl.uniform2f(at.fade, ...fade);
     gl.uniform1f(at.dpr, dpr);
@@ -169,10 +255,12 @@ function place(theme) {
     const host = document.querySelector('.topbar');
     const { right, height: tall } = host.getBoundingClientRect();
     const left = document.getElementById(isMobile() ? 'brand-name' : 'project-name').getBoundingClientRect().right + 12;
-    // Las barras de Swiss se confundirían con los iconos: van antes de ellos y enteras.
-    const end = theme === 'swiss' ? host.querySelector('.history').getBoundingClientRect().left : right;
+    // Las barras de Swiss se confundirían con los iconos: van antes de ellos y enteras. Y las
+    // letras y los puntos, en cuanto hay sitio; en el móvil van detrás, más rebajadas.
+    const before = theme === 'swiss' || (!isMobile() && /^(tide|phosphor|riso)$/.test(theme));
+    const end = before ? host.querySelector('.history').getBoundingClientRect().left : right;
     const w = end - left;
-    return w < 40 ? null : { host, w, h: tall, off: right - end, ...(theme === 'swiss' ? { unit: 30, fade: [1, 1e4] } : { unit: 60, fade: [w * 0.6, 1e4] }) };
+    return w < 40 ? null : { host, w, h: tall, off: right - end, soft: before && theme !== 'swiss', ...(theme === 'swiss' ? { unit: 30, fade: [1, 1e4] } : { unit: 60, fade: [w * 0.6, 1e4] }) };
   }
   const host = document.querySelector('.home-main');
   if (!host) return null;
@@ -180,7 +268,8 @@ function place(theme) {
   const box = host.getBoundingClientRect();
   const w = box.right - (title ? textRight(title) : box.left + 280) - 36;
   // Acaban con la fila del título: debajo ya hay texto.
-  const tall = Math.min(144, title ? title.parentNode.getBoundingClientRect().bottom + 8 - box.top : 144);
+  const most = theme === 'tide' ? 250 : 144; // el mar necesita más sitio (spaces.css se lo hace)
+  const tall = Math.min(most, title ? title.parentNode.getBoundingClientRect().bottom + 8 - box.top : 144);
   return w < 160 ? null : { host, w, h: tall, off: 0, unit: 100, fade: [Math.min(300, w * 0.45), 30] };
 }
 
@@ -196,7 +285,7 @@ export function refreshWaves() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const [w, tall] = [Math.round(at.w * dpr), Math.round(at.h * dpr)];
     if (canvas.width !== w || canvas.height !== tall) Object.assign(canvas, { width: w, height: tall });
-    Object.assign(canvas.style, { width: `${at.w}px`, height: `${at.h}px`, right: `${at.off}px` });
+    Object.assign(canvas.style, { width: `${at.w}px`, height: `${at.h}px`, right: `${at.off}px`, maskImage: at.soft ? 'linear-gradient(to left, transparent, #000 48px)' : '' });
     view = { ...at, theme, dpr };
     draw();
   } else canvas.remove();
@@ -206,6 +295,8 @@ export function refreshWaves() {
 const resized = new ResizeObserver(refreshWaves);
 
 export function initWaves() {
+  // Hasta que llega la tipografía de las letras se dibujan con la del sistema.
+  document.fonts?.load('16px "JetBrains Mono"').then(() => { for (const id of Object.keys(LETTERS)) programs.delete(id); draw(); }).catch(() => {});
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(); }).observe(canvas);
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); programs.clear(); canvas.hidden = true; });
   canvas.addEventListener('webglcontextrestored', () => { canvas.hidden = false; draw(); });

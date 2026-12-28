@@ -1,5 +1,6 @@
 // Generadores matemáticos y geométricos: el dibujo sale sólo de sus números.
-import { TAU, f, clamp, mix, col, mixColor, poly, line, dot, rect, band, polar, fillPath, strokePath, spin, noise, cells, seeded, num, color, choice, flag, BACK, SEED } from './kit.js';
+import { TAU, f, clamp, mix, col, esc, mixColor, poly, line, dot, rect, band, polar, fillPath, strokePath, spin, noise, cells, seeded, num, color, choice, flag, BACK, SEED } from './kit.js';
+import { fontStack } from '../dom.js';
 
 const CAP = ' stroke-linecap="round" stroke-linejoin="round"';
 const COLORS = (...v) => v.map((c, i) => color(`c${i + 1}`, `Color ${i + 1}`, c));
@@ -580,4 +581,48 @@ const papel = {
   },
 };
 
-export default [moare, ondas, rayas, espiro, relieve, vidriera, baldosas, ciudad, radial, corrientes, grano, desgaste, papel].map((g) => ({ group: 'math', ...g }));
+const SEA = [['classic', 'Clásico', ' .:-~=+*%#@'], ['strokes', 'Trazos', ' .-~/|+X#'], ['binary', 'Ceros y unos', ' 01'], ['letters', 'Letras', ' ilcoaeOQM']];
+const marea = {
+  id: 'marea', name: 'Olas de letras', description: 'Un mar visto desde arriba, escrito con letras, que llega a la orilla.',
+  params: [choice('set', 'Juego de caracteres', 'classic', SEA.map(([id, name]) => [id, name])), num('size', 'Tamaño de letra', 2.2, 1.2, 8, 0.1, 'mm'), num('shore', 'Orilla', 28, -20, 100, 1, '%'), num('gap', 'Distancia entre olas', 17, 5, 60, 1, 'mm'),
+    num('bend', 'Curvatura', 1, 0, 3, 0.05, '×'), num('foam', 'Cantidad de espuma', 0.7, 0, 1, 0.05, '×'), num('angle', 'Ángulo', 0, 0, 345, 15, '°'), { key: 'font', label: 'Tipografía', type: 'font', value: 'JetBrains Mono' },
+    color('deep', 'Agua', '#1B5E8C'), color('mid', 'Olas', '#3FC7CC'), color('white', 'Espuma', '#F0FFFD'), color('sand', 'Arena', '#F0C98A'), { ...BACK, value: '#07141F' }, SEED],
+  draw(p, { w, h }) {
+    const chars = [...SEA.find(([id]) => id === p.set)[2]];
+    const [cols, rows] = [clamp(Math.floor(w / (p.size * 0.6)), 2, 200), clamp(Math.floor(h / p.size), 2, 130)];
+    const [sx, sy] = [w / cols, h / rows];
+    const r = seeded(p.seed * 83 + 19);
+    const [o1, o2, o3] = [r() * 6.28, r() * 6.28, r() * 6.28];
+    const a = (p.angle * Math.PI) / 180;
+    const [ca, sa] = [Math.cos(a), Math.sin(a)];
+    const reach = (Math.abs(ca) * w + Math.abs(sa) * h) / 2;
+    let out = '';
+    for (let j = 0; j < rows; j += 1) {
+      const runs = new Map();
+      for (let i = 0; i < cols; i += 1) {
+        const [x, y] = [(i + 0.5) * sx - w / 2, (j + 0.5) * sy - h / 2];
+        const u = x * ca + y * sa; // hacia el mar
+        const v = (y * ca - x * sa) / 60; // a lo largo de la orilla
+        const n = r();
+        const d = (u + reach - (p.shore / 100) * reach * 2 + p.bend * (6 * Math.sin(v * 2.1 + o1) + 2.5 * Math.sin(v * 5.3 + o2))) / 60;
+        const ph = ((d * 60) / p.gap) * 6.283 + p.bend * (0.8 * Math.sin(v * 2.5 + d * 0.7 + o3) + 0.35 * Math.sin(v * 5.7 - d * 1.3 + o1));
+        const chop = 0.5 + 0.5 * Math.sin(v * 17 + ph * 1.7 + 2 * Math.sin(u / 15 + o2));
+        const sea = 0.16 + 0.2 * chop + 0.62 * (0.5 + 0.5 * Math.sin(ph)) ** 6 * (0.55 + 0.45 * chop);
+        const foam = p.foam * Math.exp(-Math.abs(d) * 9) * (1 + 0.6 * n);
+        const wet = (n > 0.8 ? 0.16 : 0) + (n > 0.45 ? Math.exp(Math.min(0, d) * 4) * 0.3 * p.foam : 0);
+        const t = d > 0 ? Math.max(sea, foam) : Math.max(wet, foam);
+        const c = chars[clamp(Math.floor(t * chars.length), 0, chars.length - 1)];
+        if (c === ' ') continue;
+        const tint = d > 0 ? (t > 0.62 ? p.white : t > 0.34 ? p.mid : p.deep) : foam > 0.35 ? p.white : p.sand;
+        if (!runs.has(tint)) runs.set(tint, { xs: [], t: '' });
+        const q = runs.get(tint);
+        q.xs.push(f((i + 0.5) * sx));
+        q.t += c;
+      }
+      for (const [c, q] of runs) out += `<text x="${q.xs.join(' ')}" y="${f((j + 0.78) * sy)}" fill="${col(c)}">${esc(q.t)}</text>`;
+    }
+    return `<g font-family="${esc(fontStack(p.font))}" font-weight="500" font-size="${f(p.size)}" text-anchor="middle">${out}</g>`;
+  },
+};
+
+export default [marea, moare, ondas, rayas, espiro, relieve, vidriera, baldosas, ciudad, radial, corrientes, grano, desgaste, papel].map((g) => ({ group: 'math', ...g }));

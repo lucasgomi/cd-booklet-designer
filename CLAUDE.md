@@ -90,7 +90,7 @@ importantes:
   - `CDBOOK_SMOKE_LONG=45` prueba un disco largo en todas.
   - `CDBOOK_SMOKE_OUT=carpeta` cambia la salida y el perfil: sirve para lanzar
     a la vez varias tandas de `CDBOOK_SMOKE_ONLY` (entera tarda unos 20 min).
-- `npm run check:screens` (con la web compilada): 12 tamaños, 3 idiomas y 6 temas; avisa de lo
+- `npm run check:screens` (con la web compilada): 12 tamaños, 3 idiomas y 9 temas; avisa de lo
   que se sale, se corta o es pequeño para el dedo. `--sizes`, `--langs` y `--themes` acotan.
 - Al cambiar `src/main` o las dependencias, `windows-check.yml` instala, actualiza, recorre y
   desinstala la app en un Windows de verdad: mira que pase.
@@ -111,7 +111,7 @@ importantes:
   propiedades (`inspector.js`) dependen de la herramienta, la parte y lo
   elegido; montan piezas de `panels/*.js`.
 - **Estilos**: `styles/tokens.css` (todos los valores; Graphite Studio es
-  `:root`), `styles/themes.css` (los otros cinco temas), `styles/shell.css`,
+  `:root`), `styles/themes.css` (los otros ocho temas), `styles/shell.css`,
   `styles/spaces.css` y `app.css` (componentes). Un componente nuevo sólo usa
   variables. Un tema nuevo: ficha en `THEMES` de `theme.js` y bloque en
   `themes.css`; `test/themes.test.js` comprueba el contraste.
@@ -122,7 +122,7 @@ importantes:
   sí son código, por decisión del usuario.
 - **Movimiento** (`motion.js`): `frameSequence` pasa los pasos de un gesto (fotos o
   nodos, cada uno con su texto), con pausa, flechas y versión quieta.
-- **Ondas de los temas** (`waves.js`): una fórmula por tema en WebGL2 (`WAVES`), con
+- **Ondas de los temas** (`waves.js`): una fórmula por tema en WebGL2 (`WAVES`; las de `LETTERS`, escritas con letras), con
   un solo lienzo que `refreshWaves()` lleva a la cabecera de Inicio o, en los demás espacios
   y en el móvil, a la barra de arriba. Nunca detrás de un texto ni en el lienzo de diseño. Se
   mueven en toda la app y paran con un diálogo delante, fuera de la vista o con movimiento

@@ -10,6 +10,9 @@ export const THEME_ICONS = {
   titanium: ['#16212C', '#A6DAFF', '#3E93E0'],
   swiss: ['#E63B32', '#FFFFFF', '#FFFFFF'],
   pearl: ['#F7F8FA', '#8492F7', '#3F4FC4'],
+  tide: ['#07141F', '#C9FFF7', '#1FA8B8'],
+  phosphor: ['#060B07', '#B8FFD0', '#1FD463'],
+  riso: ['#F6F0E4', '#E8503A', '#2B3FBF'],
 };
 
 /** bleed: sin esquinas y con ese aire alrededor (los que recorta el sistema); big: símbolo grande, para 16 px. */
@@ -18,7 +21,7 @@ export function themeIconSvg(theme, { bleed = null, big = false } = {}) {
   const pad = bleed ?? 0;
   const side = 64 + 2 * pad;
   const place = big ? 'translate(3.58 3.58) scale(.222)' : 'translate(9.22 9.22) scale(.178)';
-  const edge = theme === 'pearl' || theme === 'swiss' ? '#000' : '#fff';
+  const edge = ['pearl', 'swiss', 'riso'].includes(theme) ? '#000' : '#fff';
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-pad} ${-pad} ${side} ${side}"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>`
     + `<rect x="${-pad}" y="${-pad}" width="${side}" height="${side}" rx="${bleed === null ? (big ? 11 : 14) : 0}" fill="${bg}"/>`
     + (bleed === null && !big ? `<rect x=".5" y=".5" width="63" height="63" rx="13.5" fill="none" stroke="${edge}" stroke-opacity=".12"/>` : '')

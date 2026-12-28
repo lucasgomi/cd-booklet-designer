@@ -33,6 +33,9 @@ const es = {
   'theme.titanium': 'Azules fríos, inspirados en instrumentos industriales.',
   'theme.swiss': 'Papel, negro y rojo, inspirado en el diseño editorial suizo.',
   'theme.pearl': 'Claro y suave.',
+  'theme.tide': 'Mar de noche con olas escritas con letras.',
+  'theme.phosphor': 'Terminal de fósforo verde.',
+  'theme.riso': 'Papel y dos tintas en puntos, azul y coral.',
 };
 const en = {
   'a11y.skip': 'Skip to content',
@@ -66,6 +69,9 @@ const en = {
   'theme.titanium': 'Cold blues, inspired by industrial instruments.',
   'theme.swiss': 'Paper, black and red, inspired by Swiss editorial design.',
   'theme.pearl': 'Light and soft.',
+  'theme.tide': 'A night sea with waves written in letters.',
+  'theme.phosphor': 'Green phosphor terminal.',
+  'theme.riso': 'Paper and two dotted inks, blue and coral.',
 };
 const ca = {
   'a11y.skip': 'Saltar al contingut',
@@ -99,5 +105,8 @@ const ca = {
   'theme.titanium': 'Blaus freds, inspirats en instruments industrials.',
   'theme.swiss': 'Paper, negre i roig, inspirat en el disseny editorial suís.',
   'theme.pearl': 'Clar i suau.',
+  'theme.tide': 'Mar de nit amb ones escrites amb lletres.',
+  'theme.phosphor': 'Terminal de fòsfor verd.',
+  'theme.riso': 'Paper i dos tintes en punts, blau i corall.',
 };
 export default { es, en, ca };

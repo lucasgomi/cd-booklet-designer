@@ -3563,4 +3563,13 @@ export default {
   'Escribe aquí tu frase ·': 'Write your phrase here ·',
   'Letra más pequeña': 'Smallest letter',
   'Con 0 %, las zonas vacías quedan sin letras.': 'At 0%, empty areas have no letters.',
+  'Olas de letras': 'Letter waves',
+  'Un mar visto desde arriba, escrito con letras, que llega a la orilla.': 'A sea from above, written in letters, reaching the shore.',
+  'Orilla': 'Shoreline',
+  'Distancia entre olas': 'Distance between waves',
+  'Curvatura': 'Curvature',
+  'Espuma': 'Foam',
+  'Agua': 'Water',
+  'Olas': 'Waves',
+  'Cantidad de espuma': 'Amount of foam',
 };

@@ -73,7 +73,7 @@ export async function runSmoke({ commands, showTab, exportPdf, exportLabelsPdf, 
   };
 
   await wait(1200);
-  // Inicio, los seis temas y el asistente de proyecto.
+  // Inicio, los nueve temas y el asistente de proyecto.
   await step('00-inicio', async () => { setWorkspace('home'); await wait(1500); if (!document.querySelector('.home-tpl')) throw new Error('no salen las plantillas'); });
   await step('00-ajustes', async () => {
     document.querySelector('[data-cmd="settings"]').click();

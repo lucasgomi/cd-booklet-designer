@@ -1,4 +1,4 @@
-// Temas de Disc Studio. Los seis comparten maqueta y componentes: un tema es
+// Temas de Disc Studio. Los nueve comparten maqueta y componentes: un tema es
 // un juego de tokens (styles/themes.css) más su ficha de aquí. La elección se
 // guarda en este equipo (localStorage «cdb-theme»).
 //
@@ -18,6 +18,9 @@ export const THEMES = [
   { id: 'titanium', name: 'Titanium', scheme: 'dark', color: '#111820', swatches: ['#111820', '#202b36', '#384957', '#68b8f5', '#dce5ed'] },
   { id: 'swiss', name: 'Swiss Edition', scheme: 'light', color: '#f5f4f0', swatches: ['#f5f4f0', '#e4e2dc', '#ffffff', '#e63b32', '#222222'] },
   { id: 'pearl', name: 'Pearl', scheme: 'light', color: '#f7f8fa', swatches: ['#f7f8fa', '#e6e9ef', '#cbd1dc', '#5968d9', '#252938'] },
+  { id: 'tide', name: 'Tide', scheme: 'dark', color: '#07141f', swatches: ['#07141f', '#0e2130', '#20405a', '#5fe0d3', '#e6f4f7'] },
+  { id: 'phosphor', name: 'Phosphor', scheme: 'dark', color: '#060b07', swatches: ['#060b07', '#0d160f', '#203527', '#4dff88', '#d8ffe2'] },
+  { id: 'riso', name: 'Riso', scheme: 'light', color: '#f6f0e4', swatches: ['#f6f0e4', '#fbf7ee', '#e6dccb', '#2b3fbf', '#1f2340'] },
 ];
 export const DEFAULT_THEME = 'graphite';
 // Lo que guardaban las versiones anteriores (sólo claro u oscuro).

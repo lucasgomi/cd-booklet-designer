@@ -1,4 +1,4 @@
-// Los seis temas: que no falte ningún color y que todo se lea (WCAG AA).
+// Los nueve temas: que no falte ningún color y que todo se lea (WCAG AA).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -9,7 +9,7 @@ const vars = (block) => Object.fromEntries([...block.matchAll(/(--[\w-]+)\s*:\s*
 const base = {};
 for (const m of css('tokens.css').matchAll(/:root[^{]*\{([^}]*)\}/g)) Object.assign(base, vars(m[1]));
 const themes = { graphite: base };
-for (const id of ['analog', 'acid', 'titanium', 'swiss', 'pearl']) {
+for (const id of ['analog', 'acid', 'titanium', 'swiss', 'pearl', 'tide', 'phosphor', 'riso']) {
   const m = css('themes.css').match(new RegExp(`:root\\[data-theme="${id}"\\]\\s*\\{([^}]*)\\}`));
   assert.ok(m, `falta el tema ${id}`);
   themes[id] = { ...base, ...vars(m[1]) };
@@ -46,6 +46,9 @@ test('los colores pedidos para cada tema están en su paleta', () => {
     acid: ['#101010', '#383838', '#d0fa39', '#f5f5f5'],
     titanium: ['#111820', '#202b36', '#384957', '#68b8f5', '#dce5ed'],
     swiss: ['#f5f4f0', '#e4e2dc', '#222222', '#e63b32', '#ffffff'],
+    tide: ['#07141f', '#0e2130', '#20405a', '#5fe0d3', '#e6f4f7'],
+    phosphor: ['#060b07', '#0d160f', '#203527', '#4dff88', '#d8ffe2'],
+    riso: ['#f6f0e4', '#fbf7ee', '#e6dccb', '#2b3fbf', '#1f2340'],
     pearl: ['#f7f8fa', '#e6e9ef', '#cbd1dc', '#5968d9', '#252938'],
   };
   for (const [id, list] of Object.entries(want)) {
