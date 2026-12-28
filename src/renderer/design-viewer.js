@@ -91,18 +91,21 @@ export function openDesignViewer({ title, items, index = 0, isFav, onFav, onUse,
     const nowJson = JSON.stringify(it.style);
     const isOn = (p) => (picked() ? picked() === p : JSON.stringify({ ...it.tpl.defaults, ...p.style }) === nowJson);
     strip.hidden = (it.presets || []).length < 2;
-    const x = strip.dataset.tpl === it.tpl.id ? strip.firstChild?.scrollLeft : null;
+    const same = strip.dataset.tpl === it.tpl.id;
+    const x = same ? strip.firstChild?.scrollLeft : null;
+    const y = same ? strip.scrollTop : null; // tumbado, los estilos van en cuadrícula
     strip.dataset.tpl = it.tpl.id;
     strip.replaceChildren(strip.hidden ? '' : styleStrip(it.tpl, isOn, (p) => { chosen.set(at, p); compare = false; paint(); }));
     const row = strip.firstElementChild;
     const first = row?.querySelector('.on');
     if (row) row.scrollLeft = x ?? (first && first.offsetLeft + first.offsetWidth > row.clientWidth ? first.offsetLeft - 16 : 0);
+    strip.scrollTop = y ?? (first && first.offsetTop - strip.offsetTop + first.offsetHeight > strip.clientHeight ? first.offsetTop - strip.offsetTop - 12 : 0);
   }
 
   function paintActions() {
     const it = items[at];
     const finish = (fn) => () => { skipLeave = true; dlg.close(); fn(); };
-    const cmp = button('Comparar', () => { compare = !compare; paint(); }, { class: `dv-compare${compare ? ' on' : ''}`, title: 'Ver el diseño actual' });
+    const cmp = button('Comparar', () => { compare = !compare; paint(); }, { icon: 'eye', class: `dv-compare${compare ? ' on' : ''}`, title: 'Ver el diseño actual' });
     cmp.setAttribute('aria-pressed', String(compare));
     actions.replaceChildren(
       h('div', { class: 'dv-row' }, cmp, button(title === 'Estilos' ? 'Usar este estilo' : 'Usar esta plantilla', finish(() => onUse(it, picked(), PIECES[piece][0])), { class: 'primary dv-use' })));

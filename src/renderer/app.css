@@ -955,17 +955,28 @@ dialog.dv-dlg[open] { display: flex; flex-direction: column; }
 .dv-slide:last-child { margin-right: calc((100cqw - min(90cqw, 100cqh)) / 2); }
 .dv-slide .thumb-box { width: calc(100% - 16px); border-radius: 2px; box-shadow: var(--paper-shadow); }
 .dv-disc .thumb-box { border-radius: 50%; background: transparent; box-shadow: none; }
-.dv-tabs { flex: none; display: flex; margin: var(--s3) var(--s4) 0; }
-.dv-tabs .seg-btn { flex: 1; min-height: 44px; padding: 0 6px; }
-.dv-note { flex: none; margin: var(--s3) var(--s4) 0; color: var(--text-2); font-size: var(--fs-sm); line-height: 1.4; }
+/* A todo el ancho, y cada pestaña lo que pide su palabra: «Contraportada» es el doble que «CD». */
+.dv-dlg .dv-tabs { flex: none; display: flex; align-self: stretch; width: auto; max-width: none; margin: var(--s3) var(--s4) 0; }
+.dv-dlg .dv-tabs .seg-btn { flex: 1 1 auto; min-height: 44px; padding: 0 6px; justify-content: center; }
+.dv-note { flex: none; margin: var(--s3) var(--s4) 0; min-height: 2.8em; color: var(--text-2); font-size: var(--fs-sm); line-height: 1.4; } /* dos líneas siempre: al pasar de plantilla no salta nada */
 .dv-strip { flex: none; min-width: 0; }
 @media (max-height: 500px) and (orientation: landscape) {
-  dialog.dv-dlg[open] { display: grid; grid-template: auto auto minmax(0, 1fr) auto auto / minmax(0, 1fr) minmax(0, 1fr); }
+  dialog.dv-dlg[open] { display: grid; grid-template: auto auto auto minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1fr); }
   .dv-head { grid-column: 1 / -1; }
   .dv-pager { grid-area: 2 / 1 / 6 / 2; }
   .dv-tabs, .dv-note, .dv-strip, .dv-actions { grid-column: 2; }
   .dv-tabs { margin-top: 0; }
-  .dv-note { margin-top: var(--s2); overflow: hidden; }
+  .dv-note { margin-top: var(--s2); min-height: 0; }
+  .dv-dlg .dv-name { flex: 0 1 260px; }
+  .dv-tabs { grid-row: 2; }
+  .dv-note { grid-row: 3; }
+  .dv-strip { grid-row: 4; }
+  .dv-actions { grid-row: 5; }
+  .dv-prev { margin-left: auto; }
+  .dv-next { margin-right: auto; }
+  /* Tumbado hay alto de sobra a la derecha: los estilos, en cuadrícula. */
+  .dv-strip { min-height: 0; overflow-y: auto; }
+  .dv-dlg .dv-styles { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); overflow: visible; }
 }
 .style-rail .dv-styles { margin: 0 calc(var(--s4) * -1); padding-top: 4px; scrollbar-width: thin; }
 .dv-name { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
@@ -973,7 +984,7 @@ dialog.dv-dlg[open] { display: flex; flex-direction: column; }
 .dv-name b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--head-weight) var(--fs-lg)/1.2 var(--font-display); }
 .dv-styles { flex: none; display: flex; gap: var(--s2); padding: var(--s3) var(--s4) 2px; overflow-x: auto; scrollbar-width: none; }
 .dv-styles[hidden] { display: none; }
-.dv-style { flex: 0 0 76px; flex-direction: column; align-items: stretch; gap: 6px; min-height: 58px; padding: 6px; background: var(--panel); border-color: var(--line); font-size: var(--fs-xs); font-weight: 500; }
+.dv-style { flex: 0 0 76px; min-width: 0; flex-direction: column; align-items: stretch; gap: 6px; min-height: 58px; padding: 6px; background: var(--panel); border-color: var(--line); font-size: var(--fs-xs); font-weight: 500; }
 .dv-style .swatches { height: 22px; margin: 0; border-radius: var(--r-xs); }
 .dv-style > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dv-style.on { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); color: var(--text); }
