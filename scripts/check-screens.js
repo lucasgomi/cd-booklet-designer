@@ -16,7 +16,7 @@ const arg = (name, def) => { const i = process.argv.indexOf(`--${name}`); return
 const list = (name, def) => arg(name, def).split(',');
 const SIZES = list('sizes', '320x568,375x667,390x844,393x852,430x932,844x390,768x1024,1024x768,1280x720,1366x768,1920x1080,2560x1440');
 const LANGS = list('langs', 'es,en,ca');
-const THEMES = list('themes', 'graphite,analog,acid,titanium,swiss,pearl,tide,phosphor,riso');
+const THEMES = list('themes', 'graphite,analog,acid,titanium,swiss,pearl,tide,aurora,sakura,moonlight,fireworks,phosphor,riso');
 const OUT = path.resolve(arg('out', path.join(root, 'screens-out')));
 const ALL = process.argv.includes('--all');
 

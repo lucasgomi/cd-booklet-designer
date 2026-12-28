@@ -10,7 +10,11 @@ export const THEME_ICONS = {
   titanium: ['#16212C', '#A6DAFF', '#3E93E0'],
   swiss: ['#E63B32', '#FFFFFF', '#FFFFFF'],
   pearl: ['#F7F8FA', '#8492F7', '#3F4FC4'],
-  tide: ['#07141F', '#C9FFF7', '#1FA8B8'],
+  tide: ['#04090D', '#EFFFFB', '#2FA591'],
+  aurora: ['#0A1024', '#66F2AE', '#A04FD6'],
+  sakura: ['#1A0B13', '#FFD3E1', '#E3638F'],
+  moonlight: ['#101216', '#FFFFFF', '#8E97A5'],
+  fireworks: ['#120C08', '#FFE3A3', '#E8693F'],
   phosphor: ['#060B07', '#B8FFD0', '#1FD463'],
   riso: ['#F6F0E4', '#E8503A', '#2B3FBF'],
 };

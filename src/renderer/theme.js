@@ -1,4 +1,4 @@
-// Temas de Disc Studio. Los nueve comparten maqueta y componentes: un tema es
+// Temas de Disc Studio. Los trece comparten maqueta y componentes: un tema es
 // un juego de tokens (styles/themes.css) más su ficha de aquí. La elección se
 // guarda en este equipo (localStorage «cdb-theme»).
 //
@@ -18,7 +18,11 @@ export const THEMES = [
   { id: 'titanium', name: 'Titanium', scheme: 'dark', color: '#111820', swatches: ['#111820', '#202b36', '#384957', '#68b8f5', '#dce5ed'] },
   { id: 'swiss', name: 'Swiss Edition', scheme: 'light', color: '#f5f4f0', swatches: ['#f5f4f0', '#e4e2dc', '#ffffff', '#e63b32', '#222222'] },
   { id: 'pearl', name: 'Pearl', scheme: 'light', color: '#f7f8fa', swatches: ['#f7f8fa', '#e6e9ef', '#cbd1dc', '#5968d9', '#252938'] },
-  { id: 'tide', name: 'Tide', scheme: 'dark', color: '#07141f', swatches: ['#07141f', '#0e2130', '#20405a', '#5fe0d3', '#e6f4f7'] },
+  { id: 'tide', name: 'Tide', scheme: 'dark', color: '#04090d', swatches: ['#04090d', '#0b151c', '#1d3441', '#6bd9c2', '#e9f3f2'] },
+  { id: 'aurora', name: 'Aurora', scheme: 'dark', color: '#060914', swatches: ['#060914', '#0e1324', '#232d4d', '#4fe3a0', '#e9eefb'] },
+  { id: 'sakura', name: 'Sakura', scheme: 'dark', color: '#0f080c', swatches: ['#0f080c', '#1b1016', '#3b2632', '#f79cbd', '#faecf1'] },
+  { id: 'moonlight', name: 'Moonlight', scheme: 'dark', color: '#08090b', swatches: ['#08090b', '#121417', '#2c3037', '#dfe4ec', '#f0f2f5'] },
+  { id: 'fireworks', name: 'Fireworks', scheme: 'dark', color: '#0a0807', swatches: ['#0a0807', '#17120e', '#372c21', '#f6bf5a', '#faf0e2'] },
   { id: 'phosphor', name: 'Phosphor', scheme: 'dark', color: '#060b07', swatches: ['#060b07', '#0d160f', '#203527', '#4dff88', '#d8ffe2'] },
   { id: 'riso', name: 'Riso', scheme: 'light', color: '#f6f0e4', swatches: ['#f6f0e4', '#fbf7ee', '#e6dccb', '#2b3fbf', '#1f2340'] },
 ];

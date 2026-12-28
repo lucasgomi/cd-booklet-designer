@@ -581,39 +581,60 @@ const papel = {
   },
 };
 
-const SEA = [['classic', 'Clásico', ' .:-~=+*%#@'], ['strokes', 'Trazos', ' .-~/|+X#'], ['binary', 'Ceros y unos', ' 01'], ['letters', 'Letras', ' ilcoaeOQM']];
+const SEA = [['classic', 'Clásico', ' .:-+*xo%08@'], ['strokes', 'Trazos', ' .-~/|+X#'], ['binary', 'Ceros y unos', ' 01'], ['letters', 'Letras', ' ilcoaeOQM']];
+const step = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const marea = {
-  id: 'marea', name: 'Olas de letras', description: 'Un mar visto desde arriba, escrito con letras, que llega a la orilla.',
-  params: [choice('set', 'Juego de caracteres', 'classic', SEA.map(([id, name]) => [id, name])), num('size', 'Tamaño de letra', 2.2, 1.2, 8, 0.1, 'mm'), num('shore', 'Orilla', 28, -20, 100, 1, '%'), num('gap', 'Distancia entre olas', 17, 5, 60, 1, 'mm'),
-    num('bend', 'Curvatura', 1, 0, 3, 0.05, '×'), num('foam', 'Cantidad de espuma', 0.7, 0, 1, 0.05, '×'), num('angle', 'Ángulo', 0, 0, 345, 15, '°'), { key: 'font', label: 'Tipografía', type: 'font', value: 'JetBrains Mono' },
-    color('deep', 'Agua', '#1B5E8C'), color('mid', 'Olas', '#3FC7CC'), color('white', 'Espuma', '#F0FFFD'), color('sand', 'Arena', '#F0C98A'), { ...BACK, value: '#07141F' }, SEED],
+  id: 'marea', name: 'Olas de letras', description: 'Una costa vista desde el aire, escrita con letras.',
+  params: [choice('set', 'Juego de caracteres', 'classic', SEA.map(([id, name]) => [id, name])), num('size', 'Tamaño de letra', 1.6, 1.2, 8, 0.1, 'mm'), num('shore', 'Orilla', 50, 0, 100, 1, '%'), num('moment', 'Momento de la ola', 0.55, 0.2, 1.15, 0.01, '', { help: 'Al principio la ola llega; en medio, rompe; al final, la espuma se deshace.' }),
+    num('foam', 'Cantidad de espuma', 1, 0, 2, 0.05, '×'), num('bend', 'Curvatura', 1, 0, 2.5, 0.05, '×'), num('angle', 'Ángulo', 50, 0, 355, 5, '°'), { key: 'font', label: 'Tipografía', type: 'font', value: 'JetBrains Mono' },
+    color('deep', 'Agua', '#23607F'), color('mid', 'Olas', '#3CC2A8'), color('white', 'Espuma', '#EAF4F1'), color('sand', 'Arena', '#8A5226'), color('gold', 'Brillos de la arena', '#F2C45C'), { ...BACK, value: '#04090D' }, SEED],
   draw(p, { w, h }) {
+    // La misma cuenta que el tema Tide (waves.js), parada en un momento.
     const chars = [...SEA.find(([id]) => id === p.set)[2]];
     const [cols, rows] = [clamp(Math.floor(w / (p.size * 0.6)), 2, 200), clamp(Math.floor(h / p.size), 2, 130)];
     const [sx, sy] = [w / cols, h / rows];
     const r = seeded(p.seed * 83 + 19);
-    const [o1, o2, o3] = [r() * 6.28, r() * 6.28, r() * 6.28];
+    const at = noise(p.seed * 7 + 5);
+    const cloud = (x, y) => at(x, y) * 0.55 + at(x * 2.1 + 7.3, y * 2.1 + 7.3) * 0.3 + at(x * 4.3 + 1.7, y * 4.3 + 1.7) * 0.15;
     const a = (p.angle * Math.PI) / 180;
     const [ca, sa] = [Math.cos(a), Math.sin(a)];
     const reach = (Math.abs(ca) * w + Math.abs(sa) * h) / 2;
+    const U = 45; // milímetros por unidad del dibujo
+    const off0 = r() * 40;
     let out = '';
     for (let j = 0; j < rows; j += 1) {
       const runs = new Map();
       for (let i = 0; i < cols; i += 1) {
         const [x, y] = [(i + 0.5) * sx - w / 2, (j + 0.5) * sy - h / 2];
-        const u = x * ca + y * sa; // hacia el mar
-        const v = (y * ca - x * sa) / 60; // a lo largo de la orilla
         const n = r();
-        const d = (u + reach - (p.shore / 100) * reach * 2 + p.bend * (6 * Math.sin(v * 2.1 + o1) + 2.5 * Math.sin(v * 5.3 + o2))) / 60;
-        const ph = ((d * 60) / p.gap) * 6.283 + p.bend * (0.8 * Math.sin(v * 2.5 + d * 0.7 + o3) + 0.35 * Math.sin(v * 5.7 - d * 1.3 + o1));
-        const chop = 0.5 + 0.5 * Math.sin(v * 17 + ph * 1.7 + 2 * Math.sin(u / 15 + o2));
-        const sea = 0.16 + 0.2 * chop + 0.62 * (0.5 + 0.5 * Math.sin(ph)) ** 6 * (0.55 + 0.45 * chop);
-        const foam = p.foam * Math.exp(-Math.abs(d) * 9) * (1 + 0.6 * n);
-        const wet = (n > 0.8 ? 0.16 : 0) + (n > 0.45 ? Math.exp(Math.min(0, d) * 4) * 0.3 * p.foam : 0);
-        const t = d > 0 ? Math.max(sea, foam) : Math.max(wet, foam);
+        const l = (y * ca - x * sa) / U + off0;
+        const s = (x * ca + y * sa + (1 - p.shore / 50) * reach) / U + p.bend * (0.26 * Math.sin(l * 1.2) + 0.62 * (at(l * 1.5, 3) - 0.5) + 0.24 * (at(l * 4.2, 9) - 0.5));
+        let foam = 0;
+        const now = clamp(p.moment + 0.1 * Math.sin(l * 0.9), 0, 1.25);
+        const shore = 0.36 * (now < 0.5 ? step(0.2, 0.5, now) : 1 - step(0.5, 1.25, now)) - 0.16;
+        for (const age of [now, now + 1]) {
+          const front = mix(-1.25, shore, step(0, 0.45, age));
+          const back = front - s;
+          const full = (1 - back / (0.16 + 0.95 * step(0.2, 1.1, age))) * step(0.04, 0.3, age) * step(0, 0.75, 1.55 - age) * p.foam;
+          if (back < 0 || full < 0.02) continue;
+          const [gx, gy] = [l * 3.1 + age * 2, (s - front * 0.75) * 3.1 + (age === now ? 0 : 5.7)];
+          const lace = 1 - Math.abs(2 * cloud(gx + 0.9 * at(gx * 0.8, gy * 0.8), gy + 0.9 * at(gx * 0.8 + 11, gy * 0.8 + 11)) - 1) * 2.6;
+          foam = Math.max(foam, step(0.12, 0.62, full + (lace - 0.55) * mix(0.35, 1.5, step(0.25, 1, age))));
+        }
+        const d = s - shore;
+        let [t, tint] = [0, p.sand];
+        if (d < 0) {
+          if (p.foam) foam = Math.max(foam, Math.exp(d * 16) * (0.5 + 0.4 * n));
+          const swell = at(l * 1.3 + 4 + 0.5 * at(x / 9, y / 9), s * 5.5) ** 2.5 * 1.5;
+          const near = Math.exp(d * 1.3);
+          t = Math.max(foam * (0.72 + 0.3 * n), 0.1 + 0.5 * swell * mix(0.45, 1.15, near));
+          const sea = mixColor(p.bg || p.deep, near * 1.2 + swell * 0.3 > 0.8 ? p.mid : p.deep, clamp(Math.round((0.3 + swell * 1.2 + near * 0.35) * 5) / 5, 0.2, 1));
+          tint = foam > 0.52 ? p.white : foam > 0.2 ? p.mid : sea;
+        } else if (n > 0.965) [t, tint] = [0.5, p.gold];
+        else if (r() < 0.42 * p.foam * Math.exp(-d * 6)) [t, tint] = [0.3 + 0.25 * n, p.white];
+        else t = n < 0.5 * step(0, 2.6, d) ? 0 : 0.1 + 0.12 * n;
         const c = chars[clamp(Math.floor(t * chars.length), 0, chars.length - 1)];
         if (c === ' ') continue;
-        const tint = d > 0 ? (t > 0.62 ? p.white : t > 0.34 ? p.mid : p.deep) : foam > 0.35 ? p.white : p.sand;
         if (!runs.has(tint)) runs.set(tint, { xs: [], t: '' });
         const q = runs.get(tint);
         q.xs.push(f((i + 0.5) * sx));

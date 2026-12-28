@@ -37,7 +37,7 @@ versión. Los proyectos `.cdbook` de cualquier versión anterior se siguen abrie
   *Posterizado*, *Píxeles ordenados*, *Fallo digital* y *Televisor*.
 - *Arte ASCII* se pinta con una paleta, con los colores de la foto o con uno solo. Tiene ocho juegos de
   caracteres, resplandor y una opción para fondos oscuros.
-- *Olas de letras* lleva el mar del tema *Tide* a los diseños, sin necesidad de foto.
+- *Olas de letras* lleva la costa del tema *Tide* a los diseños, sin necesidad de foto.
 - Once paletas y una propia de cinco colores, también para *Mosaico* y *Formas geométricas*.
 - *Biblioteca*: formas, iconos, texturas, gráficos y tus propios recursos.
 - *Unir formas*: convierte varias formas en una sola.
@@ -50,8 +50,9 @@ versión. Los proyectos `.cdbook` de cualquier versión anterior se siguen abrie
 - Las capas también se pueden poner en la contraportada y en el CD.
 
 **Aspecto**
-- Tres temas nuevos, inspirados en el arte hecho con código: *Tide*, un mar de noche con olas escritas con
-  letras que llegan a la orilla; *Phosphor*, un terminal de fósforo verde; y *Riso*, papel con dos tintas en puntos.
+- Siete temas nuevos, inspirados en el arte hecho con código. Cinco son paisajes de noche escritos con letras y
+  en movimiento: *Tide* (una costa con sus olas), *Aurora*, *Sakura* (un cerezo que suelta pétalos), *Moonlight* (la
+  luna sobre el agua) y *Fireworks*. Los otros dos, *Phosphor*, un terminal verde, y *Riso*, papel con dos tintas.
 - Las ondas de los temas acompañan en todos los espacios, no solo en *Inicio*.
 - El icono de la aplicación toma los colores del tema.
 - *Imprimir* enseña con fotos cómo doblar el libreto y montar la caja.

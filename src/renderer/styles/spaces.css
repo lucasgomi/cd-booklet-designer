@@ -8,7 +8,7 @@
 .home-side h2 { font-size: var(--fs-lg); }
 .home-main { position: relative; isolation: isolate; padding: var(--s5) var(--s6) var(--s6); display: flex; flex-direction: column; gap: var(--s6); min-width: 0; }
 /* Sitio para las ondas del tema (waves.js), encima de los recientes. */
-@media (min-width: 821px) and (min-height: 501px) { :root[data-waves] .home-main { padding-top: 92px; } :root[data-waves][data-theme="tide"] .home-main { padding-top: 168px; } }
+@media (min-width: 821px) and (min-height: 501px) { :root[data-waves] .home-main { padding-top: 92px; } :root[data-waves="scene"] .home-main { padding-top: 188px; } }
 .home-main h1 { font-size: 26px; }
 .home-actions { display: flex; flex-direction: column; gap: var(--s2); }
 .home-action { max-width: 100%; justify-content: flex-start; gap: var(--s3); min-height: 58px; padding: 8px 14px; text-align: left; border-radius: var(--r-md); }
@@ -367,6 +367,7 @@ dialog.share-dlg .pl-status { margin: var(--s3) 0 0; }
   /* Lo primero, crear y seguir; luego los recientes y las plantillas; el tema, al final. */
   .ws-home { display: flex; flex-direction: column; gap: var(--s5); padding: var(--s4); }
   .home-side, .home-main { display: contents; }
+  @media (orientation: portrait) { :root[data-waves="scene"] .ws-home { position: relative; isolation: isolate; padding-top: 184px; } }
   .ws-home > * > * { flex: none; }
   .home-recovery { order: -1; }
   .home-actions { flex-direction: row; flex-wrap: wrap; }

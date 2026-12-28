@@ -10,7 +10,7 @@ Uso de cada parte de Disc Studio. Para empezar, consulta el [README](../README.m
 
 - **Idiomas**: castellano, inglés y valenciano (en *Ajustes*). Los títulos y los diseños del
   usuario no se traducen.
-- **Ajustes**: idioma, tema (nueve, o automático según el sistema), resolución de exportación
+- **Ajustes**: idioma, tema (trece, o automático según el sistema), resolución de exportación
   (150, 300 o 600 ppp), calidad del JPEG y reducción de animaciones. En Windows, también se buscan
   actualizaciones.
 - **Barra de menús** (Windows): está oculta. Se muestra al pulsar Alt.

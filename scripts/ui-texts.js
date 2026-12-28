@@ -103,7 +103,7 @@ export const SAME = new Set(["Atkinson", "Jarvis", "Floyd-Steinberg", "{0} strok
   "{0} LUFS", "ón que no se lee", "16px '{0}'", "{0} mm · {1}°", "icon{0} st-b", "em", "m:ss", "Spotify", 
   "Deezer", "Tidal", "translateY({0}px) scale({1}) rotate(-90deg)", "translate(-50%, -50%) rotate({0}deg)", 
   "{0} (3D).png", "min(100%, 300px, {0}vh)", "check", "info", "LUFS", "dBTP", "ms", "⌀ 117 mm", "ok", "Graphite Studio", 
-  "Analog", "Acid Disc", "Titanium", "Swiss Edition", "Pearl", "Tide", "{0}px \"JetBrains Mono\", monospace", "16px \"JetBrains Mono\"", "Phosphor", "Riso", "{0} - {1}.wav", "Opus", "Vorbis", "Bypass", 
+  "Analog", "Acid Disc", "Titanium", "Swiss Edition", "Pearl", "Tide", "Aurora", "Sakura", "Moonlight", "Fireworks", "{0}px \"JetBrains Mono\", monospace", "16px \"JetBrains Mono\"", "Phosphor", "Riso", "{0} - {1}.wav", "Opus", "Vorbis", "Bypass", 
   "transparent {0}mm, {1} {2}mm, {3} {4}mm, {5} {6}mm", "transparent {0}mm, {1} {2}mm", "calc({0} * {1})", 
   "Fontshare", "Fontsource", "{0} 0 obj", "q {0} 0 0 {1} 0 0 cm /I Do Q", "trailer << /Size {0} /Root 1 0 R /Info 3 0 R >> startxref {1} %%EOF", 
   "Permanent Marker", "[{fecha}]", "Rock Salt", "Unbounded", "Minimal", "Inter", "Monoton", "Retro 70s", 

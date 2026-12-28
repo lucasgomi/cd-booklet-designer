@@ -15,7 +15,7 @@ export function themePicker({ compact = false } = {}) {
   const host = h('div', { class: `theme-picker${compact ? ' compact' : ''}`, role: 'radiogroup', 'aria-label': t('settings.theme') });
   const option = (id, name, note, swatches) => {
     const b = h('button', { type: 'button', role: 'radio', class: 'tp-card', 'data-theme-id': id, title: note }, mini(swatches),
-      h('span', { class: 'tp-name' }, h('b', { text: name }), compact ? null : h('small', { text: note })));
+      h('span', { class: 'tp-name' }, h('b', { text: name, 'data-raw': id === 'auto' ? null : '' }), compact ? null : h('small', { text: note })));
     b.addEventListener('click', () => { setTheme(id); mark(); });
     return b;
   };

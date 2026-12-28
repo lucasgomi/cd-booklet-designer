@@ -87,7 +87,7 @@ Qué había antes de empezar Disc Studio:
 | PNG a 300 ppp con pHYs | ✅ | `src/main/png.js`, `src/web/api.js` |
 | Deshacer/rehacer | ✅ | `store.js` |
 | Autoguardado y recuperación (IndexedDB) | ✅ | `autosave.js` |
-| Tema claro/oscuro/automático | ✅ | `theme.js` (ahora, nueve temas) |
+| Tema claro/oscuro/automático | ✅ | `theme.js` (ahora, trece temas) |
 | Tipografías: incluidas sin conexión + catálogo de Google, Fontshare y Fontsource | ✅ | `fonts.js`, `fontpicker.js` |
 | Canciones: pegar lista, `.cue`, audios con etiquetas, herramientas | ✅ | `panels/tracks.js` |
 | Listas de Spotify, Deezer, Tidal y YouTube; exportar M3U8/CSV/TXT | ✅ | `src/shared/playlist.js` |
