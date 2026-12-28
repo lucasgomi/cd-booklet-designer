@@ -8,6 +8,7 @@ import { drawDiscFace, discText } from './templates/disc-faces.js';
 import { applyPhotoViews } from './photo-view.js';
 import { normalizeLabel } from './label-model.js';
 import { fillTemplate } from './text.js';
+import { layerValues, renderLayerGroup } from './layers.js';
 import transgresivo from './templates/transgresivo.js';
 
 export { defaultLabel, newLabelText, normalizeLabel, LABEL_PRESETS, applyLabelPreset } from './label-model.js';
@@ -226,13 +227,22 @@ export function matchingText(state, assets) {
   return discText(getTemplate(state.templateId), faceContext(state, assets));
 }
 
+/** Los dos textos en curva de siempre, sin tocar: sobran si el diseño ya trae los suyos (`discOwn`). */
+const isStock = (t) => t.auto === true && t.path !== 'free' && ['{titulo}', '{artista}'].includes(t.text);
+export const hiddenTexts = (state, assets) => {
+  const list = normalizeLabel(state.label).texts.filter(isStock);
+  return new Set(list.length && matchingText(state, assets)?.own ? list.map((t) => t.id) : []);
+};
+
 /**
  * Pinta una pegatina. Devuelve un cuadrado de (diámetro + 2·sangrado) mm
  * con el disco recortado en círculo y el agujero central.
  * opts: { diameter, hole, bleed, guides, editor }
  */
-export function renderLabel(state, assets, { diameter = 117, hole = 41, bleed = 0, guides = false, editor = false } = {}) {
+export function renderLabel(state, assets, { diameter = 117, hole = 41, bleed = 0, guides = false, editor = false, selectedLayer = null } = {}) {
   const L = normalizeLabel(state.label);
+  const hidden = hiddenTexts(state, assets);
+  L.texts = L.texts.filter((t) => !hidden.has(t.id));
   const arcs = L.texts.filter((t) => t.auto && t.path !== 'free');
   const match = arcs.length ? matchingText(state, assets) : null;
   if (match) for (const t of arcs) if (t.auto === true) Object.assign(t, { color: match.color, outline: false });
@@ -297,6 +307,14 @@ export function renderLabel(state, assets, { diameter = 117, hole = 41, bleed = 
         boxSizing: 'border-box', border: `${L.edge.width}mm solid ${L.edge.color}`,
       },
     }));
+  }
+
+  // Capas del editor libre: encima del fondo y debajo de los textos de la pegatina.
+  if (state.layers?.some((l) => l.panel === 'cd')) {
+    const tracks = prepareTracks(state, style);
+    const group = renderLayerGroup(state.layers, 'cd', { editor, selected: selectedLayer, asset: (id) => (id && assets[id]) || null, values: layerValues(values, tracks), tracks, views: state.images.views });
+    Object.assign(group.style, { left: `${bleed}mm`, top: `${bleed}mm`, transform: `scale(${diameter / PANEL_MM})`, transformOrigin: '0 0' });
+    disc.appendChild(group);
   }
 
   // Textos en curva (SVG) y textos libres (HTML).

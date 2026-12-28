@@ -23,7 +23,7 @@ export function artFrames(use) {
 
 /**
  * Sitio de una ilustración. `fallback`: nodo dibujado con código (esquema
- * exacto o pictograma) que se enseña mientras no esté el recurso.
+ * exacto) que se enseña mientras no esté el recurso.
  */
 export function artSlot(use, { fallback = null, cls = '' } = {}) {
   const r = findArt(use);

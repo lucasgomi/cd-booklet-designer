@@ -626,8 +626,6 @@ dialog.about h3 { font-size: var(--fs-md); color: var(--text-2); margin: var(--s
 .label-map.over .slot.on circle:not(.hole) { fill: transparent; stroke: #0f7bb3; stroke-width: 1.6; }
 .label-map.over .slot.on text.st { display: none; }
 /* Pictogramas: siempre sobre «papel» claro, como un manual impreso. */
-.picto { display: block; background: #F6F4EF; border-radius: var(--r-md); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08); --picto-accent: #1592D0; --picto-red: #E0301E; }
-.picto svg { display: block; width: 100%; height: auto; }
 .tools-menu { width: auto; }
 .wide-btn { white-space: normal; }
 
@@ -1097,3 +1095,27 @@ dialog.look-dialog { width: min(980px, 94vw); }
 .mf-name b { display: block; overflow: hidden; font-size: 17px; font-weight: 400; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
 .mf-name small { color: var(--text-2); }
 .mf-title { margin: var(--s3) 0 0; font-size: var(--fs-sm); color: var(--text-2); }
+
+/* Biblioteca de «Elementos» y ajustes de los gráficos generativos */
+.lib-search { width: 100%; margin-bottom: var(--s2); }
+.lib-tabs { margin-bottom: var(--s3); }
+.lib-title { margin: var(--s4) 0 var(--s2); font-size: var(--fs-sm); font-weight: 600; color: var(--text-2); }
+.lib-title:first-child { margin-top: 0; }
+.lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: var(--s2); }
+.lib-grid.small { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); }
+.lib-card { flex-direction: column; justify-content: flex-start; gap: 5px; min-height: 0; min-width: 0; width: 100%; padding: 6px 4px; white-space: normal; background: transparent; border-color: transparent; color: var(--text-2); font-size: var(--fs-xs); line-height: 1.2; }
+.lib-card:hover { background: var(--raised); color: var(--text); }
+.lib-thumb { display: grid; place-items: center; width: 100%; aspect-ratio: 1; overflow: hidden; border-radius: var(--r-sm); background: var(--sunken); color: var(--text); }
+.lib-gen { position: relative; display: grid; place-items: center; width: 100%; height: 100%; background: #fff; color: #111; }
+.lib-shape { width: 52%; aspect-ratio: 1; }
+.lib-shape.long { width: 72%; aspect-ratio: 40 / 14; }
+.lib-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.lib-name { max-width: 100%; overflow-wrap: anywhere; }
+.lib-mine { position: relative; min-width: 0; }
+.lib-del { position: absolute; right: 0; top: 0; background: var(--panel) !important; }
+.gen-plan { display: grid; gap: 3px; margin-bottom: var(--s2); }
+.gen-cell { min-width: 0; min-height: 30px; padding: 0; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; border-radius: 4px; }
+.gen-cell.on { background: var(--primary-bg); color: var(--primary-fg); border-color: transparent; }
+.cdb-layer-ghost { background: none !important; }
+.cdb-layers-over { position: absolute; left: 0; top: 0; width: 120mm; height: 120mm; transform-origin: 0 0; pointer-events: none; }
+.cdb-layers-over .cdb-layer { pointer-events: auto; }

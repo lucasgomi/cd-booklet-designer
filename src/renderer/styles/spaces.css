@@ -59,6 +59,8 @@
 .mo-seq { display: flex; flex-direction: column; gap: var(--s1); }
 .mo-frames { position: relative; overflow: hidden; border-radius: var(--r-md); background: var(--stage); }
 .mo-frames > img, .mo-frames > .feed-pic { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 0; visibility: hidden; }
+.mo-frames > .assembly-photo { position: absolute; inset: 0; visibility: hidden; background: #f6f5f1; }
+.assembly-photo > * { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 0; }
 .mo-frames > .on { visibility: visible; z-index: 1; }
 .mo-frames > .was { visibility: visible; }
 .mo-frames > .feed-pic { height: auto; top: 50%; transform: translateY(-50%); }

@@ -86,6 +86,7 @@ function faceOf(tpl, state) {
 /** Color de los textos en curva para que vayan con el disco y, si el dibujo llega al filo, el aro que llevan debajo. */
 export function discText(tpl, ctx) {
   const face = faceOf(tpl, ctx.state);
+  if (!face && tpl.discOwn) return { own: true, ...(tpl.discText?.(ctx.style) || { color: ctx.style.ink || '#111111' }) };
   if (!face && tpl.discText) return tpl.discText(ctx.style);
   const { bg, ink } = coverData(ctx);
   return { color: over(bg, ink), band: face && CLEAN.has(face) ? null : bg };

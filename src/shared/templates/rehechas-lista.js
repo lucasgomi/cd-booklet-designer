@@ -1,8 +1,6 @@
 // Las que estaban bien salvo por la lista: en dos columnas dejaban media hoja vacía con un
 // disco normal. Aquí va en una, más grande, y pasa a dos cuando hay muchas canciones.
 import rockDuro from './rock-duro.js';
-import movida from './movida.js';
-import flamenco from './flamenco.js';
 import { over } from './covers.js';
 import transgresivo from './transgresivo.js';
 
@@ -22,7 +20,4 @@ const oneColumn = (tpl) => ({
 
 const scenes = ['arbol-rojo', 'carretera', 'luna-llena', 'ley-latina'].map((id) => transgresivo.find((t) => t.id === id));
 
-// El nombre va en blanco sobre la tinta 2: un turquesa más hondo para que se lea.
-const movida80 = { ...movida, defaults: { ...movida.defaults, c2: '#0E8F86' } };
-
-export default [rockDuro, movida80, flamenco, ...scenes].map(oneColumn);
+export default [rockDuro, ...scenes].map(oneColumn);

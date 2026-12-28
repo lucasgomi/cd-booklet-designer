@@ -24,12 +24,13 @@ export const RESOURCES = [
   // Impresión: láminas quietas
   { ...PRINT('PRT-001', 'rear-feed', 'Impresora con una hoja vertical en la bandeja trasera'), ready: true },
   { ...PRINT('PRT-002', 'front-cassette', 'Impresora con una hoja horizontal en el cajón frontal'), ready: true },
-  PRINT('PRT-003', 'against-light', 'Dos hojas superpuestas a contraluz para comparar su alineación'),
+  { ...PRINT('PRT-003', 'against-light', 'Dos hojas superpuestas a contraluz para comparar su alineación'), ready: true },
   // Impresión: gestos por fotogramas
   { ...ANIM('ANI-005', 'flip-sheet', 4, 3, 'Dos manos dan la vuelta a la hoja lateralmente, como la página de un libro'), w: 750, h: 500, ready: true },
   { ...ANIM('ANI-002', 'load-cassette', 4, 2, 'Dos manos colocan la hoja en el cajón y ajustan las guías del papel'), w: 750, h: 500, ready: true },
-  ANIM('ANI-003', 'fold-booklet', 5, 3, 'Dos manos doblan por el centro una hoja horizontal'),
-  ANIM('ANI-004', 'case-assembly', 5, 4, 'El libreto se introduce bajo las pestañas de la tapa de una caja de CD'),
+  // En estas dos el papel es un hueco: el diseño va debajo (assembly-photo.js)
+  { ...ANIM('ANI-003', 'fold-booklet', 5, 3, 'Dos manos doblan por el centro una hoja horizontal'), ready: true },
+  { ...ANIM('ANI-004', 'case-assembly', 5, 4, 'El libreto se introduce bajo las pestañas de la tapa de una caja de CD'), ready: true },
   // Introducción y estados vacíos
   { id: 'ONB-001', file: 'onboarding/welcome.webp', use: 'onb.welcome', w: 1200, h: 800, alt: '', ready: true },
   { id: 'EMP-001', file: 'illustrations/empty-projects.webp', use: 'empty.projects', w: 720, h: 480, alt: '', ready: true },

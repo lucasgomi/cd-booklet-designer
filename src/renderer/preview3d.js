@@ -4,17 +4,16 @@
 import { store, usedAssets } from './store.js';
 import { h, button, select, toast } from './ui.js';
 import { icon } from './icons.js';
-import { renderSheet, mountSheet, whenReady, scaledState } from '../shared/render.js';
+import { renderSheet, mountSheet, scaledState } from '../shared/render.js';
 import { renderTray, fitTray, TRAY } from '../shared/tray.js';
 import { renderLabel } from '../shared/disc-label.js';
 import { sheetWidth, PANEL_MM } from '../shared/model.js';
 import { isMultipage } from '../shared/pages.js';
-import { fontCss, loadHtmlToImage } from './font-embed.js';
+import { elementCanvas, crop } from './raster.js';
 import { fitScale, fitCols } from './preview.js';
 import { sheetConfig } from './printing.js';
 import { errorText } from '../shared/error-text.js';
 
-const PX_PER_MM = 96 / 25.4;
 const TEX = 1024; // píxeles por lado de cada textura
 
 let THREE = null;
@@ -26,28 +25,6 @@ export function webglAvailable() {
     const c = document.createElement('canvas');
     return !!(c.getContext('webgl2') || c.getContext('webgl'));
   } catch { return false; }
-}
-
-/** Pinta un elemento (en mm) fuera de la vista y lo devuelve como canvas. */
-async function elementCanvas(el, wMm, hMm, pxWidth) {
-  const lib = await loadHtmlToImage();
-  const host = document.createElement('div');
-  host.style.cssText = `position:fixed;left:-30000px;top:0;width:${wMm}mm;height:${hMm}mm`;
-  document.body.appendChild(host);
-  try {
-    mountSheet(host, el);
-    await whenReady(host);
-    const width = Math.round(wMm * PX_PER_MM);
-    const height = Math.round(hMm * PX_PER_MM);
-    return await lib.toCanvas(el, { width, height, pixelRatio: pxWidth / width, cacheBust: false, fontEmbedCSS: await fontCss(el, store.state.customFonts), style: { margin: '0' } });
-  } finally { host.remove(); }
-}
-
-function crop(src, x, y, w, hgt) {
-  const c = document.createElement('canvas');
-  c.width = w; c.height = hgt;
-  c.getContext('2d').drawImage(src, x, y, w, hgt, 0, 0, w, hgt);
-  return c;
 }
 
 /**

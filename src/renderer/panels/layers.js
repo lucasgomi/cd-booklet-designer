@@ -6,28 +6,34 @@ import { h, section, row, button, toggle, select, numberInput, opacityInput, col
 import { icon } from '../icons.js';
 import { fontButton } from '../fontpicker.js';
 import { withCustomFont } from '../../shared/fonts.js';
-import { makeLayer, layerLabel as rawLabel, fillPlaceholders, unknownFields, LAYER_NAMES } from '../../shared/layers.js';
+import { makeLayer, layerLabel as rawLabel, fillPlaceholders, layerValues, panelSize, unknownFields, LAYER_NAMES } from '../../shared/layers.js';
 import { alignUnits, moveBy, reorder, spreadUnits, tidyGroups, unionOf, unitsOf, withGroups } from '../../shared/layer-ops.js';
 import { placeholderValues, currentStyle } from '../../shared/model.js';
 import { isMultipage, pageCount, panelForPage, pageForPanel, listPage } from '../../shared/pages.js';
-import { visiblePanels, showPanel } from '../surfaces.js';
+import { visiblePanels, showPanel, hasTray } from '../surfaces.js';
 import { newId } from '../../shared/tracklist.js';
 import { tr } from '../i18n.js';
+import { colorOrNone, generatorSections } from './generators.js';
+import { SHAPES, SHAPE_GROUPS } from '../../shared/shapes.js';
+import { saveResource } from './library.js';
 
 /** Páginas donde puede ir una capa: [{ value: panel, label }]. */
 function panelOptions(state) {
+  const more = [...(hasTray(state) ? [{ value: 'tray', label: 'Contraportada' }] : []), { value: 'cd', label: 'CD' }];
   if (isMultipage(state)) {
-    return Array.from({ length: pageCount(state) }, (_, i) => {
+    return [...Array.from({ length: pageCount(state) }, (_, i) => {
       const page = i + 1;
       const what = page === 1 ? ' (portada)' : page === listPage(state) ? ' (lista)' : page === pageCount(state) ? ' (última página)' : '';
       return { value: panelForPage(state, page), label: `Página ${page}${what}` };
-    });
+    }), ...more];
   }
-  return [{ value: 'list', label: 'Página de la lista' }, { value: 'cover', label: 'Portada' }];
+  return [{ value: 'list', label: 'Página de la lista' }, ...(state.booklet.enabled ? [{ value: 'cover', label: 'Portada' }] : []), ...more];
 }
 
 /** Nombre corto de la página de una capa, para la lista. */
 function panelShort(state, panel) {
+  if (panel === 'tray') return 'contraportada';
+  if (panel === 'cd') return 'CD';
   if (isMultipage(state)) return `pág. ${pageForPanel(state, panel) ?? '?'}`;
   return panel === 'cover' ? 'portada' : 'lista';
 }
@@ -82,7 +88,7 @@ export function paintedHeights(ids) {
   const out = {};
   for (const l of store.state.layers) {
     if (l.type !== 'text' || !ids.includes(l.id)) continue;
-    const el = document.querySelector(`#sheet-host [data-layer-id="${l.id}"]`);
+    const el = document.querySelector(`#sheet-host [data-layer-id="${l.id}"], #label-host [data-layer-id="${l.id}"]`);
     if (el?.offsetWidth) out[l.id] = (el.offsetHeight / el.offsetWidth) * l.w;
   }
   return out;
@@ -108,7 +114,8 @@ export function addLayer(type, props = {}) {
   if (!visiblePanels().length) showPanel('list'); // se estaba viendo el CD o la trasera
   const panel = addTarget();
   const n = store.state.layers.filter((l) => l.panel === panel).length;
-  const layer = makeLayer(type, { panel, x: 60 + (n % 5) * 4, y: 60 + (n % 5) * 4, ...props });
+  const page = panelSize(panel);
+  const layer = makeLayer(type, { panel, x: page.w / 2 + (n % 5) * 4, y: page.h / 2 + (n % 5) * 4, ...props });
   commit((s) => { s.layers.push(layer); }, { rebuild: 'layers' });
   selectLayer(layer.id);
   // Un texto o un QR se rellenan antes de colocarlos; lo demás se coloca ya.
@@ -139,16 +146,20 @@ export function duplicateLayers(ids) {
 }
 
 /** Añade copias (con grupos propios y en el mismo orden) y las deja elegidas. */
-function insertCopies(list, { shift = 0, panel = null } = {}) {
+function insertCopies(list, { shift = 0, panel = null, also = null } = {}) {
   const groups = new Map();
   const copies = list.map((l) => {
     if (l.group && !groups.has(l.group)) groups.set(l.group, newId('gr'));
     return { ...l, id: newId('ly'), x: +(l.x + shift).toFixed(2), y: +(l.y + shift).toFixed(2), locked: false, hidden: false, group: groups.get(l.group) || '', ...(panel ? { panel } : {}) };
   });
-  commit((s) => { s.layers = tidyGroups([...s.layers, ...copies]); }, { rebuild: 'layers' });
+  commit((s) => { also?.(s); s.layers = tidyGroups([...s.layers, ...copies]); }, { rebuild: 'layers' });
   selected = copies.map((l) => l.id);
   tell();
 }
+
+export { insertCopies as insertLayers };
+/** Panel donde caería ahora una capa nueva. */
+export const currentPanel = () => addTarget();
 
 // Portapapeles propio: sirve entre páginas y entre proyectos (con sus imágenes).
 let clip = null;
@@ -212,9 +223,9 @@ function moveUnits(fn) {
   }, { rebuild: 'layers' });
 }
 /** Una pieza (o `toPage`) se alinea con la página; varias, entre ellas. */
-const alignSelected = (how, toPage = false) => moveUnits((units) => alignUnits(units, how, toPage || units.length < 2 ? PAGE : unionOf(units.map((u) => u.box))));
+const alignSelected = (how, toPage = false) => moveUnits((units) => alignUnits(units, how, toPage || units.length < 2 ? pageBox() : unionOf(units.map((u) => u.box))));
 const distributeSelected = (axis) => moveUnits((units) => spreadUnits(units, axis));
-const PAGE = { left: 0, top: 0, right: 120, bottom: 120 };
+const pageBox = () => { const { w, h: hh } = panelSize(layerOf(getSelectedLayer())?.panel); return { left: 0, top: 0, right: w, bottom: hh }; };
 let toPage = false; // varias elegidas: alinear con la página en vez de entre ellas
 
 // --------------------------------------------------------- herramientas
@@ -236,7 +247,7 @@ const PRESETS = [
   ['Etiqueta', 'EDICIÓN ESPECIAL', { text: 'EDICIÓN ESPECIAL', size: 8, weight: 700, color: '#ffffff', bg: '#111111', pad: 1.2, spacing: 0.12, w: 40, h: 6 }],
 ];
 
-const TYPE_ICON = { text: 'text', rect: 'square', ellipse: 'circle', line: 'line', image: 'images', qr: 'qr' };
+const TYPE_ICON = { text: 'text', rect: 'square', ellipse: 'circle', line: 'line', image: 'images', qr: 'qr', shape: 'shapes', gen: 'sparkles' };
 
 /** En qué panel se añade, si se ven dos a la vez. */
 function whereRow() {
@@ -246,9 +257,9 @@ function whereRow() {
   return row('Añadir en', select(addTarget(), panelOptions(state).filter((o) => seen.includes(o.value)), (v) => { target = v; }));
 }
 
-/** Formas, imagen y QR (herramienta «Elementos»). */
+/** Lo básico (herramienta «Elementos»); lo demás, en la biblioteca (library-panel.js). */
 export function elementsSection() {
-  return section('Formas y códigos',
+  return section('Básicos',
     h('div', { class: 'tile-grid' }, ...ADD.filter(([id]) => id !== 'text').map(([id, label, ic, fn]) => {
       const b = h('button', { type: 'button', class: 'tile', 'data-add': id }, icon(ic, { size: 26 }), h('span', { text: label }));
       b.addEventListener('click', fn);
@@ -282,7 +293,7 @@ export function layerList() {
     const on = selected.includes(l.id);
     const main = h('button', { type: 'button', class: 'layer-main ghost', 'aria-pressed': String(on) },
       h('span', { class: 'layer-ico' }, icon(TYPE_ICON[l.type], { size: 18 })),
-      h('span', { class: 'layer-name' }, h('b', { text: layerLabel(l), 'data-raw': '' }), h('small', { class: 'muted', text: `${LAYER_NAMES[l.type]}${booklet ? ` · ${panelShort(state, l.panel)}` : ''}${l.group ? ' · en grupo' : ''}` })));
+      h('span', { class: 'layer-name' }, h('b', { text: layerLabel(l), 'data-raw': '' }), h('small', { class: 'muted', text: `${LAYER_NAMES[l.type]}${booklet || l.panel !== 'list' ? ` · ${panelShort(state, l.panel)}` : ''}${l.group ? ' · en grupo' : ''}` })));
     main.addEventListener('click', (e) => {
       const add = picking || e.shiftKey || e.ctrlKey || e.metaKey;
       if (!add) showPanel(l.panel);
@@ -409,6 +420,7 @@ export function layerInspector() {
         isGrouped(ids) ? button('Desagrupar', () => ungroupLayers(ids), { icon: 'layers', class: 'small', title: 'Desagrupar (Ctrl+Mayús+G)' }) : null,
         button(locked ? 'Desbloquear' : 'Bloquear', () => setAll('locked', !locked, { rebuild: 'layers' }), { icon: locked ? 'unlock' : 'lock', class: 'small' }),
         button('Duplicar', () => duplicateLayers(ids), { icon: 'copy', class: 'small' }),
+        button('Guardar en la biblioteca', () => saveResource(ids), { icon: 'heart', class: 'small' }),
         button('Borrar', () => removeLayers(ids), { icon: 'x', class: 'small danger' })));
   }
 
@@ -420,6 +432,7 @@ export function layerInspector() {
   const num = (label, key, range, opts = {}) => row(label, numberInput(+(+l[key]).toFixed(2), range, set(key)), { half: true, ...opts });
   const slider = (label, key, range) => row(label, numberInput(+(+l[key]).toFixed(2), range, set(key)), { wide: true });
   const sections = [];
+  const patch = (props) => commit((s) => { const x = s.layers.find((y) => y.id === id); if (x) Object.assign(x, props); }, re);
 
   // Contenido y aspecto, según el tipo.
   if (l.type === 'text') {
@@ -453,8 +466,20 @@ export function layerInspector() {
       slider('Interlineado', 'lineHeight', { min: 0.7, max: 2.5, step: 0.05 }),
       slider('Relleno', 'pad', { min: 0, max: 10, step: 0.2, unit: 'mm' }),
     ], { icon: 'fonts' }));
+  } else if (l.type === 'gen') {
+    sections.push(...generatorSections(l, { set: patch, setParam: (key, v, { redraw = false, font = '' } = {}) => commit((s) => {
+      const x = s.layers.find((y) => y.id === id);
+      if (x) x.params = { ...x.params, [key]: v };
+      if (font) s.customFonts = withCustomFont(s.customFonts, font);
+    }, { key: `ly.${id}.p.${key}`, ...(redraw ? re : {}) }) }));
+    sections.push(propSection('Opacidad y recorte', [
+      row('Opacidad', opacityInput(l.opacity, set('opacity')), { wide: true }),
+      row('Recorte', select(l.clip, [{ value: 'rect', label: 'Rectángulo' }, { value: 'circle', label: 'Círculo' }], set('clip', re)), { wide: true }),
+      l.clip === 'rect' ? slider('Esquinas', 'radius', { min: 0, max: 60, step: 0.5, unit: 'mm' }) : null,
+    ], { icon: 'palette' }));
   } else {
     const look = [];
+    if (l.type === 'shape') look.push(row('Forma', select(l.shape, SHAPE_GROUPS.map(([g, label]) => ({ group: label, options: SHAPES.filter((x) => x.group === g).map((x) => ({ value: x.id, label: x.name })) })), set('shape', re)), { wide: true }), row('Relleno', colorOrNone(l.fill, set('fill')), { wide: true }));
     if (l.type === 'rect' || l.type === 'ellipse') look.push(row('Relleno', colorOrNone(l.fill, set('fill')), { wide: true }));
     if (l.type === 'line') look.push(row('Color', colorInput(l.fill, set('fill')), { wide: true }), slider('Grosor', 'h', { min: 0.1, max: 5, step: 0.1, unit: 'mm' }));
     if (l.type === 'image') {
@@ -474,26 +499,27 @@ export function layerInspector() {
     sections.push(propSection(l.type === 'image' || l.type === 'qr' ? 'Contenido' : 'Color', look, { icon: TYPE_ICON[l.type], open: true }));
   }
 
-  const panelSel = store.state.booklet.enabled
+  const panelSel = panelOptions(store.state).length > 1
     ? row('Página', select(l.panel, panelOptions(store.state), (v) => { commit((s) => { const x = s.layers.find((y) => y.id === id); if (x) { x.panel = v; x.group = ''; tidyGroups(s.layers); } }, re); showPanel(v); selectLayer(id); }), { wide: true })
     : null;
   const geo = [
     alignTools,
     num('X (centro)', 'x', { min: -20, max: 140, step: 0.5, unit: 'mm' }),
     num('Y (centro)', 'y', { min: -20, max: 140, step: 0.5, unit: 'mm' }),
-    num('Ancho', 'w', { min: 1, max: 140, step: 0.5, unit: 'mm' }),
+    num('Ancho', 'w', { min: 1, max: 240, step: 0.5, unit: 'mm' }),
   ];
-  if (l.type !== 'text' && l.type !== 'line') geo.push(num('Alto', 'h', { min: 0.5, max: 140, step: 0.5, unit: 'mm' }));
+  if (l.type !== 'text' && l.type !== 'line') geo.push(num('Alto', 'h', { min: 0.5, max: 240, step: 0.5, unit: 'mm' }));
+  if (['image', 'gen', 'rect', 'shape', 'ellipse'].includes(l.type)) geo.push(h('div', { class: 'field wide' }, button('Ocupar toda la página', () => { const page = panelSize(l.panel); patch({ x: page.w / 2, y: page.h / 2, w: page.w, h: page.h, rot: 0 }); }, { icon: 'fit' })));
   geo.push(num('Giro', 'rot', { min: -180, max: 180, step: 1, unit: '°' }), panelSel);
   sections.push(propSection('Posición y tamaño', geo, { icon: 'fit' }));
 
-  if (['rect', 'ellipse', 'image', 'text'].includes(l.type)) {
+  if (['rect', 'ellipse', 'image', 'text', 'shape'].includes(l.type)) {
     const border = l.type === 'text'
       ? [row('Contorno', colorOrNone(l.outline, set('outline', re)), { wide: true }), l.outline ? slider('Grosor', 'outlineW', { min: 0.05, max: 2, step: 0.05, unit: 'mm' }) : null]
       : [
         l.type !== 'image' ? row('Borde', colorOrNone(l.stroke, set('stroke', re)), { wide: true }) : null,
         l.type !== 'image' && l.stroke ? slider('Grosor', 'strokeW', { min: 0.1, max: 5, step: 0.1, unit: 'mm' }) : null,
-        l.type !== 'ellipse' ? slider('Esquinas', 'radius', { min: 0, max: 60, step: 0.5, unit: 'mm' }) : null];
+        !['ellipse', 'shape'].includes(l.type) ? slider('Esquinas', 'radius', { min: 0, max: 60, step: 0.5, unit: 'mm' }) : null];
     sections.push(propSection('Bordes', border, { icon: 'square' }));
   }
   sections.push(propSection('Efectos', [
@@ -524,16 +550,6 @@ export function layerInspector() {
     h('div', { class: 'insp-actions' },
       button(l.locked ? 'Desbloquear' : 'Bloquear', () => setProp(id, 'locked', !l.locked, re), { icon: l.locked ? 'unlock' : 'lock', class: 'small' }),
       button('Duplicar', () => duplicateLayers([id]), { icon: 'copy', class: 'small' }),
+      button('Guardar en la biblioteca', () => saveResource([id]), { icon: 'heart', class: 'small' }),
       button('Borrar', () => removeLayers([id]), { icon: 'x', class: 'small danger' })));
 }
-
-/** Color con la opción «sin color» (cadena vacía). */
-function colorOrNone(value, onChange) {
-  let last = value || '#000000';
-  const picker = colorInput(last, (v) => { last = v; if (on.checked) onChange(v); });
-  const on = h('input', { type: 'checkbox', checked: !!value, title: 'Aplicar color' });
-  picker.classList.toggle('off', !value);
-  on.addEventListener('change', () => { picker.classList.toggle('off', !on.checked); onChange(on.checked ? last : ''); });
-  return h('div', { class: 'color-none' }, on, picker);
-}
-

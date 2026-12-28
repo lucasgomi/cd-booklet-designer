@@ -7,7 +7,8 @@ import { renderDiscPanel } from './panels/disc.js';
 import { renderTracksPanel } from './panels/tracks.js';
 import { renderGalleryPanel } from './panels/gallery.js';
 import { renderImagesPanel, addStickers } from './panels/images.js';
-import { elementsSection, textSection, renderLayersPanel } from './panels/layers.js';
+import { elementsSection, textSection, renderLayersPanel, layerList } from './panels/layers.js';
+import { librarySection } from './panels/library.js';
 import { templateControls, decorationToggles, moreFontsSection } from './panels/design.js';
 import { myFontsSection } from './my-fonts.js';
 import { identitySection } from './panels/identity.js';
@@ -20,10 +21,10 @@ const fields = (title, controls, empty) => section(title, controls.length ? h('d
 
 const label = {
   templates: () => [labelPresetsSection()],
-  elements: () => [labelRingsSection(), labelListSection()],
+  elements: () => [elementsSection(), librarySection(), labelRingsSection(), labelListSection()],
   images: () => [labelBackgroundSection()],
   text: () => [labelTextsSection()],
-  layers: () => [labelTextsSection()],
+  layers: () => [section('Capas', layerList()), labelTextsSection()],
   colors: () => [labelBackgroundSection(), identitySection(() => renderTool())],
   fonts: () => [labelFontsSection()],
 };
@@ -32,6 +33,7 @@ const booklet = {
   templates: (root) => renderGalleryPanel(root),
   elements: () => [
     elementsSection(),
+    librarySection(),
     section('Stickers', h('p', { class: 'help', text: 'Imágenes PNG con transparencia que se colocan libremente sobre el diseño.' }), h('div', { class: 'toolbar' }, button('Añadir stickers…', addStickers, { icon: 'sticker' }))),
     fields('Adornos de la plantilla', decorationToggles(), 'Esta plantilla no tiene adornos independientes.'),
   ],
@@ -66,8 +68,8 @@ export function renderTool(id = tool) {
     const out = (isCd() ? label : booklet)[id](root);
     if (Array.isArray(out)) root.replaceChildren(...out);
     if (isCd()) root.prepend(h('p', { class: 'context-note' }, 'Estás diseñando la ', h('b', { text: 'pegatina del CD' }), '. Para el libreto, elige arriba la portada o el interior.'));
-    else if (['tray', 'spine'].includes(surface().kind) && ['elements', 'text', 'layers'].includes(id)) {
-      root.prepend(h('p', { class: 'context-note', text: 'La contraportada usa el diseño de la plantilla. Los elementos añadidos solo se aplican al libreto.' }));
+    else if (surface().kind === 'spine' && ['elements', 'text', 'layers'].includes(id)) {
+      root.prepend(h('p', { class: 'context-note', text: 'Los lomos solo llevan su texto. Lo que añadas irá a la página de la lista.' }));
     }
   }
   root.scrollTop = top;

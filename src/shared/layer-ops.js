@@ -129,11 +129,11 @@ const near = (found, d, v) => (!found || d < found.d - 1e-6 ? v : found);
  * las demás cajas; y, si no hay ninguno, el mismo hueco que ya hay entre otras dos.
  * Devuelve cuánto corregir y qué pintar: { dx, dy, guides: [{ axis, at }], gaps: [{ axis, at, from, to }] }.
  */
-export function snapBox(box, others, { panelMm = 120, safeMm = 5, threshold = 1.2, extra = null } = {}) {
-  const page = [0, safeMm, panelMm / 2, panelMm - safeMm, panelMm];
+export function snapBox(box, others, { size = { w: 120, h: 120 }, safeMm = 5, threshold = 1.2, extra = null } = {}) {
   const res = { dx: 0, dy: 0, guides: [], gaps: [] };
   for (const [axis, a, b, ca, cb] of [['x', 'left', 'right', 'top', 'bottom'], ['y', 'top', 'bottom', 'left', 'right']]) {
-    const targets = [...page, ...others.flatMap((o) => [o[a], (o[a] + o[b]) / 2, o[b]]), ...(extra?.[axis] || [])];
+    const mm = axis === 'x' ? size.w : size.h;
+    const targets = [0, safeMm, mm / 2, mm - safeMm, mm, ...others.flatMap((o) => [o[a], (o[a] + o[b]) / 2, o[b]]), ...(extra?.[axis] || [])];
     let found = null;
     for (const t of targets) {
       for (const edge of [box[a], (box[a] + box[b]) / 2, box[b]]) {
@@ -148,16 +148,16 @@ export function snapBox(box, others, { panelMm = 120, safeMm = 5, threshold = 1.
     }
     // Mismo hueco: sólo con las que están en la misma fila (o columna).
     const row = others.filter((o) => o[cb] > box[ca] && o[ca] < box[cb]).sort((p, q) => p[a] - q[a]);
-    const size = box[b] - box[a];
+    const len = box[b] - box[a];
     const mid = (box[a] + box[b]) / 2;
     const before = row.filter((o) => (o[a] + o[b]) / 2 < mid);
     const after = row.filter((o) => (o[a] + o[b]) / 2 >= mid);
     const [p, pp] = [before[before.length - 1], before[before.length - 2]];
     const [n, nn] = after;
     const tries = [];
-    if (p && n && n[a] - p[b] > size) { const g = (n[a] - p[b] - size) / 2; tries.push([p[b] + g, [[p[b], p[b] + g], [n[a] - g, n[a]]]]); }
+    if (p && n && n[a] - p[b] > len) { const g = (n[a] - p[b] - len) / 2; tries.push([p[b] + g, [[p[b], p[b] + g], [n[a] - g, n[a]]]]); }
     if (p && pp && p[a] > pp[b]) { const g = p[a] - pp[b]; tries.push([p[b] + g, [[pp[b], p[a]], [p[b], p[b] + g]]]); }
-    if (n && nn && nn[a] > n[b]) { const g = nn[a] - n[b]; tries.push([n[a] - g - size, [[n[a] - g, n[a]], [n[b], nn[a]]]]); }
+    if (n && nn && nn[a] > n[b]) { const g = nn[a] - n[b]; tries.push([n[a] - g - len, [[n[a] - g, n[a]], [n[b], nn[a]]]]); }
     let best = null;
     for (const [start, spans] of tries) {
       const d = Math.abs(start - box[a]);

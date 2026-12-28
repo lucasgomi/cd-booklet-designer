@@ -8,7 +8,7 @@ import { formatDuration } from './time.js';
 import { abbreviationCandidates } from './text.js';
 import { h, rgba } from './dom.js';
 import { drawCover } from './templates/covers.js';
-import { renderLayerGroup } from './layers.js';
+import { layerValues, renderLayerGroup } from './layers.js';
 import { isMultipage, listPage } from './pages.js';
 
 export { h, rgba, fontStack } from './dom.js';
@@ -121,7 +121,7 @@ export function renderSheet(state, assets, opts = {}) {
 
   // Capas del editor libre, encima de la plantilla y de la portada.
   if (state.layers?.length) {
-    const common = { editor: !!opts.editor, selected: opts.selectedLayer, asset, values: ctx.values };
+    const common = { editor: !!opts.editor, selected: opts.selectedLayer, asset, values: layerValues(ctx.values, ctx.tracks), tracks: ctx.tracks, views: state.images.views };
     if (listX !== null) sheet.appendChild(renderLayerGroup(state.layers, 'list', { ...common, left: listX }));
     if (coverX !== null) sheet.appendChild(renderLayerGroup(state.layers, 'cover', { ...common, left: coverX }));
     for (const { page, x } of extra) sheet.appendChild(renderLayerGroup(state.layers, `p${page}`, { ...common, left: x }));

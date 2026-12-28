@@ -64,11 +64,15 @@ import rehechasTipo from './rehechas-tipo.js';
 import rehechasFoto from './rehechas-foto.js';
 import rehechasGenero from './rehechas-genero.js';
 import rehechasLista from './rehechas-lista.js';
+import revisionObjetos from './revision-objetos.js';
+import revisionFoto from './revision-foto.js';
+import revisionDibujo from './revision-dibujo.js';
 import { addTextOn } from '../text-on.js';
 import { addLibraryPresets } from '../style-library.js';
 import { BUNDLED_FONTS } from '../fonts.js';
 
-const REMAKES = [...rehechasTipo, ...rehechasFoto, ...rehechasGenero, ...rehechasLista];
+// Si una sale dos veces, vale la última.
+const REMAKES = [...new Map([...rehechasTipo, ...rehechasFoto, ...rehechasGenero, ...rehechasLista, ...revisionObjetos, ...revisionFoto, ...revisionDibujo].map((t) => [t.id, t])).values()];
 const ALL = [headerList, ticket, twoColumns, setlist, lineup, terminal, notes, coquette, acid, bookIndex, playlist, y2k, vinyl, cassette, polaroid,
   fanzine, brutalist, artdeco, synthwave, bauhaus, newspaper, boarding, gameboy, postcard, menu, trapGotico, flyerBarrio, radioPop, collageLs, pop3d, comic, goldRecord,
   rockDuroTpl, heavyTpl, movidaTpl, popModernoTpl, flamencoTpl, urbanoTpl, jazzTpl, raveTpl, lofiTpl, westernTpl, clasicaTpl, hiphop90Tpl, indieTpl, boleroTpl, verbenaTpl,
@@ -83,16 +87,19 @@ const RETIRED = new Set([...Object.keys(REMADE),
   'two-columns', 'lineup', 'terminal', 'notes', 'coquette', 'acid', 'playlist', 'y2k', 'cassette', 'polaroid', 'fanzine', 'synthwave', 'boarding', 'gameboy', 'postcard', 'menu',
   'radio-pop', 'collage-ls', 'pop3d', 'comic', 'gold-record', 'heavy', 'pop-moderno', 'urbano', 'rave', 'lofi', 'indie', 'hongo', 'naif', 'alambrada',
   'b-blanco', 'b-centrada', 'b-bloque', 'b-cuaderno', 'b-degradado', 'f-pelicula', 'f-circulo', 'f-ventana', 'f-revista', 'f-desenfoque', 'f-galeria',
-  'c-polaroids', 'c-recortes', 'c-bento', 'c-franjas', 'x-onda', 'x-barras', 'x-led', 'x-prospecto', 'x-constelacion', 'x-ecualizador', 'x-pixel', 'x-carta']);
-export const isRetired = (id) => RETIRED.has(id);
+  'c-polaroids', 'c-recortes', 'c-bento', 'c-franjas', 'x-onda', 'x-barras', 'x-led', 'x-prospecto', 'x-constelacion', 'x-ecualizador', 'x-pixel', 'x-carta',
+  'book-index', 'c-dinamico', 'b-archivo', 'x-nutricion', 'g-espiro', 'x-reloj', 'clasica', 'flamenco', 'verbena', 'hiphop90', 'trap-gotico', 'flyer-barrio', 'movida', 'artdeco']);
+/** Trece rehechas que se retiraron antes de publicarse: un proyecto que las lleve se abre con la de siempre. */
+export const DROPPED = Object.fromEntries(['c-dinamico', 'b-archivo', 'x-nutricion', 'g-espiro', 'x-reloj', 'clasica', 'flamenco', 'verbena', 'hiphop90', 'trap-gotico', 'flyer-barrio', 'movida', 'artdeco'].map((id) => [`${id}-2`, id]));
+export const isRetired = (id) => RETIRED.has(id) || !!DROPPED[id];
 
 // Seis grupos para la galería. Una que no salga aquí conserva su `category`.
 const CATEGORIES = {
-  'Con letra': ['b-suiza', 'x-gigante-2', 'b-numeros-2', 'brutalist-2', 'b-ficha', 'book-index'],
-  'Con foto': ['header-list-2', 'f-sangre-2', 'f-trama-2', 'f-duotono-2', 'f-mitad', 'b-editorial', 'c-contactos-2', 'c-dinamico-2'],
-  Objetos: ['ticket-2', 'vinyl-2', 'newspaper-2', 'b-archivo-2', 'setlist-2', 'x-salidas-2', 'x-metro-2', 'x-nutricion-2'],
-  'Con dibujo': ['g-trama', 'g-relieve', 'g-moare', 'g-corrientes', 'g-vidriera', 'g-azulejo', 'g-ciudad', 'g-espiro-2', 'x-anillos-2', 'x-reloj-2', 'b-duraciones'],
-  'Por género': ['jazz-2', 'bolero-2', 'clasica-2', 'rock-duro-2', 'western-2', 'flamenco-2', 'verbena-2', 'hiphop90-2', 'trap-gotico-2', 'flyer-barrio-2', 'movida-2', 'artdeco-2', 'bauhaus-2'],
+  'Con letra': ['b-suiza', 'x-gigante-2', 'b-numeros-2', 'brutalist-2', 'b-ficha'],
+  'Con foto': ['header-list-2', 'f-sangre-2', 'f-trama-2', 'f-duotono-2', 'f-mitad', 'b-editorial', 'c-contactos-2'],
+  Objetos: ['ticket-2', 'vinyl-2', 'newspaper-2', 'setlist-2', 'x-salidas-2', 'x-metro-2'],
+  'Con dibujo': ['g-trama', 'g-relieve', 'g-moare', 'g-corrientes', 'g-vidriera', 'g-azulejo', 'g-ciudad', 'x-anillos-2', 'b-duraciones'],
+  'Por género': ['jazz-2', 'bolero-2', 'rock-duro-2', 'western-2', 'bauhaus-2'],
 };
 for (const [name, ids] of Object.entries(CATEGORIES)) for (const id of ids) { const t = ALL.find((x) => x.id === id); if (t) t.category = name; }
 
@@ -117,7 +124,8 @@ export function templateCategories() {
 }
 
 export function getTemplate(id) {
-  return ALL.find((t) => t.id === id) || null;
+  const real = DROPPED[id] || id;
+  return ALL.find((t) => t.id === real) || null;
 }
 
 // Plantillas que se enseñan como una sola, con una opción para pasar de una a otra.
@@ -139,5 +147,5 @@ export const TEMPLATE_COUNT = onePerFamily(TEMPLATES).length;
 
 // Las que se enseñan primero, una o dos de cada tipo (notas en TEMPLATE-ART-AUDIT.md). Las
 // doce primeras salen también en Inicio y en el asistente. Las demás siguen en «Todas».
-export const FEATURED = ['header-list-2', 'b-suiza', 'jazz-2', 'g-trama', 'f-sangre-2', 'rock-duro-2', 'artdeco-2', 'arbol-rojo-2', 'western-2', 'ticket-2', 'x-gigante-2', 'verbena-2',
-  'g-relieve', 'clasica-2', 'bolero-2', 'x-metro-2', 'c-contactos-2', 'x-anillos-2', 'hiphop90-2', 'bauhaus-2', 'flamenco-2', 'g-vidriera', 'brutalist-2', 'vinyl-2'];
+export const FEATURED = ['header-list-2', 'b-suiza', 'jazz-2', 'g-trama', 'f-sangre-2', 'rock-duro-2', 'arbol-rojo-2', 'western-2', 'ticket-2', 'x-gigante-2',
+  'g-relieve', 'bolero-2', 'x-metro-2', 'c-contactos-2', 'x-anillos-2', 'bauhaus-2', 'g-vidriera', 'brutalist-2', 'vinyl-2'];

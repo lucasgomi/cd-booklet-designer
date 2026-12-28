@@ -14,17 +14,16 @@ import { getSelectedLabelText, selectText, duplicateText, removeText, moveText }
 /** Lo elegido y sus acciones; null si no hay nada. */
 function selection() {
   const { kind } = surface();
-  if (kind === 'cd') {
+  if (kind === 'cd' && getSelectedLabelText()) {
     const id = getSelectedLabelText();
-    return id && { copy: () => duplicateText(id), up: () => moveText(id, 1), down: () => moveText(id, -1), del: () => removeText(id), done: () => selectText(null) };
+    return { copy: () => duplicateText(id), up: () => moveText(id, 1), down: () => moveText(id, -1), del: () => removeText(id), done: () => selectText(null) };
   }
-  if (kind !== 'sheet') return null;
   const ids = getSelectedLayers();
   if (ids.length) {
     return { copy: () => duplicateLayers(ids), up: () => reorderLayer(ids, 'up'), down: () => reorderLayer(ids, 'down'), del: () => removeLayers(ids), done: () => selectLayer(null) };
   }
   const st = getSelectedSticker();
-  if (!st || !store.state.images.stickers.some((x) => x.id === st)) return null;
+  if (kind !== 'sheet' || !st || !store.state.images.stickers.some((x) => x.id === st)) return null;
   return {
     copy: () => duplicateSticker(st), up: () => moveSticker(st, 1), down: () => moveSticker(st, -1), del: () => removeSticker(st),
     done: () => { setSelectedSticker(null); document.dispatchEvent(new CustomEvent('cdb-deselect')); },

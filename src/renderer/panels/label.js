@@ -5,7 +5,7 @@ import { store, commit, addAsset } from '../store.js';
 import { h, section, propSection, row, nameControls, textInput, textArea, toggle, select, colorInput, numberInput, opacityInput, button, pickImages, segButtons } from '../ui.js';
 import { icon } from '../icons.js';
 import { percent } from '../i18n.js';
-import { renderLabel, matchingText, LABEL_PRESETS, applyLabelPreset, newLabelText, normalizeLabel } from '../../shared/disc-label.js';
+import { renderLabel, matchingText, hiddenTexts, LABEL_PRESETS, applyLabelPreset, newLabelText, normalizeLabel } from '../../shared/disc-label.js';
 import { currentStyle } from '../../shared/model.js';
 import { mountSheet } from '../../shared/render.js';
 import { fontWeights, withCustomFont, isBundled, loadCustomFonts } from '../../shared/fonts.js';
@@ -14,6 +14,8 @@ import { newId } from '../../shared/tracklist.js';
 import { fontButton } from '../fontpicker.js';
 import { sheetConfig } from '../printing.js';
 import { closePanel } from '../workspace.js';
+import { getSelectedLayers } from './layers.js';
+import { layerGhost } from '../../shared/layers.js';
 
 let selected = null; // id del texto seleccionado
 let guides = { x: false };   // guía de centrado visible mientras se arrastra
@@ -65,6 +67,12 @@ export function refreshLabelPreview() {
   host.style.zoom = String(zoom);
   mountSheet(host, renderLabel(store.state, store.assets, { diameter: sheetConfig().diameter, hole: sheetConfig().hole, bleed: 0, guides: true, editor: true }));
   drawSelection(host);
+  // Marco de la capa elegida: fuera del disco, que recorta lo que se sale.
+  const d = sheetConfig().diameter;
+  const mine = store.state.layers.filter((l) => l.panel === 'cd' && getSelectedLayers().includes(l.id));
+  const over = h('div', { class: 'cdb-layers cdb-layers-over', 'data-panel': 'cd', style: { transform: `scale(${d / 120})` } }, ...(mine.length === 1 ? mine.map(layerGhost) : []));
+  host.append(over);
+  document.dispatchEvent(new CustomEvent('cdb-label-drawn'));
 }
 
 /** Marco, tiradores y guías del texto seleccionado. */
@@ -113,6 +121,7 @@ let stageReady = false;
 function setupStage(stage) {
   if (stageReady) return;
   stageReady = true;
+  document.addEventListener('cdb-label-off', () => { if (selected) selectText(null); });
   let drag = null;
   const host = $('label-host');
   const center = () => {
@@ -331,6 +340,7 @@ const PATHS = [{ value: 'free', label: 'Recto' }, { value: 'top', label: 'Curva 
 /** Textos de la pegatina (herramientas «Texto» y «Capas»). */
 export function labelTextsSection() {
   const L = label();
+  const hidden = hiddenTexts(store.state, store.assets);
   const add = (over) => { setL((l) => { const t = newLabelText(over); l.texts.push(t); selected = t.id; }, { rebuild: true }); onSelect({}); };
   return section('Textos de la pegatina',
     h('div', { class: 'toolbar' },
@@ -339,7 +349,7 @@ export function labelTextsSection() {
     h('div', { class: 'layer-list lt-list' }, ...L.texts.map((T) => {
       const b = h('button', { type: 'button', class: 'layer-main ghost', 'aria-pressed': String(T.id === selected) },
         h('span', { class: 'layer-ico' }, icon(T.path === 'free' ? 'text' : 'rotate', { size: 18 })),
-        h('span', { class: 'layer-name' }, h('b', { text: T.text.split('\n')[0] || 'Texto vacío' }), h('small', { class: 'muted', text: PATHS.find((p) => p.value === T.path)?.label || '' })));
+        h('span', { class: 'layer-name' }, h('b', { text: T.text.split('\n')[0] || 'Texto vacío' }), h('small', { class: 'muted', text: hidden.has(T.id) ? 'Oculto: el diseño ya lleva este dato' : PATHS.find((p) => p.value === T.path)?.label || '' })));
       b.addEventListener('click', () => selectText(T.id));
       return h('div', { class: `layer-row lt-card${T.id === selected ? ' selected' : ''}`, 'data-ltext-row': T.id }, b);
     })),

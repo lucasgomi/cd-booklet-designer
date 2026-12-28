@@ -7,7 +7,6 @@
 import { h, row, select, button, numberInput, toggle, toast } from '../ui.js';
 import { icon } from '../icons.js';
 import { artSlot } from '../art.js';
-import { pictogram } from '../pictograms.js';
 import { getPref, setPref } from '../prefs.js';
 import { isCalibrated, correctOffsets, effectiveSheet, facesDown } from '../../shared/printers.js';
 import { firstWay, nextWay, xColor, xPlace, looksSameTurned } from '../../shared/print-trial.js';
@@ -273,7 +272,7 @@ export function openAssistant(start = 'stickers') {
       const pr = printer();
       return [
         lead('Mide el desplazamiento'),
-        split(artSlot('print.against-light', { fallback: pictogram('contraluz') }),
+        split(artSlot('print.against-light'),
           p('Imprime los contornos en papel normal y superpón la hoja impresa **a la hoja adhesiva**, a contraluz y con los bordes marcados como ARRIBA alineados.'),
           button('Imprimir los contornos…', () => exportLabelsPdf(true, { open: true }), { icon: 'print' }),
           h('div', { class: 'fields' },

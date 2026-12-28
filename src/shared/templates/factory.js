@@ -13,6 +13,8 @@ export { h, fontStack, rgba, trackColumns, text, fill, layer, svgUrl, grain, see
  *   texts?: [[clave, etiqueta]], options?: [control…] (sección «Forma»), defaults?: {…},
  *   decorations?, presets?, render(ctx), renderCover?(ctx),
  *   renderDisc?(ctx) (fondo de la pegatina, 120 × 120), discText?(estilo) → { color, band? },
+ *   discOwn? (true: el fondo del CD ya lleva el título y el artista, sin los textos en curva de siempre),
+ *   gens? (dibujos generativos con ajustes propios, ver gen.js),
  *   textOn? (parejas de texto y fondo, como en text-on.js) }
  */
 export function template(def) {
@@ -24,6 +26,7 @@ export function template(def) {
   if (def.columns !== false) { defaults.columns = 'auto'; options.push(COLUMNS_CONTROL); }
   Object.assign(defaults, def.defaults || {});
   const controls = standardControls(def.colors.map(([k, l]) => [k, l]), def.fonts.map(([l, p]) => [l, p]), def.texts);
+  if (def.gens) defaults.gens = {};
   if (options.length) controls.unshift({ section: 'Forma', items: options });
   return {
     id: def.id,
@@ -35,7 +38,7 @@ export function template(def) {
     presets: def.presets || [{ name: 'Original', style: {} }, { name: 'Invertido', style: { bg: defaults.ink, ink: defaults.bg } }],
     controls,
     render: def.render,
-    ...Object.fromEntries(['renderCover', 'renderDisc', 'discText', 'spine', 'textOn'].filter((k) => def[k]).map((k) => [k, def[k]])),
+    ...Object.fromEntries(['renderCover', 'renderDisc', 'discText', 'discOwn', 'spine', 'textOn', 'gens'].filter((k) => def[k]).map((k) => [k, def[k]])),
   };
 }
 

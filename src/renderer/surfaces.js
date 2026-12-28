@@ -55,9 +55,10 @@ export function setSurface(id) {
   if (surface().id !== before) for (const fn of listeners) fn(surface());
 }
 
-/** Lleva a la parte donde está ese panel de capas ('list', 'cover', 'pN'). */
+/** Lleva a la parte donde está ese panel de capas ('list', 'cover', 'pN', 'tray', 'cd'). */
 export function showPanel(panel) {
   const { state } = store;
+  if (panel === 'cd' || panel === 'tray') { setSurface(panel); return; }
   if (isMultipage(state)) {
     const page = pageForPanel(state, panel);
     const s = surfaceList(state).find((x) => x.spread?.includes(page));
@@ -68,6 +69,8 @@ export function showPanel(panel) {
 /** Paneles de capas que se ven ahora, con su sitio en mm: [{ panel, x }]. */
 export function visiblePanels(state = store.state) {
   const s = surface(state);
+  if (s.kind === 'cd') return [{ panel: 'cd', x: 0 }];
+  if (s.kind === 'tray') return [{ panel: 'tray', x: TRAY.spine }];
   if (s.kind !== 'sheet') return [];
   if (s.spread) return s.spread.map((page, i) => ({ panel: page === 1 ? 'cover' : page === listPage(state) ? 'list' : `p${page}`, x: i * PANEL_MM }));
   if (s.id === 'sheet') {

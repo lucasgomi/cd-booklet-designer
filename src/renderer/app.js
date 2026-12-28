@@ -171,7 +171,7 @@ function onSelection(any) {
   if (any && isMobile() && currentTool() !== 'props') setTool('props', { open: false });
   paintSides();
 }
-onLayerSelection(() => { onSelection(!!getSelectedLayer()); schedule(); });
+onLayerSelection(() => { onSelection(!!getSelectedLayer()); schedule(); if (surface().kind === 'cd') refreshLabelPreview(); });
 onLabelSelection(({ focus }) => {
   onSelection(true);
   if (!focus) return;

@@ -6,6 +6,7 @@ import { t } from './i18n.js';
 import { getPref, setPref } from './prefs.js';
 import { onThemeChange } from './theme.js';
 import { visiblePanels, surface } from './surfaces.js';
+import { panelSize } from '../shared/layers.js';
 import { PANEL_MM } from '../shared/model.js';
 
 const $ = (id) => document.getElementById(id);
@@ -89,7 +90,7 @@ export const guidesOf = (panel) => ({ x: [], y: [], ...(store.state.guides?.[pan
 
 export function drawUserGuides() {
   const host = $('user-guides');
-  host.hidden = !viewOpt('show-guides') || surface().kind !== 'sheet';
+  host.hidden = !viewOpt('show-guides') || !['sheet', 'tray'].includes(surface().kind);
   const mm = PX * zoom();
   host.replaceChildren();
   if (host.hidden) return;
@@ -99,7 +100,7 @@ export function drawUserGuides() {
       g[axis].forEach((at, i) => {
         const el = h('div', {
           class: `user-guide user-guide-${axis}`, title: `${at} mm`,
-          style: axis === 'x' ? { left: `${(x + at) * mm}px` } : { top: `${at * mm}px`, left: `${x * mm}px`, width: `${PANEL_MM * mm}px` },
+          style: axis === 'x' ? { left: `${(x + at) * mm}px` } : { top: `${at * mm}px`, left: `${x * mm}px`, width: `${panelSize(panel).w * mm}px` },
         });
         el.addEventListener('pointerdown', (e) => { e.stopPropagation(); dragGuide(e, axis, { panel, i }); });
         host.appendChild(el);
@@ -110,7 +111,7 @@ export function drawUserGuides() {
 
 /** Arrastra una guía nueva (from = null) o una que ya estaba; fuera de la hoja se quita. */
 function dragGuide(e, axis, from = null) {
-  if (e.button || surface().kind !== 'sheet') return;
+  if (e.button || !['sheet', 'tray'].includes(surface().kind)) return;
   e.preventDefault();
   const frame = $('sheet-frame');
   const ghost = h('div', { class: `user-guide user-guide-${axis} dragging` }, h('span', { class: 'guide-tag' }));

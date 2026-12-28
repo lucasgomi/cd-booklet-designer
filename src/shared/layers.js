@@ -1,15 +1,18 @@
-// Editor libre: capas encima de la plantilla (textos, formas, imágenes y QR).
-// Las usan el editor, el PDF y el PNG, así que todo se mide en mm y se pinta
-// con el mismo código. Cada capa va en un panel del librito («list», la
-// página de la lista, o «cover», la portada) con coordenadas relativas a él:
+// Editor libre: capas encima de la plantilla (textos, formas, imágenes, QR y gráficos
+// generativos). Las usan el editor, el PDF y el PNG, así que todo se mide en mm y se pinta
+// con el mismo código. Cada capa va en un panel con coordenadas relativas a él: «list» (la
+// página de la lista), «cover» (la portada), «pN» (una página libre), «tray» (la contraportada,
+// sin los lomos) o «cd» (la pegatina, en una caja de 120 × 120 sea cual sea su diámetro).
 // (x, y) es el centro, w y h el tamaño y rot el giro en grados.
 import { h, fontStack, rgba } from './dom.js';
 import { qrSvg } from './codes.js';
 import { tidyGroups } from './layer-ops.js';
+import { cleanAudio, cleanParams, generatorEl, getGenerator } from './generators/index.js';
+import { getShape, shapeSvg } from './shapes.js';
 
 
 export const LAYER_NAMES = {
-  text: 'Texto', rect: 'Rectángulo', ellipse: 'Círculo', line: 'Línea', image: 'Imagen', qr: 'Código QR',
+  text: 'Texto', rect: 'Rectángulo', ellipse: 'Círculo', line: 'Línea', image: 'Imagen', qr: 'Código QR', shape: 'Forma', gen: 'Gráfico generativo',
 };
 
 /** Pt → mm (la letra se elige en puntos, como en cualquier programa de diseño). */
@@ -31,17 +34,28 @@ const DEFAULTS = {
   line: { w: 60, h: 0.6, fill: '#111111' },
   image: { w: 40, h: 40, asset: null, fit: 'cover', radius: 0 },
   qr: { w: 22, h: 22, content: 'https://', color: '#000000', bg: '#ffffff', pad: 1.5 },
+  shape: { w: 30, h: 30, shape: 'star5', fill: '#e2766b', stroke: '', strokeW: 0.5 },
+  // asset: la foto, si el generador la usa; audio: la señal ya medida (generators/index.js).
+  gen: { w: 60, h: 60, gen: 'moare', params: {}, asset: null, audio: null, clip: 'rect', radius: 0 },
 };
+
+/** Medida de cada panel en mm. */
+export const panelSize = (panel) => (panel === 'tray' ? { w: 138, h: 118 } : { w: 120, h: 120 });
+const PANEL = /^(list|cover|tray|cd|p\d{1,2})$/;
 
 /** Capa nueva de un tipo, con valores razonables. */
 export function makeLayer(type, props = {}) {
   if (!DEFAULTS[type]) throw new Error(`Tipo de capa desconocido: ${type}`);
-  return { ...BASE, ...DEFAULTS[type], ...props, id: props.id || layerId(), type };
+  const l = { ...BASE, ...DEFAULTS[type], ...props, id: props.id || layerId(), type };
+  if (type === 'gen') l.params = cleanParams(l.gen, l.params);
+  return l;
 }
 
 /** Completa una capa guardada (proyectos de otras versiones) o devuelve null si no vale. */
 export function normalizeLayer(l) {
   if (!l || !DEFAULTS[l.type]) return null;
+  if (l.type === 'gen' && !getGenerator(l.gen)) return null;
+  if (l.type === 'shape' && !getShape(l.shape)) return null;
   const out = { ...BASE, ...DEFAULTS[l.type], ...l };
   for (const k of ['x', 'y', 'w', 'h', 'rot', 'opacity']) {
     out[k] = Number.isFinite(Number(out[k])) ? Number(out[k]) : BASE[k] ?? DEFAULTS[l.type][k];
@@ -49,7 +63,8 @@ export function normalizeLayer(l) {
   out.w = Math.max(0.5, out.w);
   out.h = Math.max(0.1, out.h);
   out.opacity = Math.min(1, Math.max(0, out.opacity));
-  if (out.panel !== 'cover' && !/^p\d{1,2}$/.test(out.panel)) out.panel = 'list';
+  if (!PANEL.test(out.panel)) out.panel = 'list';
+  if (l.type === 'gen') { out.params = cleanParams(out.gen, out.params); out.audio = cleanAudio(out.audio); out.clip = out.clip === 'circle' ? 'circle' : 'rect'; }
   if (!out.id) out.id = layerId();
   if (typeof out.group !== 'string') out.group = '';
   return out;
@@ -63,6 +78,8 @@ export function normalizeLayers(list) {
 export function layerLabel(l) {
   if (l.name) return l.name;
   if (l.type === 'text') return (l.text || '').split('\n')[0].slice(0, 40) || LAYER_NAMES.text;
+  if (l.type === 'gen') return getGenerator(l.gen)?.name || LAYER_NAMES.gen;
+  if (l.type === 'shape') return getShape(l.shape)?.name || LAYER_NAMES.shape;
   return LAYER_NAMES[l.type];
 }
 
@@ -70,6 +87,13 @@ const FIELD = /\{([\p{L}\d_]+)\}/gu;
 /** Sustituye {artista}, {titulo}… en los textos. */
 export function fillPlaceholders(text, values = {}) {
   return String(text ?? '').replace(FIELD, (m, k) => (Object.hasOwn(values, k) ? values[k] : m));
+}
+
+/** Los campos de una capa: los del disco y los de cada canción ({cancion1}, {duracion1}). */
+export function layerValues(values, tracks = []) {
+  const out = { ...values };
+  for (const t of tracks) { out[`cancion${t.number}`] = t.title; out[`duracion${t.number}`] = t.duration || ''; }
+  return out;
 }
 
 /** Campos escritos entre llaves que no existen (una errata: saldrían tal cual). */
@@ -87,9 +111,9 @@ function applyShadow(el, l) {
   if (l.type === 'text' && !l.bg) el.style.textShadow = v; else el.style.filter = `drop-shadow(${v})`;
 }
 
-/** Pinta una capa. ctx: { asset(id), values, editor, selected } */
-export function renderLayer(l, ctx) {
-  const wrap = h('div', {
+/** El marco de una capa: su sitio, su tamaño y su giro. */
+function layerFrame(l, ctx) {
+  return h('div', {
     class: `cdb-layer cdb-layer-${l.type}${ctx.selected ? ' selected' : ''}${l.locked ? ' locked' : ''}`,
     'data-layer-id': l.id,
     style: {
@@ -102,6 +126,28 @@ export function renderLayer(l, ctx) {
       boxSizing: 'border-box',
     },
   });
+}
+
+function addHandles(wrap, l) {
+  // Las cuatro esquinas escalan (la de abajo a la derecha es la principal).
+  for (const c of ['tl', 'tr', 'bl']) wrap.appendChild(h('div', { class: `cdb-handle cdb-handle-corner cdb-handle-${c}`, 'data-handle': 'scale' }));
+  for (const hd of ['scale', 'width', 'height', 'rotate']) {
+    if (hd === 'height' && (l.type === 'text' || l.type === 'line')) continue;
+    wrap.appendChild(h('div', { class: `cdb-handle cdb-handle-${hd}`, 'data-handle': hd }));
+  }
+}
+
+/** Sólo el marco y los tiradores: en el CD van encima, porque el disco recorta lo que se sale. */
+export function layerGhost(l) {
+  const wrap = layerFrame(l, { editor: true, selected: true });
+  wrap.classList.add('cdb-layer-ghost');
+  if (!l.locked) addHandles(wrap, l);
+  return wrap;
+}
+
+/** Pinta una capa. ctx: { asset(id), values, tracks, views, editor, selected } */
+export function renderLayer(l, ctx) {
+  const wrap = layerFrame(l, ctx);
   if (l.type === 'text') {
     Object.assign(wrap.style, {
       fontFamily: fontStack(l.font || 'Inter'), fontSize: `${(l.size || 12) * PT_MM}mm`, fontWeight: String(l.weight || 400),
@@ -137,28 +183,29 @@ export function renderLayer(l, ctx) {
     svg.style.margin = 'auto';
     wrap.style.display = 'flex';
     wrap.appendChild(svg);
+  } else if (l.type === 'shape') {
+    wrap.innerHTML = shapeSvg(l.shape, { fill: l.fill ? rgba(l.fill) : '', stroke: l.stroke ? rgba(l.stroke) : '', width: l.strokeW || 0, w: l.w, h: l.h });
+  } else if (l.type === 'gen') {
+    const url = ctx.asset(l.asset);
+    const clip = h('div', { style: { position: 'absolute', inset: 0, overflow: 'hidden', borderRadius: l.clip === 'circle' ? '50%' : `${l.radius || 0}mm` } },
+      generatorEl(l.gen, l.params, { w: l.w, h: l.h }, { tracks: ctx.tracks, photo: url ? { id: l.asset, url } : null, view: ctx.views?.[l.asset], audio: l.audio, editor: ctx.editor }));
+    wrap.appendChild(clip);
   }
   applyShadow(wrap, l);
-  if (ctx.editor && ctx.selected && !l.locked) {
-    // Las cuatro esquinas escalan (la de abajo a la derecha es la principal).
-    for (const c of ['tl', 'tr', 'bl']) wrap.appendChild(h('div', { class: `cdb-handle cdb-handle-corner cdb-handle-${c}`, 'data-handle': 'scale' }));
-    for (const hd of ['scale', 'width', 'height', 'rotate']) {
-      if (hd === 'height' && (l.type === 'text' || l.type === 'line')) continue;
-      wrap.appendChild(h('div', { class: `cdb-handle cdb-handle-${hd}`, 'data-handle': hd }));
-    }
-  }
+  if (ctx.editor && ctx.selected && !l.locked) addHandles(wrap, l);
   return wrap;
 }
 
 /** Contenedor de capas de un panel (lo inserta render.js). */
-export function renderLayerGroup(layers, panel, { left, editor, selected, asset, values }) {
+export function renderLayerGroup(layers, panel, { left = 0, editor, selected, asset, values, tracks, views }) {
+  const size = panelSize(panel);
   const group = h('div', {
     class: 'cdb-layers', 'data-panel': panel,
-    style: { position: 'absolute', left: `${left}mm`, top: 0, width: '120mm', height: '120mm', pointerEvents: 'none' },
+    style: { position: 'absolute', left: `${left}mm`, top: 0, width: `${size.w}mm`, height: `${size.h}mm`, pointerEvents: 'none' },
   });
   for (const l of layers) {
     if (l.panel !== panel || (l.hidden && !(editor && selected === l.id))) continue;
-    const el = renderLayer(l, { asset, values, editor, selected: selected === l.id });
+    const el = renderLayer(l, { asset, values, tracks, views, editor, selected: selected === l.id });
     if (l.hidden) el.style.opacity = '0.35'; // oculta pero elegida: se ve tenue sólo en el editor
     group.appendChild(el);
   }

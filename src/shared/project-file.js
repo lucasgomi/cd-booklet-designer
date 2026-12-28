@@ -42,6 +42,8 @@ export function cleanStyle(templateId, style) {
   if (!base || !isObject(style)) return {};
   return Object.fromEntries(Object.entries(style).filter(([k, v]) => {
     const def = base[k];
+    // Dibujos generativos: sus números los repasa cada generador al pintar.
+    if (k === 'gens') return isObject(v) && JSON.stringify(v).length < MAX_TEXT && Object.values(v).every((x) => isObject(x) && (x.params === undefined || isObject(x.params)));
     if (def === undefined) return typeof v !== 'object' || v === null;
     if (typeof def === 'number') return Number.isFinite(v) || (typeof v === 'string' && /^[\w.%-]{0,20}$/.test(v));
     if (typeof def === 'string' && /^#[0-9a-f]{3,8}$/i.test(def)) return v === '' || (typeof v === 'string' && COLOR.test(v));

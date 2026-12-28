@@ -6,7 +6,7 @@ import { h, section, propSection, row, select, toggle, button, numberInput, toas
 import { icon } from '../icons.js';
 import { store, commit } from '../store.js';
 import { getPref, setPref } from '../prefs.js';
-import { artSlot, findArt } from '../art.js';
+import { assemblyGuide } from '../assembly-photo.js';
 import { pieceThumb } from '../design-pics.js';
 import { hasTray } from '../surfaces.js';
 import { setWorkspace } from '../workspace.js';
@@ -108,17 +108,17 @@ const ASSEMBLY = {
   booklet: () => {
     const { state } = store;
     if (layout() === 'pair') {
-      return [['print.case-assembly'], ['Recorta las dos piezas por las marcas de corte.', `Introduce ${state.booklet.enabled ? 'la portada' : 'el interior'} bajo las pestañas de la tapa.`, 'Dobla los dos lomos de la contraportada **hacia el dorso**, con la cara impresa por fuera.', 'Retira el soporte del disco, coloca la contraportada con la cara impresa hacia el exterior de la caja y vuelve a encajar el soporte.']];
+      return [assemblyGuide(), ['Recorta las dos piezas por las marcas de corte.', `Introduce ${state.booklet.enabled ? 'la portada' : 'el interior'} bajo las pestañas de la tapa.`, 'Dobla los dos lomos de la contraportada **hacia el dorso**, con la cara impresa por fuera.', 'Retira el soporte del disco, coloca la contraportada con la cara impresa hacia el exterior de la caja y vuelve a encajar el soporte.']];
     }
     const multi = isMultipage(state);
-    return [state.booklet.enabled ? ['print.fold-booklet'] : ['print.case-assembly'], multi
+    return [assemblyGuide({ fold: state.booklet.enabled || multi }), multi
       ? ['Imprime a doble cara, con giro por el **lado corto**.', 'Recorta cada hoja por las marcas de corte.', 'Coloca las hojas una dentro de otra, dóblalas por el centro y grapa el pliegue.', 'Introduce el libreto bajo las pestañas de la tapa.']
       : state.booklet.enabled
         ? ['Recorta por las marcas de corte.', 'Dobla por la marca central, con la portada en la cara exterior.', 'Introduce el libreto doblado bajo las pestañas de la tapa.']
         : ['Recorta por las marcas de corte.', 'Introduce la hoja bajo las pestañas de la tapa.']];
   },
-  tray: () => [['print.case-assembly'], ['Recorta por las marcas de corte.', 'Dobla los dos lomos **hacia el dorso** por las marcas discontinuas, con la cara impresa por fuera.', 'Retira con cuidado el soporte negro o transparente del disco.', 'Coloca la contraportada con la cara impresa hacia el exterior de la caja y vuelve a encajar el soporte.']],
-  label: () => [[], ['Imprime en la hoja adhesiva y deja secar la tinta unos minutos.', 'Despega la pegatina y céntrala con el agujero del disco.', 'Alísala desde el centro hacia el borde.']],
+  tray: () => [null, ['Recorta por las marcas de corte.', 'Dobla los dos lomos **hacia el dorso** por las marcas discontinuas, con la cara impresa por fuera.', 'Retira con cuidado el soporte negro o transparente del disco.', 'Coloca la contraportada con la cara impresa hacia el exterior de la caja y vuelve a encajar el soporte.']],
+  label: () => [null, ['Imprime en la hoja adhesiva y deja secar la tinta unos minutos.', 'Despega la pegatina y céntrala con el agujero del disco.', 'Alísala desde el centro hacia el borde.']],
   calibration: () => null,
 };
 
@@ -134,8 +134,8 @@ function casePics() {
 function assembly() {
   const a = ASSEMBLY[item]();
   if (!a) return h('p', { class: 'help', text: 'Imprime la hoja al 100 %, mide las dos reglas y escribe las medidas en «Escala de la impresora».' });
-  const [[use], steps] = a;
-  return h('div', { class: 'assembly' }, item === 'label' ? null : casePics(), findArt(use)?.ready ? artSlot(use) : null,
+  const [pics, steps] = a;
+  return h('div', { class: 'assembly' }, item === 'label' ? null : casePics(), pics,
     h('ol', { class: 'feed-steps' }, ...steps.map((t) => h('li', {}, h('span', {}, ...richText(t))))));
 }
 

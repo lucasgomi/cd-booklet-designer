@@ -9,6 +9,7 @@ import { prepareTracks, renderFitted, scaledState } from './render.js';
 import { h, fontStack } from './dom.js';
 import { palette } from './templates/kit.js';
 import { fillTemplate } from './text.js';
+import { layerValues, renderLayerGroup } from './layers.js';
 
 export const TRAY = { w: 151, h: 118, spine: 6.5 };
 
@@ -69,6 +70,9 @@ export function renderTray(state, assets, opts = {}) {
   applyPhotoViews(back, state, assets, ctx.afterMount);
   const out = h('div', { class: 'cdb-tray', style: { position: 'relative', width: `${TRAY.w}mm`, height: `${TRAY.h}mm`, overflow: 'hidden', background: '#fff' } },
     spine(0), back, spine(TRAY.w - TRAY.spine));
+  if (state.layers?.some((l) => l.panel === 'tray')) {
+    out.appendChild(renderLayerGroup(state.layers, 'tray', { left: TRAY.spine, editor: !!opts.editor, selected: opts.selectedLayer, asset, values: layerValues(values, ctx.tracks), tracks: ctx.tracks, views: state.images.views }));
+  }
   if (opts.editor) {
     // Pliegues de los lomos, sólo en la vista previa.
     for (const x of [TRAY.spine, TRAY.w - TRAY.spine]) out.appendChild(h('div', { style: { position: 'absolute', left: `${x}mm`, top: 0, bottom: 0, borderLeft: '0.3mm dashed rgba(0,0,0,.35)' } }));

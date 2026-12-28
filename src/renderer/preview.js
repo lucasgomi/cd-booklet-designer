@@ -14,7 +14,7 @@ import { totalSeconds, formatTotal, CD_LIMIT_SECONDS } from '../shared/time.js';
 import { getSelectedSticker, setSelectedSticker } from './panels/images.js';
 import { button, toast } from './ui.js';
 import { getTemplate } from '../shared/templates/index.js';
-import { PT_MM } from '../shared/layers.js';
+import { PT_MM, panelSize } from '../shared/layers.js';
 import { boundsOf, snapBox, transformAll, unionOf } from '../shared/layer-ops.js';
 import { getSelectedLayer, getSelectedLayers, selectLayer, selectLayers, selectAllLayers, removeLayers, duplicateLayers, reorderLayer, nudgeLayers, copyLayers, pasteLayers, groupLayers, ungroupLayers, paintedHeights } from './panels/layers.js';
 
@@ -58,6 +58,15 @@ export function initPreview({ selectionChanged, editTrack }) {
   new ResizeObserver(() => { if (autoFit) fit(); }).observe(canvas);
   host.addEventListener('pointerdown', onPointerDown);
   host.addEventListener('dblclick', onDoubleClick);
+  // En el CD manda la pegatina (label.js): aquí sólo llega lo que toca a una capa.
+  const cd = document.getElementById('label-stage');
+  cd.addEventListener('pointerdown', (e) => {
+    if (!e.target.closest('.cdb-layer, .cdb-multi')) { if (getSelectedLayer()) selectLayer(null); return; }
+    e.stopImmediatePropagation();
+    document.dispatchEvent(new CustomEvent('cdb-label-off'));
+    onPointerDown(e);
+  }, true);
+  cd.addEventListener('dblclick', (e) => { if (e.target.closest('.cdb-layer')) { e.stopImmediatePropagation(); onDoubleClick(e); } }, true);
   canvas.addEventListener('pointerdown', (e) => {
     if (e.target === canvas || e.target === frame) { select(null); if (getSelectedLayer() && !e.shiftKey) selectLayer(null); hideDecoMenu(); startMarquee(e); }
   });
@@ -143,17 +152,14 @@ function render() {
     fitted = renderFitted(state, assets, { editor: false, spread: listSpread, face: 'list' }, (el) => mountSheet(fitHost, el));
     measured = fitted.sheet;
     const scaled = scaledState(state, fitted.scale, fitted.cols);
-    if (s.kind === 'tray') mountSheet(host, renderTray(fitTray(state, assets, fitted, (el) => mountSheet(host, el)), assets, { editor: true }));
+    if (s.kind === 'tray') mountSheet(host, renderTray(fitTray(state, assets, fitted, (el) => mountSheet(host, el)), assets, { editor: true, selectedLayer: opts.selectedLayer }));
     else if (s.kind === 'spine') mountSheet(host, renderSpine(state));
     else if (s.kind === 'sheet') mountSheet(host, renderSheet(scaled, assets, opts));
     else host.replaceChildren();
   }
   for (const el of host.querySelectorAll('.cdb-cover-placeholder')) el.textContent = tr(el.textContent);
   // Varias capas elegidas: se marcan todas, con una caja común para agrandarlas o girarlas.
-  if (many.length > 1) {
-    for (const id of many) host.querySelector(`[data-layer-id="${id}"]`)?.classList.add('selected', 'multi');
-    paintMultiBox(many);
-  }
+  if (s.kind !== 'cd') markMany(many);
   fitScale = fitted.scale;
   fitCols = fitted.cols;
   if (s.id !== lastWidth) { lastWidth = s.id; autoFit = true; }
@@ -163,6 +169,14 @@ function render() {
   refreshStrip();
   renderWarnings();
 }
+
+function markMany(many = getSelectedLayers()) {
+  if (many.length < 2) return;
+  for (const id of many) stage().querySelector(`[data-layer-id="${id}"]`)?.classList.add('selected', 'multi');
+  paintMultiBox(many);
+}
+/** La pegatina se ha vuelto a pintar (label.js). */
+document.addEventListener('cdb-label-drawn', () => markMany());
 
 function applyZoom() {
   canvas.parentElement.classList.toggle('zoomed', !autoFit);
@@ -298,9 +312,17 @@ function onPointerDown(e) {
 
 // ------------------------------------------------------- editor libre
 
+/** Donde están pintadas las capas: la hoja o la pegatina del CD. */
+const stage = () => (surface().kind === 'cd' ? document.getElementById('label-host') : host);
+/** Píxeles de pantalla por milímetro de la capa. */
+const unit = (panel) => {
+  const el = stage().querySelector(`.cdb-layers[data-panel="${panel}"]`);
+  return el ? el.getBoundingClientRect().width / panelSize(panel).w : PX_PER_MM * zoom;
+};
+
 /** Pinta las guías de los imanes dentro del grupo de capas del panel. */
 function showGuides(panel, guides, gaps = []) {
-  const group = host.querySelector(`.cdb-layers[data-panel="${panel}"]`);
+  const group = stage().querySelector(`.cdb-layers[data-panel="${panel}"]`);
   if (!group) return;
   group.querySelectorAll('.cdb-guide, .cdb-gap').forEach((g) => g.remove());
   for (const g of guides) {
@@ -314,11 +336,12 @@ function showGuides(panel, guides, gaps = []) {
 }
 
 // Tras el primer redibujado el elemento cambia: se busca siempre el vivo.
-const liveLayer = (id) => host.querySelector(`[data-layer-id="${id}"]`);
+const liveLayers = (id) => stage().querySelectorAll(`[data-layer-id="${id}"]`);
 /** Lleva al elemento pintado la posición y el tamaño de la capa, sin redibujar la hoja. */
 function placeLayer(l) {
-  const el = liveLayer(l.id);
-  if (!el) return;
+  for (const el of liveLayers(l.id)) place(el, l);
+}
+function place(el, l) {
   Object.assign(el.style, { left: `${l.x}mm`, top: `${l.y}mm`, width: `${l.w}mm`, transform: `translate(-50%, -50%) rotate(${l.rot || 0}deg)` });
   if (l.type === 'text') { el.style.minHeight = `${l.h}mm`; el.style.fontSize = `${l.size * PT_MM}mm`; } else el.style.height = `${l.h}mm`;
 }
@@ -331,9 +354,9 @@ function multiBox(ids) {
   return { panel: list[0].panel, list, box: unionOf(list.map((l) => boundsOf(l, heights[l.id]))) };
 }
 function paintMultiBox(ids) {
-  host.querySelector('.cdb-multi')?.remove();
+  stage().querySelector('.cdb-multi')?.remove();
   const m = multiBox(ids);
-  const root = m && host.querySelector(`.cdb-layers[data-panel="${m.panel}"]`);
+  const root = m && stage().querySelector(`.cdb-layers[data-panel="${m.panel}"]`);
   if (!root) return;
   const { left, top, right, bottom } = m.box;
   root.appendChild(h('div', { class: 'cdb-multi', style: { left: `${left}mm`, top: `${top}mm`, width: `${right - left}mm`, height: `${bottom - top}mm` } },
@@ -383,7 +406,7 @@ function onMultiPointerDown(e) {
 
 /** Recuadro con el ratón sobre la hoja vacía: elige las capas que toca. */
 function startMarquee(e) {
-  if (e.pointerType !== 'mouse' || e.button !== 0 || !host.querySelector('.cdb-layer:not(.locked)')) return;
+  if (e.pointerType !== 'mouse' || e.button !== 0 || !stage().querySelector('.cdb-layer:not(.locked)')) return;
   const add = e.shiftKey || e.ctrlKey || e.metaKey;
   const box = h('div', { class: 'marquee' });
   let rect;
@@ -395,7 +418,7 @@ function startMarquee(e) {
   }, (moved, ev) => {
     box.remove();
     if (!moved || ev.type === 'pointercancel') return;
-    const hit = [...host.querySelectorAll('.cdb-layer:not(.locked)')].filter((el) => {
+    const hit = [...stage().querySelectorAll('.cdb-layer:not(.locked)')].filter((el) => {
       const r = el.getBoundingClientRect();
       return r.left < rect.right && r.right > rect.left && r.top < rect.bottom && r.bottom > rect.top;
     });
@@ -422,7 +445,7 @@ function onLayerPointerDown(e, layerEl) {
   const start = { list: moving.map((m) => ({ m, x: m.x, y: m.y })), w: l.w, h: l.h, size: l.size, rot: l.rot || 0 };
   const dist0 = Math.hypot(e.clientX - cx, e.clientY - cy) || 1;
   const ang0 = angleTo(e, cx, cy);
-  const scale = PX_PER_MM * zoom;
+  const scale = unit(l.panel);
   const rad = ((l.rot || 0) * Math.PI) / 180;
   // Los imanes miran lo que ocupa todo lo que se mueve en la página de la capa pinchada.
   const heights = paintedHeights(layers.map((x) => x.id));
@@ -438,7 +461,7 @@ function onLayerPointerDown(e, layerEl) {
       if (ev.shiftKey) { if (Math.abs(dx) > Math.abs(dy)) dy = 0; else dx = 0; }
       const at = { left: box0.left + dx, right: box0.right + dx, top: box0.top + dy, bottom: box0.bottom + dy };
       const snap = ev.altKey || !viewOpt('use-snap') ? { dx: 0, dy: 0, guides: [], gaps: [] }
-        : snapBox(at, others, { threshold: 6 / scale, extra: viewOpt('show-guides') ? guidesOf(l.panel) : null });
+        : snapBox(at, others, { size: panelSize(l.panel), threshold: 6 / scale, extra: viewOpt('show-guides') ? guidesOf(l.panel) : null });
       if (ev.shiftKey) { if (dy === 0) snap.dy = 0; else snap.dx = 0; }
       for (const it of start.list) { it.m.x = +(it.x + dx + snap.dx).toFixed(2); it.m.y = +(it.y + dy + snap.dy).toFixed(2); placeLayer(it.m); }
       if (start.list.length > 1) paintMultiBox(ids);

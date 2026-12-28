@@ -7,6 +7,9 @@ import { getTemplate, familyOf } from '../../shared/templates/index.js';
 import { currentStyle, setTemplate } from '../../shared/model.js';
 import { loadCustomFonts, BUNDLED_FONTS, fontWeights, withCustomFont } from '../../shared/fonts.js';
 import { fontButton } from '../fontpicker.js';
+import { generatorControls, durationNote } from './generators.js';
+import { getGenerator } from '../../shared/generators/index.js';
+import { slotChoice, slotLinked, slotParams } from '../../shared/templates/gen.js';
 
 function setStyle(key, value, opts = {}) {
   commit((s) => {
@@ -95,6 +98,36 @@ export function autoFitToggle() {
     store.state.autoFit === false ? null : toggle(store.state.autoGrow !== false, (v) => commit((s) => { s.autoGrow = v; }), 'Ampliar la lista si hay pocas canciones'));
 }
 
+/** Dibujos generativos de la plantilla: los mismos controles que un «Gráfico generativo» suelto. */
+export function genSections() {
+  const tpl = getTemplate(store.state.templateId);
+  const style = currentStyle(store.state);
+  const { disc } = store.state;
+  return (tpl.gens || []).map((slot) => {
+    const { gen, params } = slotParams(slot, style, disc.title || disc.artist);
+    const g = getGenerator(gen);
+    const own = style.gens?.[slot.key] || {};
+    // Sólo se guarda lo que cambia: el resto sigue a la plantilla (y la semilla, al título).
+    const put = (value, opts) => setStyle('gens', { ...style.gens, [slot.key]: { ...own, ...value } }, opts);
+    const set = (key, v, { redraw = false, font = '' } = {}) => {
+      const now = currentStyle(store.state).gens?.[slot.key] || {};
+      commit((s) => {
+        const st = currentStyle(s);
+        s.styles[s.templateId] = { ...st, gens: { ...st.gens, [slot.key]: { ...now, params: { ...now.params, [key]: v } } } };
+        if (font) s.customFonts = withCustomFont(s.customFonts, font);
+      }, { key: `gen.${slot.key}.${key}`, ...(redraw ? { rebuild: 'design' } : {}) });
+    };
+    const skip = slotLinked(slot, style);
+    return propSection(slot.label, [
+      slot.choices ? row('Representación', select(slotChoice(slot, style).value, slot.choices, (v) => put({ choice: v }, { rebuild: 'design' })), { wide: true }) : null,
+      g.needs === 'tracks' || (g.needs === 'maybe-tracks' && params.from === 'tracks') ? durationNote() : null,
+      ...generatorControls(gen, params, set, { skip }),
+      ...(g.needs === 'image' ? generatorControls(gen, params, set, { skip, tone: true }) : []),
+      Object.keys(own.params || {}).length ? h('div', { class: 'field wide' }, button('Restablecer el dibujo', () => put({ params: {} }, { rebuild: 'design' }), { icon: 'undo' })) : null,
+    ], { icon: 'sparkles', open: true, id: `tpl.gen.${slot.key}` });
+  });
+}
+
 const SECTION_ICON = [[/color|fondo/i, 'palette'], [/letra|tipograf|título|texto/i, 'fonts'], [/lista|pista|canc/i, 'tracks'], [/image|foto|carátula|portada|encuadre/i, 'images'], [/medida|espacio|tamaño|margen/i, 'fit']];
 const iconFor = (title) => (SECTION_ICON.find(([re]) => re.test(title)) || [null, 'sliders'])[1];
 
@@ -106,6 +139,7 @@ export function templateSections() {
   const family = familyOf(tpl);
   return [
     family ? h('div', { class: 'insp-sec insp-family' }, row(family.option, select(tpl.id, family.members.map((m) => ({ value: m.id, label: m.name })), switchTemplate))) : null,
+    ...genSections(),
     ...tpl.controls.map((sec, i) => propSection(sec.section, sec.items.map((it) => control(it, style)), { icon: iconFor(sec.section), open: i === 0, id: `tpl.${sec.section}` })),
     decos.length ? propSection('Adornos', [h('p', { class: 'help', text: 'También puedes hacer clic en un adorno del lienzo para ocultarlo.' }), ...decos], { icon: 'shapes' }) : null,
     propSection('Avanzado', [autoFitToggle(), h('div', { class: 'field wide' }, button('Restablecer la plantilla', resetTemplate, { icon: 'undo' }))], { icon: 'sliders', id: 'tpl.Avanzado' }),
