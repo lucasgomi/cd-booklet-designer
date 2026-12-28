@@ -7,7 +7,8 @@ import { icon } from './icons.js';
 import { t, onLangChange } from './i18n.js';
 import { isMobile, setTool } from './workspace.js';
 import { surface } from './surfaces.js';
-import { getSelectedLayers, selectLayer, duplicateLayers, removeLayers, reorderLayer } from './panels/layers.js';
+import { getSelectedLayers, selectLayer, duplicateLayers, removeLayers, reorderLayer, canGroup, isGrouped, groupLayers, ungroupLayers, setPicking } from './panels/layers.js';
+import { canUnite, uniteLayers } from './shape-tools.js';
 import { getSelectedSticker, setSelectedSticker, duplicateSticker, removeSticker, moveSticker } from './panels/images.js';
 import { getSelectedLabelText, selectText, duplicateText, removeText, moveText } from './panels/label.js';
 
@@ -20,7 +21,12 @@ function selection() {
   }
   const ids = getSelectedLayers();
   if (ids.length) {
-    return { copy: () => duplicateLayers(ids), up: () => reorderLayer(ids, 'up'), down: () => reorderLayer(ids, 'down'), del: () => removeLayers(ids), done: () => selectLayer(null) };
+    // Con varias, en vez del orden (que sigue en «Editar»), lo que se hace con ellas juntas.
+    const several = [];
+    if (canGroup(ids)) several.push(['layers', 'group', () => { groupLayers(ids); setPicking(false); paintSelectionBar(); }]);
+    else if (isGrouped(ids)) several.push(['layers', 'ungroup', () => { ungroupLayers(ids); paintSelectionBar(); }]);
+    if (canUnite(ids)) several.push(['shapes', 'unite', () => { setPicking(false); uniteLayers(ids); }]);
+    return { several, copy: () => duplicateLayers(ids), up: () => reorderLayer(ids, 'up'), down: () => reorderLayer(ids, 'down'), del: () => removeLayers(ids), done: () => selectLayer(null) };
   }
   const st = getSelectedSticker();
   if (kind !== 'sheet' || !st || !store.state.images.stickers.some((x) => x.id === st)) return null;
@@ -41,7 +47,8 @@ export function paintSelectionBar() {
     b.addEventListener('click', fn);
     return b;
   };
-  bar.replaceChildren(btn('pencil', 'edit', () => setTool('props')), btn('copy', 'copy', sel.copy), btn('up', 'up', sel.up), btn('down', 'down', sel.down),
+  bar.replaceChildren(btn('pencil', 'edit', () => setTool('props')), ...(sel.several?.length ? sel.several.map((x) => btn(...x)) : []), btn('copy', 'copy', sel.copy),
+    ...(sel.several?.length ? [] : [btn('up', 'up', sel.up), btn('down', 'down', sel.down)]),
     btn('trash', 'del', sel.del, 'danger'), btn('check', 'done', sel.done, 'sel-done'));
 }
 

@@ -292,7 +292,7 @@ html:not(.web) .web-only { display: none !important; }
   .has-sel .rail, .mp-open :is(.rail, .sel-bar) { display: none !important; }
   .sel-bar { display: flex !important; padding: 5px 4px; background: var(--panel); border-top: 1px solid var(--ink); }
   .sel-bar[hidden] { display: none !important; }
-  .sel-bar .rail-btn { order: 0; flex: 1 1 0; min-width: 0; padding: 0 2px; }
+  .sel-bar .rail-btn { order: 0; flex: 1 1 auto; min-width: 0; padding: 0 2px; }
   .sel-bar .danger, .sel-bar .danger .ico { color: var(--bad); }
   .sel-bar .sel-done { background: var(--tile-bg); color: var(--tile-fg); }
   .sel-bar .sel-done .ico { color: var(--tile-ico); }

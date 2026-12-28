@@ -34,6 +34,7 @@ versión. Los proyectos `.cdbook` de cualquier versión anterior se siguen abrie
   ciudad, duraciones, onda de un audio…). La foto original no se modifica.
 - *Biblioteca*: formas, iconos, texturas, gráficos y tus propios recursos.
 - *Unir formas*: convierte varias formas en una sola.
+- En el móvil, mantener el dedo sobre un objeto permite seleccionar varios, agruparlos o unirlos.
 - *Poner una foto dentro…*: cualquier forma sirve de marco para una foto, con el tamaño que se quiera.
 - *Importar una forma…*: toma la silueta de un PNG con fondo transparente o de un SVG.
 - Las fotos sueltas y las de los gráficos se encuadran arrastrando, como las demás.

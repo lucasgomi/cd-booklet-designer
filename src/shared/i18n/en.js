@@ -3467,4 +3467,5 @@ export default {
   'Gris': 'Grey',
   'Pergamino': 'Parchment',
   'No se ha podido leer la imagen.': 'The image could not be read.',
+  'Toca otros objetos para seleccionarlos también.': 'Tap other objects to select them too.',
 };

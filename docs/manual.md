@@ -121,8 +121,10 @@ En *Elementos* y *Capas*, para el libreto, la contraportada y el CD.
 
 - **Biblioteca**: formas, iconos, texturas y gráficos. *Guardar en la biblioteca* añade los tuyos,
   que se quedan en el equipo.
-- **Unir formas**: con varias formas seleccionadas (en *Capas → Seleccionar varias* o con Mayús), las
-  convierte en una sola.
+- **Seleccionar varios objetos**: con Mayús o arrastrando un recuadro. En el móvil, mantén el dedo sobre uno
+  y toca los demás; *Listo* termina. También en *Capas → Seleccionar varias*.
+- **Agrupar**: los objetos seleccionados se mueven, giran y escalan juntos.
+- **Unir formas**: convierte las formas seleccionadas en una sola.
 - **Marco de foto**: *Poner una foto dentro…* convierte cualquier forma en el marco de una foto. En una
   imagen, *Forma del marco* lo cambia. El tamaño es libre y la foto se encuadra en las propiedades o con
   doble clic en el lienzo.

@@ -60,6 +60,8 @@ let target = 'list'; // panel donde se añaden las capas nuevas
 const listeners = new Set();
 
 export const isPicking = () => picking;
+/** Empieza a elegir varias (en el lienzo, dejando el dedo encima de una) o termina, sin soltar lo elegido. */
+export function setPicking(on) { if (picking !== on) { picking = on; tell(); } }
 export const getSelectedLayer = () => selected[selected.length - 1] || null;
 export const getSelectedLayers = () => [...selected];
 export function onLayerSelection(fn) { listeners.add(fn); }
@@ -103,6 +105,7 @@ export function pruneSelection() {
   const ids = new Set(store.state.layers.map((l) => l.id));
   const before = selected.length;
   selected = selected.filter((id) => ids.has(id));
+  if (before && !selected.length) picking = false;
   return before !== selected.length;
 }
 

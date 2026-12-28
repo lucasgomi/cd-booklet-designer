@@ -17,7 +17,7 @@ import { button, toast } from './ui.js';
 import { getTemplate } from '../shared/templates/index.js';
 import { PT_MM, panelSize } from '../shared/layers.js';
 import { boundsOf, snapBox, transformAll, unionOf } from '../shared/layer-ops.js';
-import { getSelectedLayer, getSelectedLayers, selectLayer, selectLayers, selectAllLayers, removeLayers, duplicateLayers, reorderLayer, nudgeLayers, copyLayers, pasteLayers, groupLayers, ungroupLayers, paintedHeights } from './panels/layers.js';
+import { getSelectedLayer, getSelectedLayers, isPicking, setPicking, selectLayer, selectLayers, selectAllLayers, removeLayers, duplicateLayers, reorderLayer, nudgeLayers, copyLayers, pasteLayers, groupLayers, ungroupLayers, paintedHeights } from './panels/layers.js';
 
 const PX_PER_MM = 96 / 25.4;
 
@@ -62,20 +62,22 @@ export function initPreview({ selectionChanged, editTrack }) {
   // En el CD manda la pegatina (label.js): aquí sólo llega lo que toca a una capa.
   const cd = document.getElementById('label-stage');
   cd.addEventListener('pointerdown', (e) => {
-    if (!e.target.closest('.cdb-layer, .cdb-multi')) { if (getSelectedLayer()) selectLayer(null); return; }
+    if (!e.target.closest('.cdb-layer, .cdb-multi')) { if (pickingByTouch(e)) e.stopImmediatePropagation(); else if (getSelectedLayer()) selectLayer(null); return; }
     e.stopImmediatePropagation();
     document.dispatchEvent(new CustomEvent('cdb-label-off'));
     onPointerDown(e);
   }, true);
   cd.addEventListener('dblclick', (e) => { if (e.target.closest('.cdb-layer')) { e.stopImmediatePropagation(); onDoubleClick(e); } }, true);
   canvas.addEventListener('pointerdown', (e) => {
-    if (e.target === canvas || e.target === frame) { select(null); if (getSelectedLayer() && !e.shiftKey) selectLayer(null); hideDecoMenu(); startMarquee(e); }
+    if ((e.target === canvas || e.target === frame) && !pickingByTouch(e)) { select(null); if (getSelectedLayer() && !e.shiftKey) selectLayer(null); hideDecoMenu(); startMarquee(e); }
   });
   canvas.addEventListener('wheel', (e) => {
     if (!e.ctrlKey) return;
     e.preventDefault();
     setZoom(zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1));
   }, { passive: false });
+  // El dedo quieto es para elegir varias, no para el menú de la imagen.
+  for (const el of [host, cd]) el.addEventListener('contextmenu', (e) => { if (e.pointerType !== 'mouse' && e.target.closest('.cdb-layer')) e.preventDefault(); });
   setupPinch();
   window.addEventListener('keydown', onKey);
   document.fonts.addEventListener('loadingdone', () => schedule());
@@ -255,6 +257,7 @@ function onPointerDown(e) {
   if (e.target.closest('.cdb-multi')) { onMultiPointerDown(e); return; }
   const layerEl = e.target.closest('.cdb-layer');
   if (layerEl) { onLayerPointerDown(e, layerEl); return; }
+  if (pickingByTouch(e)) return;
   const stickerEl = e.target.closest('.cdb-sticker');
   if (stickerEl && getSelectedLayer()) selectLayer(null);
   if (!stickerEl) {
@@ -365,11 +368,11 @@ function paintMultiBox(ids) {
 }
 
 /** Sigue el puntero hasta que se suelta. Sólo cuenta como arrastre a partir de 3 px. */
-function drag(e, onMove, onEnd) {
+function drag(e, onMove, onEnd, slop = 3) {
   let moved = false;
   const move = (ev) => {
     if (ev.pointerId !== e.pointerId || pinching) return;
-    if (!moved && Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) < 3) return;
+    if (!moved && Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) < slop) return;
     moved = true;
     onMove(ev);
   };
@@ -427,19 +430,36 @@ function startMarquee(e) {
   });
 }
 
+const HOLD_MS = 450;
+/** Eligiendo varias con el dedo, tocar fuera (o desplazar la hoja) no suelta lo elegido: se sale con «Listo». */
+const pickingByTouch = (e) => isPicking() && e.pointerType !== 'mouse' && !!getSelectedLayer();
+
 function onLayerPointerDown(e, layerEl) {
   e.preventDefault();
   if (getSelectedSticker()) select(null);
   const id = layerEl.dataset.layerId;
   if (e.shiftKey || e.ctrlKey || e.metaKey) { selectLayer(id, { add: true, group: true }); return; }
+  const handle = e.target.closest('.cdb-handle')?.dataset.handle || 'move';
+  const touch = e.pointerType !== 'mouse';
+  // Eligiendo varias: tocar una la suma; tocar otra vez, sin moverla, la quita.
+  const picked = isPicking() && handle === 'move' && getSelectedLayers().includes(id);
+  if (isPicking() && !getSelectedLayers().includes(id)) { selectLayer(id, { add: true, group: true }); return; }
   // Pinchar una de las ya elegidas mueve todas; si no, se elige ésta (con su grupo).
   if (!getSelectedLayers().includes(id)) selectLayer(id, { group: true });
   const ids = getSelectedLayers();
   const { layers } = store.state;
   const moving = ids.map((x) => layers.find((l) => l.id === x)).filter((l) => l && !l.locked);
   const l = layers.find((x) => x.id === id);
-  if (!l || l.locked) return;
-  const handle = e.target.closest('.cdb-handle')?.dataset.handle || 'move';
+  // El dedo quieto encima de una: a elegir varias.
+  let hold = touch && handle === 'move' && !isPicking() ? setTimeout(() => {
+    hold = 0;
+    if (pinching || !getSelectedLayers().includes(id)) return;
+    navigator.vibrate?.(12);
+    setPicking(true);
+    toast('Toca otros objetos para seleccionarlos también.', 'info', 4000);
+  }, HOLD_MS) : 0;
+  const slop = touch && handle === 'move' ? 7 : 3; // un dedo quieto tiembla un poco
+  if (!l || l.locked) { drag(e, () => clearTimeout(hold), () => { clearTimeout(hold); if (picked) unpick(id); }, slop); return; }
   const rect = layerEl.getBoundingClientRect();
   const cx = rect.left + rect.width / 2;
   const cy = rect.top + rect.height / 2;
@@ -455,6 +475,7 @@ function onLayerPointerDown(e, layerEl) {
   const others = layers.filter((x) => x.panel === l.panel && !x.hidden && !ids.includes(x.id)).map(boxOf);
 
   drag(e, (ev) => {
+    clearTimeout(hold);
     if (handle === 'move') {
       let dx = (ev.clientX - e.clientX) / scale;
       let dy = (ev.clientY - e.clientY) / scale;
@@ -487,16 +508,26 @@ function onLayerPointerDown(e, layerEl) {
       l.rot = +rot.toFixed(1);
     }
     placeLayer(l);
-  }, (moved) => {
+  }, (moved, ev) => {
+    clearTimeout(hold);
     showGuides(l.panel, []);
     if (moved) commit(() => {}, { rebuild: 'layers' });
-  });
+    else if (picked && ev.type === 'pointerup') unpick(id);
+  }, slop);
+}
+
+/** Quita una (con su grupo) de las elegidas; al quitar la última, se acaba de elegir. */
+let unpickedAt = 0;
+function unpick(id) {
+  unpickedAt = Date.now(); // dos toques seguidos son quitar, no un doble clic
+  selectLayer(id, { add: true, group: true });
+  if (!getSelectedLayer()) selectLayer(null);
 }
 
 /** Doble clic: en un grupo, elige sólo esa capa; si es un texto, se edita en el inspector. */
 function onDoubleClick(e) {
   const el = e.target.closest('.cdb-layer');
-  if (!el) return;
+  if (!el || isPicking() || Date.now() - unpickedAt < 600) return;
   selectLayer(el.dataset.layerId);
   const l = store.state.layers.find((x) => x.id === el.dataset.layerId);
   if (l?.asset && store.assets[l.asset] && (l.type === 'gen' || l.fit === 'cover')) { openCropper(l.asset, { layer: l.id }); return; }

@@ -3467,4 +3467,5 @@ export default {
   'Gris': 'Gris',
   'Pergamino': 'Pergamí',
   'No se ha podido leer la imagen.': 'No s’ha pogut llegir la imatge.',
+  'Toca otros objetos para seleccionarlos también.': 'Toca altres objectes per a seleccionar-los també.',
 };
