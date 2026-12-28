@@ -9,8 +9,10 @@
 // - Las tipografías del catálogo en línea se guardan al usarlas.
 // - Lo demás (listas de Deezer…) va siempre a la red.
 const VERSION = '__VERSION__';
-const CACHE = `ds-${VERSION}`;
-const EXT = 'ds-ext-fonts';
+// El canal de pruebas (/beta/) lleva sus propias cachés: ninguno borra las del otro.
+const PREFIX = /\/beta\/$/.test(self.registration.scope) ? 'dsbeta-' : 'ds-';
+const CACHE = `${PREFIX}${VERSION}`;
+const EXT = `${PREFIX}ext-fonts`;
 const PRECACHE = [/* __PRECACHE__ */];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'api.fontshare.com', 'cdn.fontshare.com', 'cdn.jsdelivr.net'];
 
@@ -27,7 +29,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     for (const key of await caches.keys()) {
-      if (key.startsWith('ds-') && key !== CACHE && key !== EXT) await caches.delete(key);
+      if (key.startsWith(PREFIX) && key !== CACHE && key !== EXT) await caches.delete(key);
     }
     await self.clients.claim();
   })());
@@ -68,10 +70,10 @@ self.addEventListener('fetch', (event) => {
     const rel = url.pathname.slice(scope.pathname.length);
     // Antes que las navegaciones: la página de imprimir se abre en un marco y no
     // puede acabar guardada como si fuera la portada.
-    if (/^v\d+\.\d+\.\d+\//.test(rel)) { event.respondWith(cacheFirst(request, CACHE)); return; }
+    if (/^v\d+\.\d+\.\d+(-beta\.\d+)?\//.test(rel)) { event.respondWith(cacheFirst(request, CACHE)); return; }
     if (rel === '' || rel === 'index.html') { event.respondWith(networkFirst(request)); return; }
     // Ya guardados al instalar: sin conexión, los de la caché.
-    if (rel === 'boot.js' || rel === 'manifest.webmanifest') {
+    if (rel === 'boot.js' || /^manifest[\w-]*\.webmanifest$/.test(rel)) {
       event.respondWith(fetch(request).catch(async () => (await (await caches.open(CACHE)).match(request)) || Response.error()));
       return;
     }

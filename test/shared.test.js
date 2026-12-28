@@ -122,6 +122,10 @@ test('comparación de versiones para las actualizaciones', () => {
   assert.equal(isNewer('1.1.0', '1.1.0'), false);
   assert.equal(isNewer('v1.0.9', '1.1.0'), false);
   assert.equal(isNewer('2.0', '1.9.9'), true);
+  assert.equal(isNewer('v4.2.0', '4.2.0-beta.3'), true);
+  assert.equal(isNewer('v4.2.0-beta.1', '4.2.0'), false);
+  assert.equal(isNewer('v4.2.0-beta.10', '4.2.0-beta.9'), true);
+  assert.equal(isNewer('v4.2.0-beta.1', '4.1.0'), true);
 });
 
 test('el ajuste automático escala la letra de la lista y fija columnas', async () => {

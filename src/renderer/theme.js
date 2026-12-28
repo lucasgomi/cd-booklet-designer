@@ -5,6 +5,7 @@
 // Para añadir uno: su bloque :root[data-theme="…"] en themes.css y su entrada
 // en THEMES. El selector, los ajustes y la prueba de contraste salen solos.
 import { t, onLangChange } from './i18n.js';
+import { themeIconSvg } from '../shared/theme-icons.js';
 
 const KEY = 'cdb-theme';
 const media = matchMedia('(prefers-color-scheme: light)');
@@ -48,6 +49,10 @@ function apply() {
   root.dataset.theme = theme.id;
   root.dataset.scheme = theme.scheme;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme.color);
+  // El icono de la app va con el tema: el de la pestaña aquí; el de la ventana o el de la
+  // web que se instale, cada versión a su manera.
+  document.querySelector('link[rel="icon"]')?.setAttribute('href', `data:image/svg+xml,${encodeURIComponent(themeIconSvg(theme.id, { big: true }))}`);
+  window.api?.setThemeIcon?.(theme.id);
   for (const fn of listeners) fn(theme);
 }
 

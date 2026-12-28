@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { THEME_ICONS } from '../src/shared/theme-icons.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const src = path.join(root, 'src');
@@ -51,24 +52,31 @@ window.addEventListener('load', () => { try { sessionStorage.removeItem('cdb-rel
 // ------------------------------------------------------------------ PWA
 // Manifest para instalarla como app y un Service Worker que guarda la versión
 // actual para usarla sin conexión.
-fs.writeFileSync(path.join(out, 'manifest.webmanifest'), JSON.stringify({
-  name: 'Disc Studio',
-  short_name: 'Disc Studio',
-  description: 'Diseña, imprime y graba CD: libretos, pegatinas y discos de audio.',
-  lang: 'es',
-  start_url: './',
-  scope: './',
-  display: 'standalone',
-  background_color: '#141518',
-  theme_color: '#141518',
-  categories: ['design', 'music', 'productivity'],
-  icons: [
-    { src: `${ver}/renderer/brand/icon-192.png`, sizes: '192x192', type: 'image/png' },
-    { src: `${ver}/renderer/brand/icon-512.png`, sizes: '512x512', type: 'image/png' },
-    { src: `${ver}/renderer/brand/icon-maskable-512.png`, sizes: '512x512', type: 'image/png', purpose: 'maskable' },
-    { src: `${ver}/renderer/brand/logo.svg`, sizes: 'any', type: 'image/svg+xml' },
-  ],
-}, null, 2));
+const BETA = /-beta/.test(pkg.version);
+const manifest = (theme, name) => {
+  const at = `${ver}/renderer/brand/themes/${theme}`;
+  const [bg] = THEME_ICONS[theme];
+  return JSON.stringify({
+    name,
+    short_name: name,
+    description: 'Diseña, imprime y graba CD: libretos, pegatinas y discos de audio.',
+    lang: 'es',
+    start_url: './',
+    scope: './',
+    display: 'standalone',
+    background_color: bg,
+    theme_color: bg,
+    categories: ['design', 'music', 'productivity'],
+    icons: [
+      { src: `${at}.png`, sizes: '256x256', type: 'image/png' },
+      { src: `${at}-512.png`, sizes: '512x512', type: 'image/png' },
+      { src: `${at}-maskable.png`, sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+    ],
+  }, null, 2);
+};
+// Uno por tema: la app se instala con el icono del tema que se está usando (web/api.js).
+const manifests = (dir, name) => { for (const id of Object.keys(THEME_ICONS)) fs.writeFileSync(path.join(dir, id === 'graphite' ? 'manifest.webmanifest' : `manifest-${id}.webmanifest`), manifest(id, name)); };
+manifests(out, BETA ? 'Disc Studio Beta' : 'Disc Studio');
 // Se guardan al instalarse todos los archivos de la versión menos las
 // tipografías (14 MB) y los textos completos de las licencias: las
 // tipografías se guardan la primera vez que se usan.
@@ -76,7 +84,7 @@ const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) =
 // Las de la propia interfaz (los seis temas) sí: sin conexión tiene que verse igual.
 const uiFont = (rel) => /\/(inter-latin-[4-7]00|dm-sans-latin-[4-7]00|rubik-latin-[5-7]00|archivo-black-latin-400|barlow-condensed-latin-[5-7]00|arimo-latin-[4-7]00|jetbrains-mono-latin-400)-normal\.woff2$/.test(rel);
 const lazy = (rel) => !uiFont(rel) && (/\/vendor\/fonts\/.*\.(woff2?|ttf)$/.test(rel) || /(licenses-text\.js|THIRD-PARTY-LICENSES\.txt)$/.test(rel));
-const files = walk(app).map((f) => `${ver}/${path.relative(app, f).split(path.sep).join('/')}`).filter((f) => !lazy(`/${f}`));
+const files = walk(app).map((f) => `${ver}/${path.relative(app, f).split(path.sep).join('/')}`).filter((f) => !lazy(`/${f}`) && !/\/brand\/themes\//.test(f));
 const swTemplate = fs.readFileSync(path.join(root, 'src', 'web', 'sw.js'), 'utf8');
 fs.writeFileSync(path.join(out, 'sw.js'), swTemplate
   .replace('__VERSION__', ver)
@@ -100,4 +108,13 @@ fs.writeFileSync(path.join(out, 'renderer', 'index.html'), home("'../'"));
 // parte de la ruta es la del sitio (/cd-booklet-designer/).
 fs.writeFileSync(path.join(out, '404.html'), home("'/' + (location.pathname.split('/')[1] || '') + '/'"));
 fs.writeFileSync(path.join(out, '.nojekyll'), '');
+// La carpeta del canal de pruebas existe siempre: si no hay ninguna versión de prueba en
+// marcha, lleva la misma que la raíz, con los proyectos que se hicieron allí.
+// `beta.yml` pone encima la de prueba.
+if (!BETA) {
+  const beta = path.join(out, 'beta');
+  fs.mkdirSync(beta);
+  for (const f of [ver, 'icon.png', 'index.html', 'boot.js', 'sw.js']) fs.cpSync(path.join(out, f), path.join(beta, f), { recursive: true });
+  manifests(beta, 'Disc Studio Beta');
+}
 console.log(`Web lista en ${path.relative(root, out)}/${ver}/ (versión ${pkg.version})`);

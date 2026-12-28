@@ -1,6 +1,8 @@
 // Base de datos del navegador (IndexedDB) compartida: copias automáticas,
 // biblioteca de proyectos y versiones. Funciona igual en escritorio y web.
-const DB = 'cdbook';
+import { isBetaUrl } from '../shared/channel.js';
+
+const DB = isBetaUrl(import.meta.url) ? 'cdbook-beta' : 'cdbook';
 const VERSION = 4;
 export const STORES = ['autosave', 'projects', 'versions', 'designs', 'fonts', 'cards', 'resources'];
 

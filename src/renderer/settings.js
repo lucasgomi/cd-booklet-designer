@@ -4,6 +4,7 @@ import { h } from './ui.js';
 import { t, percent, LANGS, currentLang, setLang } from './i18n.js';
 import { themePicker } from './theme-picker.js';
 import { getPref, setPref, DPI_OPTIONS } from './prefs.js';
+import { isBetaUrl, otherChannel } from '../shared/channel.js';
 import { offlineStatus } from './pwa.js';
 
 let dlg = null;
@@ -32,6 +33,14 @@ export function openSettings() {
     window.api.appVersion().then((v) => { version.textContent = `Disc Studio ${v}`; }).catch(() => {});
     const check = h('button', { type: 'button', id: 'check-updates', text: t('settings.checkUpdates') });
     check.addEventListener('click', () => { dlg.close(); window.api.checkUpdates(); });
+    // Canal de pruebas: en el escritorio, si se reciben; en la web, el enlace al otro canal.
+    const betaBox = h('input', { type: 'checkbox', checked: !!getPref('beta') });
+    betaBox.addEventListener('change', () => { setPref('beta', betaBox.checked); window.api.setBetaChannel(betaBox.checked); });
+    const inBeta = isBetaUrl(document.baseURI);
+    const channel = off === 'settings.offlineDesktop'
+      ? [h('label', { class: 'check' }, betaBox, h('span', { text: t('settings.beta') })), h('small', { class: 'help', text: t('settings.betaNote') })]
+      : [h('h3', { text: t('settings.betaTitle') }), h('p', { class: 'muted', text: t(inBeta ? 'settings.betaOn' : 'settings.betaWeb') }),
+        h('a', { class: 'btn-link', href: otherChannel(document.baseURI), text: t(inBeta ? 'settings.betaLeave' : 'settings.betaOpen') })];
     const close = h('button', { type: 'button', class: 'primary', text: t('dlg.close') });
     close.addEventListener('click', () => dlg.close());
     return [
@@ -47,6 +56,7 @@ export function openSettings() {
         h('label', { class: 'check' }, motion, h('span', { text: t('settings.motion') })),
         h('small', { class: 'help', text: t('settings.motionNote') }),
         ...(off === 'settings.offlineDesktop' ? [h('h3', { text: t('settings.updates') }), h('div', { class: 'settings-update' }, version, check)] : []),
+        ...channel,
         h('h3', { text: t('settings.offline') }),
         h('p', { class: 'muted', text: t(off) }),
         h('h3', { text: t('settings.privacy') }),

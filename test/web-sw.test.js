@@ -49,3 +49,12 @@ test('sin conexión responde la portada y el arranque guardados', async () => {
 test('lo de fuera (listas de Deezer…) no se toca', async () => {
   assert.equal(await worker().ask('https://api.deezer.com/playlist/1'), null);
 });
+
+test('el canal de pruebas sale de la dirección y no de cómo se llame una carpeta', async () => {
+  const { isBetaUrl, otherChannel } = await import('../src/shared/channel.js');
+  assert.equal(isBetaUrl('https://ejemplo.test/app/beta/v4.2.0/renderer/idb.js'), true);
+  assert.equal(isBetaUrl('https://ejemplo.test/app/v4.2.0/renderer/idb.js'), false);
+  assert.equal(isBetaUrl('file:///C:/Users/beta/app/renderer/idb.js'), false);
+  assert.equal(otherChannel('https://ejemplo.test/app/index.html?r=1#x'), 'https://ejemplo.test/app/beta/');
+  assert.equal(otherChannel('https://ejemplo.test/app/beta/'), 'https://ejemplo.test/app/');
+});

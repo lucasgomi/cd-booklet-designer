@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - "v*"
+      - "!v*-beta*" # las de prueba, con beta.yml
   pull_request:
   workflow_dispatch:
     inputs:

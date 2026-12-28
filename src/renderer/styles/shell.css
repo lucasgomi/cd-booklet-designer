@@ -15,7 +15,7 @@ body { padding: var(--gap); gap: var(--gap); }
   background: var(--bg); border-bottom: 1px solid var(--line); position: relative; z-index: 20;
 }
 :root[data-theme="analog"] .topbar { background-color: var(--panel); border-bottom: 0; }
-/* Ondas del tema (waves.js). En el móvil van aquí, detrás de los botones y rebajadas. */
+/* Ondas del tema (waves.js). Fuera de Inicio van aquí, detrás de los botones y rebajadas. */
 .waves { position: absolute; top: 0; z-index: -1; pointer-events: none; border-top-right-radius: inherit; }
 .topbar > .waves { opacity: .36; border-bottom-right-radius: inherit; }
 button.brand { gap: 10px; padding: 0 8px 0 2px; min-height: 42px; color: var(--text); }

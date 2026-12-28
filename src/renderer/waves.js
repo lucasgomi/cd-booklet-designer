@@ -1,9 +1,9 @@
 // Las ondas de los temas: fórmulas dibujadas en la tarjeta gráfica y siempre en
-// movimiento lento. En el ordenador van en la cabecera de Inicio, a la derecha del
-// título; en el móvil, en la barra de arriba. Nunca detrás de un texto ni en el lienzo.
+// movimiento lento. En el ordenador, Inicio las lleva en la cabecera, a la derecha del
+// título; los demás espacios y el móvil, en la barra de arriba. Nunca detrás de un texto
+// ni en el lienzo.
 //
-// Se mueven sólo en Inicio y mientras se ven: al diseñar distraerían y gastarían
-// batería. Con movimiento reducido, o sin tarjeta gráfica, se quedan quietas; sin
+// Se mueven en toda la app mientras se ven, a 30 dibujos por segundo. Con movimiento reducido, o sin tarjeta gráfica, se quedan quietas; sin
 // WebGL, la cabecera va lisa. Un tema nuevo tiene las suyas con una entrada en WAVES.
 import { h } from '../shared/dom.js';
 import { stillPreferred } from './motion.js';
@@ -152,7 +152,7 @@ function tick(now) {
 }
 
 function run() {
-  const move = view && seen && !slow && currentWorkspace() === 'home' && !stillPreferred();
+  const move = view && seen && !slow && !stillPreferred();
   if (!move) { cancelAnimationFrame(loop); loop = 0; } else if (!loop) loop = requestAnimationFrame(tick);
 }
 
@@ -165,10 +165,10 @@ function textRight(el) {
 
 /** Dónde van ahora y de qué tamaño, en puntos; null si no hay sitio. */
 function place(theme) {
-  if (isMobile()) {
+  if (isMobile() || currentWorkspace() !== 'home') {
     const host = document.querySelector('.topbar');
     const { right, height: tall } = host.getBoundingClientRect();
-    const left = document.getElementById('brand-name').getBoundingClientRect().right + 12;
+    const left = document.getElementById(isMobile() ? 'brand-name' : 'project-name').getBoundingClientRect().right + 12;
     // Las barras de Swiss se confundirían con los iconos: van antes de ellos y enteras.
     const end = theme === 'swiss' ? host.querySelector('.history').getBoundingClientRect().left : right;
     const w = end - left;

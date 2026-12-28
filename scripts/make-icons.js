@@ -1,10 +1,12 @@
 // Genera los iconos PNG de Disc Studio a partir de src/renderer/brand/logo.svg:
-//   build/icon.png (1024 px, Electron e instalador) y los de la PWA.
+//   build/icon.png (1024 px, Electron e instalador) y los de la PWA. Y los de cada tema
+//   (src/shared/theme-icons.js), para la ventana de Windows y la web instalada.
 //   node scripts/make-icons.js   (usa Playwright, sólo para desarrollo)
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { THEME_ICONS, themeIconSvg } from '../src/shared/theme-icons.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -19,7 +21,13 @@ const out = [
   [svg, 512, 'src/renderer/brand/icon-512.png'],
   [bleed(8), 512, 'src/renderer/brand/icon-maskable-512.png'],
   [bleed(0), 180, 'src/renderer/brand/apple-touch-icon.png'],
+  ...Object.keys(THEME_ICONS).flatMap((id) => [
+    [themeIconSvg(id), 256, `src/renderer/brand/themes/${id}.png`],
+    [themeIconSvg(id, { bleed: 8 }), 512, `src/renderer/brand/themes/${id}-maskable.png`],
+    [themeIconSvg(id), 512, `src/renderer/brand/themes/${id}-512.png`],
+    [themeIconSvg(id, { bleed: 0 }), 180, `src/renderer/brand/themes/${id}-touch.png`]]),
 ];
+fs.mkdirSync(path.join(root, 'src/renderer/brand/themes'), { recursive: true });
 const browser = await chromium.launch();
 const page = await browser.newPage();
 for (const [code, size, file] of out) {

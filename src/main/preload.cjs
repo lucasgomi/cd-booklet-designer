@@ -7,6 +7,8 @@ contextBridge.exposeInMainWorld('api', {
   onMenu: (fn) => ipcRenderer.on('menu', (_e, cmd) => fn(cmd)),
   setDirty: invoke('app:set-dirty'),
   setTitle: invoke('app:set-title'),
+  setThemeIcon: invoke('app:theme-icon'),
+  setBetaChannel: invoke('update:channel'),
   setLanguage: invoke('app:set-language'), // el menú y los avisos nativos
   closeNow: invoke('app:close-now'),
   appVersion: invoke('app:version'),

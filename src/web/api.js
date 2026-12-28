@@ -417,6 +417,12 @@ const api = {
   onMenu: (fn) => { menuHandler = fn; },
   setDirty: async (v) => { dirty = !!v; },
   setTitle: async (t) => { document.title = t; },
+  // El icono con el que se instala la web en el teléfono o el ordenador. Si ya está
+  // instalada no cambia: lo decide el sistema.
+  setThemeIcon: async (id) => {
+    document.querySelector('link[rel="apple-touch-icon"]')?.setAttribute('href', new URL(`../renderer/brand/themes/${id}-touch.png`, import.meta.url).href);
+    document.querySelector('link[rel="manifest"]')?.setAttribute('href', id === 'graphite' ? 'manifest.webmanifest' : `manifest-${id}.webmanifest`);
+  },
   closeNow: async () => {},
   appVersion: async () => (await import('./build-info.js').catch(() => ({ VERSION: 'web' }))).VERSION,
   onUpdate: () => {},

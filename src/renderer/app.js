@@ -40,6 +40,7 @@ import { openSettings } from './settings.js';
 import { initStatusbar, updateStatusbar, updateSaveState } from './statusbar.js';
 import { initPwa } from './pwa.js';
 import { getPref, applyPrefs } from './prefs.js';
+import { isBetaUrl, isBetaVersion } from '../shared/channel.js';
 import { openHelp, maybeWelcome } from './help.js';
 import { errorText } from '../shared/error-text.js';
 
@@ -48,6 +49,7 @@ const openPaste = setupPasteDialog();
 
 // ---------------------------------------------- espacios y herramientas
 
+window.api.setBetaChannel?.(!!getPref('beta'));
 startTranslator().then(() => window.api.setLanguage?.(currentLang()));
 onLangChange(() => window.api.setLanguage?.(currentLang()));
 applyPrefs();
@@ -651,7 +653,7 @@ async function start() {
   paintSurface();
   setupDrop();
   window.api.updateStatus().then((s) => { if (s && s.state !== 'idle') renderUpdate(s); });
-  window.api.appVersion().then((v) => { document.querySelector('.brand').title = `Disc Studio ${v}`; initStatusbar(v); });
+  window.api.appVersion().then((v) => { document.querySelector('.brand').title = `Disc Studio ${v}`; if (isBetaVersion(v) || isBetaUrl(import.meta.url)) $('brand-name').after(Object.assign(document.createElement('span'), { className: 'sx-badge beta-badge', textContent: 'Beta' })); initStatusbar(v); });
   initPwa();
   await Promise.all([refreshUserTemplates(), refreshDeviceFonts()]).catch(() => {});
   const initial = await window.api.initialFile().catch(() => { toast('No se ha podido abrir el proyecto.', 'bad'); return null; });

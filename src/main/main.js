@@ -13,7 +13,8 @@ import { createBurner } from './burn.js';
 import { createGrants, readLimited, writeAtomic } from './files.js';
 import { checkPayload, cueAudioPath, externalUrl, isAppPage } from './guards.js';
 import { isAllowedMbUrl, userAgent as mbUserAgent } from '../shared/musicbrainz.js';
-import { initUpdates, checkForUpdates, installUpdateNow, lastUpdateStatus } from './updater.js';
+import { THEME_ICONS } from '../shared/theme-icons.js';
+import { initUpdates, setBetaChannel, checkForUpdates, installUpdateNow, lastUpdateStatus } from './updater.js';
 import { errorText } from '../shared/error-text.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -323,9 +324,14 @@ handleJob('print:ready', (e, error) => {
 
 handle('app:set-dirty', (_e, value) => { dirty = !!value; });
 handle('app:set-title', (_e, title) => mainWindow?.setTitle(String(title).slice(0, 200)));
+// El icono de la ventana y de la barra de tareas, con el tema. El del acceso directo es el del .exe.
+handle('app:theme-icon', (_e, id) => {
+  if (Object.hasOwn(THEME_ICONS, id)) mainWindow?.setIcon(path.join(SRC, 'renderer', 'brand', 'themes', `${id}.png`));
+});
 handle('app:close-now', () => { forceClose = true; mainWindow?.close(); });
 handle('app:version', () => app.getVersion());
 handle('update:check', () => checkForUpdates(true));
+handle('update:channel', (_e, on) => setBetaChannel(on === true));
 handle('update:status', () => lastUpdateStatus());
 handle('update:install', () => { forceClose = true; installUpdateNow(); });
 handle('shell:external', (_e, url) => openLink(url));

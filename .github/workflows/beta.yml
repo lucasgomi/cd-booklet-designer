@@ -1,0 +1,124 @@
+# Canal de pruebas: publica una versión «vX.Y.Z-beta.N» sin tocar la normal.
+#   - Web: en la carpeta /beta/ del sitio. En la raíz sigue la última versión definitiva.
+#   - Windows: una prerelease, que sólo reciben quienes lo han activado en Ajustes.
+name: Versión de prueba
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versión de prueba (p. ej. v4.2.0-beta.1)"
+        required: true
+      ref:
+        description: "Rama de la que sale"
+        required: false
+        default: main
+      windows:
+        description: "Publicar también los .exe"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: El número es de una versión de prueba
+        env:
+          TAG: ${{ inputs.version }}
+        run: '[[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+$ ]]'
+
+  windows:
+    needs: check
+    if: inputs.windows
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    env:
+      TAG: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm version "${TAG#v}" --no-git-tag-version
+      - run: npx electron-builder --win nsis portable --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      # beta.yml es lo que lee la actualización automática de este canal.
+      - name: Crear la prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -f dist/beta.yml || cp dist/latest.yml dist/beta.yml
+          gh release create "$TAG" dist/*.exe dist/beta.yml dist/*.blockmap --prerelease \
+            --title "Disc Studio $TAG (prueba)" \
+            --notes "Versión de prueba: puede tener fallos. En la web: https://lucasgomi.github.io/cd-booklet-designer/beta/" \
+            --target "$(git rev-parse HEAD)" --repo "${{ github.repository }}"
+
+  web:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+    env:
+      TAG: ${{ inputs.version }}
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+          path: nueva
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Montar la versión de prueba
+        working-directory: nueva
+        run: |
+          npm ci
+          npm test
+          WEB_VERSION="$TAG" npm run build:web
+      # GitHub Pages se publica entero: la raíz se vuelve a montar con la última definitiva.
+      - name: Montar la definitiva en la raíz
+        run: |
+          STABLE="$(git -C nueva tag -l 'v*' --sort=-v:refname | grep -v -- '-' | head -1)"
+          test -n "$STABLE"
+          git clone -q --branch "$STABLE" nueva estable
+          cd estable
+          npm ci
+          WEB_VERSION="$STABLE" npm run build:web
+          rm -rf dist-web/beta
+          cp -r ../nueva/dist-web dist-web/beta
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: estable/dist-web
+
+  deploy:
+    needs: web
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

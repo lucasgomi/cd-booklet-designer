@@ -30,7 +30,7 @@ jobs:
           ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
       - run: npm test
       - name: Montar la web
-        run: WEB_VERSION="$(git describe --tags --abbrev=0 2>/dev/null || true)" npm run build:web
+        run: WEB_VERSION="$(git describe --tags --abbrev=0 --exclude '*-beta*' 2>/dev/null || true)" npm run build:web
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
