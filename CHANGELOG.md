@@ -30,8 +30,14 @@ versión. Los proyectos `.cdbook` de cualquier versión anterior se siguen abrie
 - Los nombres de los estilos se traducen.
 
 **Gráficos y biblioteca**
-- *Gráfico generativo*: 28 dibujos que se ajustan desde las propiedades (tramas, semitonos, moaré, relieve,
+- *Gráfico generativo*: 42 dibujos que se ajustan desde las propiedades (tramas, semitonos, moaré, relieve,
   ciudad, duraciones, onda de un audio…). La foto original no se modifica.
+- Catorce de ellos son nuevos y parten de una foto: *Tramado de píxeles*, *Líneas moduladas*, *Puntillismo*,
+  *Retrato con texto*, *Braille*, *Grabado*, *Contornos*, *Espiral*, *Malla deformada*, *Punto de cruz*,
+  *Posterizado*, *Píxeles ordenados*, *Fallo digital* y *Televisor*.
+- *Arte ASCII* se pinta con una paleta, con los colores de la foto o con uno solo. Tiene ocho juegos de
+  caracteres, resplandor y una opción para fondos oscuros.
+- Once paletas y una propia de cinco colores, también para *Mosaico* y *Formas geométricas*.
 - *Biblioteca*: formas, iconos, texturas, gráficos y tus propios recursos.
 - *Unir formas*: convierte varias formas en una sola.
 - En el móvil, mantener el dedo sobre un objeto permite seleccionar varios, agruparlos o unirlos.

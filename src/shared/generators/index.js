@@ -6,7 +6,7 @@
 //           plantillas (number, color, select, toggle, text, font) y `cells` (alturas sueltas).
 //           `when(p)` esconde los que no vienen al caso; `none`, un color que puede faltar.
 //   draw    devuelve SVG en milímetros. env: { w, h, tracks, px (fotos), audio }.
-//   raster  en vez de `draw`, `paint(p, …)` devuelve píxeles (sólo el duotono).
+//   raster  en vez de `draw`, `paint(p, …)` devuelve píxeles (duotono y los que trabajan píxel a píxel).
 // Todo es determinista: los mismos números dan el mismo dibujo en la pantalla y en el papel.
 // Uno nuevo se añade a su archivo: el inspector, el guardado y la exportación salen solos.
 import { h } from '../dom.js';
@@ -112,6 +112,9 @@ function memo(key, make) {
   const v = make();
   DONE.set(key, v);
   if (DONE.size > 60) DONE.delete(DONE.keys().next().value);
+  // Las imágenes ocupan varios megas cada una: de esas, sólo las últimas.
+  const heavy = [...DONE].filter(([, x]) => typeof x !== 'string');
+  if (heavy.length > 8) DONE.delete(heavy[0][0]);
   return v;
 }
 /** Número corto para la semilla que sale de un título. */

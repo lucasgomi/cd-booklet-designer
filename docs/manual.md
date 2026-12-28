@@ -132,6 +132,9 @@ En *Elementos* y *Capas*, para el libreto, la contraportada y el CD.
   dibujo de un solo color sobre fondo liso.
 - **Gráfico generativo**: un dibujo que se ajusta en las propiedades. Algunos parten de una foto, otros
   de la duración de las canciones. *Dibujo* cambia la variante: el mismo número da siempre el mismo resultado.
+- **Gráficos con foto**: tramados de píxel, puntos, líneas, letras o señal de vídeo. *Color* elige entre un
+  color, los de la foto o una paleta; con *Colores propios* se definen los cinco. En fondos oscuros, activa
+  *Letras en las luces* o *Puntos en las luces*. *Tono* ajusta el contraste y el brillo.
 - *Forma de onda* y *Espectro* necesitan un archivo de audio: se analiza en el equipo y solo se guarda
   el dibujo.
 - **Piezas de la plantilla**: convierte la página en textos, fotos y dibujos sueltos. *Volver a la

@@ -1,7 +1,9 @@
 // Generadores a partir de una foto. `px(cols, rows)` da la foto reducida a esa cuadrícula:
 // { cols, rows, lum(i, j) de 0 (negro) a 1, rgb(i, j) }.
 import { f, clamp, mix, col, esc, rgbOf, hexOf, mixColor, poly, dot, rect, fillPath, strokePath, spin, seeded, num, color, choice, flag, BACK, SEED } from './kit.js';
+import { colours, PALETTE, tinter } from './colours.js';
 import { fontStack } from '../dom.js';
+import photo from './photo.js';
 
 /** Encuadre y tono: valen para todos los de este grupo. */
 export const TONE = [
@@ -97,18 +99,34 @@ const semitonos = {
   },
 };
 
+/** Juegos de caracteres, de más tinta a menos. */
+const SETS = [
+  ['classic', 'Clásico', '@%#*+=-:. '],
+  ['fine', 'Muchos tonos', '$@B%8&WM#*oahkbdpqwmZO0QLCJUYXzcvunxrjft/|()1{}[]?-_+~<>i!lI;:,^`. '],
+  ['letters', 'Letras', 'MWNQBHKRAEDXSFCLTJI '],
+  ['numbers', 'Números', '8069542371 '],
+  ['binary', 'Ceros y unos', '01 '],
+  ['signs', 'Signos', '#&$%?!*+=;:,. '],
+  ['code', 'Código', '@{}[]()<>/*=;:. '],
+  ['strokes', 'Trazos', '#X+/|-. '],
+];
+
 const ascii = {
   id: 'ascii', name: 'Arte ASCII', description: 'La foto, escrita con letras y signos.',
-  params: [{ key: 'chars', label: 'Caracteres', type: 'text', value: '@%#*+=-:. ', max: 80, help: 'De más oscuro a más claro.' },
+  params: [choice('set', 'Juego de caracteres', 'own', [...SETS.map(([id, name]) => [id, name]), ['own', 'Caracteres propios']]),
+    { key: 'chars', label: 'Caracteres', type: 'text', value: '@%#*+=-:. ', max: 80, help: 'De más oscuro a más claro.', when: (p) => p.set === 'own' },
+    flag('flip', 'Letras en las luces', false, { help: 'Para fondos oscuros.' }),
     num('size', 'Tamaño de letra', 2.2, 1.2, 8, 0.1, 'mm'), num('tight', 'Densidad', 1, 0.7, 1.6, 0.05, '×'), { key: 'font', label: 'Tipografía', type: 'font', value: 'JetBrains Mono' },
     choice('weight', 'Grosor', 700, [[400, '400'], [500, '500'], [600, '600'], [700, '700'], [800, '800']]),
-    choice('paint', 'Color', 'one', [['one', 'Un color'], ['photo', 'Los de la foto']]), color('ink', 'Color de la letra', '#111111', { when: (p) => p.paint === 'one' }), BACK],
+    ...colours('one', ['Color de la letra', '#111111']), num('glow', 'Resplandor', 0, 0, 1, 0.05, '×'), BACK],
   draw(p, { w, h, px }) {
-    const chars = [...(p.chars || ' ')];
+    const chars = [...((p.set === 'own' ? p.chars : SETS.find(([id]) => id === p.set)?.[2]) || ' ')];
+    if (p.flip) chars.reverse();
     const cw = Math.max((p.size * 0.6) / p.tight, w / 200);
     const ch = Math.max(p.size / p.tight, h / 130);
     const g = px(Math.max(2, Math.floor(w / cw)), Math.max(2, Math.floor(h / ch)));
     const [sx, sy] = [w / g.cols, h / g.rows];
+    const colour = tinter(p, g);
     const pick = (i, j) => chars[Math.min(chars.length - 1, Math.floor(g.lum(i, j) * chars.length))];
     let out = '';
     for (let j = 0; j < g.rows; j += 1) {
@@ -116,16 +134,20 @@ const ascii = {
       let i = 0;
       while (i < g.cols) {
         // Tramos seguidos del mismo color, con el sitio de cada letra fijado: así cuadra con cualquier tipografía.
-        const tint = (k) => (p.paint === 'photo' ? hexOf(g.rgb(k, j).map((v) => Math.round(v / 24) * 24)) : '');
+        const tint = (k) => (p.paint === 'one' ? '' : colour(k, j));
         const c = tint(i);
         let text = '';
         const xs = [];
         const from = i;
         while (i < g.cols && (i === from || tint(i) === c)) { const t = pick(i, j); if (t.trim()) { text += t; xs.push(f((i + 0.5) * sx)); } i += 1; }
-        if (text) out += `<text x="${xs.join(' ')}" y="${y}"${c ? ` fill="${c}"` : ''}>${esc(text)}</text>`;
+        if (text) out += `<text x="${xs.join(' ')}" y="${y}"${c ? ` fill="${c}"${p.glow ? ` stroke="${c}"` : ''}` : ''}>${esc(text)}</text>`;
       }
     }
-    return `<g font-family="${esc(fontStack(p.font))}" font-weight="${p.weight}" font-size="${f(p.size)}" text-anchor="middle" fill="${col(p.ink)}">${out}</g>`;
+    const open = `<g font-family="${esc(fontStack(p.font))}" font-weight="${p.weight}" font-size="${f(p.size)}" text-anchor="middle" fill="${col(p.ink)}"`;
+    // El resplandor son las mismas letras debajo, con el borde ancho y casi transparente: así
+    // sigue siendo un dibujo de trazos y sale igual en el papel.
+    const halo = p.glow ? [[0.9, 0.1], [0.45, 0.16]].map(([wide, a]) => `${open} stroke="${col(p.ink)}" stroke-width="${f(p.size * wide)}" stroke-linejoin="round" opacity="${f(a + p.glow * 0.22)}">${out}</g>`).join('') : '';
+    return `${halo}${open}>${out.replace(/ stroke="#[0-9a-f]{6}"/g, '')}</g>`;
   },
 };
 
@@ -182,13 +204,14 @@ const lineas = {
 
 /** Color de una celda: el suyo, o el que le toca en una escala de tres. */
 const tint = (p, g, i, j) => {
+  if (p.paint === 'palette') return tinter(p, g)(i, j);
   if (p.paint === 'photo') return hexOf(g.rgb(i, j));
   const t = g.lum(i, j);
   const n = 8; // pocos tonos: parecen piezas de verdad y el archivo pesa menos
   const q = Math.round(t * n) / n;
   return q < 0.5 ? mixColor(p.c1, p.c2, q * 2) : mixColor(p.c2, p.c3, q * 2 - 1);
 };
-const PAINT = [choice('paint', 'Color', 'photo', [['photo', 'Los de la foto'], ['scale', 'Escala propia']]),
+const PAINT = [choice('paint', 'Color', 'photo', [['photo', 'Los de la foto'], ['palette', 'Una paleta'], ['scale', 'Escala propia']]), ...PALETTE,
   color('c1', 'Sombras', '#14213D', { when: (p) => p.paint === 'scale' }), color('c2', 'Medios tonos', '#C8553D', { when: (p) => p.paint === 'scale' }), color('c3', 'Luces', '#F6E7CB', { when: (p) => p.paint === 'scale' })];
 
 const mosaico = {
@@ -311,4 +334,4 @@ const alturas = {
   },
 };
 
-export default [trama, semitonos, ascii, duotono, lineas, mosaico, formas, alturas].map((g) => ({ ...g, group: 'image', needs: 'image', params: [...g.params, ...TONE] }));
+export default [trama, semitonos, ascii, duotono, lineas, mosaico, formas, alturas, ...photo].map((g) => ({ ...g, group: 'image', needs: 'image', params: [...g.params, ...TONE] }));

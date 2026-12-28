@@ -98,8 +98,10 @@ export async function pickAudio() {
 export function generatorSections(l, { set, setParam }) {
   const g = getGenerator(l.gen);
   const source = [];
-  // Cambiar de generador dentro de su grupo conserva lo que comparten (colores, semilla, encuadre).
-  source.push(row('Tipo', select(l.gen, GENERATORS.filter((x) => x.group === g.group).map((x) => ({ value: x.id, label: x.name })), (v) => set({ gen: v, params: cleanParams(v, l.params) })), { wide: true }));
+  // Cambiar de generador dentro de su grupo conserva lo que comparten (colores, semilla, encuadre). Las
+  // medidas no: 2 mm de letra no son 2 mm de píxel.
+  const shared = ({ size, stroke, soft, ...rest }) => rest;
+  source.push(row('Tipo', select(l.gen, GENERATORS.filter((x) => x.group === g.group).map((x) => ({ value: x.id, label: x.name })), (v) => set({ gen: v, params: cleanParams(v, shared(l.params)) })), { wide: true }));
   if (g.needs === 'image') {
     const photos = projectPhotos();
     if (photos.length) source.push(row('Foto', select(l.asset || '', [...(l.asset ? [] : [{ value: '', label: 'Ninguna' }]), ...photos], (v) => set({ asset: v || null, view: null })), { wide: true }));

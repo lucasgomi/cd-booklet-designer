@@ -220,7 +220,8 @@ importantes:
   el grupo entero y dos, una sola capa.
 - **Gráficos generativos** (`src/shared/generators/`): `GENERATORS` por grupos, cada uno con `params` y su
   dibujo en SVG o `canvas`. Son una capa más (`gen`), con semilla fija (`SEED`): el mismo número, el mismo
-  dibujo. Un control que en ese caso no hace nada lleva `when`. Los de audio sólo pintan datos analizados
+  dibujo. Un control que en ese caso no hace nada lleva `when`. Los de foto se reparten en `image.js` y
+  `photo.js`; los `raster` devuelven píxeles, y el color (uno, foto o paleta) sale siempre de `colours.js`. Los de audio sólo pintan datos analizados
   de verdad (`cleanAudio`); nada se inventa. Las plantillas los usan con `generatorEl`.
 - **Formas a medida y marcos** (`src/shared/trace.js`, puro; `src/renderer/shape-tools.js`): unir, importar una
   silueta y usar una forma de marco pasan por lo mismo: se pinta en un lienzo y se sigue el borde. Sale un

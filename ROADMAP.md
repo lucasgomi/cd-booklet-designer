@@ -119,7 +119,7 @@ Qué había antes de empezar Disc Studio:
 | Inspector contextual | ✅ | El de la capa elegida (o de varias). |
 | Alineación, distribución, guías magnéticas | ✅ | Imanes con el centro, los bordes, el margen de seguridad y las demás capas (Alt los quita); giro a 90° (Mayús, 15°). |
 | Convertir una plantilla en objetos editables | ✅ | «Piezas de la plantilla» (`src/renderer/detach.js`), página a página y con vuelta atrás. |
-| Gráficos generativos | ✅ | 28 generadores (`src/shared/generators`), como capa editable, con número de semilla. |
+| Gráficos generativos | ✅ | 42 generadores (`src/shared/generators`), como capa editable, con número de semilla. |
 | Importar fuentes TTF/OTF/WOFF/WOFF2 | ✅ | «Tus tipografías» en el selector (`src/shared/user-fonts.js`): lee el nombre, el grosor y la licencia (avisa si no deja incrustarla) y la guarda en el proyecto. |
 | Unir formas, marcos de foto a medida e importar siluetas (PNG, SVG) | ✅ | `src/shared/trace.js` (tests en `test/trace.test.js`) y `src/renderer/shape-tools.js`. |
 | Biblioteca de recursos (formas, iconos, texturas) | ✅ | `src/shared/shapes.js` y `src/renderer/panels/library.js`; los recursos propios se guardan en el equipo. |

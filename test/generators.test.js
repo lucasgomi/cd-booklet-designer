@@ -43,6 +43,31 @@ test('los extremos de cada control también se dibujan', () => {
   }
 });
 
+test('los que trabajan píxel a píxel llenan la imagen, siempre igual y con cada opción', () => {
+  for (const g of GENERATORS.filter((x) => x.raster)) {
+    const paint = (raw) => g.paint(cleanParams(g.id, raw), { g: px, image: {}, w: 24, h: 18 });
+    const a = paint({ bg: '' });
+    assert.equal(a.data.length, a.w * a.h * 4, g.id);
+    assert.deepEqual(a.data, paint({ bg: '' }).data, g.id);
+    assert.ok(a.data.some((v, i) => i % 4 === 3 && v === 255), `${g.id}: vacío`);
+    for (const p of g.params) {
+      const values = p.type === 'number' ? [p.min, p.max] : p.type === 'select' ? p.options.map((o) => o.value) : p.type === 'toggle' ? [true, false] : [];
+      for (const v of values) { const b = paint({ [p.key]: v }); assert.equal(b.data.length, b.w * b.h * 4, `${g.id}.${p.key} = ${v}`); }
+    }
+  }
+});
+
+test('paletas: cada color sale de la paleta elegida, y el ASCII de antes no cambia', () => {
+  const hexes = (id, raw) => new Set(drawGenerator(id, raw, env).match(/(?:fill|stroke)="#[0-9a-f]{6}"/gi).map((x) => x.slice(-8, -1).toLowerCase()));
+  for (const id of ['ascii', 'braille', 'modulacion', 'puntillismo', 'letras']) {
+    const own = { paint: 'palette', pal: 'own', k1: '#010101', k2: '#020202', k3: '#030303', k4: '#040404', k5: '#050505', ink: '#010101', bg: '' };
+    for (const by of ['tone', 'near']) assert.ok([...hexes(id, { ...own, by })].every((c) => /^#(0[1-5])\1\1$/.test(c)), `${id} ${by}`);
+  }
+  const before = { chars: '@%#*+=-:. ', size: 2.2, tight: 1, font: 'JetBrains Mono', weight: 700, paint: 'one', ink: '#111111' };
+  assert.equal(drawGenerator('ascii', before, env), drawGenerator('ascii', {}, env));
+  assert.doesNotMatch(drawGenerator('ascii', before, env), /stroke/);
+});
+
 test('con el disco vacío, de una canción o sin duraciones no se rompe', () => {
   for (const g of drawable.filter((x) => x.needs === 'tracks')) {
     for (const list of [[], [{ seconds: 200 }], [{ seconds: 0 }, { seconds: 0 }]]) assert.doesNotMatch(drawGenerator(g.id, {}, { ...env, tracks: list }), /NaN|undefined|Infinity/, g.id);

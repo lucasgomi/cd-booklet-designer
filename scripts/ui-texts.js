@@ -95,7 +95,7 @@ export function uiTexts() {
 }
 
 /** Lo que es igual en todos los idiomas: nombres propios, unidades, plantillas… */
-export const SAME = new Set(["Top", "Right", "Bottom", "Left", "image", "math", "music", "texture", "audio", "windows", "Beta", "Disc Studio {0}", "#EXTM3U {0}", "#EXTINF:{0},{1}{2} {3}", "{0} TRK · {1}", "position:absolute;font:7pt/1.3 Inter,sans-serif;color:#444;{0}",
+export const SAME = new Set(["Atkinson", "Jarvis", "Floyd-Steinberg", "{0} stroke=\"{1}\" stroke-width=\"{2}\" stroke-linejoin=\"round\" opacity=\"{3}\">{4}</g>", "Top", "Right", "Bottom", "Left", "image", "math", "music", "texture", "audio", "windows", "Beta", "Disc Studio {0}", "#EXTM3U {0}", "#EXTINF:{0},{1}{2} {3}", "{0} TRK · {1}", "position:absolute;font:7pt/1.3 Inter,sans-serif;color:#444;{0}",
   "github.com/lucasgomi/cd-booklet-designer", "Electron", "design", "text", "cd", "{0}{1} — Disc Studio", 
   "Files", "Disc Studio", "ón", "user-guide user-guide-{0} dragging", "AbortError", "#e9f1ee", "Bricolage Grotesque, Inter, sans-serif", 
   "Inter, sans-serif", "Caveat, cursive", "rotate({0} {1} {2})", "translate({0} {1})", "Google Fonts", "Aa", 

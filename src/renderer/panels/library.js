@@ -31,6 +31,8 @@ function addGenerator(g) {
   const page = panelSize(currentPanel());
   const whole = g.group === 'texture';
   const params = { ...(g.params.some((d) => d.key === 'seed') ? { seed: seedFrom(store.state.disc.title || g.id) } : {}) };
+  const phrase = [store.state.disc.artist, store.state.disc.title].filter(Boolean).join(' · ');
+  if (g.id === 'letras' && phrase) params.text = `${phrase} · `;
   addLayer('gen', {
     gen: g.id, params: cleanParams(g.id, params), asset: g.needs === 'image' ? firstPhoto() : null,
     ...(whole ? { x: page.w / 2, y: page.h / 2, w: page.w, h: page.h } : { w: 70, h: g.group === 'audio' ? 30 : 70 }),
