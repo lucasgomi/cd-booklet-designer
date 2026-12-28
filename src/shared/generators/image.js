@@ -50,16 +50,24 @@ const LEAST = 0.012; // parte de la celda por debajo de la cual el punto no se i
 const trama = {
   id: 'trama', name: 'Trama de puntos', description: 'La foto, hecha con puntos de distinto tamaño.',
   params: [num('size', 'Separación', 1.8, 0.6, 8, 0.1, 'mm'), num('angle', 'Ángulo', 45, 0, 90, 1, '°'), choice('shape', 'Forma', 'dot', SHAPES),
-    num('gain', 'Tamaño del punto', 1, 0.4, 1.6, 0.05, '×'), color('ink', 'Color', '#111111'), BACK],
+    num('gain', 'Tamaño del punto', 1, 0.4, 1.6, 0.05, '×'), choice('melt', 'Fundido', 'none', [['none', 'Sin fundido'], ['down', 'Hacia abajo'], ['up', 'Hacia arriba'], ['left', 'Hacia la izquierda'], ['right', 'Hacia la derecha']], { help: 'Los puntos crecen hasta juntarse o menguan hasta desaparecer.' }),
+    choice('meltTo', 'Termina en', 'ink', [['ink', 'Color liso'], ['paper', 'Fondo limpio']], { when: (p) => p.melt !== 'none' }), num('reach', 'Largo del fundido', 50, 5, 100, 1, '%', { when: (p) => p.melt !== 'none' }), color('ink', 'Color', '#111111'), BACK],
   draw(p, { w, h, px }) {
     const step = pitch(p, w, h);
     const tone = toneAt(px, w, h, step);
+    // Fundido: 0 donde empieza, 1 en el borde. En el último tercio el color ya es liso (o no queda nada).
+    const side = { down: (x, y) => y / h, up: (x, y) => 1 - y / h, left: (x) => 1 - x / w, right: (x) => x / w }[p.melt];
+    const end = p.meltTo === 'ink' ? 2.1 : 0;
+    const melt = (x, y, ink) => { const t = clamp((side(x, y) - 1 + p.reach / 100) / (p.reach / 100) / 0.66, 0, 1); return mix(ink, end, t * t * (3 - 2 * t)); };
     let d = '';
+    let solid = '';
+    if (side && end) { const k = (p.reach / 100) * 0.34; solid = { down: () => rect(0, h * (1 - k), w, h * k), up: () => rect(0, 0, w, h * k), left: () => rect(0, 0, w * k, h), right: () => rect(w * (1 - k), 0, w * k, h) }[p.melt](); }
     screen(w, h, step, p.angle, (x, y) => {
-      const ink = clamp((1 - tone(x, y)) * p.gain, 0, 1.15);
+      let ink = clamp((1 - tone(x, y)) * p.gain, 0, 1.15);
+      if (side) ink = melt(x, y, ink);
       if (ink > LEAST) d += mark(p.shape, x, y, step, ink, p.angle);
     });
-    return fillPath(d, p.ink);
+    return fillPath(solid, p.ink) + fillPath(d, p.ink);
   },
 };
 
@@ -186,7 +194,7 @@ const PAINT = [choice('paint', 'Color', 'photo', [['photo', 'Los de la foto'], [
 const mosaico = {
   id: 'mosaico', name: 'Mosaico', description: 'La foto, reconstruida con pequeñas piezas.',
   params: [num('size', 'Tamaño de la pieza', 4, 1.2, 20, 0.2, 'mm'), num('gap', 'Junta', 0.3, 0, 2, 0.05, 'mm'), choice('shape', 'Pieza', 'square', [['square', 'Cuadrada'], ['brick', 'Ladrillo'], ['hex', 'Hexágono'], ['tri', 'Triángulo'], ['round', 'Redonda']]),
-    num('rough', 'Irregularidad', 0, 0, 1, 0.05), ...PAINT, { ...BACK, value: '#FFFFFF', label: 'Color de la junta' }, SEED],
+    num('rough', 'Irregularidad', 0, 0, 1, 0.05), ...PAINT, { ...BACK, value: '#FFFFFF', label: 'Color de la junta' }, { ...SEED, when: (p) => p.rough > 0 }],
   draw(p, { w, h, px }) {
     const s = Math.max(p.size, Math.sqrt((w * h) / 9000));
     const r = seeded(p.seed * 131 + 7);
@@ -218,7 +226,7 @@ const mosaico = {
 const formas = {
   id: 'formas', name: 'Formas geométricas', description: 'Pocas formas grandes donde la foto es lisa y muchas pequeñas donde hay detalle.',
   params: [choice('shape', 'Forma', 'circle', [['circle', 'Círculo'], ['rect', 'Rectángulo'], ['tri', 'Triángulo'], ['quarter', 'Cuarto de círculo'], ['mixed', 'Mezcladas']]),
-    num('size', 'Forma más pequeña', 2.5, 1, 12, 0.5, 'mm'), num('big', 'Forma más grande', 20, 5, 60, 1, 'mm'), num('detail', 'Detalle', 0.5, 0, 1, 0.05), ...PAINT, { ...BACK, value: '#111111' }, SEED],
+    num('size', 'Forma más pequeña', 2.5, 1, 12, 0.5, 'mm'), num('big', 'Forma más grande', 20, 5, 60, 1, 'mm'), num('detail', 'Detalle', 0.5, 0, 1, 0.05), ...PAINT, { ...BACK, value: '#111111' }, { ...SEED, when: (p) => !/^(circle|rect)$/.test(p.shape) }],
   draw(p, { w, h, px }) {
     const r = seeded(p.seed * 71 + 3);
     const n = 128;

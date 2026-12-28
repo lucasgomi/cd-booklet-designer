@@ -5,37 +5,61 @@ const CAP = ' stroke-linecap="round" stroke-linejoin="round"';
 const COLORS = (...v) => v.map((c, i) => color(`c${i + 1}`, `Color ${i + 1}`, c));
 const list = (p, n) => Array.from({ length: n }, (_, i) => p[`c${i + 1}`]);
 
+/** Los tramos de una línea que caen dentro de un círculo de radio R centrado en el origen. */
+function within(pts, R) {
+  let d = '';
+  let pen = false;
+  for (let i = 1; i < pts.length; i += 1) {
+    const [[x0, y0], [x1, y1]] = [pts[i - 1], pts[i]];
+    const [ux, uy] = [x1 - x0, y1 - y0];
+    const [a, b, c] = [ux * ux + uy * uy, x0 * ux + y0 * uy, x0 * x0 + y0 * y0 - R * R];
+    const q = b * b - a * c;
+    if (a < 1e-9 || q <= 0) { pen = false; continue; }
+    const [t0, t1] = [Math.max(0, (-b - Math.sqrt(q)) / a), Math.min(1, (-b + Math.sqrt(q)) / a)];
+    if (t0 >= t1) { pen = false; continue; }
+    d += `${pen && t0 === 0 ? '' : `M${f(x0 + ux * t0)} ${f(y0 + uy * t0)}`}L${f(x0 + ux * t1)} ${f(y0 + uy * t1)}`;
+    pen = t1 === 1;
+  }
+  return d;
+}
+
 const moare = {
   id: 'moare', name: 'Moaré', description: 'Dos tramas casi iguales que al cruzarse dibujan una tercera.',
   params: [choice('kind', 'Patrón', 'circles', [['circles', 'Círculos'], ['lines', 'Líneas'], ['rays', 'Rayos'], ['waves', 'Ondas'], ['squares', 'Cuadrados']]),
-    num('size', 'Separación', 1.7, 0.7, 6, 0.05, 'mm', { help: 'Con menos separación, el patrón es más denso.' }), num('stroke', 'Grosor de línea', 0.75, 0.2, 3, 0.05, 'mm'),
+    num('size', 'Separación', 2.2, 1.2, 8, 0.05, 'mm', { help: 'Con menos separación, el patrón es más denso.' }), num('stroke', 'Grosor de línea', 1.1, 0.35, 5, 0.05, 'mm'),
     num('freq', 'Diferencia de frecuencia', 0, -30, 30, 0.5, '%', { help: 'Cuánto más abierta o cerrada es la segunda trama.' }), num('angle', 'Ángulo entre tramas', 0, -45, 45, 0.5, '°'), num('turn', 'Giro del conjunto', 0, 0, 360, 1, '°'),
-    num('dx', 'Desplazamiento horizontal', 14, -80, 80, 0.5, 'mm'), num('dy', 'Desplazamiento vertical', 6, -80, 80, 0.5, 'mm'),
+    num('dx', 'Desplazamiento horizontal', 14, -120, 120, 0.5, 'mm'), num('dy', 'Desplazamiento vertical', 6, -120, 120, 0.5, 'mm'), num('cx', 'Centro horizontal', 50, -20, 120, 1, '%'), num('cy', 'Centro vertical', 50, -20, 120, 1, '%'), num('radius', 'Radio de cada trama', 0, 0, 120, 1, 'mm', { help: 'Con 0, las dos llenan toda la pieza.' }),
     num('bend', 'Deformación', 0, 0, 12, 0.1, 'mm'), num('bends', 'Ondas de la deformación', 3, 1, 12, 1, '', { when: (p) => p.bend > 0 }),
     color('c1', 'Trama 1', '#111111'), color('c2', 'Trama 2', '#111111'), BACK],
   draw(p, { w, h }) {
-    const R = Math.hypot(w, h) * 0.5 + Math.hypot(p.dx, p.dy) / 2 + p.bend + 2;
+    const mid = [(p.cx * w) / 100, (p.cy * h) / 100];
     // Entre línea y línea queda siempre hueco para que la impresora no lo cierre.
-    const stroke = Math.min(p.stroke, p.size * 0.72);
+    const stroke = Math.min(p.stroke, p.size * 0.66);
     const set = (k, c) => {
+      const [x, y] = [mid[0] + (k ? 0.5 : -0.5) * p.dx, mid[1] + (k ? 0.5 : -0.5) * p.dy];
+      const far = Math.hypot(Math.max(x, w - x), Math.max(y, h - y)) + p.bend + 2;
+      const R = p.radius || far;
       const s = p.size * (1 + (k ? p.freq / 100 : 0));
       const n = Math.ceil(R / s);
       const warp = (r, a) => r + p.bend * Math.sin(a * TAU * p.bends + r * 0.06);
       const side = (v, u) => v + p.bend * Math.sin((u / R) * Math.PI * p.bends);
+      /** Trazo abierto, recortado al círculo si la trama tiene radio. */
+      const trace = (pts) => (p.radius ? within(pts, R) : line(pts));
+      const ring = (pts) => (p.radius ? within([...pts, pts[0]], R) : poly(pts));
       let d = '';
       if (p.kind === 'circles') {
-        for (let i = 1; i <= n; i += 1) d += p.bend ? poly(Array.from({ length: 120 }, (_, q) => polar(0, 0, warp(i * s, q / 120), q / 120))) : dot(0, 0, i * s);
+        for (let i = 1; i <= n; i += 1) { if (p.bend) d += ring(Array.from({ length: 120 }, (_, q) => polar(0, 0, warp(i * s, q / 120), q / 120))); else if (!p.radius || i * s <= R) d += dot(0, 0, i * s); }
       } else if (p.kind === 'squares') {
-        for (let i = 1; i <= n; i += 1) { const r = i * s; d += p.bend ? poly([[-1, -1, 1, 0], [1, -1, 0, 1], [1, 1, -1, 0], [-1, 1, 0, -1]].flatMap(([x, y, ux, uy]) => Array.from({ length: 24 }, (_, q) => { const t = (q / 24) * 2 * r; const o = p.bend * Math.sin((q / 24) * TAU * p.bends); return [x * r + ux * t + uy * o, y * r + uy * t - ux * o]; }))) : rect(-r, -r, 2 * r, 2 * r); }
+        const m = p.radius && !p.bend ? 2 : 24;
+        for (let i = 1; i <= n; i += 1) { const r = i * s; d += p.bend || p.radius ? ring([[-1, -1, 1, 0], [1, -1, 0, 1], [1, 1, -1, 0], [-1, 1, 0, -1]].flatMap(([e, g, ux, uy]) => Array.from({ length: m }, (_, q) => { const t = (q / m) * 2 * r; const o = p.bend * Math.sin((q / m) * TAU * p.bends); return [e * r + ux * t + uy * o, g * r + uy * t - ux * o]; }))) : rect(-r, -r, 2 * r, 2 * r); }
       } else if (p.kind === 'rays') {
         const m = clamp(Math.round((TAU * R * 0.35) / s), 12, 360);
-        for (let i = 0; i < m; i += 1) d += line(Array.from({ length: p.bend ? 40 : 2 }, (_, q) => { const t = p.bend ? q / 39 : q; return polar(0, 0, mix((m * s) / TAU / 2.5, R, t), i / m + (p.bend / R) * Math.sin(t * Math.PI * p.bends) * 0.3); }));
+        for (let i = 0; i < m; i += 1) d += line(Array.from({ length: p.bend ? 40 : 2 }, (_, q) => { const t = p.bend ? q / 39 : q; return polar(0, 0, mix((m * s) / TAU / 1.6, R, t), i / m + (p.bend / R) * Math.sin(t * Math.PI * p.bends) * 0.3); }));
       } else {
         const wave = p.kind === 'waves';
-        const steps = p.bend || wave ? 90 : 1;
-        for (let i = -n; i <= n; i += 1) d += line(Array.from({ length: steps + 1 }, (_, q) => { const u = mix(-R, R, q / steps); return [u, side(i * s, u) + (wave ? s * 1.6 * Math.sin((u / R) * 14) : 0)]; }));
+        const steps = p.bend || wave ? 64 : 1;
+        for (let i = -n; i <= n; i += 1) d += trace(Array.from({ length: steps + 1 }, (_, q) => { const u = mix(-R, R, q / steps); return [u, side(i * s, u) + (wave ? s * 1.6 * Math.sin((u / R) * 14) : 0)]; }));
       }
-      const [x, y] = [w / 2 + (k ? 0.5 : -0.5) * p.dx, h / 2 + (k ? 0.5 : -0.5) * p.dy];
       return `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(p.turn + (k ? p.angle / 2 : -p.angle / 2))})">${strokePath(d, c, stroke)}</g>`;
     };
     return set(0, p.c1) + set(1, p.c2);
@@ -157,61 +181,177 @@ const relieve = {
 
 const vidriera = {
   id: 'vidriera', name: 'Vidriera', description: 'Cristales de colores unidos con plomo.',
-  params: [choice('kind', 'Trazado', 'rose', [['rose', 'Rosetón'], ['diamonds', 'Rombos'], ['fans', 'Abanicos'], ['free', 'Cristales libres']]), num('size', 'Tamaño de los cristales', 14, 5, 50, 0.5, 'mm'), num('petals', 'Pétalos', 12, 5, 24, 1, '', { when: (p) => p.kind === 'rose' }),
-    num('cx', 'Centro horizontal', 50, -20, 120, 1, '%', { when: (p) => p.kind === 'rose' }), num('cy', 'Centro vertical', 50, -20, 120, 1, '%', { when: (p) => p.kind === 'rose' }), num('lead', 'Grosor del plomo', 0.9, 0.2, 4, 0.05, 'mm'), num('vary', 'Variación del tono', 0.25, 0, 0.6, 0.05), choice('spread', 'Reparto del color', 'order', [['order', 'Ordenado'], ['random', 'Al azar'], ['fade', 'De un color a otro']]),
+  params: [choice('kind', 'Trazado', 'rose', [['rose', 'Rosetón'], ['window', 'Ventanal'], ['free', 'Cristales libres'], ['diamonds', 'Rombos'], ['fans', 'Abanicos']]), num('size', 'Tamaño de los cristales', 14, 5, 50, 0.5, 'mm'), num('petals', 'Pétalos', 12, 5, 24, 1, '', { when: (p) => p.kind === 'rose' }), num('arches', 'Arcos', 3, 1, 9, 1, '', { when: (p) => p.kind === 'window' }),
+    num('eye', 'Ojo central', 0, 0, 60, 0.5, 'mm', { when: (p) => p.kind === 'rose', help: 'Radio del círculo del centro. Con 0 va con el tamaño de los cristales.' }), num('cx', 'Centro horizontal', 50, -20, 120, 1, '%', { when: (p) => p.kind === 'rose' || p.kind === 'free' }), num('cy', 'Centro vertical', 50, -20, 120, 1, '%', { when: (p) => p.kind === 'rose' || p.kind === 'free' }), num('lead', 'Grosor del plomo', 0.9, 0.2, 4, 0.05, 'mm'), num('vary', 'Variación del tono', 0.25, 0, 0.6, 0.05), choice('spread', 'Reparto del color', 'order', [['order', 'Ordenado'], ['random', 'Al azar'], ['fade', 'De un color a otro']]),
     color('leadInk', 'Plomo', '#1E1B18'), ...COLORS('#1B4B8F', '#B3202C', '#E2A72E', '#2C7A5B', '#F1E3C4'), SEED],
   draw(p, { w, h }) {
     const r = seeded(p.seed * 37 + 1);
     const pal = list(p, 5);
     const out = [];
-    const reach = Math.hypot(Math.max(p.cx, 100 - p.cx) * w, Math.max(p.cy, 100 - p.cy) * h) / 100;
+    const [cx, cy] = [(p.cx * w) / 100, (p.cy * h) / 100];
+    const reach = Math.hypot(Math.max(cx, w - cx), Math.max(cy, h - cy));
     // `t`: sitio del cristal de 0 a 1, para el reparto de un color a otro.
     const put = (d, k, t) => {
-      const c = p.spread === 'random' ? pal[Math.floor(r() * 5)] : p.spread === 'fade' ? mixColor(pal[Math.min(3, Math.floor(clamp(t, 0, 0.999) * 4))], pal[Math.min(4, Math.floor(clamp(t, 0, 0.999) * 4) + 1)], (clamp(t, 0, 0.999) * 4) % 1) : pal[((k % 5) + 5) % 5];
+      const e = clamp(t, 0, 0.999) * 4;
+      const c = p.spread === 'random' ? pal[Math.floor(r() * 5)] : p.spread === 'fade' ? mixColor(pal[Math.floor(e)], pal[Math.floor(e) + 1], e % 1) : pal[((k % 5) + 5) % 5];
       const v = (r() - 0.5) * 2 * p.vary;
       out.push(`<path d="${d}" fill="${v > 0 ? mixColor(c, '#FFFFFF', v * 0.7) : mixColor(c, '#000000', -v)}"/>`);
     };
-    if (p.kind === 'free') {
-      const n = clamp(Math.round((w * h) / (p.size * p.size)), 4, 260);
-      cells(Array.from({ length: n }, () => [r() * w, r() * h]), w, h, 2).forEach((c, i) => { if (c.length) put(poly(c), i, c[0][1] / h); });
-    } else if (p.kind === 'diamonds') {
-      const [a, b] = [p.size * 0.5, p.size * 0.8];
-      for (let j = -1; j * b < h + b; j += 1) for (let i = -1; i * a * 2 < w + a * 2; i += 1) { const x = i * a * 2 + (j % 2 ? a : 0); const y = j * b; put(poly([[x, y - b], [x + a, y], [x, y + b], [x - a, y]]), Math.floor((i + Math.floor(j / 2)) / 1) + (j % 2 ? 2 : 0), y / h); }
-    } else if (p.kind === 'fans') {
-      const s = p.size;
-      for (let j = 0; (j - 2) * s * 0.5 < h; j += 1) {
-        for (let i = -1; i * s < w + s; i += 1) {
-          const [x, y] = [i * s + (j % 2 ? s / 2 : 0), j * s * 0.5];
-          for (let q = 3; q > 0; q -= 1) put(dot(x, y, (s * 0.5 * q) / 3), j + q, y / h);
-        }
-      }
-    } else {
-      // Rosetón: coronas de pétalos, cada una con sus arcos apoyados en la anterior.
-      const [cx, cy] = [(p.cx * w) / 100, (p.cy * h) / 100];
-      put(rect(-1, -1, w + 2, h + 2), 0, 1);
-      const rings = [];
-      for (let q = p.size * 0.7, k = 0; q < reach * 1.05 && k < 14; k += 1) { rings.push(q); q += p.size * (1 + k * 0.12); }
-      for (let k = rings.length - 1; k >= 0; k -= 1) {
-        const [r0, r1] = [rings[k], rings[k + 1] || rings[k] + p.size * 1.6];
-        const n = p.petals * (k > 4 ? 2 : 1);
-        const off = k % 2 ? 0.5 / n : 0;
-        for (let i = 0; i < n; i += 1) {
-          const [a0, a1] = [i / n + off, (i + 1) / n + off];
-          put(band(cx, cy, r0, r1, a0, a1), k + (i % 2) * 2, r1 / reach);
-          // Pétalo: dos arcos que salen de la corona y se cierran en punta.
-          const m = (a0 + a1) / 2;
-          const [b0, b1, tip] = [polar(cx, cy, r0, a0), polar(cx, cy, r0, a1), polar(cx, cy, mix(r0, r1, 0.94), m)];
-          const lean = (r1 - r0) * 1.02;
-          if (k % 3 !== 2) put(`M${b0.map(f).join(' ')}A${f(lean)} ${f(lean)} 0 0 1 ${tip.map(f).join(' ')}A${f(lean)} ${f(lean)} 0 0 1 ${b1.map(f).join(' ')}Z`, k + 3 + (i % 2), (r0 / reach) * 0.9);
-          else { const c = polar(cx, cy, (r0 + r1) / 2, m); put(dot(...c, Math.min((r1 - r0) * 0.36, (TAU * r0 * (a1 - a0)) * 0.36)), k + 1 + i, r0 / reach); }
-        }
-      }
-      for (let i = 0; i < p.petals; i += 1) put(band(cx, cy, rings[0] * 0.42, rings[0], i / p.petals, (i + 1) / p.petals), i % 2 ? 2 : 1, 0.1);
-      put(dot(cx, cy, rings[0] * 0.42), 2, 0);
-    }
+    ({ rose, window: ventanal, free, diamonds, fans })[p.kind](p, { w, h, cx, cy, reach, r, put });
     return `<g stroke="${col(p.leadInk)}" stroke-width="${f(p.lead)}" stroke-linejoin="round">${out.join('')}</g>`;
   },
 };
+// Colores por su papel: azul, rojo, amarillo, verde y claro.
+const [BLUE, RED, GOLD, GREEN, PALE] = [0, 1, 2, 3, 4];
+
+/** Pocos cristales grandes lejos del centro y muchos pequeños cerca, con manchas de color. */
+function free(p, { w, h, cx, cy, reach, r, put }) {
+  const n = clamp(Math.round((w * h) / (p.size * p.size)), 6, 200);
+  const at = noise(p.seed * 13 + 7);
+  const pts = Array.from({ length: n * 3 }, () => { const [a, q] = [r(), r() ** 0.85 * reach * 1.05]; return polar(cx, cy, q, a); }).filter(([x, y]) => x > -4 && y > -4 && x < w + 4 && y < h + 4).slice(0, n);
+  cells(pts, w, h, 1).forEach((c, i) => { if (c.length) { const [x, y] = pts[i]; put(poly(c), Math.floor(at(x / 34 + 5, y / 34) * 9.99), Math.hypot(x - cx, y - cy) / reach); } });
+}
+function diamonds(p, { w, h, put }) {
+  const [a, b] = [p.size * 0.5, p.size * 0.8];
+  for (let j = -1; j * b < h + b; j += 1) for (let i = -1; i * a * 2 < w + a * 2; i += 1) { const x = i * a * 2 + (j % 2 ? a : 0); const y = j * b; put(poly([[x, y - b], [x + a, y], [x, y + b], [x - a, y]]), i + Math.floor(j / 2) + (j % 2 ? 2 : 0), y / h); }
+}
+function fans(p, { w, h, put }) {
+  const s = p.size;
+  for (let j = 0; (j - 2) * s * 0.5 < h; j += 1) {
+    for (let i = -1; i * s < w + s; i += 1) {
+      const [x, y] = [i * s + (j % 2 ? s / 2 : 0), j * s * 0.5];
+      for (let q = 3; q > 0; q -= 1) put(dot(x, y, (s * 0.5 * q) / 3), j + q, y / h);
+    }
+  }
+}
+
+/** Rosetón: coronas de proporciones muy distintas alrededor de un ojo; cada una es de una clase. */
+function rose(p, { w, h, cx, cy, reach, put }) {
+  const S = p.size;
+  const eye = p.eye || S * 0.62;
+  const CORONAS = [['petals', 1.75], ['beads', 0.34], ['rounds', 1], ['beads', 0.26], ['lancets', 2.1], ['beads', 0.4], ['petals', 1.5], ['rounds', 1.2]];
+  const P = (q, a) => polar(cx, cy, q, a).map(f).join(' ');
+  put(rect(-1, -1, w + 2, h + 2), BLUE, 1);
+  const rings = [];
+  for (let q = eye, k = 0; q < reach && k < 24; k += 1) { const [kind, deep] = CORONAS[k % 8]; rings.push([kind, q, q + deep * S * (1 + Math.floor(k / 8) * 0.3), k]); q = rings[k][2]; }
+  for (const [kind, r0, r1, k] of rings.reverse()) {
+    const [deep, t] = [r1 - r0, r0 / reach];
+    // Las piezas se doblan cuando la corona crece, para que ninguna quede desmesurada.
+    let n = p.petals;
+    while ((TAU * (r0 + r1)) / 2 / n > S * 1.7 && n < 200) n *= 2;
+    const wide = 1 / n;
+    if (kind === 'beads') {
+      const m = n * Math.max(1, Math.round((TAU * r0) / n / (deep * 1.6)));
+      for (let i = 0; i < m; i += 1) put(band(cx, cy, r0, r1, i / m, (i + 1) / m), i % 2 ? GOLD : k % 4 === 1 ? RED : PALE, t);
+      continue;
+    }
+    for (let i = 0; i < n; i += 1) {
+      const a = (i + (kind === 'rounds' ? 0.5 : 0)) * wide;
+      const [lo, hi] = [a - wide / 2, a + wide / 2];
+      if (kind === 'petals') {
+        // Entre pétalo y pétalo, un fondo partido en dos; dentro, otro pétalo menor y una gota.
+        put(band(cx, cy, r0, r1, a, a + wide), k > 5 ? GREEN : BLUE, t);
+        put(band(cx, cy, mix(r0, r1, 0.72), r1, a + wide * 0.18, a + wide * 0.82), GREEN, t);
+      } else if (kind === 'rounds') {
+        put(band(cx, cy, r0, r1, lo, hi), i % 2 ? RED : BLUE, t);
+        const c = polar(cx, cy, (r0 + r1) / 2, a);
+        const q = Math.min(deep * 0.43, (TAU * (r0 + r1) * wide) / 4 * 0.86);
+        put(dot(...c, q), i % 2 ? PALE : GOLD, t);
+        for (let e = 0; e < 4; e += 1) put(band(...c, 0, q * 0.62, a + e / 4 + 0.125, a + (e + 1) / 4 + 0.125), e % 2 ? RED : BLUE, t);
+        put(dot(...c, q * 0.24), PALE, t);
+      } else {
+        // Ventanitas de medio punto que salen hacia fuera.
+        put(band(cx, cy, r0, r1, lo, hi), i % 2 ? BLUE : GREEN, t);
+        const half = wide * 0.38;
+        const cap = Math.min(deep * 0.4, TAU * r1 * half);
+        const arch = (g, from) => { const [x, y, o] = [half * g, r1 - cap - deep * 0.05, cap * g]; return `M${P(from, a - x)}L${P(y, a - x)}Q${P(y + o * 0.8, a - x)} ${P(y + o, a)}Q${P(y + o * 0.8, a + x)} ${P(y, a + x)}L${P(from, a + x)}Z`; };
+        put(arch(1, r0), i % 2 ? GOLD : PALE, t);
+        put(arch(0.56, r0 + deep * 0.12), i % 2 ? RED : BLUE, t);
+        put(dot(...polar(cx, cy, r0 + deep * 0.42, a), Math.min(TAU * r0 * half * 0.42, deep * 0.14)), GOLD, t);
+      }
+    }
+    if (kind === 'petals') {
+      for (let i = 0; i < n; i += 1) {
+        const a = i * wide;
+        const petal = (g, from, to) => { const x = wide * 0.5 * g; return `M${P(from, a)}C${P(mix(from, to, 0.35), a - x * 1.25)} ${P(mix(from, to, 0.8), a - x * 1.1)} ${P(to, a)}C${P(mix(from, to, 0.8), a + x * 1.1)} ${P(mix(from, to, 0.35), a + x * 1.25)} ${P(from, a)}Z`; };
+        put(petal(1.12, r0, r1 - deep * 0.02), i % 2 ? RED : GOLD, t);
+        put(petal(0.62, mix(r0, r1, 0.16), mix(r0, r1, 0.86)), i % 2 ? GOLD : PALE, t);
+        put(dot(...polar(cx, cy, mix(r0, r1, 0.52), a), Math.min(deep * 0.11, TAU * r0 * wide * 0.13)), i % 2 ? BLUE : RED, t);
+      }
+    }
+  }
+  const m = Math.max(5, Math.round(p.petals / 2));
+  put(dot(cx, cy, eye), GOLD, 0);
+  for (let i = 0; i < m; i += 1) put(dot(...polar(cx, cy, eye * 0.6, i / m), Math.min(eye * 0.34, (TAU * eye * 0.6) / m / 2.1)), i % 2 && m % 2 === 0 ? PALE : RED, 0);
+  put(dot(cx, cy, eye * 0.34), PALE, 0);
+}
+
+/** Ventanal: arcos apuntados, el del centro más alto, sobre un cielo de rayos. */
+function ventanal(p, { w, h, r, put }) {
+  const N = p.arches;
+  const mid = (N - 1) / 2;
+  const far = (i) => (mid ? Math.abs(i - mid) / mid : 0); // 0 en el centro y 1 en los lados
+  // Cielo: rayos que salen de detrás del arco central, partidos por coronas cada vez más anchas.
+  const from = [w / 2, h * 0.5];
+  const rays = 24;
+  const edge = Math.hypot(w / 2, h * 0.55) * 1.05;
+  const cuts = [0];
+  for (let q = p.size * 2; q < edge; q *= 1.45) cuts.push(q);
+  cuts.push(edge);
+  for (let k = cuts.length - 2; k >= 0; k -= 1) for (let i = 0; i < rays; i += 1) put(band(...from, cuts[k], cuts[k + 1], i / rays, (i + 1) / rays), (i + k) % 6 === 0 ? PALE : (i + k) % 2 ? BLUE : GREEN, cuts[k] / edge);
+  const weights = Array.from({ length: N }, (_, i) => 1.35 - 0.35 * far(i));
+  const unit = w / weights.reduce((a, b) => a + b, 0);
+  let x0 = 0;
+  const arches = weights.map((k, i) => { const wide = k * unit; x0 += wide; return { i, cx: x0 - wide / 2, H: (wide / 2) * (N > 1 ? 0.97 : 0.94), top: h * (0.045 + 0.17 * far(i)) }; });
+  for (const { i, cx, H, top } of arches.sort((a, b) => a.H - b.H)) {
+    const rise = Math.min(H * 1.732, (h - top) * 0.6);
+    const spring = top + rise;
+    const half = (y) => (y >= spring ? H : Math.max(0, Math.sqrt(Math.max(0, 4 * H * H - (((spring - y) / rise) * H * 1.732) ** 2)) - H));
+    const rim = clamp(p.size * 0.2, 1.2, H * 0.3);
+    const inner = (y) => Math.max(0, half(y) - rim);
+    const cols = Math.max(1, Math.round((2 * (H - rim)) / (p.size * 1.7)));
+    const q = (2 * (H - rim)) / cols;
+    // Un trozo de rejilla: u de -1 a 1 sigue la curva del arco, así que todo encaja dentro.
+    const at = (u, y) => [cx + u * inner(y), y];
+    const pane = (u0, u1, y0, y1) => { const m = 8; return poly([...Array.from({ length: m + 1 }, (_, e) => at(u0, mix(y0, y1, e / m))), ...Array.from({ length: m + 1 }, (_, e) => at(u1, mix(y1, y0, e / m)))]); };
+    const t = (y) => clamp(y / h, 0, 1);
+    // Filas de abajo arriba: medallones altos y, entre ellos, una cenefa estrecha.
+    const rows = [];
+    for (let y = h, k = 0; y > top + rim; k += 1) { const tall = k % 2 ? q * 0.92 : q * 0.24; const y0 = Math.max(top + rim * 0.6, y - tall); if (k % 2 && y0 - top < q * 0.55) { rows.push([top + rim * 0.6, y, k]); break; } rows.push([y0, y, k]); y = y0; }
+    const shift = Math.floor(r() * 3) + i;
+    for (const [y0, y1, k] of rows) {
+      if (k % 2 === 0) { const m = cols * 4; for (let e = 0; e < m; e += 1) put(pane(-1 + (2 * e) / m, -1 + (2 * (e + 1)) / m, y0, y1), e % 2 ? GOLD : PALE, t(y0)); continue; }
+      const across = inner((y0 + y1) / 2) * 2 < q * 1.3 ? 1 : cols; // en la punta, una sola pieza
+      for (let c = 0; c < across; c += 1) {
+        const [u0, u1] = [-1 + (2 * c) / across, -1 + (2 * (c + 1)) / across];
+        const kind = (((k - 1) / 2 + c + shift) % 3 + 3) % 3;
+        const E = (a, b) => at(mix(u0, u1, (a + 1) / 2), mix(y0, y1, (b + 1) / 2)); // de -1 a 1 dentro de la casilla
+        const oval = (x, y, s) => poly(Array.from({ length: 40 }, (_, e) => E(x + s * Math.cos((e / 40) * TAU), y + s * Math.sin((e / 40) * TAU))));
+        const back = (k + c) % 4 < 2 ? BLUE : RED;
+        for (const [a, b] of [[-1, -1], [0, -1], [-1, 0], [0, 0]]) put(pane(mix(u0, u1, (a + 1) / 2), mix(u0, u1, (a + 2) / 2), mix(y0, y1, (b + 1) / 2), mix(y0, y1, (b + 2) / 2)), a === b ? back : GREEN, t(y0));
+        if (kind === 0) {
+          put(oval(0, 0, 0.94), GOLD, t(y0));
+          for (let e = 0; e < 4; e += 1) put(poly([E(0, 0), ...Array.from({ length: 8 }, (_, g) => { const z = ((e + g / 7) / 4 + 0.125) * TAU; return E(0.7 * Math.cos(z), 0.7 * Math.sin(z)); })]), e % 2 ? RED : BLUE, t(y0));
+          put(oval(0, 0, 0.26), PALE, t(y0));
+        } else if (kind === 1) {
+          put(poly([E(0, -1), E(1, 0), E(0, 1), E(-1, 0)]), PALE, t(y0));
+          put(poly([E(0, -0.62), E(0.62, 0), E(0, 0.62)]), RED, t(y0));
+          put(poly([E(0, -0.62), E(-0.62, 0), E(0, 0.62)]), GOLD, t(y0));
+        } else {
+          for (const [x, y] of [[0, -0.48], [0.48, 0], [0, 0.48], [-0.48, 0]]) put(oval(x, y, 0.44), x ? GOLD : RED, t(y0));
+          put(oval(0, 0, 0.3), PALE, t(y0));
+        }
+      }
+    }
+    // Cenefa del borde, a trozos cortos.
+    const m = Math.max(6, Math.round((h - top) / (rim * 2.6)));
+    for (const s of [-1, 1]) for (let e = 0; e < m; e += 1) {
+      const [y0, y1] = [mix(top, h + 1, e / m), mix(top, h + 1, (e + 1) / m)];
+      const side = (fn) => Array.from({ length: 7 }, (_, g) => { const y = mix(y0, y1, g / 6); return [cx + s * fn(y), y]; });
+      put(poly([...side(half), ...side(inner).reverse()]), e % 2 ? RED : GOLD, t(y0));
+    }
+  }
+}
 
 const baldosas = {
   id: 'baldosas', name: 'Mosaico geométrico', description: 'Una baldosa que se repite y se encadena con la siguiente.',
@@ -268,32 +408,35 @@ const baldosas = {
 const ciudad = {
   id: 'ciudad', name: 'Ciudad isométrica', description: 'Bloques en perspectiva. Las alturas pueden ser las duraciones de las canciones.', needs: 'maybe-tracks',
   params: [num('cols', 'Calles a lo ancho', 6, 1, 20, 1), num('rows', 'Calles al fondo', 6, 1, 20, 1), choice('from', 'Altura de los edificios', 'random', [['random', 'Al azar'], ['tracks', 'Duración de las canciones'], ['hand', 'Uno a uno']]),
-    { key: 'heights', label: 'Edificios', type: 'cells', value: [], when: (p) => p.from === 'hand' }, num('fill', 'Solares ocupados', 1, 0.1, 1, 0.05, '', { when: (p) => p.from !== 'tracks' }), choice('plan', 'Distribución', 'even', [['even', 'Uniforme'], ['center', 'Más altos en el centro'], ['skyline', 'Más altos al fondo']], { when: (p) => p.from === 'random' }),
+    { key: 'heights', label: 'Edificios', type: 'cells', value: [], when: (p) => p.from === 'hand' }, num('fill', 'Solares ocupados', 1, 0.1, 1, 0.05, '', { when: (p) => p.from !== 'tracks' }), choice('plan', 'Distribución', 'even', [['even', 'Uniforme'], ['center', 'Más altos en el centro'], ['skyline', 'Más altos al fondo'], ['plaza', 'Alrededor de una plaza']], { when: (p) => p.from === 'random' }),
     num('high', 'Altura máxima', 34, 2, 120, 1, 'mm'), num('low', 'Altura mínima', 4, 0, 60, 0.5, 'mm'), num('gap', 'Ancho de las calles', 0.14, 0, 0.7, 0.02, '×'), num('tilt', 'Inclinación de la vista', 0.5, 0.25, 0.8, 0.01, '', { help: 'Con valores bajos se ve más de frente; con altos, más desde arriba.' }), choice('view', 'Orientación', 0, [[0, 'Norte'], [1, 'Este'], [2, 'Sur'], [3, 'Oeste']]),
-    num('scale', 'Tamaño', 1, 0.3, 3, 0.05, '×'), num('dx', 'Posición horizontal', 0, -80, 80, 1, 'mm'), num('dy', 'Posición vertical', 0, -80, 80, 1, 'mm'),
+    num('scale', 'Tamaño', 1, 0.3, 3, 0.05, '×'), num('dx', 'Posición horizontal', 0, -80, 80, 1, 'mm'), num('dy', 'Posición vertical', 0, -80, 80, 1, 'mm'), choice('tops', 'Edificios', 'flat', [['flat', 'Lisos'], ['steps', 'Escalonados'], ['mixed', 'Variados']]),
     choice('detail', 'Fachadas', 'plain', [['plain', 'Lisas'], ['windows', 'Con ventanas'], ['floors', 'Con plantas']]), color('c1', 'Tejados', '#FFB38A'), color('c2', 'Fachada con sol', '#E8615A'), color('c3', 'Fachada en sombra', '#6D3B6B'), color('c4', 'Ventanas', '#FCE9D8', { when: (p) => p.detail !== 'plain' }), BACK, SEED],
   /** Alturas (mm) de cada solar, por filas; 0: solar vacío. */
   plan(p, tracks) {
     const r = seeded(p.seed * 29 + 3);
     const n = p.cols * p.rows;
     if (p.from === 'tracks') {
-      const secs = tracks.map((t) => t.seconds);
+      // Sin duración, el edificio mínimo; si no la tiene ninguna, todos iguales.
+      const known = tracks.some((t) => t.seconds);
+      const secs = tracks.map((t) => (known ? t.seconds : 60));
       const top = Math.max(...secs, 1);
       const least = Math.min(...secs.filter(Boolean), top);
-      return Array.from({ length: n }, (_, i) => (secs[i] ? mix(p.low, p.high, top > least ? 0.12 + 0.88 * ((secs[i] - least) / (top - least)) : 1) : 0));
+      return Array.from({ length: n }, (_, i) => (secs[i] ? mix(p.low, p.high, top > least ? 0.12 + 0.88 * ((secs[i] - least) / (top - least)) : 0.6) : i < secs.length ? Math.max(1, p.low) : 0));
     }
     return Array.from({ length: n }, (_, i) => {
       const [a, b] = [r(), r()];
       if (p.from === 'hand' && Number.isFinite(p.heights[i])) return p.heights[i];
       if (b > p.fill) return 0;
       const [x, y] = [(i % p.cols) / Math.max(1, p.cols - 1) - 0.5, Math.floor(i / p.cols) / Math.max(1, p.rows - 1)];
-      const k = p.plan === 'center' ? a * 0.35 + 0.65 * Math.max(0, 1 - Math.hypot(x, y - 0.5) * 1.7) : p.plan === 'skyline' ? a * 0.4 + 0.6 * (1 - y) : a;
+      if (p.plan === 'plaza' && Math.hypot(x, y - 0.5) < 0.2) return 0;
+      const k = p.plan === 'plaza' ? a * 0.6 + 0.4 * Math.hypot(x, y - 0.5) * 1.4 : p.plan === 'center' ? a * 0.35 + 0.65 * Math.max(0, 1 - Math.hypot(x, y - 0.5) * 1.7) : p.plan === 'skyline' ? a * 0.4 + 0.6 * (1 - y) : a;
       return mix(p.low, p.high, k);
     });
   },
   draw(p, { w, h, tracks }) {
-    // Con canciones, la cuadrícula crece hasta que haya un solar para cada una.
-    if (p.from === 'tracks') { while (p.cols * p.rows < tracks.length) { if (p.cols <= p.rows) p.cols += 1; else p.rows += 1; } }
+    // Con canciones, la cuadrícula crece hasta que haya un solar para cada una y no le sobran calles.
+    if (p.from === 'tracks') { while (p.cols * p.rows < tracks.length) { if (p.cols <= p.rows) p.cols += 1; else p.rows += 1; } p.rows = Math.max(1, Math.ceil(tracks.length / p.cols)); }
     const plan = ciudad.plan(p, tracks);
     const turned = p.view % 2;
     const [N, M] = turned ? [p.rows, p.cols] : [p.cols, p.rows];
@@ -305,6 +448,7 @@ const ciudad = {
     const oy = h / 2 + p.dy - ((N + M) * v) / 2 + p.high * 0.35;
     const seam = ' stroke-linejoin="round"';
     const face = (pts, c) => `<path d="${poly(pts)}" fill="${col(c)}" stroke="${col(c)}" stroke-width="0.08"${seam}/>`;
+    const q = seeded(p.seed * 17 + 5);
     let out = '';
     for (let s = 0; s <= N + M - 2; s += 1) {
       for (let i = Math.max(0, s - M + 1); i <= Math.min(N - 1, s); i += 1) {
@@ -312,19 +456,24 @@ const ciudad = {
         if (z <= 0.01) continue;
         const cx = ox + (i - (s - i)) * u;
         const cy = oy + (s + 1) * v; // centro de la planta
-        const [a, b] = [u * g, v * g];
-        const y = cy - z;
-        out += face([[cx - a, y], [cx, y + b], [cx, cy + b], [cx - a, cy]], p.c2) + face([[cx + a, y], [cx, y + b], [cx, cy + b], [cx + a, cy]], p.c3) + face([[cx, y - b], [cx + a, y], [cx, y + b], [cx - a, y]], p.c1);
-        if (p.detail !== 'plain' && a > 1.6 && z > 3) {
-          const floors = Math.max(1, Math.floor(z / 2.6));
+        // Cuerpos del edificio: [de qué altura a qué altura, parte del solar que ocupa].
+        const kind = p.tops === 'flat' || z < 9 ? 0 : p.tops === 'steps' ? 1 + Math.floor(q() * 2) : Math.floor(q() * 4);
+        const tiers = [[[0, z, 1]], [[0, z * 0.72, 1], [z * 0.72, z, 0.62]], [[0, z * 0.5, 1], [z * 0.5, z * 0.82, 0.72], [z * 0.82, z, 0.42]], [[0, z * 0.86, 1], [z * 0.86, z, 0.8]]][kind];
+        for (const [z0, z1, part] of tiers) {
+          const [a, b] = [u * g * part, v * g * part];
+          const [y, foot] = [cy - z1, cy - z0];
+          out += face([[cx - a, y], [cx, y + b], [cx, foot + b], [cx - a, foot]], p.c2) + face([[cx + a, y], [cx, y + b], [cx, foot + b], [cx + a, foot]], p.c3) + face([[cx, y - b], [cx + a, y], [cx, y + b], [cx - a, y]], p.c1);
+          const tall = z1 - z0;
+          if (p.detail === 'plain' || a <= 1.6 || tall < 3) continue;
+          const floors = Math.max(1, Math.floor(tall / 2.6));
           let d = '';
           for (let k = 0; k < floors; k += 1) {
-            const t = ((k + 0.5) / floors) * z;
-            const tall = (z / floors) * (p.detail === 'floors' ? 0.09 : 0.26);
+            const t = ((k + 0.5) / floors) * tall;
+            const half = (tall / floors) * (p.detail === 'floors' ? 0.09 : 0.26);
             for (const side of [-1, 1]) {
               for (const [q0, q1] of p.detail === 'floors' ? [[0.04, 0.96]] : [[0.14, 0.42], [0.58, 0.86]]) {
-                const pt = (q, dy) => [cx + side * a * (1 - q), y + b * q + t + dy];
-                d += poly([pt(q0, -tall), pt(q1, -tall), pt(q1, tall), pt(q0, tall)]);
+                const pt = (e, dy) => [cx + side * a * (1 - e), y + b * e + t + dy];
+                d += poly([pt(q0, -half), pt(q1, -half), pt(q1, half), pt(q0, half)]);
               }
             }
           }

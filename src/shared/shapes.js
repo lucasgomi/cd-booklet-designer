@@ -1,5 +1,6 @@
 // Formas e iconos de la biblioteca (capa `shape`): trazados en una caja de 100 × 100. Las
 // formas se estiran con la capa; los iconos guardan su proporción. Todos son propios.
+const safe = (c) => (/^(#[0-9a-f]{3,8}|rgba?\([\d., %]+\))$/i.test(c) ? c : '');
 const TAU = Math.PI * 2;
 const f = (v) => +v.toFixed(2);
 const P = (pts) => `M${pts.map(([x, y]) => `${f(x)} ${f(y)}`).join('L')}Z`;
@@ -78,9 +79,10 @@ export const getShape = (id) => SHAPES.find((s) => s.id === id) || null;
 export function shapeSvg(id, { fill = '#000000', stroke = '', width = 0, w = 100, h = 100 } = {}) {
   const s = getShape(id);
   if (!s) return '';
+  const [ink, edge, thick] = [safe(fill), safe(stroke), Number(width) || 0]; // vienen del proyecto: nunca tal cual
   // El contorno se dibuja en milímetros: no se deforma aunque la forma se estire.
-  const line = stroke && width ? ` stroke="${stroke}" stroke-width="${width}" stroke-linejoin="round" vector-effect="non-scaling-stroke"` : '';
+  const line = edge && thick ? ` stroke="${edge}" stroke-width="${thick}" stroke-linejoin="round" vector-effect="non-scaling-stroke"` : '';
   const k = Math.min(w, h);
   const [a, b] = s.group === 'icon' ? [k, k] : [w, h];
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" style="display:block;width:100%;height:100%;overflow:visible"><g transform="translate(${(w - a) / 2} ${(h - b) / 2}) scale(${a / 100} ${b / 100})"><path d="${s.d}" fill="${fill || 'none'}" fill-rule="evenodd"${line}/></g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" style="display:block;width:100%;height:100%;overflow:visible"><g transform="translate(${(w - a) / 2} ${(h - b) / 2}) scale(${a / 100} ${b / 100})"><path d="${s.d}" fill="${ink || 'none'}" fill-rule="evenodd"${line}/></g></svg>`;
 }

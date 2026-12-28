@@ -9,6 +9,7 @@ import { applyPhotoViews } from './photo-view.js';
 import { normalizeLabel } from './label-model.js';
 import { fillTemplate } from './text.js';
 import { layerValues, renderLayerGroup } from './layers.js';
+import { fitBoxes } from './fit-headings.js';
 import transgresivo from './templates/transgresivo.js';
 
 export { defaultLabel, newLabelText, normalizeLabel, LABEL_PRESETS, applyLabelPreset } from './label-model.js';
@@ -200,6 +201,7 @@ function backgroundLayer(L, state, assets, S, afterMount) {
       const face = h('div', { style: { position: 'absolute', left: 0, top: 0, width: `${PANEL_MM}mm`, height: `${PANEL_MM}mm`, transform: `scale(${S / PANEL_MM})`, transformOrigin: '0 0' } }, drawDiscFace(getTemplate(state.templateId), ctx));
       applyPhotoViews(face, state, assets, afterMount);
       bg.appendChild(face);
+      afterMount.push(() => fitBoxes(face)); // los títulos que pinta el propio diseño
       break;
     }
     case 'template': {

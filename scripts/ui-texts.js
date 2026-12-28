@@ -19,7 +19,7 @@ const code = /^[a-z0-9_.:#/\-[\]()=,*>+~"'%\s]*$/; // selectores, clases, valore
 
 function looksLikeText(raw, strong) {
   const s = raw.replace(/\{\d+\}/g, '0');
-  if (!word.test(s) || /^([\s\d×·.,:()%+/-]|mm|cm|MB|KB|GB|px|ppp|dB|kHz|Hz|kb\/s|min|CD|PDF|PNG|JPEG|SVG|WAV)+$/.test(s) || /^(font-|width:|\d+ \d+px|\{\d+\} \d+px)|gl_|vec[234]|outgoing|#include/.test(s) || /^(https?:|data:|\.{0,2}\/|--|@|<|M\d)/.test(s.trim()) || /[{};]\s*$|var\(--|rgba?\(|gradient\(|\bpx\b.*\bsolid|url\(/.test(s)) return false;
+  if (!word.test(s) || /^([\s\d×·.,:()%+/-]|mm|cm|MB|KB|GB|px|ppp|dB|kHz|Hz|kb\/s|min|CD|PDF|PNG|JPEG|SVG|WAV)+$/.test(s) || /^(font-|width:|\d+ \d+px|\{\d+\} \d+px)|gl_|vec[234]|outgoing|#include/.test(s) || /^(https?:|data:|\.{0,2}\/|--|@|<|(\{\d+\}|0)?M\d)/.test(s.trim()) || /[{};]\s*$|var\(--|rgba?\(|gradient\(|\bpx\b.*\bsolid|url\(/.test(s)) return false;
   if (/[áéíóúñ¿¡«»…]/i.test(s)) return true;
   if (strong) return !/^[a-z]+(-[a-z0-9]+)+$/.test(s);
   return /^[A-ZÁÉÍÓÚÑ¿¡]/.test(s) ? /^[A-Z][a-z]+( |$)/.test(s) || / [a-z]{2,}/.test(s) : / /.test(s) && !code.test(s);
@@ -95,7 +95,7 @@ export function uiTexts() {
 }
 
 /** Lo que es igual en todos los idiomas: nombres propios, unidades, plantillas… */
-export const SAME = new Set(["Disc Studio {0}", "#EXTM3U {0}", "#EXTINF:{0},{1}{2} {3}", "{0} TRK · {1}", "position:absolute;font:7pt/1.3 Inter,sans-serif;color:#444;{0}",
+export const SAME = new Set(["Top", "Right", "Bottom", "Left", "image", "math", "music", "texture", "audio", "windows", "Beta", "Disc Studio {0}", "#EXTM3U {0}", "#EXTINF:{0},{1}{2} {3}", "{0} TRK · {1}", "position:absolute;font:7pt/1.3 Inter,sans-serif;color:#444;{0}",
   "github.com/lucasgomi/cd-booklet-designer", "Electron", "design", "text", "cd", "{0}{1} — Disc Studio", 
   "Files", "Disc Studio", "ón", "user-guide user-guide-{0} dragging", "AbortError", "#e9f1ee", "Bricolage Grotesque, Inter, sans-serif", 
   "Inter, sans-serif", "Caveat, cursive", "rotate({0} {1} {2})", "translate({0} {1})", "Google Fonts", "Aa", 

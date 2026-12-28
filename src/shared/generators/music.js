@@ -34,8 +34,8 @@ const paint = (parts) => parts.map(([d, c]) => fillPath(d, c)).join('');
 
 const anillos = {
   id: 'anillos', name: 'Anillos por duración', description: 'Una canción por anillo, por arco o por segmento.',
-  params: [choice('kind', 'Forma', 'rings', [['rings', 'Anillos concéntricos'], ['arcs', 'Arcos proporcionales'], ['segments', 'Segmentos de un círculo']]), num('inner', 'Hueco central', 0.24, 0, 0.9, 0.01, '×'), num('outer', 'Radio', 0.96, 0.2, 2, 0.01, '×'), num('gap', 'Separación', 0.7, 0, 5, 0.05, 'mm'), num('thick', 'Grosor', 1, 0.1, 1, 0.02, '×'),
-    num('sweep', 'Vuelta que llena la más larga', 0.86, 0.1, 1, 0.01, '×', { when: (p) => p.kind === 'arcs' }), num('turn', 'Giro', 0, 0, 360, 1, '°'), num('cx', 'Centro horizontal', 50, -20, 120, 1, '%'), num('cy', 'Centro vertical', 50, -20, 120, 1, '%'), color('rail', 'Guía', '', { none: true, when: (p) => p.kind === 'arcs' }), ORDER, SCALE, ...PALETTE, BACK],
+  params: [choice('kind', 'Forma', 'rings', [['rings', 'Anillos concéntricos'], ['arcs', 'Arcos proporcionales'], ['segments', 'Segmentos de un círculo']]), num('inner', 'Hueco central', 0.24, 0, 0.9, 0.01, '×'), num('outer', 'Radio', 0.96, 0.2, 3, 0.01, '×'), num('gap', 'Separación', 0.7, 0, 5, 0.05, 'mm'), num('thick', 'Grosor', 1, 0.1, 1, 0.02, '×'),
+    num('sweep', 'Vuelta que llena la más larga', 0.86, 0.1, 1, 0.01, '×', { when: (p) => p.kind === 'arcs' }), num('open', 'Vuelta que ocupan', 1, 0.1, 1, 0.01, '×', { when: (p) => p.kind !== 'arcs' }), num('turn', 'Giro', 0, 0, 360, 1, '°'), num('cx', 'Centro horizontal', 50, -20, 120, 1, '%'), num('cy', 'Centro vertical', 50, -20, 120, 1, '%'), color('rail', 'Guía', '', { none: true, when: (p) => p.kind === 'arcs' }), ORDER, SCALE, ...PALETTE, BACK],
   draw(p, { w, h, tracks }) {
     const [cx, cy] = [(p.cx * w) / 100, (p.cy * h) / 100];
     const R = (Math.min(w, h) / 2) * p.outer;
@@ -47,17 +47,17 @@ const anillos = {
       let a = turn;
       const [lo, hi] = [mix(r0, R, 0), r0 + room * p.thick];
       const gap = Math.min(p.gap / (TAU * hi), 0.4 / S.length);
-      return paint(S.map((s) => { const b = a + s.share; const d = S.length === 1 ? band(cx, cy, lo, hi, 0, 1) : band(cx, cy, lo, hi, a + gap / 2, Math.max(a + gap / 2 + 0.001, b - gap / 2)); a = b; return [d, s.color]; }));
+      return paint(S.map((s) => { const b = a + s.share * p.open; const d = S.length === 1 && p.open === 1 ? band(cx, cy, lo, hi, 0, 1) : band(cx, cy, lo, hi, a + gap / 2, Math.max(a + gap / 2 + 0.001, b - gap / 2)); a = b; return [d, s.color]; }));
     }
     if (p.kind === 'arcs') {
       const pitch = room / S.length;
-      const t = Math.max(0.2, Math.min(pitch * p.thick, pitch - Math.min(p.gap, pitch * 0.6)));
-      return S.map((s, i) => { const r = R - pitch * (i + 0.5); return (p.rail ? strokePath(dot(cx, cy, r), p.rail, 0.15) : '') + fillPath(band(cx, cy, r - t / 2, r + t / 2, turn, turn + Math.max(0.004, s.k * p.sweep)), s.color); }).join('');
+      const t = Math.max(0.2, Math.min(pitch * p.thick, pitch - Math.min(p.gap, pitch * 0.3)));
+      return S.map((s, i) => { const r = R - pitch * (i + 0.5); return (p.rail ? fillPath(band(cx, cy, r - 0.13, r + 0.13, turn, turn + p.sweep), p.rail) : '') + fillPath(band(cx, cy, r - t / 2, r + t / 2, turn, turn + Math.max(0.004, s.k * p.sweep)), s.color); }).join('');
     }
     const gap = Math.min(p.gap, (room / S.length) * 0.5);
     const sum = S.reduce((a, s) => a + Math.max(0.05, s.k), 0);
     let r = R;
-    return paint(S.map((s) => { const deep = ((room - gap * (S.length - 1)) * Math.max(0.05, s.k)) / sum; const d = band(cx, cy, r - Math.max(0.2, deep * p.thick), r, 0, 1); r -= deep + gap; return [d, s.color]; }));
+    return paint(S.map((s) => { const deep = ((room - gap * (S.length - 1)) * Math.max(0.05, s.k)) / sum; const d = band(cx, cy, r - Math.max(0.3, deep * p.thick), r, turn, turn + p.open); r -= deep + gap; return [d, s.color]; }));
   },
 };
 
@@ -88,7 +88,7 @@ const barras = {
 
 const sol = {
   id: 'sol', name: 'Distribución radial', description: 'Las canciones salen de un centro como los rayos de un sol.',
-  params: [choice('kind', 'Forma', 'wedge', [['wedge', 'Cuñas'], ['bars', 'Barras'], ['dots', 'Bolas'], ['petals', 'Pétalos']]), num('inner', 'Hueco central', 0.26, 0, 0.85, 0.01, '×'), num('outer', 'Radio', 0.96, 0.2, 2, 0.01, '×'), num('thick', 'Grosor', 0.84, 0.05, 1, 0.01, '×'), choice('width', 'Ancho de cada una', 'even', [['even', 'Igual para todas'], ['share', 'Según su duración']]),
+  params: [choice('kind', 'Forma', 'wedge', [['wedge', 'Cuñas'], ['bars', 'Barras'], ['dots', 'Bolas'], ['petals', 'Pétalos']]), num('inner', 'Hueco central', 0.26, 0, 0.85, 0.01, '×'), num('outer', 'Radio', 0.96, 0.2, 3, 0.01, '×'), num('thick', 'Grosor', 0.84, 0.05, 1, 0.01, '×'), choice('width', 'Ancho de cada una', 'even', [['even', 'Igual para todas'], ['share', 'Según su duración']]),
     num('open', 'Vuelta que ocupan', 1, 0.2, 1, 0.01, '×'), num('turn', 'Giro', 0, 0, 360, 1, '°'), num('cx', 'Centro horizontal', 50, -20, 120, 1, '%'), num('cy', 'Centro vertical', 50, -20, 120, 1, '%'), ORDER, SCALE, ...PALETTE, BACK],
   draw(p, { w, h, tracks }) {
     const [cx, cy] = [(p.cx * w) / 100, (p.cy * h) / 100];
@@ -113,14 +113,25 @@ const sol = {
 
 const linea = {
   id: 'linea', name: 'Línea temporal', description: 'El disco entero en una sola línea que va dando la vuelta.',
-  params: [choice('kind', 'Recorrido', 'snake', [['snake', 'De lado a lado'], ['rows', 'Renglones'], ['spiral', 'Espiral']]), num('rows', 'Vueltas', 6, 1, 30, 1), num('thick', 'Grosor', 0.62, 0.04, 1, 0.01, '×'), num('gap', 'Separación entre canciones', 0.8, 0, 6, 0.1, 'mm'), choice('cap', 'Extremos', 'butt', [['butt', 'Rectos'], ['round', 'Redondos']]), num('inner', 'Hueco central', 0.2, 0, 0.8, 0.01, '×', { when: (p) => p.kind === 'spiral' }), ORDER, ...PALETTE, BACK],
+  params: [choice('kind', 'Recorrido', 'snake', [['snake', 'De lado a lado'], ['rows', 'Renglones'], ['spiral', 'Espiral'], ['arc', 'Arcos de ida y vuelta']]), num('rows', 'Vueltas', 6, 1, 30, 1), num('thick', 'Grosor', 0.62, 0.04, 1, 0.01, '×'), num('gap', 'Separación entre canciones', 0.8, 0, 6, 0.1, 'mm'), choice('cap', 'Extremos', 'butt', [['butt', 'Rectos'], ['round', 'Redondos']]), num('inner', 'Hueco central', 0.2, 0, 0.8, 0.01, '×', { when: (p) => p.kind === 'spiral' || p.kind === 'arc' }), num('open', 'Vuelta que ocupan', 0.75, 0.1, 0.98, 0.01, '×', { when: (p) => p.kind === 'arc' }), num('turn', 'Giro', 0, 0, 360, 1, '°', { when: (p) => p.kind === 'spiral' || p.kind === 'arc' }), ORDER, ...PALETTE, BACK],
   draw(p, { w, h, tracks }) {
     const S = songs({ ...p, scale: 'real' }, tracks);
-    const pitch = p.kind === 'spiral' ? ((Math.min(w, h) / 2) * (1 - p.inner)) / p.rows : h / p.rows;
+    const round = p.kind === 'spiral' || p.kind === 'arc';
+    const pitch = round ? ((Math.min(w, h) / 2) * (1 - p.inner)) / p.rows : h / p.rows;
     const t = pitch * p.thick;
     // El recorrido, punto a punto; luego se corta por donde acaba cada canción.
     const path = [];
-    if (p.kind === 'spiral') { const R = Math.min(w, h) / 2 - t / 2; for (let i = 0; i <= p.rows * 90; i += 1) path.push(polar(w / 2, h / 2, Math.max(0.1, R - (i / 90) * pitch * ((p.rows - p.thick / 2) / p.rows)), i / 90)); } else {
+    if (p.kind === 'spiral') { const R = Math.min(w, h) / 2 - t / 2; for (let i = 0; i <= p.rows * 90; i += 1) path.push(polar(w / 2, h / 2, Math.max(0.1, R - (i / 90) * pitch * ((p.rows - p.thick / 2) / p.rows)), i / 90 + p.turn / 360)); } else if (p.kind === 'arc') {
+      const R = Math.min(w, h) / 2;
+      for (let j = 0; j < p.rows; j += 1) {
+        const r = R - (j + 0.5) * pitch;
+        const pad = (q) => (q ? (pitch + t) / 2 / TAU / Math.max(1, r) : 0); // sitio para la curva
+        const [a, b] = [pad(j > 0), p.open - pad(j < p.rows - 1)];
+        const back = j % 2;
+        for (let q = 0; q <= 60; q += 1) path.push(polar(w / 2, h / 2, r, (back ? mix(p.open - pad(j > 0), pad(j < p.rows - 1), q / 60) : mix(a, b, q / 60)) + p.turn / 360));
+        if (j < p.rows - 1) for (let q = 1; q < 48; q += 1) { const g = (q / 48) * Math.PI; const rr = r - (pitch / 2) * (1 - Math.cos(g)); path.push(polar(w / 2, h / 2, rr, (back ? pad(1) : p.open - pad(1)) + ((back ? -1 : 1) * Math.sin(g) * pitch) / 2 / TAU / Math.max(1, rr) + p.turn / 360)); }
+      }
+    } else {
       const pad = p.kind === 'snake' ? (pitch + t) / 2 : 0; // sitio para la curva, con su grosor
       for (let j = 0; j < p.rows; j += 1) {
         const y = (j + 0.5) * pitch;
@@ -128,7 +139,7 @@ const linea = {
         const [x0, x1] = [j === 0 || p.kind === 'rows' ? 0 : pad, j === p.rows - 1 || p.kind === 'rows' ? w : w - pad];
         const [a, b] = back ? [w - (j === 0 ? 0 : pad), j === p.rows - 1 ? 0 : pad] : [x0, x1];
         for (let q = 0; q <= 30; q += 1) path.push([mix(a, b, q / 30), y, q === 0 && p.kind === 'rows']);
-        if (p.kind === 'snake' && j < p.rows - 1) for (let q = 1; q < 12; q += 1) { const g = (q / 12) * Math.PI; path.push([b + (back ? -1 : 1) * Math.sin(g) * (pitch / 2), y + (pitch / 2) * (1 - Math.cos(g))]); }
+        if (p.kind === 'snake' && j < p.rows - 1) for (let q = 1; q < 48; q += 1) { const g = (q / 48) * Math.PI; path.push([b + (back ? -1 : 1) * Math.sin(g) * (pitch / 2), y + (pitch / 2) * (1 - Math.cos(g))]); }
       }
     }
     const len = [0];
@@ -143,8 +154,9 @@ const linea = {
       const [a, b] = [at(d0 + room / 2), at(d0 + size - room / 2)];
       d0 += size;
       let d = `M${a.p.map(f).join(' ')}`;
-      for (let i = a.i; i < b.i; i += 1) d += `${path[i][2] ? 'M' : 'L'}${f(path[i][0])} ${f(path[i][1])}`;
-      return strokePath(`${d}L${b.p.map(f).join(' ')}`, s.color, t, ` stroke-linejoin="round" stroke-linecap="${p.cap}"`);
+      const near = (q, i) => Math.hypot(path[i][0] - q.p[0], path[i][1] - q.p[1]) < 0.25; // un tramo diminuto torcería el corte
+      for (let i = a.i; i < b.i; i += 1) if (path[i][2] || !(near(a, i) || near(b, i))) d += `${path[i][2] ? 'M' : 'L'}${f(path[i][0])} ${f(path[i][1])}`;
+      return strokePath(`${d}L${b.p.map(f).join(' ')}`, s.color, t, ` stroke-linejoin="${p.cap === 'round' ? 'round' : 'miter'}" stroke-linecap="${p.cap}"`);
     }).join('');
   },
 };
@@ -172,7 +184,7 @@ const total = {
 
 const onda = {
   id: 'onda', name: 'Forma de onda', description: 'La señal de un archivo de audio tuyo.', group: 'audio', needs: 'audio',
-  params: [choice('kind', 'Dibujo', 'bars', [['bars', 'Barras'], ['shape', 'Silueta'], ['line', 'Línea'], ['ring', 'En círculo']]), num('count', 'Barras', 90, 10, 400, 1, '', { when: (p) => p.kind === 'bars' || p.kind === 'ring' }), num('thick', 'Grosor', 0.6, 0.05, 1, 0.01, '×', { when: (p) => p.kind === 'bars' || p.kind === 'ring' }), num('gain', 'Altura', 1, 0.2, 4, 0.05, '×'), flag('half', 'Sólo la mitad de arriba', false, { when: (p) => p.kind !== 'ring' }), num('inner', 'Hueco central', 0.45, 0, 0.9, 0.01, '×', { when: (p) => p.kind === 'ring' }), num('stroke', 'Grosor de la línea', 0.4, 0.15, 3, 0.05, 'mm', { when: (p) => p.kind === 'line' }), color('c1', 'Color', '#E4572E'), color('c2', 'Color del final', '', { none: true, when: (p) => p.kind === 'bars' || p.kind === 'ring' }), BACK],
+  params: [choice('kind', 'Dibujo', 'bars', [['bars', 'Barras'], ['shape', 'Silueta'], ['line', 'Línea'], ['ring', 'En círculo']]), num('count', 'Barras', 90, 10, 400, 1, '', { when: (p) => p.kind === 'bars' || p.kind === 'ring' }), num('thick', 'Grosor', 0.6, 0.05, 1, 0.01, '×', { when: (p) => p.kind === 'bars' || p.kind === 'ring' }), num('gain', 'Altura', 1, 0.2, 4, 0.05, '×'), flag('half', 'Solo la mitad de arriba', false, { when: (p) => p.kind !== 'ring' }), num('inner', 'Hueco central', 0.45, 0, 0.9, 0.01, '×', { when: (p) => p.kind === 'ring' }), num('stroke', 'Grosor de la línea', 0.4, 0.15, 3, 0.05, 'mm', { when: (p) => p.kind === 'line' }), color('c1', 'Color', '#E4572E'), color('c2', 'Color del final', '', { none: true, when: (p) => p.kind === 'bars' || p.kind === 'ring' }), BACK],
   draw(p, { w, h, audio }) {
     const raw = audio.peaks;
     const top = Math.max(1, ...raw);

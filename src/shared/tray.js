@@ -23,7 +23,7 @@ function spineTextOf(state, values) {
 /** Un lomo de 6,5 × 118 mm. Se lee de arriba abajo (con la caja tumbada, del derecho). */
 export function renderSpine(state) {
   const style = currentStyle(state);
-  const { bg, ink } = getTemplate(state.templateId).spine?.(style) || palette(style);
+  const { bg, ink, font } = getTemplate(state.templateId).spine?.(style) || palette(style);
   const tray = state.tray || {};
   const el = h('div', {
     class: 'cdb-spine',
@@ -33,7 +33,7 @@ export function renderSpine(state) {
     },
   }, h('div', {
     text: spineTextOf(state, placeholderValues(state, style)) || ' ',
-    style: { writingMode: 'vertical-rl', fontFamily: fontStack(tray.spineFont || style.titleFont || 'Montserrat'), fontWeight: 700, fontSize: `${Number(tray.spineSize) || 7}pt`, letterSpacing: '0.12em', whiteSpace: 'nowrap', lineHeight: 1 },
+    style: { writingMode: 'vertical-rl', fontFamily: fontStack(tray.spineFont || font || style.titleFont || 'Montserrat'), fontWeight: 700, fontSize: `${Number(tray.spineSize) || 7}pt`, letterSpacing: '0.12em', whiteSpace: 'nowrap', lineHeight: 1 },
   }));
   if (state.autoFit !== false) el._afterMount = [() => fitHeadings(el)];
   return el;

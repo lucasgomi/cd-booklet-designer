@@ -82,23 +82,24 @@ const ALL = [headerList, ticket, twoColumns, setlist, lineup, terminal, notes, c
 // Retiradas: ya no se ofrecen en ningún sitio (galería, estilos, asistente, al azar…), pero se
 // siguen pintando, porque un proyecto guardado con ellas tiene que abrirse igual que siempre.
 // Las que se han rehecho apuntan a la nueva; una plantilla que cambia de aspecto cambia de id.
-export const REMADE = Object.fromEntries(REMAKES.map((t) => [t.id.replace(/-2$/, ''), t.id]));
+// «Anillos» y «Duraciones» son ahora una sola, con siete representaciones.
+export const REMADE = { ...Object.fromEntries(REMAKES.map((t) => [t.id.replace(/-2$/, ''), t.id])), 'x-anillos': 'b-duraciones-2' };
 const RETIRED = new Set([...Object.keys(REMADE),
   'two-columns', 'lineup', 'terminal', 'notes', 'coquette', 'acid', 'playlist', 'y2k', 'cassette', 'polaroid', 'fanzine', 'synthwave', 'boarding', 'gameboy', 'postcard', 'menu',
   'radio-pop', 'collage-ls', 'pop3d', 'comic', 'gold-record', 'heavy', 'pop-moderno', 'urbano', 'rave', 'lofi', 'indie', 'hongo', 'naif', 'alambrada',
   'b-blanco', 'b-centrada', 'b-bloque', 'b-cuaderno', 'b-degradado', 'f-pelicula', 'f-circulo', 'f-ventana', 'f-revista', 'f-desenfoque', 'f-galeria',
   'c-polaroids', 'c-recortes', 'c-bento', 'c-franjas', 'x-onda', 'x-barras', 'x-led', 'x-prospecto', 'x-constelacion', 'x-ecualizador', 'x-pixel', 'x-carta',
-  'book-index', 'c-dinamico', 'b-archivo', 'x-nutricion', 'g-espiro', 'x-reloj', 'clasica', 'flamenco', 'verbena', 'hiphop90', 'trap-gotico', 'flyer-barrio', 'movida', 'artdeco']);
+  'x-anillos-2', 'book-index', 'c-dinamico', 'b-archivo', 'x-nutricion', 'g-espiro', 'x-reloj', 'clasica', 'flamenco', 'verbena', 'hiphop90', 'trap-gotico', 'flyer-barrio', 'movida', 'artdeco']);
 /** Trece rehechas que se retiraron antes de publicarse: un proyecto que las lleve se abre con la de siempre. */
 export const DROPPED = Object.fromEntries(['c-dinamico', 'b-archivo', 'x-nutricion', 'g-espiro', 'x-reloj', 'clasica', 'flamenco', 'verbena', 'hiphop90', 'trap-gotico', 'flyer-barrio', 'movida', 'artdeco'].map((id) => [`${id}-2`, id]));
 export const isRetired = (id) => RETIRED.has(id) || !!DROPPED[id];
 
 // Seis grupos para la galería. Una que no salga aquí conserva su `category`.
 const CATEGORIES = {
-  'Con letra': ['b-suiza', 'x-gigante-2', 'b-numeros-2', 'brutalist-2', 'b-ficha'],
-  'Con foto': ['header-list-2', 'f-sangre-2', 'f-trama-2', 'f-duotono-2', 'f-mitad', 'b-editorial', 'c-contactos-2'],
+  'Con letra': ['b-suiza', 'x-gigante-2', 'b-numeros-2', 'brutalist-2', 'b-ficha-2'],
+  'Con foto': ['header-list-2', 'f-sangre-2', 'f-trama-2', 'f-duotono-2', 'f-mitad-2', 'b-editorial-2', 'c-contactos-2'],
   Objetos: ['ticket-2', 'vinyl-2', 'newspaper-2', 'setlist-2', 'x-salidas-2', 'x-metro-2'],
-  'Con dibujo': ['g-trama', 'g-relieve', 'g-moare', 'g-corrientes', 'g-vidriera', 'g-azulejo', 'g-ciudad', 'x-anillos-2', 'b-duraciones'],
+  'Con dibujo': ['g-trama-2', 'g-relieve', 'g-moare-2', 'g-corrientes', 'g-vidriera-2', 'g-azulejo', 'g-ciudad-2', 'b-duraciones-2'],
   'Por género': ['jazz-2', 'bolero-2', 'rock-duro-2', 'western-2', 'bauhaus-2'],
 };
 for (const [name, ids] of Object.entries(CATEGORIES)) for (const id of ids) { const t = ALL.find((x) => x.id === id); if (t) t.category = name; }
@@ -147,5 +148,5 @@ export const TEMPLATE_COUNT = onePerFamily(TEMPLATES).length;
 
 // Las que se enseñan primero, una o dos de cada tipo (notas en TEMPLATE-ART-AUDIT.md). Las
 // doce primeras salen también en Inicio y en el asistente. Las demás siguen en «Todas».
-export const FEATURED = ['header-list-2', 'b-suiza', 'jazz-2', 'g-trama', 'f-sangre-2', 'rock-duro-2', 'arbol-rojo-2', 'western-2', 'ticket-2', 'x-gigante-2',
-  'g-relieve', 'bolero-2', 'x-metro-2', 'c-contactos-2', 'x-anillos-2', 'bauhaus-2', 'g-vidriera', 'brutalist-2', 'vinyl-2'];
+export const FEATURED = ['header-list-2', 'b-suiza', 'jazz-2', 'g-trama-2', 'f-sangre-2', 'rock-duro-2', 'arbol-rojo-2', 'western-2', 'ticket-2', 'x-gigante-2',
+  'g-relieve', 'bolero-2', 'x-metro-2', 'c-contactos-2', 'b-duraciones-2', 'bauhaus-2', 'g-vidriera-2', 'brutalist-2', 'vinyl-2'];
