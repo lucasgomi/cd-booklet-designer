@@ -177,7 +177,7 @@ Qué había antes de empezar Disc Studio:
 | Funcionamiento sin conexión (Service Worker) | ✅ | `sw.js`: guarda la aplicación de la versión actual al instalarse; las tipografías se guardan al usarse. Las listas de música y las fuentes del catálogo en línea necesitan conexión. |
 | Canal de pruebas (beta) | 🟡 | `beta.yml` y la opción de *Ajustes*. Hecho, pero todavía no se ha publicado ninguna versión de prueba. |
 | Escritorio en Linux y macOS | ⬜ | Electron ya lo permite; falta configurarlo en `build.yml` y probarlo. |
-| Grabación nativa en escritorio | 🟡 | App de Windows, con IMAPI2 (`src/main/burn.js`, `burn/imapi-burn.ps1`, `burn-dialog.js`): Disc-At-Once sin pausas o Track-At-Once, y verificación del índice. El montaje de la imagen se prueba en Windows sin grabadora (`windows-check.yml`) y el diálogo, con una simulada; **falta probarlo con una grabadora real**. Pendiente: borrar CD-RW; Linux/macOS. |
+| Grabación nativa en escritorio | 🟡 | App de Windows, con IMAPI2 (`src/main/burn.js`, `burn/imapi-burn.ps1`, `burn-dialog.js`): Disc-At-Once sin pausas o Track-At-Once, y verificación del índice. El montaje de la imagen se prueba en Windows sin grabadora (`windows-check.yml`) y el diálogo, con una simulada; el orden de las llamadas, con una IMAPI2 de mentira (`test/fixtures/fake-imapi.ps1`). En la 4.2.0 falló con una grabadora real (0xC0AA0502, corregido); **falta confirmar una grabación completa**. Pendiente: borrar CD-RW; Linux/macOS. |
 | Grabación en la web | 🚫 | El navegador no tiene acceso a la grabadora: la web guarda los WAV y la lista (carpeta o ZIP). |
 | Intercambio de plantillas | ✅ | Paquetes `.cdtemplate` con autor, licencia y miniatura. |
 

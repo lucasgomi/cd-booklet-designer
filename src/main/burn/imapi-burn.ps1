@@ -76,9 +76,18 @@ function Exit-WithError([string]$Code, [string]$Message = '', $ErrorRecord = $nu
 
 # Códigos de IMAPI2 que interesan (imapi2error.h).
 $HR_NO_MEDIA = [int]0xC0AA0202
-$HR_BECOMING_READY = [int]0xC0AA0203
-$HR_MEDIA_INCOMPATIBLE = [int]0xC0AA0204
-$HR_UPSIDE_DOWN = [int]0xC0AA0205
+$HR_MEDIA_INCOMPATIBLE = [int]0xC0AA0203
+$HR_UPSIDE_DOWN = [int]0xC0AA0204
+$HR_BECOMING_READY = [int]0xC0AA0205
+$HR_MEDIA_BUSY = [int]0xC0AA0207
+$HR_WRITE_PROTECTED = [int]0xC0AA0209
+$HR_LOCKED = [int]0xC0AA0210
+$HR_TAO_NOT_BLANK = [int]0xC0AA0506
+$HR_TAO_NOT_SUPPORTED = [int]0xC0AA0507
+$HR_TAO_STREAM = [int]0xC0AA050D
+$HR_RAW_NOT_BLANK = [int]0xC0AA0606
+$HR_RAW_NOT_SUPPORTED = [int]0xC0AA0607
+$HR_NOT_IMPLEMENTED = [int]0x80004001
 $HR_TYPE_MISMATCH = [int]0x80020005
 $HR_NO_INTERFACE = [int]0x80004002
 
@@ -134,6 +143,7 @@ namespace DiscStudio
         }
 
         public long Length { get { return length; } }
+        public bool Started { get { return done > 0; } }
 
         private bool CheckCancel()
         {
@@ -508,7 +518,38 @@ function Complete-Disc($Recorder, [hashtable]$Job, [int]$Written) {
     Send-Message @{ type = 'progress'; phase = 'verifying'; track = $n; tracks = $n; percent = 100; total = 100 }
     try { $verified = Test-Disc $Recorder $Job } catch { $verified = 'unknown' }
   }
-  Send-Message @{ type = 'done'; tracks = $Written; ejected = (Close-Drive $Recorder $Job $Written); mode = $Job.mode; verified = $verified }
+  Send-Message @{ type = 'done'; tracks = $Written; ejected = (Close-Drive $Recorder $Job $Written); mode = $Job.mode; verified = $verified; speedIgnored = $script:speedIgnored }
+}
+
+# Un fallo antes de grabar: sólo se culpa al disco si Windows dice que es el disco.
+function Exit-BeforeBurn($ErrorRecord) {
+  $hr = Get-HResult $ErrorRecord
+  $disc = @($HR_NO_MEDIA, $HR_MEDIA_INCOMPATIBLE, $HR_UPSIDE_DOWN, $HR_WRITE_PROTECTED, $HR_TAO_NOT_BLANK, $HR_TAO_NOT_SUPPORTED, $HR_RAW_NOT_BLANK, $HR_RAW_NOT_SUPPORTED)
+  if ($disc -contains $hr) { Exit-WithError 'media' '' $ErrorRecord }
+  if ($hr -eq $HR_LOCKED) { Exit-WithError 'drive' '' $ErrorRecord }
+  Exit-WithError 'prepare' '' $ErrorRecord
+}
+
+# PrepareMedia, con paciencia: recién metido el disco, la grabadora aún lo está leyendo.
+function Initialize-Media($Format) {
+  for ($k = 0; ; $k++) {
+    try { $Format.PrepareMedia(); return } catch {
+      $hr = Get-HResult $_
+      if ($k -ge 10 -or ($hr -ne $HR_BECOMING_READY -and $hr -ne $HR_MEDIA_BUSY)) { throw }
+    }
+    Start-Sleep -Seconds 2
+  }
+}
+
+# La velocidad se pide con el disco ya preparado: antes, Windows la rechaza (0xC0AA0502).
+# Si la grabadora no la admite se graba a la suya, y se dice al terminar.
+$script:speedIgnored = $false
+function Set-Speed($Format, [int]$SectorsPerSecond) {
+  if ($SectorsPerSecond -le 0) { return }
+  try { $Format.SetWriteSpeed($SectorsPerSecond, $false) } catch {
+    $script:speedIgnored = $true
+    Send-Message @{ type = 'log'; text = ('Velocidad no admitida: ' + (Format-HResult (Get-HResult $_))) }
+  }
 }
 
 function Close-Drive($Recorder, [hashtable]$Job, [int]$Written) {
@@ -529,13 +570,9 @@ function Invoke-BurnDao($Recorder, [hashtable]$Job) {
     $types = @(@($raw.SupportedSectorTypes) | ForEach-Object { [int]$_ })
     foreach ($t in @(1, 2, 3)) { if ($type -eq 0 -and $types -contains $t) { $type = $t } }
     if ($type -eq 0) { Exit-WithError 'nodao' }
-    $raw.RequestedSectorType = $type
-    if ($Job.speed -gt 0) { $raw.SetWriteSpeed($Job.speed, $false) }
-  } catch {
-    $hr = Get-HResult $_
-    if ($hr -eq $HR_NO_MEDIA) { Exit-WithError 'media' 'No hay disco' $_ }
-    Exit-WithError 'media' '' $_
-  }
+    # Según la documentación, sólo se puede pedir con el disco preparado (se repite luego).
+    try { $raw.RequestedSectorType = $type } catch { }
+  } catch { Exit-BeforeBurn $_ }
 
   $made = $null
   try { $made = New-DiscImage $Job.tracks $Job.sizes $type } catch { Exit-WithError 'image' '' $_ }
@@ -551,9 +588,11 @@ function Invoke-BurnDao($Recorder, [hashtable]$Job) {
   } catch { Exit-WithError 'image' '' $_ }
 
   if (Test-Cancel $Job) { Exit-WithError 'cancelled' '' $null @{ written = 0 } }
-  try { $raw.PrepareMedia() } catch { Exit-WithError 'media' '' $_ }
+  try { Initialize-Media $raw } catch { Exit-BeforeBurn $_ }
   $failure = $null
   try {
+    if ([int]$raw.RequestedSectorType -ne $type) { $raw.RequestedSectorType = $type }
+    Set-Speed $raw $Job.speed
     $room = [long]$raw.LastPossibleStartOfLeadout
     if ($made.leadout -gt $room) {
       $failure = @{ code = 'nospace'; message = ''; record = $null; extra = @{ needed = [long]$made.leadout; free = $room } }
@@ -646,25 +685,17 @@ function Invoke-Burn {
     $tao.Recorder = $rec
     $tao.ClientName = 'Disc Studio'
     $tao.DoNotFinalizeMedia = $false
-    if ($job.speed -gt 0) { $tao.SetWriteSpeed($job.speed, $false) }
-  } catch {
-    $hr = Get-HResult $_
-    if ($hr -eq $HR_NO_MEDIA) { Exit-WithError 'media' 'No hay disco' $_ }
-    Exit-WithError 'media' '' $_
-  }
+  } catch { Exit-BeforeBurn $_ }
 
   if (Test-Cancel $job) { Exit-WithError 'cancelled' '' $null @{ written = 0 } }
 
-  try {
-    $tao.PrepareMedia()
-  } catch {
-    Exit-WithError 'media' '' $_
-  }
+  try { Initialize-Media $tao } catch { Exit-BeforeBurn $_ }
 
   $written = 0
   $failure = $null
   $cancelled = $false
   try {
+    Set-Speed $tao $job.speed
     if ($tao.NumberOfExistingTracks -gt 0) {
       $failure = @{ code = 'notblank'; message = ''; record = $null; extra = @{} }
     } else {
@@ -697,7 +728,7 @@ function Invoke-Burn {
               $hr = Get-HResult $_
               # IMAPI no ha aceptado el IStream de .NET: no se ha escrito nada, se
               # prueba con el de Windows.
-              if ($i -eq 0 -and ($hr -eq $HR_TYPE_MISMATCH -or $hr -eq $HR_NO_INTERFACE)) {
+              if ($i -eq 0 -and -not $stream.Started -and @($HR_TYPE_MISMATCH, $HR_NO_INTERFACE, $HR_NOT_IMPLEMENTED, $HR_TAO_STREAM) -contains $hr) {
                 $useShell = $true
                 Send-Message @{ type = 'log'; text = 'IStream de .NET no admitido; se usa SHCreateStreamOnFileEx' }
                 $tao.AddAudioTrack([DiscStudio.ShellStream]::Open($path))
@@ -723,8 +754,8 @@ function Invoke-Burn {
     }
   } finally {
     Send-Message @{ type = 'progress'; phase = 'closing'; track = $written; tracks = $n; percent = 100; total = 100 }
-    # Sin ninguna pista escrita no se cierra el disco: así un CD-R vacío no se
-    # pierde (ya grabado, sin sitio o cancelado antes de la primera pista).
+    # Sin ninguna pista escrita se intenta no cerrar el disco. IMAPI2 puede no dejar
+    # cambiarlo con el disco preparado: entonces se suelta sin más.
     if ($written -eq 0) { try { $tao.DoNotFinalizeMedia = $true } catch { } }
     try { $tao.ReleaseMedia() } catch {
       if ($null -eq $failure) { $failure = @{ code = 'write'; message = 'Al cerrar el CD'; record = $_; extra = @{} } }

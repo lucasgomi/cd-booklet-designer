@@ -162,6 +162,7 @@ const ERROR_TEXT = {
   drive: 'No se puede acceder a la grabadora. Puede estar desconectada o en uso por otro programa.',
   noaudio: 'Esta grabadora no puede grabar CD-Audio.',
   media: 'El disco no admite la grabación de un CD-Audio: inserta un CD-R o CD-RW vacío.',
+  prepare: 'Windows no ha podido preparar la grabación. El CD no se ha modificado. Vuelve a intentarlo.',
   notblank: 'El CD no está vacío.',
   nospace: 'Las canciones superan la capacidad del CD.',
   nodao: 'Esta grabadora no admite la grabación sin interrupciones con este disco. Elige «Pista a pista».',

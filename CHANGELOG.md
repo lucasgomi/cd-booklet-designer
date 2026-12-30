@@ -3,6 +3,15 @@
 Lo que cambia para quien usa Disc Studio. Escritorio y web salen siempre juntos con la misma
 versión. Los proyectos `.cdbook` de cualquier versión anterior se siguen abriendo.
 
+## Sin publicar
+
+**Corregido**
+- Grabar un CD con una velocidad elegida fallaba antes de empezar, con un mensaje que culpaba al disco
+  (código 0xC0AA0502). La grabación sin interrupciones tenía el mismo fallo.
+- Si la grabadora no admite la velocidad elegida, graba a la suya y se indica al terminar.
+- Si el disco se acaba de insertar, la grabación espera a que la grabadora termine de leerlo.
+- Los avisos «al revés», «leyendo el disco» y «no es un CD grabable» estaban intercambiados.
+
 ## 4.2.0 (30 de diciembre de 2026)
 
 **Plantillas** (los proyectos guardados se ven igual)

@@ -244,8 +244,9 @@ export function openBurnDialog({ title, songs, gapSec = 2, tracks, log = () => {
     progress.hidden = true;
     setControls();
     if (r.ok) {
+      const slow = r.speedIgnored ? ' La grabadora no admite la velocidad elegida y ha usado la suya.' : '';
       const check = { ok: ' Verificación correcta: el índice del CD contiene todas las pistas con su duración.', bad: ' El índice del CD no coincide con las pistas enviadas. Reproduce el disco antes de darlo por válido.', unknown: ' No se ha podido verificar el CD. Expúlsalo, vuelve a insertarlo y reprodúcelo para comprobarlo.' }[r.verified] || '';
-      showResult(r.verified === 'bad' ? 'warn' : 'ok', `CD grabado: ${r.tracks} canci${r.tracks === 1 ? 'ón' : 'ones'}.${check}${r.ejected ? ' Ya puedes retirarlo.' : ''}`);
+      showResult(r.verified === 'bad' ? 'warn' : 'ok', `CD grabado: ${r.tracks} canci${r.tracks === 1 ? 'ón' : 'ones'}.${check}${slow}${r.ejected ? ' Ya puedes retirarlo.' : ''}`);
       toast(`${title} grabado.`, 'ok', 6000);
     } else if (r.error?.code === 'cancelled') {
       const n = r.error.written || 0;

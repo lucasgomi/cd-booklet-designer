@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { EventEmitter } from 'node:events';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
   SECTOR, MIN_TRACK_SECTORS, PREGAP_SECTORS, paddedLength, padToSector, cdTrackPcm, discSectors, createLineParser,
@@ -13,7 +13,7 @@ import {
 } from '../src/shared/disc-burn.js';
 import { encodeWav } from '../src/shared/audio-cd.js';
 import { toCdPcm as pcm16le } from '../src/shared/audio/dsp.js';
-import { createBurner } from '../src/main/burn.js';
+import { createBurner, powershellPath } from '../src/main/burn.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SCRIPT = path.join(here, '..', 'src', 'main', 'burn', 'imapi-burn.ps1');
@@ -152,6 +152,54 @@ test('el script se analiza sin errores en PowerShell', { skip: !pwsh && 'no hay 
   fs.writeFileSync(check, 'param([string]$Path)\n$t = $null; $e = $null\n[void][System.Management.Automation.Language.Parser]::ParseFile($Path, [ref]$t, [ref]$e)\n$e.Count\n');
   const out = execFileSync(pwsh, ['-NoProfile', '-NonInteractive', '-File', check, '-Path', SCRIPT], { encoding: 'utf8' });
   assert.equal(out.trim(), '0');
+});
+
+// El script entero contra una IMAPI2 de mentira que exige el mismo orden que la de verdad. En
+// Windows se usa el PowerShell 5.1 de la app y la imagen del disco la monta el propio Windows.
+const shell = process.platform === 'win32' ? powershellPath() : pwsh;
+const TRACKS = [300, 450].map((n, i) => {
+  const file = path.join(tmp, `fake-${i}.pcm`);
+  fs.writeFileSync(file, Buffer.alloc(n * SECTOR, i + 1));
+  return file;
+});
+function fakeBurn(rules = '', job = {}) {
+  const out = path.join(tmp, `fake-out-${Math.random().toString(36).slice(2)}`);
+  const jobFile = `${out}.json`;
+  fs.writeFileSync(jobFile, JSON.stringify({ version: 1, drive: 'x', tracks: TRACKS, mode: 'tao', verify: false, speedSectors: 750, eject: true, cancelFile: `${out}.cancel`, ...job }));
+  const r = spawnSync(shell, ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', path.join(here, 'fixtures', 'fake-imapi.ps1'), '-Script', SCRIPT, '-JobFile', jobFile, '-Out', out, '-Rules', rules], { encoding: 'utf8' });
+  const messages = r.stdout.split(/\r?\n/).filter((l) => l.startsWith('{')).map((l) => JSON.parse(l));
+  const read = (f) => (fs.existsSync(f) ? fs.readFileSync(f) : Buffer.alloc(0));
+  return { last: messages.at(-1), audio: read(out), steps: read(`${out}.log`).toString().trim().split('\n'), info: r.stdout + r.stderr };
+}
+const noShell = { skip: !shell && 'no hay PowerShell' };
+
+test('grabar pista a pista: la velocidad, con el disco ya preparado', noShell, () => {
+  const { last, audio, steps, info } = fakeBurn();
+  assert.equal(last?.type, 'done', info);
+  assert.equal(last.speedIgnored, false);
+  assert.deepEqual(steps, ['prepare', 'speed 750', `track ${300 * SECTOR}`, `track ${450 * SECTOR}`, 'release', 'eject']);
+  assert.ok(audio.equals(Buffer.concat(TRACKS.map((f) => fs.readFileSync(f)))), 'el audio llega entero');
+});
+
+test('grabar: velocidad no admitida y grabadora ocupada no lo impiden', noShell, () => {
+  const { last, info } = fakeBurn('nospeed,busy');
+  assert.equal(last?.type, 'done', info);
+  assert.equal(last.speedIgnored, true);
+});
+
+test('grabar: sólo se culpa al disco si el fallo es del disco', noShell, () => {
+  const used = fakeBurn('used');
+  assert.equal(used.last?.code, 'media', used.info);
+  const odd = fakeBurn('odd');
+  assert.equal(odd.last?.code, 'prepare', odd.info);
+  assert.equal(odd.last.hresult, '0xC0AA02FF');
+});
+
+test('grabar sin interrupciones: la imagen de Windows y el orden de las llamadas', { skip: process.platform !== 'win32' && 'la imagen sólo la monta Windows' }, () => {
+  const { last, steps, info } = fakeBurn('', { mode: 'dao' });
+  assert.equal(last?.type, 'done', info);
+  assert.deepEqual(steps.slice(0, 3), ['prepare', 'sectors 2', 'speed 750'], info);
+  assert.match(steps[3], /^image \d{7,}$/);
 });
 
 // ------------------------------------------------- proceso principal

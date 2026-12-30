@@ -362,6 +362,8 @@ importantes:
     El `.ps1` va en UTF-8 **con BOM** (PowerShell 5.1) y fuera del asar
     (`asarUnpack`). Sin CD-Text. `-Action check`
     monta la imagen sin grabadora: lo prueba `windows-check.yml` al subir cambios.
+    La velocidad y el tipo de sector se piden después de `PrepareMedia` (antes, Windows da
+    0xC0AA0502): `test/fixtures/fake-imapi.ps1`, una IMAPI2 de mentira, exige ese orden.
 - **Traducciones**: `src/renderer/i18n.js` (es, en, ca). En JS `t('clave',
   { var })`; en el HTML `data-i18n`, `data-i18n-title`, `data-i18n-aria` y
   `data-i18n-placeholder`. Un texto nuevo de la barra, los menús o los avisos
