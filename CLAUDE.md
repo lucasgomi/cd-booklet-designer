@@ -142,6 +142,8 @@ importantes:
   escala (`scaleX/Y` de la impresora) va en `payload.scale`, la aplica `applyScale` de
   `pages.js` y no se enseña en la vista previa. Los formatos de hoja propios están en
   `localStorage` `cdb-sheet-formats`; no tienen código impreso.
+- **Preferencias del PDF** (`src/shared/pdf-prefs.js`): todos los PDF piden tamaño real y papel del
+  tamaño de la página; sin eso, Acrobat usa el de la impresora (a menudo Carta).
 - **Imprimir desde la web**: abre el diálogo de la impresora, sin pasar por un archivo.
   `browserKind` (`src/web/browser.js`) distingue tres casos:
   - `ios` (iPhone y iPad, con cualquier navegador): Safari deja unos 14 mm en blanco por

@@ -15,6 +15,7 @@ import { checkPayload, cueAudioPath, externalUrl, isAppPage } from './guards.js'
 import { isAllowedMbUrl, userAgent as mbUserAgent } from '../shared/musicbrainz.js';
 import { THEME_ICONS } from '../shared/theme-icons.js';
 import { initUpdates, setBetaChannel, checkForUpdates, installUpdateNow, lastUpdateStatus } from './updater.js';
+import { withPrintPrefs } from '../shared/pdf-prefs.js';
 import { errorText } from '../shared/error-text.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -274,7 +275,7 @@ async function savePdf(payload, filePath, landscape = false) {
   const pdf = await withRender(payload, {}, (win) => win.webContents.printToPDF({
     landscape, pageSize: 'A4', printBackground: true, preferCSSPageSize: true, margins: { marginType: 'none' },
   }));
-  await writeAtomic(filePath, pdf);
+  await writeAtomic(filePath, withPrintPrefs(pdf));
 }
 
 const exportPdf = (payload, filePath) => savePdf({ ...payload, mode: payload.mode === 'tray' ? 'tray' : 'pdf' }, filePath, !payload.parts?.includes('pair'));

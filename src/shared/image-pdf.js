@@ -2,6 +2,8 @@
 // exacto en milímetros. Lo usa la web para «Guardar PDF» en Safari y en el iPhone,
 // que desde su diálogo de imprimir no lo dan con las medidas exactas. Puro.
 
+import { PRINT_PREFS } from './pdf-prefs.js';
+
 const PT = 72 / 25.4;
 const n2 = (v) => String(Math.round(v * 100) / 100);
 
@@ -18,8 +20,7 @@ export function imagePdfParts(pages, title = '') {
   put('%PDF-1.4\n');
   put(new Uint8Array([0x25, 0xe2, 0xe3, 0xcf, 0xd3, 0x0a]));
   const kid = (i) => 4 + i * 3;
-  // PrintScaling None: los programas que lo respetan imprimen a tamaño real.
-  obj(1, '<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /PrintScaling /None >> >>');
+  obj(1, `<< /Type /Catalog /Pages 2 0 R ${PRINT_PREFS} >>`);
   obj(2, `<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((_, i) => `${kid(i)} 0 R`).join(' ')}] >>`);
   obj(3, `<< /Title <${hex}> /Producer (Disc Studio) >>`);
   pages.forEach((p, i) => {

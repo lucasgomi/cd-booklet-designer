@@ -35,6 +35,12 @@ falta. El original se conserva como versión anterior.
 100 %. Si la diferencia continúa,
 [calibra la escala](imprimir.md#1-comprobar-la-escala-una-vez-por-impresora).
 
+**El PDF se imprime desplazado o con un borde cortado.** El programa está usando papel Carta en
+lugar de A4. En el diálogo de impresión, la medida que aparece sobre la vista previa debe ser
+210 × 297 mm. En Acrobat, activa *Seleccionar origen de papel según tamaño de página PDF*. Si no
+cambia, elige A4 en las *Preferencias de impresión* de la impresora, en Windows. En Firefox,
+además, elige la escala 100 %, márgenes «Ninguno» y desactiva los encabezados y pies de página.
+
 **La pegatina se imprime en el dorso o girada.** Haz la *prueba de orientación* del asistente:
 [instrucciones](imprimir.md#3-pegatinas).
 

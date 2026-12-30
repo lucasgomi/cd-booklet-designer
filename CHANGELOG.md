@@ -3,6 +3,12 @@
 Lo que cambia para quien usa Disc Studio. Escritorio y web salen siempre juntos con la misma
 versión. Los proyectos `.cdbook` de cualquier versión anterior se siguen abriendo.
 
+## Sin publicar
+
+**Imprimir**
+- Los PDF piden a Acrobat el tamaño real y un papel del tamaño de la página. Antes usaba el que tuviera
+  la impresora, a menudo Carta, y las pegatinas salían desplazadas.
+
 ## 4.2.1 (30 de diciembre de 2026)
 
 **Corregido**
