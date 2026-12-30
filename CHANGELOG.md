@@ -3,7 +3,7 @@
 Lo que cambia para quien usa Disc Studio. Escritorio y web salen siempre juntos con la misma
 versión. Los proyectos `.cdbook` de cualquier versión anterior se siguen abriendo.
 
-## Sin publicar
+## 4.2.0 (30 de diciembre de 2026)
 
 **Plantillas** (los proyectos guardados se ven igual)
 - El catálogo pasa de 98 plantillas a 35, revisadas una a una. Veintidós están rehechas desde cero:
