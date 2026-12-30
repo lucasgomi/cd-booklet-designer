@@ -3,7 +3,7 @@
 Lo que cambia para quien usa Disc Studio. Escritorio y web salen siempre juntos con la misma
 versión. Los proyectos `.cdbook` de cualquier versión anterior se siguen abriendo.
 
-## Sin publicar
+## 4.2.1 (30 de diciembre de 2026)
 
 **Corregido**
 - Grabar un CD con una velocidad elegida fallaba antes de empezar, con un mensaje que culpaba al disco
